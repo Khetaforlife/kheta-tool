@@ -75,5 +75,15 @@ def nav_icon(kind, color="#cfcfe0", size=40):
     elif kind == "sync":
         for (x, y, c) in ((9, 9.5, "#ff4d6d"), (15, 9.5, "#3dd6ff"), (12, 14.5, "#8b5cff")):
             p.setPen(QPen(QColor(c), 1.7 * s)); p.drawEllipse(QPointF(x * s, y * s), 5 * s, 5 * s)
+    elif kind == "rgb":  # light bulb with colour rays: lighting of every brand
+        p.drawEllipse(QPointF(12 * s, 10 * s), 5 * s, 5 * s)
+        p.drawLine(QPointF(10 * s, 17 * s), QPointF(14 * s, 17 * s)); p.drawLine(QPointF(10.5 * s, 20 * s), QPointF(13.5 * s, 20 * s))
+        for (x1, y1, x2, y2, c) in ((3, 10, 1, 10, "#ff4d6d"), (21, 10, 23, 10, "#3dd6ff"), (12, 1.5, 12, 0, "#ffd36b"),
+                                    (5.5, 4, 4, 2.5, "#5ff0a8"), (18.5, 4, 20, 2.5, "#8b5cff")):
+            p.setPen(QPen(QColor(c), 1.7 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(x1 * s, y1 * s), QPointF(x2 * s, y2 * s))
+    elif kind == "macro":  # key with a play arrow
+        p.drawRoundedRect(QRectF(2.5 * s, 4 * s, 19 * s, 16 * s), 3 * s, 3 * s)
+        path = QPainterPath(); path.moveTo(10 * s, 8.5 * s); path.lineTo(16 * s, 12 * s); path.lineTo(10 * s, 15.5 * s)
+        path.closeSubpath(); p.setBrush(C2); p.setPen(Qt.NoPen); p.drawPath(path)
     p.end()
     return QIcon(pm)

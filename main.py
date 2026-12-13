@@ -15,6 +15,11 @@ def selftest(path):
             lines.append(f"{kind}: {d.title if d else None} ({'full' if d and d.driver else 'basic' if d else 'none'})")
         lines.append(f"audio: {headset.names()} {headset.get_state()}")
         lines.append(f"windows: {winsys.mouse_settings()} {winsys.keyboard_settings()}")
+        from kheta import macros, updater
+        from kheta.devices import eq, openrgb
+        lines.append(f"openrgb installed={openrgb.installed()} running={openrgb.running()}  eq installed={eq.installed()}")
+        lines.append(f"macros ok: {macros.parse_combo('ctrl+c')}")
+        lines.append(f"update check (https): {updater.check()!r}")
     except Exception as e:  # noqa: BLE001
         import traceback
         lines.append("ERROR " + repr(e))

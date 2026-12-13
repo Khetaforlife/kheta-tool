@@ -36,7 +36,21 @@ hozzáadhatod**.
 |---|---|---|
 | Billentyűzet | 19 világítási effekt, egyéni szín, fényerő, sebesség | Billentyűismétlés késleltetése és sebessége |
 | Egér | 12 világítási mód, szín, fényerő, 6 DPI-szint mentése az egérbe | Mutatósebesség, pontosítás, görgetés, dupla kattintás, gombcsere |
-| Fejhallgató / hang | – | Hangerő, némítás, mikrofon-érzékenység, élő jelszint, erős némítás, kimenet/bemenet választás |
+| Fejhallgató / hang | – | Hangerő, némítás, mikrofon-érzékenység, élő jelszint, erős némítás, kimenet/bemenet választás, **10 sávos EQ** |
+| **Minden más márka (OpenRGB)** | Effektek, színek, **billentyűnkénti / LED-enkénti színezés**, ha az eszköz tudja | – |
+
+Újdonságok a 2.1-ben:
+
+- **Minden márka világítása:** a beépített OpenRGB-kapcsolattal több mint 500 eszköz (Logitech, Razer, Corsair,
+  SteelSeries, HyperX, Redragon, ASUS, MSI…) világítása állítható, fejhallgatóké is. Ha az eszköz billentyűnként
+  színezhető, a program billentyűzet-térképet rajzol, és gombonként festhetsz. Az OpenRGB-t egy kattintással
+  letölti (ellenőrzött fájl) és ablak nélkül futtatja; kézi kapcsolat is megadható.
+- **Makrók és gombkiosztás** bármilyen billentyűzethez és egérhez: billentyűkombináció, szöveg, felvett sorozat,
+  médiavezérlés, program indítása vagy a gomb letiltása – a billentyűkre, a középső és az oldalsó egérgombokra.
+- **Hangszínszabályzó (EQ):** 10 sáv, előbeállítások (Basszus, Játék, Zene, Beszéd, Mozi) az ingyenes
+  Equalizer APO-n keresztül – a Kheta Tool letölti, telepíti és összekapcsolja.
+- **Több eszköz:** ha több billentyűzet vagy egér van csatlakoztatva, kiválaszthatod, melyiket állítod.
+- **Automatikus frissítés:** a program magától letölti (ellenőrzőkóddal) és telepíti az új verziót.
 
 További funkciók:
 
@@ -55,6 +69,9 @@ További funkciók:
 | Genesis Thor 303 (fekete és fehér) | 331A:5019, 331A:500D | Genesis Thor 303 protokoll |
 | ISY IGM-4000 (Instant chip) | 30FA:1040 | Instant chipes egér protokoll |
 
+Ezen felül az **RGB eszközök** oldalon minden olyan eszköz világítása állítható, amelyet az
+[OpenRGB támogat](https://openrgb.org/devices.html).
+
 Minden más billentyűzet, egér és hangeszköz **alap támogatást** kap. Ha az eszközöd egy támogatott típus
 átnevezett változata (ugyanaz a chip más márkanév alatt), az **Eszközök → Eszköz hozzáadása kézzel** menüben
 hozzárendelheted a vezérlőhöz. A program csak akkor rendeli hozzá, ha az eszköz tényleg rendelkezik a vezérlő
@@ -65,6 +82,14 @@ hozzárendelheted a vezérlőhöz. A program csak akkor rendeli hozzá, ha az es
 Néhány fejhallgató (pl. Trust GXT) figyelmen kívül hagyja a Windows némítását. Ezeknél az **erős némítás**
 a Windowsban letiltja a mikrofont, így a Discord és a játékok biztosan nem hallanak. Az ismert ilyen eszközöknél
 ez automatikusan be van kapcsolva, máshol a Fejhallgató oldalon kapcsolható.
+
+### Mit nem tud?
+
+- Olyan eszköz világítását, amelyet sem a Kheta Tool, sem az OpenRGB nem ismer (a gyártó vezérlése titkos, és még
+  senki nem fejtette vissza) – ezeknél csak az alap beállítások érhetők el.
+- A Genesis Thor 303 billentyűnkénti színezését (a saját protokollja ezt nem tette elérhetővé).
+- A makrók csak addig működnek, amíg a Kheta Tool fut (a tálcán is); egyes játékok csalásvédelme tilthatja őket.
+- Csak Windows 10/11; a felület magyar nyelvű.
 
 ### Telepítés
 
@@ -126,7 +151,21 @@ then offers every setting it can for each device. If a device is not recognised,
 |---|---|---|
 | Keyboard | 19 lighting effects, custom colour, brightness, speed | Key repeat delay and rate |
 | Mouse | 12 lighting modes, colour, brightness, 6 DPI levels saved to the mouse | Pointer speed, precision, scrolling, double-click, button swap |
-| Headset / audio | – | Volume, mute, mic sensitivity, live level meter, hard mute, output/input selection |
+| Headset / audio | – | Volume, mute, mic sensitivity, live level meter, hard mute, output/input selection, **10-band EQ** |
+| **Every other brand (OpenRGB)** | Effects, colours, **per-key / per-LED colouring** when the device supports it | – |
+
+New in 2.1:
+
+- **Lighting for every brand:** the built-in OpenRGB bridge controls 500+ devices (Logitech, Razer, Corsair,
+  SteelSeries, HyperX, Redragon, ASUS, MSI…), headsets included. Devices with per-key lighting get a keyboard map
+  you can paint key by key. OpenRGB is downloaded with one click (checksum-verified) and runs hidden; a manual
+  connection can be set too.
+- **Macros and button remapping** for any keyboard and mouse: key combos, text, recorded sequences, media keys,
+  launching programs, or disabling a key – on keys and on the middle/side mouse buttons.
+- **Equalizer:** 10 bands with presets (Bass, Gaming, Music, Voice, Movie) through the free Equalizer APO – Kheta
+  Tool downloads, installs and links it.
+- **Several devices:** if more than one keyboard or mouse is connected, choose which one to control.
+- **Automatic updates:** new versions are downloaded (checksum-verified) and installed automatically.
 
 Also:
 
@@ -145,6 +184,9 @@ Also:
 | Genesis Thor 303 (black and white) | 331A:5019, 331A:500D | Genesis Thor 303 protocol |
 | ISY IGM-4000 (Instant chip) | 30FA:1040 | Instant-chip mouse protocol |
 
+On top of that, the **RGB eszközök** (RGB devices) page controls every device
+[supported by OpenRGB](https://openrgb.org/devices.html).
+
 Every other keyboard, mouse and audio device gets **basic support**. If your device is a rebranded version of a
 supported model (same chip, different brand), assign it under **Eszközök → Eszköz hozzáadása kézzel**
 (Devices → Add device manually). The app only binds the driver if the device really exposes the HID channel that
@@ -155,6 +197,14 @@ driver uses – it never sends commands to an incompatible device.
 Some headsets (e.g. Trust GXT) ignore the Windows mute. For these, **hard mute** disables the microphone in Windows,
 so Discord and games really cannot hear you. It is switched on automatically for known devices of this kind and can
 be toggled on the Headset page for others.
+
+### Limitations
+
+- Lighting of devices that neither Kheta Tool nor OpenRGB knows (closed vendor protocol nobody has reverse-engineered
+  yet) – those get the basic settings only.
+- Per-key colouring of the Genesis Thor 303 (its own protocol does not expose it).
+- Macros work while Kheta Tool is running (also in the tray); some games' anti-cheat may forbid macros.
+- Windows 10/11 only; the UI is in Hungarian.
 
 ### Installation
 
@@ -200,6 +250,11 @@ kheta/devices/keyboard.py  Genesis Thor 303 protokoll / protocol
 kheta/devices/mouse.py     Instant chipes egér / Instant-chip mouse (lighting, DPI)
 kheta/devices/headset.py   hang és mikrofon / audio and microphone (Windows Core Audio)
 kheta/devices/winsys.py    Windows egér- és billentyűzetbeállítások / Windows mouse & keyboard settings
+kheta/devices/openrgb.py   OpenRGB SDK kliens / client (minden márka / every brand, per-key)
+kheta/devices/eq.py        EQ az Equalizer APO-n át / equalizer via Equalizer APO
+kheta/macros.py            makrók, gombkiosztás / macros, remapping (low-level hooks + SendInput)
+kheta/updater.py           automatikus frissítés / auto-update (GitHub releases, SHA-256)
+kheta/pages2.py            RGB, Makrók, EQ felület / UI
 installer/                 Inno Setup szkript / script
 ```
 
@@ -212,6 +267,10 @@ MIT – lásd / see [`LICENSE`](LICENSE).
 - Az Instant chipes egér protokollja az open-isy4500-customizer projekt leírásán alapul (MIT, Copyright (c) 2026
   Buho Corps Systems). / The Instant-chip mouse protocol is based on the documentation of open-isy4500-customizer
   (MIT, Copyright (c) 2026 Buho Corps Systems). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
+- Az OpenRGB (openrgb.org, GPL-2.0) és az Equalizer APO (GPL-2.0) külön programok: a Kheta Tool nem tartalmazza
+  őket, csak kérésre letölti a hivatalos forrásból, és a nyilvános felületükön keresztül vezérli. / OpenRGB and
+  Equalizer APO are separate programs: they are not bundled, only downloaded on request from their official source
+  and controlled through their public interfaces.
 - A Genesis Thor 303 protokollját a kompatibilitás érdekében a hivatalos szoftver vizsgálatával fejtettük vissza; a
   Kheta Tool nem tartalmaz gyártói szoftvert vagy kódot. / The Genesis Thor 303 protocol was reverse-engineered for
   interoperability; Kheta Tool contains no vendor software or code.

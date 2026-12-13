@@ -15,6 +15,12 @@ DEFAULTS = {
     "bindings": {},  # devices added by hand: {"VID:PID": {"driver": id or None, "kind": "keyboard"/"mouse"}}
     "scanned_once": False,
     "apply_on_start": True,
+    "chosen": {},  # {"keyboard": "VID:PID", "mouse": "VID:PID"} when several are connected
+    "openrgb": {"enabled": False, "devices": {}},  # devices: {id: {"mode", "color", "leds": [hex,...]}}
+    "macros": [],
+    "eq": {"enabled": False, "gains": [0] * 10, "preset": "Sík", "device_only": True},
+    "auto_update": True,
+    "last_update_check": 0,
 }
 
 

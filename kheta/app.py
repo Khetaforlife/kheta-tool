@@ -57,6 +57,12 @@ QSlider::sub-page:horizontal {{ background: qlineargradient(x1:0, y1:0, x2:1, y2
     border-radius: 3px; }}
 QSlider::handle:horizontal {{ width: 16px; height: 16px; margin: -6px 0; border-radius: 8px; background: white;
     border: 2px solid {ACCENT}; }}
+QSlider::groove:vertical {{ width: 6px; background: #24222f; border-radius: 3px; }}
+QSlider::add-page:vertical {{ background: qlineargradient(x1:0, y1:1, x2:0, y2:0, stop:0 {ACCENT}, stop:1 {ACCENT2});
+    border-radius: 3px; }}
+QSlider::sub-page:vertical {{ background: #24222f; border-radius: 3px; }}
+QSlider::handle:vertical {{ width: 16px; height: 16px; margin: 0 -6px; border-radius: 8px; background: white;
+    border: 2px solid {ACCENT}; }}
 QComboBox {{ background: #1c1a27; border: 1px solid #2a2739; border-radius: 8px; padding: 6px 10px; }}
 QComboBox:hover {{ border-color: #4b4668; }}
 QComboBox QAbstractItemView {{ background: #1c1a27; selection-background-color: {ACCENT}; border: 1px solid #2a2739; }}
@@ -317,9 +323,12 @@ def unsupported_card(win, what):
     return c
 
 
-def set_unsupported_text(c, dev):
+def set_unsupported_text(c, dev, rgb=False):
     if dev is None:
         c.label.setText(f"Nem találtam {c.what}. Csatlakoztasd, és a Kheta Tool automatikusan felismeri.")
+    elif rgb:
+        c.label.setText(f"A(z) „{dev.title}” világítását az OpenRGB ismeri: az RGB eszközök oldalon állíthatod "
+                        "(effektek, színek és ha az eszköz tudja, billentyűnkénti színezés). Lent a Windows beállításai.")
     else:
         c.label.setText(f"A(z) „{dev.title}” ({dev.key}) világítását a Kheta Tool nem ismeri, ezért ehhez csak a "
                         "Windows beállításai érhetők el (lent). Ha az eszközöd egy támogatott típus átnevezett "
@@ -460,7 +469,7 @@ class KeyboardPage(Page):
         ok = bool(dev and dev.driver)
         self.light_box.setVisible(ok)
         self.unsupported.setVisible(not ok and not searching)
-        set_unsupported_text(self.unsupported, dev)
+        set_unsupported_text(self.unsupported, dev, self.win.has_rgb(dev))
         self.sub.setText("Keresés…" if searching else
                          f"{dev.title}{' · ' + dev.maker if dev.maker else ''} · {dev.key}" if dev else "Nincs csatlakoztatva")
         self.set_present(None if not dev else "full" if ok else "basic")
@@ -582,7 +591,7 @@ class MousePage(Page):
         self.dev = dev
         self.light_box.setVisible(ok)
         self.unsupported.setVisible(not ok and not searching)
-        set_unsupported_text(self.unsupported, dev)
+        set_unsupported_text(self.unsupported, dev, self.win.has_rgb(dev))
         self.sub.setText("Keresés…" if searching else
                          f"{dev.title}{' · ' + dev.maker if dev.maker else ''} · {dev.key}" if dev else "Nincs csatlakoztatva")
         self.set_present(None if not dev else "full" if ok else "basic")
@@ -679,6 +688,8 @@ class HeadsetPage(Page):
         multi = Swatch("multi", 26, pickable=False); multi.setToolTip("Színváltó")
         multi.clicked.connect(lambda: (self.light.set_color("multi"), self._light_changed("multi"))); lr.addWidget(multi)
         pl.addLayout(lr); pc.setFixedWidth(300)
+        self.rgb_note = QPushButton(); self.rgb_note.setObjectName("ghost"); self.rgb_note.setCursor(Qt.PointingHandCursor)
+        self.rgb_note.clicked.connect(lambda: win.go_page(win.rgb)); self.rgb_note.hide(); pl.addWidget(self.rgb_note)
         right = QVBoxLayout(); right.setSpacing(16); right.addWidget(c1); right.addWidget(c2)
         row = QHBoxLayout(); row.setSpacing(16); row.addWidget(pc); row.addLayout(right, 1)
         self.outer.addLayout(row)
@@ -692,7 +703,9 @@ class HeadsetPage(Page):
         g.setColumnStretch(1, 1); l3.addLayout(g)
         h = QLabel("A kiválasztott eszköz lesz a Windows alapértelmezett hang- és hívóeszköze."); h.setObjectName("hint")
         l3.addWidget(h)
-        self.outer.addWidget(c3); self.outer.addStretch(1)
+        self.outer.addWidget(c3)
+        from .pages2 import EqCard
+        self.eq = EqCard(win); self.outer.addWidget(self.eq); self.outer.addStretch(1)
         self.spk.valueChanged.connect(lambda v: self._set("set_volume", "speaker", v))
         self.mic_vol.valueChanged.connect(lambda v: self._set("set_volume", "mic", v))
         self.spk_mute.toggled.connect(lambda v: self._mute("speaker", v))
@@ -1068,7 +1081,12 @@ class DevicesPage(Page):
             lab = QLabel(f"<span style='color:{color}; font-weight:700'>●&nbsp; {title}:</span> {text}")
             lab.setWordWrap(True); lab.setObjectName("hint"); l3.addWidget(lab)
         row = QHBoxLayout(); row.setSpacing(16); row.addWidget(c2, 1); row.addWidget(c3, 2)
-        self.outer.addWidget(c); self.outer.addLayout(row); self.outer.addStretch(1)
+        c4, l4 = card("RGB eszközök (OpenRGB – minden márka)")
+        self.rgb_lay = QVBoxLayout(); self.rgb_lay.setSpacing(6); l4.addLayout(self.rgb_lay)
+        b = QPushButton("RGB eszközök oldal"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+        b.clicked.connect(lambda: win.go_page(win.rgb)); r4 = QHBoxLayout(); r4.addWidget(b); r4.addStretch(1); l4.addLayout(r4)
+        self.outer.addWidget(c); self.outer.addWidget(c4); self.outer.addLayout(row); self.outer.addStretch(1)
+        self.show_rgb([], False)
 
     def show_devices(self, devices, pick, audio_names):
         self.devices, self.pick = devices, pick
@@ -1118,7 +1136,22 @@ class DevicesPage(Page):
         elif not d.driver:
             b = QPushButton("Hozzárendelés…"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda _=False, k=d.key: self.add_manual(k)); h.addWidget(b)
+        if d.kind in ("keyboard", "mouse") and not active:
+            b = QPushButton("Ezt állítsd"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda _=False, d=d: self.win.choose_device(d.kind, d.key)); h.addWidget(b)
         return f
+
+    def show_rgb(self, ctrls, running):
+        self._clear(self.rgb_lay)
+        if not running:
+            self.rgb_lay.addWidget(QLabel("Az OpenRGB nincs bekapcsolva. Bekapcsolva a Kheta Tool több mint 500 "
+                                          "márkás eszköz világítását is felismeri és állítja."))
+        elif not ctrls:
+            self.rgb_lay.addWidget(QLabel("Az OpenRGB fut, de nem talált általa vezérelhető további eszközt."))
+        for c in ctrls:
+            name = QLabel(f"●&nbsp; <b>{self.win.rgb.title_of(c)}</b> <span style='color:#75728c'>· "
+                          f"{len(c.leds)} LED{' · billentyűnként színezhető' if c.keymap else ''}</span>")
+            self.rgb_lay.addWidget(name)
 
     def add_manual(self, key=None):
         dlg = ManualDialog(self, self.devices, key)
@@ -1157,14 +1190,21 @@ class MainWindow(QMainWindow):
         sl.addLayout(brand_row); sl.addSpacing(18)
 
         self.stack = QStackedWidget()
-        self.devices, self.pick = [], {}
+        self.devices, self.pick, self.rgb_shown = [], {}, []
+        from .pages2 import DeviceChooser, MacroPage, RgbPage
         self.kb, self.ms, self.hs, self.sy = KeyboardPage(self), MousePage(self), HeadsetPage(self), SyncPage(self)
         self.dv = DevicesPage(self)
+        self.rgb, self.mc = RgbPage(self), MacroPage(self)
+        self.choosers = {"keyboard": DeviceChooser(self, "keyboard"), "mouse": DeviceChooser(self, "mouse")}
+        self.kb.outer.insertWidget(1, self.choosers["keyboard"]); self.ms.outer.insertWidget(1, self.choosers["mouse"])
         self.nav = QButtonGroup(self)
         self.nav_btns = []
         pages = ((self.kb, "keyboard", "Billentyűzet"), (self.ms, "mouse", "Egér"),
-                 (self.hs, "headset", "Fejhallgató"), (self.sy, "sync", "Szinkron"), (self.dv, "scan", "Eszközök"))
+                 (self.hs, "headset", "Fejhallgató"), (self.sy, "sync", "Szinkron"), (self.rgb, "rgb", "RGB eszközök"),
+                 (self.mc, "macro", "Makrók"), (self.dv, "scan", "Eszközök"))
+        self.page_index = {}
         for i, (page, icon, name) in enumerate(pages):
+            self.page_index[page] = i
             sc = QScrollArea(); sc.setWidget(page); sc.setWidgetResizable(True); sc.setFrameShape(QFrame.NoFrame)
             sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
             self.stack.addWidget(sc)
@@ -1182,11 +1222,16 @@ class MainWindow(QMainWindow):
         self.auto.setObjectName("hint")
         self.auto.toggled.connect(self._auto_changed)
         sl.addWidget(self.auto)
+        self.upd = QCheckBox("Automatikus frissítés"); self.upd.setChecked(bool(self.cfg.get("auto_update", True)))
+        self.upd.setObjectName("hint"); self.upd.toggled.connect(self._upd_changed); sl.addWidget(self.upd)
 
         main = QVBoxLayout(); main.setContentsMargins(0, 0, 0, 0); main.setSpacing(0)
         main.addWidget(self.stack, 1)
         bar = QFrame(); bar.setObjectName("statusBar"); bl = QHBoxLayout(bar); bl.setContentsMargins(34, 8, 34, 8)
         self.status_lbl = QLabel("Kész."); bl.addWidget(self.status_lbl); bl.addStretch(1)
+        self.upd_btn = QPushButton(); self.upd_btn.setObjectName("primary"); self.upd_btn.setCursor(Qt.PointingHandCursor)
+        self.upd_btn.setStyleSheet("padding: 4px 14px; font-size: 12px;"); self.upd_btn.hide()
+        self.upd_btn.clicked.connect(lambda: self.install_update(self._update_info)); bl.addWidget(self.upd_btn)
         ver = QLabel(f"v{__version__}"); ver.setObjectName("hint"); bl.addWidget(ver)
         main.addWidget(bar)
         lay.addWidget(side); lay.addLayout(main, 1)
@@ -1200,6 +1245,136 @@ class MainWindow(QMainWindow):
         self._rescan_timer.timeout.connect(self.rescan)
         self.timer = QTimer(self); self.timer.timeout.connect(self.rescan); self.timer.start(30000)
         QTimer.singleShot(0, self.rescan)
+        self.tray = None
+        self.sync_macros()
+        # updates: first check shortly after start, then every 6 hours
+        self._update_info = None
+        self.upd_timer = QTimer(self); self.upd_timer.timeout.connect(lambda: self.check_update(auto=False))
+        self.upd_timer.start(6 * 3600 * 1000)
+        QTimer.singleShot(4000, lambda: self.check_update(auto=True))
+
+    # ------------------------------------------------------------------ 2.1 features
+    def go_page(self, page):
+        i = self.page_index[page]
+        self.nav.button(i).setChecked(True); self._go(i)
+
+    def choose_device(self, kind, key):
+        self.cfg.setdefault("chosen", {})[kind] = key; settings.save(self.cfg)
+        self.status("Vezérelt eszköz átállítva."); self.rescan(manual=True)
+
+    def has_rgb(self, dev):
+        return bool(dev and any(c.vidpid == (dev.vid, dev.pid) for c in self.rgb_shown))
+
+    def rgb_changed(self, shown):
+        from .devices import openrgb
+        self.rgb_shown = shown
+        self.dv.show_rgb(shown, openrgb.last_running)
+        hs = next((c for c in shown if c.type in ("headset", "headset_stand")), None)
+        self.hs.rgb_note.setVisible(bool(hs))
+        if hs:
+            self.hs.rgb_note.setText(f"Valódi fény: {self.rgb.title_of(hs)} →")
+        self.kb.set_device(self.pick.get("keyboard")); self.ms.set_device(self.pick.get("mouse"))
+
+    def start_openrgb(self, only_if_running=False):
+        """Connects to OpenRGB (starting it if enabled). Runs on the scan thread, never blocks the window."""
+        from .devices import openrgb
+
+        def job():
+            if only_if_running:
+                return openrgb.running()
+            return openrgb.start()
+
+        def done(ok):
+            self.rgb._update_state()
+            if ok:
+                QTimer.singleShot(1500, lambda: self.rgb.refresh(quiet=True))
+                if self.cfg.get("apply_on_start", True):
+                    QTimer.singleShot(3500, self.rgb.apply_saved)
+        j = Job(job); j.setAutoDelete(False); self._orgb_job = j
+        j.signals.done.connect(done)
+        j.signals.failed.connect(lambda m: self.status(f"OpenRGB: {m}", error=True))
+        self.poll_pool.start(j)
+
+    def sync_macros(self):
+        from . import macros
+        on = self.cfg.get("macros_on", True)
+        macros.engine.set_macros(self.cfg.get("macros", []) if on else [])
+        active = on and any(m.get("enabled") for m in self.cfg.get("macros", []))
+        if active and not self.tray:
+            from PySide6.QtWidgets import QSystemTrayIcon
+            self.tray = QSystemTrayIcon(icons.logo_icon(), self)
+            self.tray.setToolTip("Kheta Tool – a makrók aktívak")
+            menu = QMenu(); menu.addAction("Megnyitás", self._restore); menu.addAction("Kilépés", self._quit)
+            self.tray.setContextMenu(menu); self._tray_menu = menu
+            self.tray.activated.connect(lambda r: self._restore() if r == QSystemTrayIcon.Trigger else None)
+        if self.tray:
+            self.tray.setVisible(active)
+
+    def _restore(self):
+        self.showNormal(); self.raise_(); self.activateWindow()
+
+    def _quit(self):
+        self._really_quit = True; self.close()
+
+    def closeEvent(self, e):
+        if self.tray and self.tray.isVisible() and not getattr(self, "_really_quit", False):
+            e.ignore(); self.hide()
+            if not getattr(self, "_tray_told", False):
+                self._tray_told = True
+                self.tray.showMessage("Kheta Tool", "A makrók miatt a tálcán fut tovább. Kilépés: jobb klikk az ikonon.")
+            return
+        from . import macros
+        from .devices import openrgb
+        macros.engine.stop(); openrgb.stop()
+        QApplication.quit()
+        super().closeEvent(e)
+
+    def _upd_changed(self, v):
+        self.cfg["auto_update"] = v; settings.save(self.cfg)
+
+    def check_update(self, auto):
+        from . import updater
+
+        def job():
+            return updater.check()
+
+        def done(info):
+            import time as _t
+            self.cfg["last_update_check"] = int(_t.time()); settings.save(self.cfg)
+            if not info:
+                return
+            self._update_info = info
+            self.upd_btn.setText(f"Új verzió: v{info['version']} – frissítés"); self.upd_btn.show()
+            if auto and self.cfg.get("auto_update", True) and updater.can_install():
+                self.install_update(info)
+        job = Job(job); job.setAutoDelete(False); self._upd_job = job
+        job.signals.done.connect(done)
+        job.signals.failed.connect(lambda _m: None)  # offline: try again later, silently
+        self.poll_pool.start(job)
+
+    def install_update(self, info):
+        from . import updater
+        if not info:
+            return
+        if not updater.can_install():
+            import webbrowser
+            webbrowser.open(updater.PAGE); return
+        self.upd_btn.setEnabled(False); self.upd_btn.setText("Frissítés letöltése…")
+
+        def job():
+            return updater.download(info)
+
+        def done(path):
+            self.status(f"v{info['version']} telepítése – a Kheta Tool magától újraindul.")
+            updater.install(path)
+            QTimer.singleShot(800, self._quit)
+
+        def failed(msg):
+            self.upd_btn.setEnabled(True); self.upd_btn.setText(f"Új verzió: v{info['version']} – frissítés")
+            self.status(f"A frissítés nem sikerült: {msg}", error=True)
+        job = Job(job); job.setAutoDelete(False); self._upd_dl = job
+        job.signals.done.connect(done); job.signals.failed.connect(failed)
+        self.poll_pool.start(job)
 
     def nativeEvent(self, event_type, message):
         if event_type == b"windows_generic_MSG":
@@ -1216,7 +1391,7 @@ class MainWindow(QMainWindow):
             self.ms.read()
 
     def go_devices(self):
-        self.nav.button(4).setChecked(True); self._go(4)
+        self.go_page(self.dv)
 
     def _auto_changed(self, v):
         self.cfg["apply_on_start"] = v; settings.save(self.cfg)
@@ -1230,12 +1405,13 @@ class MainWindow(QMainWindow):
             self._rescan_timer.start(); return
         self._scanning = True
         bindings = copy.deepcopy(self.cfg.get("bindings", {}))
+        prefer = dict(self.cfg.get("chosen", {}))
         audio = dict(self.cfg["audio"]) if self._first_scan else None
 
         def job():
             from .devices import scan
             devs = scan.scan(bindings)
-            pick = scan.choose(devs)
+            pick = scan.choose(devs, prefer)
             hs = headset_mod()
             if audio is not None:
                 hs.configure(audio.get("out"), audio.get("in"), audio.get("hard_mute"))
@@ -1255,10 +1431,13 @@ class MainWindow(QMainWindow):
         old = {k: (d.key if d else None, bool(d and d.driver)) for k, d in self.pick.items()}
         self.devices, self.pick = devs, pick
         self.kb.set_device(pick.get("keyboard")); self.ms.set_device(pick.get("mouse"))
+        for kind, ch in self.choosers.items():
+            ch.set_devices(devs, pick.get(kind))
         self.hs.set_names()
         self.dv.show_devices(devs, pick, names)
         first, self._first_scan = self._first_scan, False
         if first:
+            self.start_openrgb(only_if_running=not self.cfg["openrgb"].get("enabled"))
             n_full = sum(1 for k in ("keyboard", "mouse") if self.supported(k))
             n_all = sum(1 for k in ("keyboard", "mouse") if pick.get(k)) + (1 if names.get("out") or names.get("in") else 0)
             self.status(f"{n_all} eszköz felismerve, ebből {n_full} teljes világítás-támogatással.")

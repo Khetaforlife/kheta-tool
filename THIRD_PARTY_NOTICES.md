@@ -29,6 +29,13 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Programs downloaded on request (not bundled)
+
+| Program | License | Source | How Kheta Tool uses it |
+|---|---|---|---|
+| OpenRGB 1.1 | GPL-2.0 | https://openrgb.org (codeberg.org/OpenRGB) | Downloaded (SHA-256 checked) into %LOCALAPPDATA%\Kheta Tool\OpenRGB when the user asks; controlled through its SDK network protocol by Kheta Tool's own client |
+| Equalizer APO 1.4.2 | GPL-2.0 | https://sourceforge.net/projects/equalizerapo | Installer downloaded (SHA-256 checked) and started when the user asks; Kheta Tool writes an include file into its config folder |
+
 ## Libraries bundled in the installer
 
 | Library | License |

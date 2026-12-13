@@ -2,7 +2,7 @@
 ; Build with build.ps1, or:  ISCC.exe installer\kheta_tool.iss   (after the PyInstaller build in dist\Kheta Tool)
 
 #define AppName "Kheta Tool"
-#define AppVersion "2.0.0"
+#define AppVersion "2.1.0"
 #define AppExe "Kheta Tool.exe"
 #ifndef DistDir
   #define DistDir "..\dist\Kheta Tool"
@@ -58,6 +58,14 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+; automatic update from inside Kheta Tool (silent install with /AUTOUPDATE): start the new version again
+Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: IsAutoUpdate
+
+[Code]
+function IsAutoUpdate: Boolean;
+begin
+  Result := Pos('/AUTOUPDATE', Uppercase(GetCmdTail)) > 0;
+end;
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"

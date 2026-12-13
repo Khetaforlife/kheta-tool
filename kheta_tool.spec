@@ -7,13 +7,14 @@ from PyInstaller.utils.hooks import collect_submodules
 
 HERE = os.path.abspath(SPECPATH)
 
-EXCLUDE_MODULES = ['tkinter', 'unittest', 'pydoc', 'doctest', 'xmlrpc', 'lib2to3', 'ssl', '_ssl',
+# (ssl stays: updates and add-on downloads use HTTPS)
+EXCLUDE_MODULES = ['tkinter', 'unittest', 'pydoc', 'doctest', 'xmlrpc', 'lib2to3',
                    'PySide6.QtNetwork', 'PySide6.QtQml', 'PySide6.QtQuick', 'PySide6.QtOpenGL',
                    'PySide6.QtPdf', 'PySide6.QtSvg', 'PySide6.QtDBus']
 
 # Qt binaries/plugins that are pulled in but not needed (vector UI, no QML/OpenGL/network/images)
 DROP = ('opengl32sw.dll', 'qt6quick', 'qt6qml', 'qt6pdf', 'qt6opengl', 'qt6network', 'qt6svg', 'qt6virtualkeyboard',
-        'libcrypto', 'libssl', 'qdirect2d', 'qoffscreen', 'qminimal', '\\imageformats\\', '/imageformats/',
+        'qdirect2d', 'qoffscreen', 'qminimal', '\\imageformats\\', '/imageformats/',
         '\\translations\\', '/translations/', '\\networkinformation\\', '\\tls\\', '\\generic\\', '\\iconengines\\')
 
 

@@ -97,12 +97,15 @@ def scan(bindings=None, kinds=None):
     return sorted(devs.values(), key=lambda d: (order[d.kind], d.driver is None, d.title.lower()))
 
 
-def choose(devices):
-    """Pick the keyboard and mouse to control (supported ones first) and point the drivers at them."""
+def choose(devices, prefer=None):
+    """Pick the keyboard and mouse to control and point the drivers at them.
+    prefer: {"keyboard": "VID:PID", ...} chosen by the user when several are connected; otherwise supported first."""
+    prefer = prefer or {}
     pick = {}
     for kind in ("keyboard", "mouse"):
         cands = [d for d in devices if d.kind == kind]
-        pick[kind] = next((d for d in cands if d.driver), cands[0] if cands else None)
+        pick[kind] = next((d for d in cands if d.key == prefer.get(kind)), None) or \
+            next((d for d in cands if d.driver), cands[0] if cands else None)
     for kind, module in (("keyboard", keyboard), ("mouse", mouse)):
         d = pick[kind]
         module.TARGET = (d.vid, d.pid) if d and d.driver and DRIVERS[d.driver]["module"] is module else None
