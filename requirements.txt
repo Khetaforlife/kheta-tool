@@ -1,0 +1,5 @@
+PySide6==6.10.3
+hidapi==0.15.0
+pycaw
+comtypes==1.5.0
+pyinstaller==6.22.3

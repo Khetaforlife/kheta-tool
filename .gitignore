@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.log
+# device-specific backups made while developing (never publish)
+backup/

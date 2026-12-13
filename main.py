@@ -1,0 +1,31 @@
+import sys
+
+
+def selftest(path):
+    """`Kheta Tool.exe --selftest out.txt`: scans the devices inside the packaged exe (no UI, no writes)."""
+    lines = []
+    try:
+        from kheta.devices import headset, scan, winsys
+        devs = scan.scan()
+        pick = scan.choose(devs)
+        for d in devs:
+            lines.append(f"{d.key} {d.kind:8s} {d.title!r} driver={d.driver}")
+        for kind in ("keyboard", "mouse"):
+            d = pick.get(kind)
+            lines.append(f"{kind}: {d.title if d else None} ({'full' if d and d.driver else 'basic' if d else 'none'})")
+        lines.append(f"audio: {headset.names()} {headset.get_state()}")
+        lines.append(f"windows: {winsys.mouse_settings()} {winsys.keyboard_settings()}")
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        lines.append("ERROR " + repr(e))
+        lines.append(traceback.format_exc())
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--selftest":
+        selftest(sys.argv[2])
+    else:
+        from kheta.app import main
+        main()
