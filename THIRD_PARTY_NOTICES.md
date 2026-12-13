@@ -29,12 +29,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Programs downloaded on request (not bundled)
+## Separate programs
+
+Equalizer APO's official, unmodified installer is included in the Kheta Tool installer (optional EQ step) under
+GPL-2.0; its complete source code is available at https://sourceforge.net/projects/equalizerapo/files/1.4.2/.
+OpenRGB is not included; it is downloaded only when the user asks.
 
 | Program | License | Source | How Kheta Tool uses it |
 |---|---|---|---|
 | OpenRGB 1.1 | GPL-2.0 | https://openrgb.org (codeberg.org/OpenRGB) | Downloaded (SHA-256 checked) into %LOCALAPPDATA%\Kheta Tool\OpenRGB when the user asks; controlled through its SDK network protocol by Kheta Tool's own client |
-| Equalizer APO 1.4.2 | GPL-2.0 | https://sourceforge.net/projects/equalizerapo | Installer downloaded (SHA-256 checked) and started when the user asks; Kheta Tool writes an include file into its config folder |
+| Equalizer APO 1.4.2 | GPL-2.0 | https://sourceforge.net/projects/equalizerapo | Official installer (SHA-256 checked at build time) bundled and run by the optional EQ step of the setup, or downloaded from inside the app; Kheta Tool writes an include file into its config folder |
 
 ## Libraries bundled in the installer
 
@@ -44,5 +48,6 @@ SOFTWARE.
 | hidapi (Python binding and C library) | BSD-3-Clause / GPL-3.0 / HIDAPI license (choice) |
 | pycaw | MIT |
 | comtypes | MIT |
+| bleak (Bluetooth LE) and the winrt-* projection packages | MIT |
 | Python runtime | PSF License |
 | PyInstaller bootloader | GPL-2.0 with bootloader exception |

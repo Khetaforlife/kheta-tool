@@ -18,6 +18,8 @@ def selftest(path):
         from kheta import macros, updater
         from kheta.devices import eq, openrgb
         lines.append(f"openrgb installed={openrgb.installed()} running={openrgb.running()}  eq installed={eq.installed()}")
+        from kheta.devices import pcrgb, strips
+        lines.append(f"strips ble={strips.ble_available()}  pc={pcrgb.summary()}")
         lines.append(f"macros ok: {macros.parse_combo('ctrl+c')}")
         lines.append(f"update check (https): {updater.check()!r}")
     except Exception as e:  # noqa: BLE001

@@ -26,7 +26,7 @@ def keep(entry):
 a = Analysis(
     [os.path.join(HERE, 'main.py')],
     pathex=[HERE],
-    hiddenimports=collect_submodules('comtypes'),
+    hiddenimports=collect_submodules('comtypes') + collect_submodules('bleak.backends.winrt') + collect_submodules('winrt'),
     excludes=EXCLUDE_MODULES,
     optimize=2,
 )

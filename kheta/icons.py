@@ -81,6 +81,13 @@ def nav_icon(kind, color="#cfcfe0", size=40):
         for (x1, y1, x2, y2, c) in ((3, 10, 1, 10, "#ff4d6d"), (21, 10, 23, 10, "#3dd6ff"), (12, 1.5, 12, 0, "#ffd36b"),
                                     (5.5, 4, 4, 2.5, "#5ff0a8"), (18.5, 4, 20, 2.5, "#8b5cff")):
             p.setPen(QPen(QColor(c), 1.7 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(x1 * s, y1 * s), QPointF(x2 * s, y2 * s))
+    elif kind == "strip":  # wavy LED strip with coloured dots
+        path = QPainterPath(); path.moveTo(2 * s, 14 * s)
+        path.cubicTo(7 * s, 4 * s, 11 * s, 22 * s, 16 * s, 12 * s); path.cubicTo(18 * s, 8 * s, 20 * s, 8 * s, 22 * s, 10 * s)
+        p.drawPath(path)
+        p.setPen(Qt.NoPen)
+        for (x, y, c) in ((4.5, 10.2, "#ff4d6d"), (9.5, 13.2, "#ffd36b"), (13.6, 14.2, "#5ff0a8"), (18.5, 9.0, "#3dd6ff")):
+            p.setBrush(QColor(c)); p.drawEllipse(QPointF(x * s, y * s), 1.6 * s, 1.6 * s)
     elif kind == "macro":  # key with a play arrow
         p.drawRoundedRect(QRectF(2.5 * s, 4 * s, 19 * s, 16 * s), 3 * s, 3 * s)
         path = QPainterPath(); path.moveTo(10 * s, 8.5 * s); path.lineTo(16 * s, 12 * s); path.lineTo(10 * s, 15.5 * s)

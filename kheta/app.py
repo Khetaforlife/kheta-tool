@@ -688,8 +688,6 @@ class HeadsetPage(Page):
         multi = Swatch("multi", 26, pickable=False); multi.setToolTip("Színváltó")
         multi.clicked.connect(lambda: (self.light.set_color("multi"), self._light_changed("multi"))); lr.addWidget(multi)
         pl.addLayout(lr); pc.setFixedWidth(300)
-        self.rgb_note = QPushButton(); self.rgb_note.setObjectName("ghost"); self.rgb_note.setCursor(Qt.PointingHandCursor)
-        self.rgb_note.clicked.connect(lambda: win.go_page(win.rgb)); self.rgb_note.hide(); pl.addWidget(self.rgb_note)
         right = QVBoxLayout(); right.setSpacing(16); right.addWidget(c1); right.addWidget(c2)
         row = QHBoxLayout(); row.setSpacing(16); row.addWidget(pc); row.addLayout(right, 1)
         self.outer.addLayout(row)
@@ -703,6 +701,7 @@ class HeadsetPage(Page):
         g.setColumnStretch(1, 1); l3.addLayout(g)
         h = QLabel("A kiválasztott eszköz lesz a Windows alapértelmezett hang- és hívóeszköze."); h.setObjectName("hint")
         l3.addWidget(h)
+        self.light_slot = QVBoxLayout(); self.outer.addLayout(self.light_slot)  # filled once the RGB page exists
         self.outer.addWidget(c3)
         from .pages2 import EqCard
         self.eq = EqCard(win); self.outer.addWidget(self.eq); self.outer.addStretch(1)
@@ -715,6 +714,11 @@ class HeadsetPage(Page):
         self.sync = QTimer(self); self.sync.setInterval(1500); self.sync.timeout.connect(lambda: self.refresh(quiet=True))
         self.meter_timer = QTimer(self); self.meter_timer.setInterval(50); self.meter_timer.timeout.connect(self._meter)
         self.monitor = None
+
+    def show_light(self, color):
+        """Real headset light changed: show the same colour on the picture."""
+        if color:
+            self.light.set_color(color); self._light_changed(color)
 
     def _view_state(self):
         return {"light": self.light.color, "mic": self._mic_lvl, "spk": self._spk_lvl,
@@ -894,7 +898,8 @@ class SyncPage(Page):
         br = QHBoxLayout(); br.addStretch(1); br.addWidget(b); l1.addLayout(br)
 
         c2, self.l2 = card("Kombók")
-        h = QLabel("Kész színösszeállítások: kattintásra a billentyűzet és az egér is átvált. "
+        h = QLabel("Kész színösszeállítások: kattintásra a billentyűzet, az egér, a fejhallgató, a gépház és a "
+                   "LED-szalagok is átváltanak (amelyiknél be van jelölve: „A kombók és a Szinkron is állítsák”). "
                    "A jelenlegi beállítást elmentheted saját kombóként.")
         h.setObjectName("hint"); h.setWordWrap(True); self.l2.addWidget(h)
         self.grid = QGridLayout(); self.grid.setSpacing(10); self.l2.addLayout(self.grid)
@@ -1195,13 +1200,18 @@ class MainWindow(QMainWindow):
         self.kb, self.ms, self.hs, self.sy = KeyboardPage(self), MousePage(self), HeadsetPage(self), SyncPage(self)
         self.dv = DevicesPage(self)
         self.rgb, self.mc = RgbPage(self), MacroPage(self)
+        from .pages3 import CaseCard, StripPage
+        self.strips = StripPage(self)
+        self.case = CaseCard(self); self.rgb.outer.insertWidget(2, self.case)
+        from .pages2 import HeadsetLight
+        self.hs_light = HeadsetLight(self, self.hs); self.hs.light_slot.addWidget(self.hs_light)
         self.choosers = {"keyboard": DeviceChooser(self, "keyboard"), "mouse": DeviceChooser(self, "mouse")}
         self.kb.outer.insertWidget(1, self.choosers["keyboard"]); self.ms.outer.insertWidget(1, self.choosers["mouse"])
         self.nav = QButtonGroup(self)
         self.nav_btns = []
         pages = ((self.kb, "keyboard", "Billentyűzet"), (self.ms, "mouse", "Egér"),
                  (self.hs, "headset", "Fejhallgató"), (self.sy, "sync", "Szinkron"), (self.rgb, "rgb", "RGB eszközök"),
-                 (self.mc, "macro", "Makrók"), (self.dv, "scan", "Eszközök"))
+                 (self.strips, "strip", "LED-szalagok"), (self.mc, "macro", "Makrók"), (self.dv, "scan", "Eszközök"))
         self.page_index = {}
         for i, (page, icon, name) in enumerate(pages):
             self.page_index[page] = i
@@ -1269,10 +1279,9 @@ class MainWindow(QMainWindow):
         from .devices import openrgb
         self.rgb_shown = shown
         self.dv.show_rgb(shown, openrgb.last_running)
-        hs = next((c for c in shown if c.type in ("headset", "headset_stand")), None)
-        self.hs.rgb_note.setVisible(bool(hs))
-        if hs:
-            self.hs.rgb_note.setText(f"Valódi fény: {self.rgb.title_of(hs)} →")
+        # the scan decides: a headset whose light can be controlled gets its colour controls on the Headset page
+        hs = next((c for c in shown if c.type == "headset"), None)
+        self.hs_light.set_controller(hs)
         self.kb.set_device(self.pick.get("keyboard")); self.ms.set_device(self.pick.get("mouse"))
 
     def start_openrgb(self, only_if_running=False):
@@ -1446,6 +1455,7 @@ class MainWindow(QMainWindow):
                 self.go_devices()  # first start: show what was found
             if self.cfg.get("apply_on_start", True):
                 self.apply_saved()
+                self.strips.apply_saved()
             return
         if manual:
             self.status("Újraszkennelés kész.")
@@ -1460,8 +1470,14 @@ class MainWindow(QMainWindow):
         settings.save(self.cfg)
         self.kb.load(self.cfg["keyboard"]); self.ms.load(self.cfg["mouse"])
         k, m = self.cfg["keyboard"], self.cfg["mouse"]
+        from .pages3 import apply_combo_everywhere
+        extra = apply_combo_everywhere(self, c)  # OpenRGB devices (headset, case, ...) and LED strips
         if not (self.supported("mouse") or self.supported("keyboard")):
-            self.status("Nincs támogatott világítású eszköz csatlakoztatva.", error=True); return
+            if extra:
+                self.status(f"„{c['name']}” alkalmazva ({extra} további eszközön).")
+            else:
+                self.status("Nincs támogatott világítású eszköz csatlakoztatva.", error=True)
+            return
         # mouse first: it is instant, the keyboard needs ~0.6 s
         if self.supported("mouse"):
             self.run(apply_mouse, m, coalesce="mouse", ok=None if self.supported("keyboard") else f"„{c['name']}” alkalmazva.")

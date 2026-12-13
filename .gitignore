@@ -5,3 +5,4 @@ dist/
 *.log
 # device-specific backups made while developing (never publish)
 backup/
+installer/vendor/

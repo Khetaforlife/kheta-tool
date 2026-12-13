@@ -48,7 +48,19 @@ hozzáadhatod**.
 - **Makrók és gombkiosztás** bármilyen billentyűzethez és egérhez: billentyűkombináció, szöveg, felvett sorozat,
   médiavezérlés, program indítása vagy a gomb letiltása – a billentyűkre, a középső és az oldalsó egérgombokra.
 - **Hangszínszabályzó (EQ):** 10 sáv, előbeállítások (Basszus, Játék, Zene, Beszéd, Mozi) az ingyenes
-  Equalizer APO-n keresztül – a Kheta Tool letölti, telepíti és összekapcsolja.
+  Equalizer APO-n keresztül. **A telepítő alapból feltelepíti és összekapcsolja** (egy Windows-jóváhagyás, a
+  saját varázslójában jelöld be a fejhallgatódat, utána újraindítás).
+- **Fejhallgató fénye:** a szkennelés eldönti, hogy a fejhallgatód világítása vezérelhető-e; ha igen, a színét és
+  az effektjét közvetlenül a Fejhallgató oldalon állíthatod (az élő kép is követi).
+- **LED-szalagok WiFi-n és Bluetooth-on (2.2):** a telefonos appos szalagokat és lámpákat a Kheta Tool megkeresi és
+  rácsatlakozik, fiók nélkül: WLED, Magic Home / Zengge, Govee (LAN), Yeelight, ELK-BLEDOM / duoCo / Lotus Lantern,
+  Triones / Happy Lighting. Ha a keresés nem találja, IP- vagy Bluetooth-címmel kézzel is hozzáadható.
+- **Gépház RGB (2.2):** felismeri az alaplapot és a fényrendszerét (ASUS Aura, MSI Mystic Light, Gigabyte RGB Fusion,
+  ASRock Polychrome), a telepített / futó gyári RGB-programokat és drivereket (Armoury Crate, MSI Center, iCUE, NZXT
+  CAM, SignalRGB…) és a PawnIO drivert; a ventilátorok, szalagok, memória és videókártya fénye az OpenRGB-n át
+  állítható (alaplap / memória: OpenRGB rendszergazdaként, egy gombnyomással).
+- **Kombók mindenre (2.2):** a kombók és a Szinkron a fejhallgatót, a gépházat és a LED-szalagokat is átállítják –
+  eszközönként bejelölhető, melyik vegyen részt.
 - **Több eszköz:** ha több billentyűzet vagy egér van csatlakoztatva, kiválaszthatod, melyiket állítod.
 - **Automatikus frissítés:** a program magától letölti (ellenőrzőkóddal) és telepíti az új verziót.
 
@@ -89,6 +101,8 @@ ez automatikusan be van kapcsolva, máshol a Fejhallgató oldalon kapcsolható.
   senki nem fejtette vissza) – ezeknél csak az alap beállítások érhetők el.
 - A Genesis Thor 303 billentyűnkénti színezését (a saját protokollja ezt nem tette elérhetővé).
 - A makrók csak addig működnek, amíg a Kheta Tool fut (a tálcán is); egyes játékok csalásvédelme tilthatja őket.
+- Felhős (csak internetes) vezérlésű szalagokat (pl. Tuya / Smart Life alapúak helyi kulcs nélkül); a Bluetooth-os
+  szalagoknál a Szivárvány effekt helyett állandó szín állítható.
 - Csak Windows 10/11; a felület magyar nyelvű.
 
 ### Telepítés
@@ -162,8 +176,19 @@ New in 2.1:
   connection can be set too.
 - **Macros and button remapping** for any keyboard and mouse: key combos, text, recorded sequences, media keys,
   launching programs, or disabling a key – on keys and on the middle/side mouse buttons.
-- **Equalizer:** 10 bands with presets (Bass, Gaming, Music, Voice, Movie) through the free Equalizer APO – Kheta
-  Tool downloads, installs and links it.
+- **Equalizer:** 10 bands with presets (Bass, Gaming, Music, Voice, Movie) through the free Equalizer APO. **The
+  installer sets it up by default** (one Windows approval; tick your headset in its own wizard, then restart).
+- **Headset light:** the scan decides whether your headset's lighting can be controlled; if so, its colour and
+  effect are set right on the Headset page (the live picture follows).
+- **WiFi and Bluetooth LED strips (2.2):** strips and lamps normally driven by a phone app are found and connected
+  without any account: WLED, Magic Home / Zengge, Govee (LAN), Yeelight, ELK-BLEDOM / duoCo / Lotus Lantern,
+  Triones / Happy Lighting. If the search misses one, add it by IP or Bluetooth address.
+- **PC case RGB (2.2):** detects the motherboard and its lighting system (ASUS Aura, MSI Mystic Light, Gigabyte RGB
+  Fusion, ASRock Polychrome), installed / running vendor RGB programs and drivers (Armoury Crate, MSI Center, iCUE,
+  NZXT CAM, SignalRGB…) and the PawnIO driver; fans, strips, RAM and GPU lighting through OpenRGB (motherboard / RAM:
+  OpenRGB as administrator, one click).
+- **Combos for everything (2.2):** combos and Sync also set the headset, the case and the LED strips – choose per
+  device which ones take part.
 - **Several devices:** if more than one keyboard or mouse is connected, choose which one to control.
 - **Automatic updates:** new versions are downloaded (checksum-verified) and installed automatically.
 
@@ -204,6 +229,8 @@ be toggled on the Headset page for others.
   yet) – those get the basic settings only.
 - Per-key colouring of the Genesis Thor 303 (its own protocol does not expose it).
 - Macros work while Kheta Tool is running (also in the tray); some games' anti-cheat may forbid macros.
+- Cloud-only strips (e.g. Tuya / Smart Life without a local key); Bluetooth strips get a steady colour instead of
+  the Rainbow effect.
 - Windows 10/11 only; the UI is in Hungarian.
 
 ### Installation
@@ -255,6 +282,9 @@ kheta/devices/eq.py        EQ az Equalizer APO-n át / equalizer via Equalizer A
 kheta/macros.py            makrók, gombkiosztás / macros, remapping (low-level hooks + SendInput)
 kheta/updater.py           automatikus frissítés / auto-update (GitHub releases, SHA-256)
 kheta/pages2.py            RGB, Makrók, EQ felület / UI
+kheta/pages3.py            LED-szalagok, gépház, kombók mindenre / LED strips, PC case, combos for everything
+kheta/devices/strips.py    WiFi / Bluetooth szalagok / strips (WLED, Magic Home, Govee, Yeelight, ELK, Triones)
+kheta/devices/pcrgb.py     gépház RGB felismerés / PC case RGB detection (board, RGB software, PawnIO)
 installer/                 Inno Setup szkript / script
 ```
 
@@ -267,10 +297,13 @@ MIT – lásd / see [`LICENSE`](LICENSE).
 - Az Instant chipes egér protokollja az open-isy4500-customizer projekt leírásán alapul (MIT, Copyright (c) 2026
   Buho Corps Systems). / The Instant-chip mouse protocol is based on the documentation of open-isy4500-customizer
   (MIT, Copyright (c) 2026 Buho Corps Systems). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
-- Az OpenRGB (openrgb.org, GPL-2.0) és az Equalizer APO (GPL-2.0) külön programok: a Kheta Tool nem tartalmazza
-  őket, csak kérésre letölti a hivatalos forrásból, és a nyilvános felületükön keresztül vezérli. / OpenRGB and
-  Equalizer APO are separate programs: they are not bundled, only downloaded on request from their official source
-  and controlled through their public interfaces.
+- Az OpenRGB (openrgb.org, GPL-2.0) és az Equalizer APO (GPL-2.0, forráskód:
+  https://sourceforge.net/projects/equalizerapo) külön programok. Az OpenRGB-t a Kheta Tool kérésre tölti le; az
+  Equalizer APO változatlan, hivatalos telepítője a Kheta Tool telepítőjében van, és csak a választható EQ lépés
+  futtatja. Mindkettőt a nyilvános felületükön keresztül vezérli. / OpenRGB and Equalizer APO (GPL-2.0, source:
+  https://sourceforge.net/projects/equalizerapo) are separate programs. OpenRGB is downloaded on request; the
+  unmodified official Equalizer APO installer ships inside the Kheta Tool installer and only runs in the optional
+  EQ step. Both are controlled through their public interfaces.
 - A Genesis Thor 303 protokollját a kompatibilitás érdekében a hivatalos szoftver vizsgálatával fejtettük vissza; a
   Kheta Tool nem tartalmaz gyártói szoftvert vagy kódot. / The Genesis Thor 303 protocol was reverse-engineered for
   interoperability; Kheta Tool contains no vendor software or code.

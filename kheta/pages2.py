@@ -167,7 +167,9 @@ class RgbDeviceCard(QFrame):
             self.editor_box = QVBoxLayout(); lay.addLayout(self.editor_box)
             self._saved_leds = saved.get("leds")
             self._toggle_editor(self.per.isChecked())
-        btns = QHBoxLayout(); btns.addStretch(1)
+        btns = QHBoxLayout()
+        self.in_combos = QCheckBox("A kombók és a Szinkron is állítsák"); self.in_combos.setChecked(saved.get("in_combos", True))
+        self.in_combos.toggled.connect(self._combos); btns.addWidget(self.in_combos); btns.addStretch(1)
         btns.addWidget(_btn("Alkalmaz", "primary", self.apply)); lay.addLayout(btns)
 
     def _toggle_editor(self, on):
@@ -177,14 +179,64 @@ class RgbDeviceCard(QFrame):
             self.editor.setVisible(on)
         self.mode.setEnabled(not on)
 
+    def _combos(self, on):
+        key = self.page.key_of(self.ctrl)
+        self.page.win.cfg["openrgb"].setdefault("devices", {}).setdefault(key, self.config())["in_combos"] = on
+        settings.save(self.page.win.cfg)
+
     def config(self):
-        c = {"mode": self.mode.currentIndex(), "color": self.color.color}
+        c = {"mode": self.mode.currentIndex(), "color": self.color.color, "in_combos": self.in_combos.isChecked()}
         if self.editor and self.editor.isVisible():
             c["leds"] = list(self.editor.colors); c["per"] = True
         return c
 
+    on_apply = None  # optional callback(config), e.g. the Headset page updates its picture
+
     def apply(self):
-        self.page.apply_device(self.ctrl, self.config(), save=True)
+        c = self.config()
+        self.page.apply_device(self.ctrl, c, save=True)
+        if self.on_apply:
+            self.on_apply(c)
+
+
+class HeadsetLight(QWidget):
+    """'Headset light' block on the Headset page. The scan decides: if the connected headset's lighting can be
+    controlled (found through OpenRGB), its colour/effect controls appear here; otherwise the page says so."""
+
+    def __init__(self, win, hs_page):
+        super().__init__()
+        self.win, self.hs_page = win, hs_page
+        self.lay = QVBoxLayout(self); self.lay.setContentsMargins(0, 0, 0, 0)
+        self.ctrl_key = None
+        self.set_controller(None)
+
+    def set_controller(self, ctrl):
+        key = self.win.rgb.key_of(ctrl) if ctrl else None
+        state = (key, openrgb.last_running)
+        if state == self.ctrl_key and self.lay.count():
+            return
+        self.ctrl_key = state
+        _clear(self.lay)
+        if ctrl:
+            saved = self.win.cfg["openrgb"].get("devices", {}).get(key, {})
+            c = RgbDeviceCard(self.win.rgb, ctrl, saved)
+            c.findChild(QLabel).setText(f"Fejhallgató fénye · {self.win.rgb.title_of(ctrl)}")
+            c.on_apply = lambda cfg: self.hs_page.show_light(cfg.get("color"))
+            self.lay.addWidget(c)
+            if saved.get("color"):
+                self.hs_page.show_light(saved["color"])
+            return
+        f, l = card("Fejhallgató fénye")
+        if openrgb.last_running:
+            l.addWidget(_hint("A szkennelés alapján a fejhallgatód fénye nem vezérelhető (sem a Kheta Tool, sem az "
+                              "OpenRGB nem ismeri a vezérlését). A bal oldali kép színét kézzel állíthatod be, hogy "
+                              "hasonlítson a valódira."))
+        else:
+            l.addWidget(_hint("A fejhallgatók fényét az OpenRGB-n keresztül ismeri fel a Kheta Tool. Kapcsold be, és a "
+                              "szkennelés eldönti, hogy a tiéd vezérelhető-e – ha igen, itt állíthatod a színét."))
+            r = QHBoxLayout(); r.addWidget(_btn("Felismerés bekapcsolása (RGB eszközök)", fn=lambda: self.win.go_page(self.win.rgb)))
+            r.addStretch(1); l.addLayout(r)
+        self.lay.addWidget(f)
 
 
 class RgbPage(Page):

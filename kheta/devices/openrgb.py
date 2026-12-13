@@ -249,6 +249,32 @@ def start(wait=20.0):
     return False
 
 
+admin = False  # True after start_admin(): that elevated OpenRGB cannot be stopped from here
+
+
+def start_admin(wait=25.0):
+    """Starts OpenRGB as administrator (one UAC prompt): needed for motherboard and RAM lighting (SMBus).
+    Kheta Tool's own normal OpenRGB is stopped first. Returns True when it answers."""
+    global admin
+    from .eq import _runas
+    exe = exe_path()
+    if not exe:
+        return False
+    stop()
+    time.sleep(0.8)
+    if running():
+        return True  # someone else's OpenRGB is serving: leave it
+    if _runas(exe, f'--server --server-port {PORT} --noautoconnect --startminimized', wait=False) is None:
+        return False
+    admin = True
+    end = time.time() + wait
+    while time.time() < end:
+        if running():
+            return True
+        time.sleep(0.4)
+    return False
+
+
 def stop():
     """Stops the server only if Kheta Tool started it."""
     if _proc and _proc.poll() is None:
