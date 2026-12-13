@@ -1169,19 +1169,40 @@ class DevicesPage(Page):
         elif not d.driver:
             b = QPushButton("Hozzárendelés…"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda _=False, k=d.key: self.add_manual(k)); h.addWidget(b)
+        # vendor software launcher: for everything not fully controlled by Kheta Tool / OpenRGB
+        from . import vendorapp
+        va = vendorapp.get(self.win.cfg, d.key)
+        if va:
+            b = QPushButton("Gyári program ▸"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+            b.setToolTip(va["target"]); b.clicked.connect(lambda _=False, t=va["target"]: self._open_vendor(t)); h.addWidget(b)
+        if va or not d.driver:
+            b = QPushButton("⚙" if va else "Gyári program…"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+            b.setToolTip("Gyári program vagy letöltési oldal megadása")
+            b.clicked.connect(lambda _=False, d=d: self._edit_vendor(d)); h.addWidget(b)
         if d.kind in ("keyboard", "mouse") and not active:
             b = QPushButton("Ezt állítsd"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda _=False, d=d: self.win.choose_device(d.kind, d.key)); h.addWidget(b)
         return f
+
+    def _edit_vendor(self, d):
+        from . import vendorapp
+        if vendorapp.VendorDialog(self, self.win.cfg, d.key, d.title).exec():
+            self._render(); self.win.status("Gyári program elmentve." if vendorapp.get(self.win.cfg, d.key) else "Gyári program törölve.")
+
+    def _open_vendor(self, target):
+        from . import vendorapp
+        err = vendorapp.open_target(target)
+        self.win.status(err or "Gyári program megnyitva.", error=bool(err))
 
     def show_rgb(self, ctrls, running):
         self._clear(self.rgb_lay)
         if not running:
             from .devices import openrgb
             inst = openrgb.installed()
-            self.rgb_lay.addWidget(QLabel("Az OpenRGB nincs bekapcsolva. Bekapcsolva a Kheta Tool több mint 500 "
-                                          "márkás eszköz világítását is felismeri és állítja – azoknál az eszközöknél is "
-                                          "teljes támogatást adhat, amelyek most „Alap” szintűek."))
+            lab = QLabel("Az OpenRGB nincs bekapcsolva. Bekapcsolva a Kheta Tool több mint 500 márkás eszköz világítását "
+                         "is felismeri és állítja – azoknál az eszközöknél is teljes támogatást adhat, amelyek most "
+                         "„Alap” szintűek.")
+            lab.setWordWrap(True); self.rgb_lay.addWidget(lab)
             b = QPushButton("OpenRGB bekapcsolása" if inst else "OpenRGB letöltése (21 MB) és bekapcsolása")
             b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda: (self.win.go_page(self.win.rgb), self.win.rgb._action()))
@@ -1575,6 +1596,8 @@ class MainWindow(QMainWindow):
                 done(res)
             if ok:
                 self.status(ok)
+            elif len(self._jobs) <= 1 and self.status_lbl.text() == "Folyamatban…":
+                self.status_lbl.setText("")  # a silent job finished: do not leave "in progress" on screen
         self._jobs.add(job)
         job.setAutoDelete(False)
         job.signals.done.connect(finished)

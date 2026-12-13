@@ -419,6 +419,18 @@ def _value(s):
     return float(m.group(0).replace(",", ".")) if m else None
 
 
+# not readings: "Distance to TjMax" is the headroom before throttling, Warning/Critical are the drive's fixed limits
+_NOT_READING = re.compile(r"distance to tjmax|warning temperature|critical temperature|tjmax|thermal limit", re.I)
+
+
+def _real_reading(name, typ, unit, value):
+    if _NOT_READING.search(name or ""):
+        return False
+    if "°C" in (unit or "") or (typ or "").lower().startswith("temp"):
+        return value is not None and value > 0  # 0 °C = the sensor has no reading yet
+    return True
+
+
 def sensors():
     """[{hw, kind, type, name, value, min, max, unit}] from LibreHardwareMonitor, or None if it is not running."""
     try:
@@ -435,6 +447,8 @@ def sensors():
         if node.get("SensorId") or (node.get("Type") and not children and node.get("Value") not in (None, "")):
             val = node.get("Value") or ""
             unit = re.sub(r"^[-\d.,\s]+", "", val).strip()
+            if not _real_reading(node.get("Text", ""), node.get("Type") or typ or "", unit, _value(val)):
+                return
             out.append({"hw": hw or "", "kind": kind or "other", "type": node.get("Type") or typ or "",
                         "name": node.get("Text", ""), "value": _value(val), "min": _value(node.get("Min")),
                         "max": _value(node.get("Max")), "unit": unit, "text": val})

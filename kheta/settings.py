@@ -18,6 +18,7 @@ DEFAULTS = {
     "chosen": {},  # {"keyboard": "VID:PID", "mouse": "VID:PID"} when several are connected
     "openrgb": {"enabled": False, "devices": {}},  # devices: {id: {"mode", "color", "leds": [hex,...]}}
     "macros": [],
+    "vendor_apps": {},  # {"VID:PID": {"target": path to the vendor program or https link}}
     "strips": [],  # WiFi/Bluetooth LED strips: [{"dev": Strip dict, "color", "brightness", "on", "in_combos"}]
     "eq": {"enabled": False, "gains": [0] * 10, "preset": "Sík", "device_only": True},
     "auto_update": True,

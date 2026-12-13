@@ -1,11 +1,18 @@
-# Run elevated by the Kheta Tool installer (one UAC prompt):
-#   1. installs Equalizer APO silently if missing,
+# Run elevated by the Kheta Tool installer (one UAC prompt for every admin step):
+#   0. installs the PawnIO driver silently when -PawnIO is given (CPU temperatures, motherboard / RAM lighting),
+#   1. installs Equalizer APO silently if missing (only with -Eq),
 #   2. links it with Kheta Tool right away: adds "Include: kheta_eq.txt" to config.txt and lets the user write that
 #      file, so Kheta Tool can change the EQ later without admin rights,
 #   3. opens APO's device selector (tick your headphones/speakers there). The restart is offered by Kheta Tool's
 #      installer at the end, so nothing can reboot the PC before the link is done.
-param([string]$Installer, [string]$User)
+param([string]$Installer, [string]$User, [switch]$Eq, [string]$PawnIO)
 $ErrorActionPreference = 'Stop'
+
+if ($PawnIO -and (Test-Path -LiteralPath $PawnIO)) {
+    $p = Start-Process -FilePath $PawnIO -ArgumentList '-install' -PassThru
+    $p.WaitForExit()
+}
+if (-not $Eq) { exit 0 }
 
 function Get-ApoPath {
     $p = (Get-ItemProperty 'HKLM:\SOFTWARE\EqualizerAPO' -ErrorAction SilentlyContinue).InstallPath

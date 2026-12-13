@@ -107,6 +107,8 @@ ez automatikusan be van kapcsolva, máshol a Fejhallgató oldalon kapcsolható.
 
 - Olyan eszköz világítását, amelyet sem a Kheta Tool, sem az OpenRGB nem ismer (a gyártó vezérlése titkos, és még
   senki nem fejtette vissza) – ezeknél csak az alap beállítások érhetők el.
+- Olyan fejhallgató-fényt, amelyet a gyártó sem tett vezérelhetővé (pl. Trust GXT 490 Fayzo: a fénye gyárilag fix,
+  a Trust saját programjában sincs fénybeállítás) – ezt a Kheta Tool őszintén „nem vezérelhető”-ként jelzi.
 - A Genesis Thor 303 billentyűnkénti színezését (a saját protokollja ezt nem tette elérhetővé).
 - A makrók csak addig működnek, amíg a Kheta Tool fut (a tálcán is); egyes játékok csalásvédelme tilthatja őket.
 - Felhős (csak internetes) vezérlésű szalagokat (pl. Tuya / Smart Life alapúak helyi kulcs nélkül); a Bluetooth-os
@@ -116,7 +118,15 @@ ez automatikusan be van kapcsolva, máshol a Fejhallgató oldalon kapcsolható.
 ### Telepítés
 
 1. Töltsd le a `Kheta-Tool-Setup-x.y.z.exe` fájlt a [**Releases**](https://github.com/Khetaforlife/kheta-tool/releases/latest) oldalról.
-2. Futtasd – rendszergazdai jog nem kell.
+2. Futtasd. A telepítő egyben le is tölti mindazt, ami később kellhet (bepipálva, kikapcsolható):
+   - **OpenRGB** (21 MB) – minden márka RGB-eszközeihez,
+   - **LibreHardwareMonitor** (6,6 MB) – részletes hőmérsékletek és ventilátorok a Rendszer menüben,
+   - **PawnIO driver** (3,4 MB) – CPU-hőmérséklethez és az alaplap / memória fényéhez,
+   - **Equalizer APO** (a telepítőben van) – a hangszínszabályzóhoz.
+
+   Minden letöltést ellenőrzőkóddal (SHA-256) vizsgál, csak a hivatalos forrásokból. A driverek és az EQ telepítéséhez
+   a Windows **egyszer** kér rendszergazdai jóváhagyást. Ha egy letöltés nem sikerül, a Kheta Tool attól még
+   települ, és a hiányzó részt később a programból egy kattintással letöltheted.
 3. Indítsd el a Kheta Toolt: első indításkor az **Eszközök** oldal mutatja, mit ismert fel.
 
 Eltávolítás: Gépház → Alkalmazások, vagy Vezérlőpult.
@@ -242,6 +252,8 @@ be toggled on the Headset page for others.
 
 - Lighting of devices that neither Kheta Tool nor OpenRGB knows (closed vendor protocol nobody has reverse-engineered
   yet) – those get the basic settings only.
+- Headset lights the vendor itself made fixed (e.g. Trust GXT 490 Fayzo: its light is fixed in hardware, the Trust
+  software has no lighting setting either) – Kheta Tool honestly shows these as "not controllable".
 - Per-key colouring of the Genesis Thor 303 (its own protocol does not expose it).
 - Macros work while Kheta Tool is running (also in the tray); some games' anti-cheat may forbid macros.
 - Cloud-only strips (e.g. Tuya / Smart Life without a local key); Bluetooth strips get a steady colour instead of
@@ -251,7 +263,15 @@ be toggled on the Headset page for others.
 ### Installation
 
 1. Download `Kheta-Tool-Setup-x.y.z.exe` from the [**Releases**](https://github.com/Khetaforlife/kheta-tool/releases/latest) page.
-2. Run it – no administrator rights needed.
+2. Run it. The installer also downloads everything that may be needed later (ticked by default, can be unticked):
+   - **OpenRGB** (21 MB) – RGB devices of every brand,
+   - **LibreHardwareMonitor** (6.6 MB) – detailed temperatures and fans on the System page,
+   - **PawnIO driver** (3.4 MB) – CPU temperature and motherboard / RAM lighting,
+   - **Equalizer APO** (bundled) – for the equalizer.
+
+   Every download comes from its official source and is checked with SHA-256. Installing the drivers and the EQ asks
+   for administrator approval **once**. If a download fails, Kheta Tool still installs and you can fetch the missing
+   part later from the app with one click.
 3. Start Kheta Tool: on first start the **Devices** page shows what was detected.
 
 Uninstall: Settings → Apps, or Control Panel.

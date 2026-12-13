@@ -161,10 +161,11 @@ def discover_wifi(t=2.5):
 
 # --------------------------------------------------------------------------- Bluetooth discovery
 def ble_available():
+    """Bluetooth module present? Checked without importing it (the WinRT import costs ~40 ms at start)."""
+    import importlib.util
     try:
-        import bleak  # noqa: F401
-        return True
-    except ImportError:
+        return importlib.util.find_spec("bleak") is not None
+    except (ImportError, ValueError):
         return False
 
 
