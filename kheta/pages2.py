@@ -239,6 +239,29 @@ class HeadsetLight(QWidget):
         self.lay.addWidget(f)
 
 
+class OrgbLight(QWidget):
+    """Lighting controls of a keyboard / mouse that Kheta Tool has no own driver for but OpenRGB can control:
+    shown right on that device's page, so it gets full lighting support there."""
+
+    def __init__(self, win):
+        super().__init__()
+        self.win = win
+        self.lay = QVBoxLayout(self); self.lay.setContentsMargins(0, 0, 0, 0)
+        self.state = None
+
+    def set_controller(self, ctrl):
+        key = self.win.rgb.key_of(ctrl) if ctrl else None
+        if key == self.state:
+            return
+        self.state = key
+        _clear(self.lay)
+        if ctrl:
+            c = RgbDeviceCard(self.win.rgb, ctrl, self.win.cfg["openrgb"].get("devices", {}).get(key, {}))
+            c.findChild(QLabel).setText(f"Világítás · {self.win.rgb.title_of(ctrl)} (OpenRGB)")
+            self.lay.addWidget(c)
+        self.setVisible(bool(ctrl))
+
+
 class RgbPage(Page):
     def __init__(self, win):
         super().__init__(win, "rgb", "RGB eszközök", "Minden márka világítása az OpenRGB-n keresztül")

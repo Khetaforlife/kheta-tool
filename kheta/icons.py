@@ -88,6 +88,14 @@ def nav_icon(kind, color="#cfcfe0", size=40):
         p.setPen(Qt.NoPen)
         for (x, y, c) in ((4.5, 10.2, "#ff4d6d"), (9.5, 13.2, "#ffd36b"), (13.6, 14.2, "#5ff0a8"), (18.5, 9.0, "#3dd6ff")):
             p.setBrush(QColor(c)); p.drawEllipse(QPointF(x * s, y * s), 1.6 * s, 1.6 * s)
+    elif kind == "system":  # thermometer next to a chip: temperatures and hardware
+        p.drawRoundedRect(QRectF(2.5 * s, 6 * s, 11 * s, 11 * s), 2 * s, 2 * s)
+        for k in (5.5, 9.5):
+            p.drawLine(QPointF(k * s, 3.5 * s), QPointF(k * s, 6 * s)); p.drawLine(QPointF(k * s, 17 * s), QPointF(k * s, 19.5 * s))
+        p.drawRoundedRect(QRectF(16.5 * s, 2.5 * s, 4 * s, 13 * s), 2 * s, 2 * s)
+        p.setPen(Qt.NoPen); p.setBrush(QColor("#ff4d6d"))
+        p.drawEllipse(QPointF(18.5 * s, 18.5 * s), 3 * s, 3 * s); p.drawRect(QRectF(17.7 * s, 8 * s, 1.6 * s, 9 * s))
+        p.setBrush(QColor("#3dd6ff")); p.drawRect(QRectF(5.5 * s, 9 * s, 5 * s, 5 * s))
     elif kind == "macro":  # key with a play arrow
         p.drawRoundedRect(QRectF(2.5 * s, 4 * s, 19 * s, 16 * s), 3 * s, 3 * s)
         path = QPainterPath(); path.moveTo(10 * s, 8.5 * s); path.lineTo(16 * s, 12 * s); path.lineTo(10 * s, 15.5 * s)

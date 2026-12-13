@@ -59,6 +59,14 @@ hozzáadhatod**.
   ASRock Polychrome), a telepített / futó gyári RGB-programokat és drivereket (Armoury Crate, MSI Center, iCUE, NZXT
   CAM, SignalRGB…) és a PawnIO drivert; a ventilátorok, szalagok, memória és videókártya fénye az OpenRGB-n át
   állítható (alaplap / memória: OpenRGB rendszergazdaként, egy gombnyomással).
+- **Rendszer menü (2.3):** minden gépen beolvassa és élőben mutatja a processzort (típus, magonkénti terhelés,
+  valódi órajel), a videókártyát (NVIDIA, AMD, Intel: terhelés, videómemória; NVIDIA-nál hőmérséklet, ventilátor,
+  fogyasztás, órajel is), a memóriát (modulonként), a lemezeket (állapot, foglaltság, forgalom), az alaplapot és a
+  BIOS-t, a Windowst, a hálózatot, a monitorokat és az akkumulátort. A CPU-, alaplap-, memória- és lemezhőmérséklethez,
+  a ventilátorokhoz és a feszültségekhez egy gombbal bekapcsolható a LibreHardwareMonitor (kérésre letöltve).
+- **Teljes támogatás, ahol lehet (2.3):** szkennelés után a Kheta Tool minden utat bekapcsol – ha egy eszközhöz nincs
+  saját vezérlő, de az OpenRGB ismeri, a világítása közvetlenül az eszköz saját oldalán állítható; az Eszközök oldal
+  eszközönként kiírja, mi működik és miért.
 - **Kombók mindenre (2.2):** a kombók és a Szinkron a fejhallgatót, a gépházat és a LED-szalagokat is átállítják –
   eszközönként bejelölhető, melyik vegyen részt.
 - **Több eszköz:** ha több billentyűzet vagy egér van csatlakoztatva, kiválaszthatod, melyiket állítod.
@@ -187,6 +195,13 @@ New in 2.1:
   Fusion, ASRock Polychrome), installed / running vendor RGB programs and drivers (Armoury Crate, MSI Center, iCUE,
   NZXT CAM, SignalRGB…) and the PawnIO driver; fans, strips, RAM and GPU lighting through OpenRGB (motherboard / RAM:
   OpenRGB as administrator, one click).
+- **System page (2.3):** on every PC it reads and shows live the CPU (model, per-core load, real clock), the GPU
+  (NVIDIA, AMD, Intel: load, video memory; on NVIDIA also temperature, fan, power, clocks), RAM (per module), disks
+  (health, usage, traffic), motherboard and BIOS, Windows, network, monitors and battery. CPU, motherboard, RAM and
+  disk temperatures, fans and voltages come from LibreHardwareMonitor, switched on with one click (downloaded on request).
+- **Full support wherever possible (2.3):** after the scan every route is switched on – a device without an own driver
+  that OpenRGB knows gets its lighting controls right on its own page; the Devices page says per device what works
+  and why.
 - **Combos for everything (2.2):** combos and Sync also set the headset, the case and the LED strips – choose per
   device which ones take part.
 - **Several devices:** if more than one keyboard or mouse is connected, choose which one to control.
@@ -284,6 +299,8 @@ kheta/updater.py           automatikus frissítés / auto-update (GitHub release
 kheta/pages2.py            RGB, Makrók, EQ felület / UI
 kheta/pages3.py            LED-szalagok, gépház, kombók mindenre / LED strips, PC case, combos for everything
 kheta/devices/strips.py    WiFi / Bluetooth szalagok / strips (WLED, Magic Home, Govee, Yeelight, ELK, Triones)
+kheta/pages4.py            Rendszer oldal / System page
+kheta/devices/sysinfo.py   gép adatai, hőmérsékletek / PC info, temperatures (CIM, psutil, nvidia-smi, PDH, LHM)
 kheta/devices/pcrgb.py     gépház RGB felismerés / PC case RGB detection (board, RGB software, PawnIO)
 installer/                 Inno Setup szkript / script
 ```

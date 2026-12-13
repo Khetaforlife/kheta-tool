@@ -100,10 +100,18 @@ class Job(QRunnable):
 
     def run(self):
         try:
-            self.signals.done.emit(self.fn(*self.args, **self.kw))
+            res = self.fn(*self.args, **self.kw)
         except Exception as e:  # noqa: BLE001 - surface every device error in the UI
             traceback.print_exc()
-            self.signals.failed.emit(str(e))
+            try:
+                self.signals.failed.emit(str(e))
+            except RuntimeError:  # window already closed
+                pass
+            return
+        try:
+            self.signals.done.emit(res)
+        except RuntimeError:  # window already closed while the job was running
+            pass
 
 
 def card(title=None):
@@ -291,6 +299,7 @@ class Page(QWidget):
         self.outer.addLayout(head)
 
     PILLS = {"full": ("● Teljes támogatás", "background:#123326; color:#5ff0a8;"),
+             "openrgb": ("● Teljes támogatás (OpenRGB)", "background:#123326; color:#5ff0a8;"),
              "basic": ("● Alap támogatás", "background:#2b2614; color:#ffd36b;"),
              None: ("○ Nincs csatlakoztatva", "background:#2a1820; color:#ff7b93;")}
 
@@ -323,12 +332,17 @@ def unsupported_card(win, what):
     return c
 
 
+def openrgb_running():
+    from .devices import openrgb
+    return openrgb.last_running
+
+
 def set_unsupported_text(c, dev, rgb=False):
     if dev is None:
         c.label.setText(f"Nem találtam {c.what}. Csatlakoztasd, és a Kheta Tool automatikusan felismeri.")
     elif rgb:
-        c.label.setText(f"A(z) „{dev.title}” világítását az OpenRGB ismeri: az RGB eszközök oldalon állíthatod "
-                        "(effektek, színek és ha az eszköz tudja, billentyűnkénti színezés). Lent a Windows beállításai.")
+        c.label.setText(f"A(z) „{dev.title}” világítását az OpenRGB vezérli: lent állíthatod (effektek, színek és ha az "
+                        "eszköz tudja, billentyűnkénti / LED-enkénti színezés), alatta a Windows beállításai.")
     else:
         c.label.setText(f"A(z) „{dev.title}” ({dev.key}) világítását a Kheta Tool nem ismeri, ezért ehhez csak a "
                         "Windows beállításai érhetők el (lent). Ha az eszközöd egy támogatott típus átnevezett "
@@ -472,7 +486,10 @@ class KeyboardPage(Page):
         set_unsupported_text(self.unsupported, dev, self.win.has_rgb(dev))
         self.sub.setText("Keresés…" if searching else
                          f"{dev.title}{' · ' + dev.maker if dev.maker else ''} · {dev.key}" if dev else "Nincs csatlakoztatva")
-        self.set_present(None if not dev else "full" if ok else "basic")
+        ctrl = None if ok else self.win.rgb_ctrl_for(dev)
+        if getattr(self, "orgb", None):
+            self.orgb.set_controller(ctrl)
+        self.set_present(None if not dev else "full" if ok else "openrgb" if ctrl else "basic")
         if dev:
             set_card_title(self.pcard, f"Élő előnézet · így világít: {dev.title}")
 
@@ -594,7 +611,10 @@ class MousePage(Page):
         set_unsupported_text(self.unsupported, dev, self.win.has_rgb(dev))
         self.sub.setText("Keresés…" if searching else
                          f"{dev.title}{' · ' + dev.maker if dev.maker else ''} · {dev.key}" if dev else "Nincs csatlakoztatva")
-        self.set_present(None if not dev else "full" if ok else "basic")
+        ctrl = None if ok else self.win.rgb_ctrl_for(dev)
+        if getattr(self, "orgb", None):
+            self.orgb.set_controller(ctrl)
+        self.set_present(None if not dev else "full" if ok else "openrgb" if ctrl else "basic")
         if dev:
             set_card_title(self.pcard, f"Élő előnézet · {dev.title}")
             self._sync()
@@ -1131,10 +1151,18 @@ class DevicesPage(Page):
         sub = QLabel(" · ".join(x for x in (KIND_HU[d.kind], d.maker, d.key, "kézzel hozzáadva" if d.manual else "") if x))
         sub.setObjectName("hint")
         t.addWidget(name); t.addWidget(sub); h.addLayout(t, 1)
-        if d.kind != "other":
-            full = bool(d.driver)
-            chip = QLabel("Teljes támogatás" if full else "Alap támogatás"); chip.setObjectName("pill")
-            chip.setStyleSheet(Page.PILLS["full" if full else "basic"][1]); h.addWidget(chip)
+        ctrl = None if d.driver else self.win.rgb_ctrl_for(d)
+        if d.kind != "other" or ctrl:
+            level = "full" if d.driver else "openrgb" if ctrl else "basic"
+            chip = QLabel({"full": "Teljes támogatás", "openrgb": "Teljes (OpenRGB)", "basic": "Alap támogatás"}[level])
+            chip.setObjectName("pill"); chip.setStyleSheet(Page.PILLS[level][1]); h.addWidget(chip)
+            why = QLabel({"full": "Kheta Tool saját vezérlő: világítás, effektek" + (", DPI" if d.kind == "mouse" else ""),
+                          "openrgb": f"világítás az OpenRGB-n át ({len(ctrl.leds)} LED"
+                                     f"{', billentyűnként' if ctrl and ctrl.keymap else ''})" if ctrl else "",
+                          "basic": "Windows-beállítások működnek; a világítás gyártói vezérlését "
+                                   + ("az OpenRGB sem ismeri" if self.win.rgb_shown or openrgb_running() else
+                                      "az OpenRGB még nem vizsgálta")}[level])
+            why.setObjectName("hint"); t.addWidget(why)
         if d.manual:
             b = QPushButton("Eltávolítás"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda _=False, k=d.key: self.remove_binding(k)); h.addWidget(b)
@@ -1149,8 +1177,16 @@ class DevicesPage(Page):
     def show_rgb(self, ctrls, running):
         self._clear(self.rgb_lay)
         if not running:
+            from .devices import openrgb
+            inst = openrgb.installed()
             self.rgb_lay.addWidget(QLabel("Az OpenRGB nincs bekapcsolva. Bekapcsolva a Kheta Tool több mint 500 "
-                                          "márkás eszköz világítását is felismeri és állítja."))
+                                          "márkás eszköz világítását is felismeri és állítja – azoknál az eszközöknél is "
+                                          "teljes támogatást adhat, amelyek most „Alap” szintűek."))
+            b = QPushButton("OpenRGB bekapcsolása" if inst else "OpenRGB letöltése (21 MB) és bekapcsolása")
+            b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda: (self.win.go_page(self.win.rgb), self.win.rgb._action()))
+            w = QWidget(); r = QHBoxLayout(w); r.setContentsMargins(0, 0, 0, 0); r.addWidget(b); r.addStretch(1)
+            self.rgb_lay.addWidget(w)
         elif not ctrls:
             self.rgb_lay.addWidget(QLabel("Az OpenRGB fut, de nem talált általa vezérelhető további eszközt."))
         for c in ctrls:
@@ -1202,8 +1238,13 @@ class MainWindow(QMainWindow):
         self.rgb, self.mc = RgbPage(self), MacroPage(self)
         from .pages3 import CaseCard, StripPage
         self.strips = StripPage(self)
+        from .pages4 import SystemPage
+        self.sysp = SystemPage(self)
         self.case = CaseCard(self); self.rgb.outer.insertWidget(2, self.case)
-        from .pages2 import HeadsetLight
+        from .pages2 import HeadsetLight, OrgbLight
+        for page in (self.kb, self.ms):
+            page.orgb = OrgbLight(self); page.orgb.hide()
+            page.outer.insertWidget(page.outer.indexOf(page.unsupported) + 1, page.orgb)
         self.hs_light = HeadsetLight(self, self.hs); self.hs.light_slot.addWidget(self.hs_light)
         self.choosers = {"keyboard": DeviceChooser(self, "keyboard"), "mouse": DeviceChooser(self, "mouse")}
         self.kb.outer.insertWidget(1, self.choosers["keyboard"]); self.ms.outer.insertWidget(1, self.choosers["mouse"])
@@ -1211,7 +1252,8 @@ class MainWindow(QMainWindow):
         self.nav_btns = []
         pages = ((self.kb, "keyboard", "Billentyűzet"), (self.ms, "mouse", "Egér"),
                  (self.hs, "headset", "Fejhallgató"), (self.sy, "sync", "Szinkron"), (self.rgb, "rgb", "RGB eszközök"),
-                 (self.strips, "strip", "LED-szalagok"), (self.mc, "macro", "Makrók"), (self.dv, "scan", "Eszközök"))
+                 (self.strips, "strip", "LED-szalagok"), (self.mc, "macro", "Makrók"),
+                 (self.sysp, "system", "Rendszer"), (self.dv, "scan", "Eszközök"))
         self.page_index = {}
         for i, (page, icon, name) in enumerate(pages):
             self.page_index[page] = i
@@ -1273,12 +1315,19 @@ class MainWindow(QMainWindow):
         self.status("Vezérelt eszköz átállítva."); self.rescan(manual=True)
 
     def has_rgb(self, dev):
-        return bool(dev and any(c.vidpid == (dev.vid, dev.pid) for c in self.rgb_shown))
+        return self.rgb_ctrl_for(dev) is not None
+
+    def rgb_ctrl_for(self, dev):
+        """The OpenRGB controller of this USB device (None when OpenRGB does not control it)."""
+        if not dev:
+            return None
+        return next((c for c in getattr(self, "rgb_shown", []) if c.vidpid == (dev.vid, dev.pid)), None)
 
     def rgb_changed(self, shown):
         from .devices import openrgb
         self.rgb_shown = shown
         self.dv.show_rgb(shown, openrgb.last_running)
+        self.dv._render()
         # the scan decides: a headset whose light can be controlled gets its colour controls on the Headset page
         hs = next((c for c in shown if c.type == "headset"), None)
         self.hs_light.set_controller(hs)
@@ -1446,7 +1495,11 @@ class MainWindow(QMainWindow):
         self.dv.show_devices(devs, pick, names)
         first, self._first_scan = self._first_scan, False
         if first:
-            self.start_openrgb(only_if_running=not self.cfg["openrgb"].get("enabled"))
+            # every route on: OpenRGB starts by itself when it is downloaded and a device has no own driver
+            from .devices import openrgb
+            need = any(not d.driver for d in devs if d.kind in ("keyboard", "mouse")) or bool(names.get("out"))
+            auto = self.cfg.get("auto_routes", True) and need and openrgb.installed()
+            self.start_openrgb(only_if_running=not (self.cfg["openrgb"].get("enabled") or auto))
             n_full = sum(1 for k in ("keyboard", "mouse") if self.supported(k))
             n_all = sum(1 for k in ("keyboard", "mouse") if pick.get(k)) + (1 if names.get("out") or names.get("in") else 0)
             self.status(f"{n_all} eszköz felismerve, ebből {n_full} teljes világítás-támogatással.")

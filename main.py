@@ -1,4 +1,5 @@
 import sys
+import time
 
 
 def selftest(path):
@@ -20,6 +21,10 @@ def selftest(path):
         lines.append(f"openrgb installed={openrgb.installed()} running={openrgb.running()}  eq installed={eq.installed()}")
         from kheta.devices import pcrgb, strips
         lines.append(f"strips ble={strips.ble_available()}  pc={pcrgb.summary()}")
+        from kheta.devices import sysinfo
+        sysinfo.live(); time.sleep(0.5); lv = sysinfo.live()
+        lines.append(f"system cpu={lv['cpu']:.0f}% clock={lv['freq']} ram={lv['ram_percent']}% gpus={lv['gpus']} "
+                     f"lhm={sysinfo.lhm_exe() is not None}/{sysinfo.lhm_running()}")
         lines.append(f"macros ok: {macros.parse_combo('ctrl+c')}")
         lines.append(f"update check (https): {updater.check()!r}")
     except Exception as e:  # noqa: BLE001

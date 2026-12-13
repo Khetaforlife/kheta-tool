@@ -1,9 +1,9 @@
-; Inno Setup script for Kheta Tool (https://jrsoftware.org/isinfo.php)
+﻿; Inno Setup script for Kheta Tool (https://jrsoftware.org/isinfo.php)
 ; Build with build.ps1, or:  ISCC.exe installer\kheta_tool.iss   (after the PyInstaller build in dist\Kheta Tool
 ; and with installer\vendor\EqualizerAPO-x64-1.4.2.exe present - build.ps1 downloads and checks it)
 
 #define AppName "Kheta Tool"
-#define AppVersion "2.2.0"
+#define AppVersion "2.3.0"
 #define AppExe "Kheta Tool.exe"
 #define ApoSetup "EqualizerAPO-x64-1.4.2.exe"
 #ifndef DistDir

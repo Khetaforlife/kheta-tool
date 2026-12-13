@@ -21,6 +21,7 @@ DEFAULTS = {
     "strips": [],  # WiFi/Bluetooth LED strips: [{"dev": Strip dict, "color", "brightness", "on", "in_combos"}]
     "eq": {"enabled": False, "gains": [0] * 10, "preset": "Sík", "device_only": True},
     "auto_update": True,
+    "sensors_auto": False,  # start LibreHardwareMonitor (detailed temperatures) together with Kheta Tool
     "last_update_check": 0,
 }
 

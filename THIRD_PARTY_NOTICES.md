@@ -34,6 +34,10 @@ SOFTWARE.
 Equalizer APO's official, unmodified installer is included in the Kheta Tool installer (optional EQ step) under
 GPL-2.0; its complete source code is available at https://sourceforge.net/projects/equalizerapo/files/1.4.2/.
 OpenRGB is not included; it is downloaded only when the user asks.
+LibreHardwareMonitor 0.9.6 (MPL-2.0, https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) is not included
+either: it is downloaded from its official GitHub release (SHA-256 checked) only when the user switches on the
+detailed sensors, and read through its own local web server (127.0.0.1). On first start it offers to install the
+PawnIO driver itself.
 
 | Program | License | Source | How Kheta Tool uses it |
 |---|---|---|---|
@@ -49,5 +53,6 @@ OpenRGB is not included; it is downloaded only when the user asks.
 | pycaw | MIT |
 | comtypes | MIT |
 | bleak (Bluetooth LE) and the winrt-* projection packages | MIT |
+| psutil | BSD-3-Clause |
 | Python runtime | PSF License |
 | PyInstaller bootloader | GPL-2.0 with bootloader exception |
