@@ -27,7 +27,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.10.4"
+__version__ = "2.10.5"
 
 
 # ==============================================================================
@@ -1256,7 +1256,7 @@ class DeskView(Animated):
 #   * Margins shrink on narrow windows (compact mode).
 # Same code on Windows and Linux.
 from PySide6.QtCore import QCoreApplication, QEvent, QObject, QTimer, Qt
-from PySide6.QtWidgets import QBoxLayout, QComboBox, QFrame, QGridLayout, QLabel, QLayout, QPushButton, QScrollArea, QWidget
+from PySide6.QtWidgets import QAbstractSlider, QAbstractSpinBox, QApplication, QBoxLayout, QComboBox, QFrame, QGridLayout, QLabel, QLayout, QPushButton, QScrollArea, QWidget
 
 NARROW = 620      # px of page width: below this the margins shrink
 _dir = {}         # id(layout) -> original direction (a layout is only ever flipped between these two)
@@ -1427,6 +1427,12 @@ class _Wrap(QObject):
         elif ev.type() == QEvent.Polish and isinstance(obj, QPushButton):
             if obj.objectName() != "nav" and obj.minimumWidth() == 0 and obj.maximumWidth() > 1000:
                 obj.setMinimumWidth(min(obj.sizeHint().width(), 200))   # long captions may be clipped, never overflow
+        elif ev.type() == QEvent.Wheel and isinstance(obj, (QAbstractSlider, QAbstractSpinBox, QComboBox)):
+            # the wheel never changes a slider / box by accident: it scrolls the page instead (values: drag, click or arrow keys)
+            par = obj.parentWidget()
+            if par is not None:
+                QApplication.sendEvent(par, ev)
+            return True
         elif ev.type() == QEvent.Polish and isinstance(obj, QComboBox):
             obj.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
             obj.setMinimumContentsLength(8)
