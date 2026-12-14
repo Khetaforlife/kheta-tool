@@ -14,10 +14,17 @@ class _Ns:
         except KeyError:
             raise AttributeError(n) from None
 
+    def __setattr__(self, n, v):
+        # writing a name that stands for a merged global (e.g. TARGET) must change that global, as it did on the module
+        if n != "_m" and n in self._m:
+            globals()[self._m[n]] = v
+        else:
+            object.__setattr__(self, n, v)
+
 
 _ns_display = _Ns({'GPU_OPTIONS': 'display_GPU_OPTIONS', '_MAKERS': '_display_MAKERS', 'set_mode': 'display_set_mode', '_set_info': '_display_set_info', 'open_windows_page': 'display_open_windows_page', '_edid': '_display_edid', 'TGT_NAME': 'display_TGT_NAME', '_paths': '_display_paths', 'IS_SUPPORTED': 'display_IS_SUPPORTED', 'place': 'display_place', 'ADV_COLOR': 'display_ADV_COLOR', 'VCP': 'display_VCP', 'CDS_NORESET': 'display_CDS_NORESET', '_TECH': '_display_TECH', 'WINDOWS_PAGES': 'display_WINDOWS_PAGES', 'PATH': 'display_PATH', 'current_profile': 'display_current_profile', 'CDS_UPDATEREGISTRY': 'display_CDS_UPDATEREGISTRY', 'set_gpu_option': 'display_set_gpu_option', 'user32': 'display_user32', '_ROT_BACK': '_display_ROT_BACK', '_Phys': '_display_Phys', 'SET_ADV': 'display_SET_ADV', '_GPU_VAL': '_display_GPU_VAL', 'set_primary': 'display_set_primary', 'FEATURES': 'display_FEATURES', 'color_profiles': 'display_color_profiles', '_input_list': '_display_input_list', 'DPI_SET': 'display_DPI_SET', 'DPI_GET': 'display_DPI_GET', 'dxva2': 'display_dxva2', 'P': 'display_P', 'run_tool': 'display_run_tool', 'DM_FREQ': 'display_DM_FREQ', 'set_cleartype': 'display_set_cleartype', 'set_text_scale': 'display_set_text_scale', 'MODE_T': 'display_MODE_T', 'set_topology': 'display_set_topology', 'set_control': 'display_set_control', 'DM_POSITION': 'display_DM_POSITION', 'set_profile': 'display_set_profile', '_gdi_for_path': '_display_gdi_for_path', '_dm': '_display_dm', '_apply': '_display_apply', 'set_enabled': 'display_set_enabled', 'DM_H': 'display_DM_H', 'HDR': 'display_HDR', '_parse_edid': '_display_parse_edid', 'MONITORINFOEX': 'display_MONITORINFOEX', 'controls': 'display_controls', '_gpu_flags': '_display_gpu_flags', '_info': '_display_info', 'SDR_WHITE': 'display_SDR_WHITE', 'ORIENT_NAMES': 'display_ORIENT_NAMES', 'gpu_option': 'display_gpu_option', 'TOPO': 'display_TOPO', 'gdi32': 'display_gdi32', 'DISPLAY_DEVICE': 'display_DISPLAY_DEVICE', 'CDS_SET_PRIMARY': 'display_CDS_SET_PRIMARY', '_ROT': '_display_ROT', '_x': '_display_x', 'LUID': 'display_LUID', '_one': '_display_one', 'set_hdr': 'display_set_hdr', 'DM_W': 'display_DM_W', 'PHYS': 'display_PHYS', 'DEVMODE': 'display_DEVMODE', 'monitors': 'display_monitors', 'cleartype': 'display_cleartype', '_GPU': '_display_GPU', 'DISP_CHANGE_OK': 'display_DISP_CHANGE_OK', 'topology': 'display_topology', 'DPI_LIST': 'display_DPI_LIST', '_ICC_DIR': '_display_ICC_DIR', 'DM_BITS': 'display_DM_BITS', 'text_scale': 'display_text_scale', '_kelvin_rgb': '_display_kelvin_rgb', '_info_raw': '_display_info_raw', 'DM_ORIENT': 'display_DM_ORIENT', 'set_scale': 'display_set_scale', '_path_for': '_display_path_for', 'set_color_filter': 'display_set_color_filter', 'RECT': 'display_RECT', 'NO_WINDOW': 'display_NO_WINDOW', 'SRC_NAME': 'display_SRC_NAME', 'set_sdr_level': 'display_set_sdr_level', '_wmi_ps': '_display_wmi_ps', 'CDS_TEST': 'display_CDS_TEST', 'subprocess': 'subprocess', 'shutil': 'shutil', 're': 're', 'os': 'os', 'winreg': 'winreg', 'ctypes': 'ctypes', 'W': 'W', 'math': 'math'})
 _ns_headset = _Ns({'_target': '_headset_target', '_peaks': '_headset_peaks', '_default': '_headset_default', '_devices': '_headset_devices', 'real_output': 'headset_real_output', 'HeadsetError': 'headset_HeadsetError', '_env': '_headset_env', 'current_ids': 'headset_current_ids', '_lock': '_headset_lock', 'hard_mute_for': 'headset_hard_mute_for', 'STATE_DISABLED': 'headset_STATE_DISABLED', '_set_visible': '_headset_set_visible', 'STATE_ACTIVE': 'headset_STATE_ACTIVE', '_Peak': '_headset_Peak', 'speaker_peak': 'headset_speaker_peak', 'MicMonitor': 'headset_MicMonitor', 'set_default': 'headset_set_default', 'mic_muted': 'headset_mic_muted', '_pactl': '_headset_pactl', '_json': '_headset_json', '_ensure_com': '_headset_ensure_com', 'get_state': 'headset_get_state', '_default_id': '_headset_default_id', '_device': '_headset_device', '_saved_vol': '_headset_saved_vol', '_activate': '_headset_activate', 'is_connected': 'headset_is_connected', '_vol': '_headset_vol', 'EQ_SINK': 'headset_EQ_SINK', '_IAudioCaptureClient': '_headset_IAudioCaptureClient', '_cfg': '_headset_cfg', 'set_volume': 'headset_set_volume', '_peak': '_headset_peak', '_peak_for': '_headset_peak_for', 'ROLES': 'headset_ROLES', 'IGNORES_MUTE': 'headset_IGNORES_MUTE', 'configure': 'headset_configure', '_endpoints': '_headset_endpoints', 'set_mute': 'headset_set_mute', 'mic_peak': 'headset_mic_peak', 'names': 'headset_names', 'list_devices': 'headset_list_devices', '_local': '_headset_local', '_gen': '_headset_gen', 'os': 'os', 'json': 'json', 'subprocess': 'subprocess', 'threading': 'threading', 'time': 'time', 'CLSCTX_ALL': 'CLSCTX_ALL', 'ctypes': 'ctypes', 'POINTER': 'POINTER', 'comtypes': 'comtypes', 'ERole': 'ERole', 'IAudioMeterInformation': 'IAudioMeterInformation', 'AudioUtilities': 'AudioUtilities', 'EDataFlow': 'EDataFlow'})
-_ns_keyboard = _Ns({'PALETTE_EFFECTS': 'PALETTE_EFFECTS', 'is_connected': 'keyboard_is_connected', 'REPORT_CMD': 'REPORT_CMD', 'PALETTE': 'PALETTE', 'PIDS': 'PIDS', 'IDS': 'keyboard_IDS', 'find': 'keyboard_find', 'nearest_palette': 'nearest_palette', 'EFFECTS': 'EFFECTS', 'PROBE': 'keyboard_PROBE', 'apply_effect': 'apply_effect', 'STEADY': 'STEADY', 'MULTICOLOR': 'MULTICOLOR', 'KeyboardError': 'KeyboardError', 'TARGET': 'keyboard_TARGET', 'VID': 'keyboard_VID', '_send': '_send', 'LEVEL_MAX': 'LEVEL_MAX', 'hid': 'hid', 'time': 'time'})
+_ns_keyboard = _Ns({'PALETTE_EFFECTS': 'PALETTE_EFFECTS', 'is_connected': 'keyboard_is_connected', 'REPORT_CMD': 'REPORT_CMD', 'PALETTE': 'PALETTE', 'PIDS': 'PIDS', 'IDS': 'keyboard_IDS', 'find': 'keyboard_find', 'nearest_palette': 'nearest_palette', 'EFFECTS': 'EFFECTS', 'PROBE': 'keyboard_PROBE', 'apply_effect': 'apply_effect', 'STEADY': 'STEADY', 'MULTICOLOR': 'MULTICOLOR', 'KeyboardError': 'KeyboardError', 'TARGET': 'keyboard_TARGET', 'DRIVER': 'keyboard_DRIVER', 'VID': 'keyboard_VID', '_send': '_send', 'LEVEL_MAX': 'LEVEL_MAX', 'hid': 'hid', 'time': 'time'})
 _ns_macros = _Ns({'MEDIA': 'macros_MEDIA', 'parse_combo': 'macros_parse_combo', '_out_lock': '_macros_out_lock', 'MOD_CODES': 'macros_MOD_CODES', 'vk_name': 'macros_vk_name', 'close_output': 'macros_close_output', 'HOOKPROC': 'macros_HOOKPROC', 'KEYEVENTF_EXTENDEDKEY': 'macros_KEYEVENTF_EXTENDEDKEY', 'VK_WIN': 'macros_VK_WIN', 'MOD_VKS': 'macros_MOD_VKS', 'LLKHF_INJECTED': 'macros_LLKHF_INJECTED', 'WM_KEYDOWN': 'macros_WM_KEYDOWN', 'WM_XBUTTONDOWN': 'macros_WM_XBUTTONDOWN', 'KEYBDINPUT': 'macros_KEYBDINPUT', '_mods_down': '_macros_mods_down', 'MEDIA_HU': 'macros_MEDIA_HU', 'user32': 'macros_user32', 'WM_KEYUP': 'macros_WM_KEYUP', 'KEYEVENTF_UNICODE': 'macros_KEYEVENTF_UNICODE', 'WM_MBUTTONDOWN': 'macros_WM_MBUTTONDOWN', 'send': 'macros_send', 'NAMED': 'macros_NAMED', 'trigger_text': 'macros_trigger_text', 'LLMHF_INJECTED': 'macros_LLMHF_INJECTED', 'Engine': 'macros_Engine', '_k': '_macros_k', '_US': '_macros_US', 'type_text': 'macros_type_text', 'WM_QUIT': 'macros_WM_QUIT', '_c': '_macros_c', 'engine': 'macros_engine', '_wanted': '_macros_wanted', 'MOUSE_HU': 'macros_MOUSE_HU', 'WH_KEYBOARD_LL': 'macros_WH_KEYBOARD_LL', '_output': '_macros_output', 'MOUSE_CODES': 'macros_MOUSE_CODES', 'WM_SYSKEYUP': 'macros_WM_SYSKEYUP', 'KEYEVENTF_KEYUP': 'macros_KEYEVENTF_KEYUP', 'press_combo': 'macros_press_combo', 'VK_CTRL': 'macros_VK_CTRL', 'WH_MOUSE_LL': 'macros_WH_MOUSE_LL', 'WM_MBUTTONUP': 'macros_WM_MBUTTONUP', 'MSLLHOOKSTRUCT': 'macros_MSLLHOOKSTRUCT', 'INPUT': 'macros_INPUT', 'VK_SHIFT': 'macros_VK_SHIFT', 'MOUSEINPUT': 'macros_MOUSEINPUT', 'KBDLLHOOKSTRUCT': 'macros_KBDLLHOOKSTRUCT', '_i': '_macros_i', 'ec': 'macros_ec', '_out': '_macros_out', 'kernel32': 'macros_kernel32', 'EXTENDED': 'macros_EXTENDED', '_INPUTUNION': '_macros_INPUTUNION', 'WM_XBUTTONUP': 'macros_WM_XBUTTONUP', 'WM_SYSKEYDOWN': 'macros_WM_SYSKEYDOWN', '_key_input': '_macros_key_input', 'unavailable_reason': 'macros_unavailable_reason', 'run_action': 'macros_run_action', 'evdev': 'macros_evdev', 'VK_ALT': 'macros_VK_ALT', 'LRESULT': 'macros_LRESULT', '_s': '_macros_s', 'ULONG_PTR': 'macros_ULONG_PTR', 'os': 'os', 'subprocess': 'subprocess', 'threading': 'threading', 'select': 'select', 'shutil': 'shutil', 'time': 'time', 'wt': 'wt', 'ctypes': 'ctypes'})
 _ns_mouse = _Ns({'DPI_VALUES': 'DPI_VALUES', 'DPI_CODES': 'DPI_CODES', 'LED_MASK': 'LED_MASK', 'LEVELS': 'LEVELS', 'is_connected': 'mouse_is_connected', 'apply_lighting': 'apply_lighting', 'RID': 'RID', 'write_dpi': 'write_dpi', '_Conn': '_Conn', 'MODES': 'MODES', 'PID': 'PID', 'BRIGHTNESS_MAX': 'BRIGHTNESS_MAX', '_decode_dpi': '_decode_dpi', 'IDS': 'mouse_IDS', '_lighting_packets': '_lighting_packets', '_encode_dpi': '_encode_dpi', 'find': 'mouse_find', 'PROBE': 'mouse_PROBE', 'MouseError': 'MouseError', 'MODE_IDS': 'MODE_IDS', 'DPI_BLOCK': 'DPI_BLOCK', 'TARGET': 'mouse_TARGET', 'STATE_BLOCK': 'STATE_BLOCK', 'read_dpi': 'read_dpi', '_mode_packet': '_mode_packet', 'SPEED_MAX': 'SPEED_MAX', 'VID': 'mouse_VID', '_color_packet': '_color_packet', 'hid': 'hid', 'time': 'time'})
 _ns_scan = _Ns({'KNOWN_NAMES': 'KNOWN_NAMES', 'key_of': 'key_of', 'choose': 'choose', 'KIND_NAMES': 'KIND_NAMES', 'Device': 'Device', 'DRIVERS': 'DRIVERS', 'parse_key': 'parse_key', 'scan': 'scan', 'compatible': 'compatible', 'hid': 'hid', 'dataclass': 'dataclass', 'field': 'field'})
@@ -277,7 +284,15 @@ keyboard_PROBE = (0xFF00, 0x02)  # vendor command collection this protocol needs
 keyboard_TARGET = None  # (vid, pid) chosen by the scanner (also manually added compatible keyboards); None = built-in ids
 
 
+keyboard_DRIVER = None  # driver id of keyboard_TARGET ("evision" = the EVision/Sonix family protocol); None = the built-in one
+
+
 def keyboard_find():
+    if keyboard_DRIVER == "evision" and keyboard_TARGET:
+        for d in hid.enumerate(*keyboard_TARGET):
+            if d["usage_page"] == evision_PAGE:
+                return d
+        return None
     for vid, pid in ([keyboard_TARGET] if keyboard_TARGET else sorted(keyboard_IDS)):
         for d in hid.enumerate(vid, pid):
             if (d["usage_page"], d["usage"]) == keyboard_PROBE:
@@ -296,12 +311,75 @@ def _send(h, *payload):
         raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
 
 
+# --- EVision / Sonix keyboard family (Trust GXT 864, Redragon, Glorious, Ajazz, Tecware ... one shared protocol) -------
+# Protocol: 64-byte HID output reports on the vendor page 0xFF1C: report id 0x04, command at byte 3, 16-bit sum of
+# bytes 3..63 at bytes 1..2. A lighting change is  begin (0x01) - set parameter 0 (mode, brightness, speed, direction,
+# random-colour flag, R, G, B) - end (0x02). The same sequence the official EVision programs send (they use
+# HidD_SetOutputReport); the layout is the one documented by the OpenRGB project (GPL-2.0, github.com/CalcProgrammer1/OpenRGB).
+evision_PAGE = 0xFF1C
+evision_IDS = {(0x0C45, p) for p in (0x5004, 0x5104, 0x5204, 0x652F, 0x7672, 0x7698, 0x8513, 0x8520)} | \
+              {(0x320F, p) for p in (0x5000, 0x502A, 0x505B, 0x5064, 0x5078, 0x5084)}
+# index of EFFECTS (the names in the effect list) -> EVision mode byte
+EVISION_MODE = {0: 0x04, 1: 0x05, 2: 0x01, 3: 0x0B, 4: 0x12, 5: 0x02, 6: 0x03, 7: 0x0C, 8: 0x07, 9: 0x03, 10: 0x10,
+                11: 0x0D, 12: 0x0D, 13: 0x0E, 14: 0x0A, 15: 0x09, 16: 0x06, 17: 0x0F, 18: 0x08}
+
+
+def evision_packet(command, parameter=None, data=b"", offset=0):
+    buf = bytearray(64)
+    buf[0], buf[3] = 0x04, command
+    if command in (0x01, 0x02):
+        buf[1] = command                      # begin / end packets are fixed, no checksum
+        return bytes(buf)
+    if command == 0x06:
+        buf[4], buf[5] = len(data), parameter
+    else:
+        buf[4], buf[5], buf[6] = len(data), offset & 0xFF, offset >> 8
+    buf[8:8 + len(data)] = data
+    total = sum(buf[3:]) & 0xFFFF
+    buf[1], buf[2] = total & 0xFF, total >> 8
+    return bytes(buf)
+
+
+def evision_send(h, packet):
+    if h.write(packet) < 0:
+        raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
+    h.read(64, 300)                            # the keyboard answers every packet; wait for it so they stay in step
+
+
+def evision_apply(info, effect, brightness, speed, color_index, rgb):
+    mode = EVISION_MODE.get(effect, 0x06)
+    # colour: palette effects use the chosen colour, the others the keyboard's own multicolour (random flag)
+    if effect == STEADY:
+        r, g, b = (round(c * brightness / LEVEL_MAX) for c in rgb)
+        random_flag = 0
+    elif effect in PALETTE_EFFECTS and color_index != MULTICOLOR:
+        h6 = PALETTE[color_index].lstrip("#")
+        r, g, b = (int(h6[i:i + 2], 16) for i in (0, 2, 4))
+        random_flag = 0
+    else:
+        r = g = b = 255
+        random_flag = 1
+    direction = 1 if effect in (9,) else 0
+    level = (LEVEL_MAX if brightness else 0) if effect == STEADY else brightness      # steady: brightness is in the colour
+    h = hid.device()
+    h.open_path(info["path"])
+    try:
+        evision_send(h, evision_packet(0x01))
+        evision_send(h, evision_packet(0x06, 0, bytes([mode, level, max(0, 4 - speed), direction, random_flag, r, g, b])))
+        evision_send(h, evision_packet(0x02))
+    finally:
+        h.close()
+
+
 def apply_effect(effect, brightness=LEVEL_MAX, speed=2, color_index=MULTICOLOR, rgb=(255, 255, 255)):
     info = keyboard_find()
     if not info:
         raise KeyboardError("Nem találom a támogatott billentyűzetet.")
     if not 0 <= effect < len(EFFECTS):
         raise KeyboardError(f"Ismeretlen effekt: {effect}")
+    if keyboard_DRIVER == "evision":
+        evision_apply(info, effect, max(0, min(LEVEL_MAX, int(brightness))), max(0, min(LEVEL_MAX, int(speed))), color_index, rgb)
+        return
     brightness = max(0, min(LEVEL_MAX, int(brightness)))
     speed = max(0, min(LEVEL_MAX, int(speed)))
     color = color_index if effect in PALETTE_EFFECTS else MULTICOLOR
@@ -12067,6 +12145,8 @@ import hid
 DRIVERS = {
     "genesis_thor303": {"kind": "keyboard", "name": "Genesis Thor 303 protokoll (világítás, 19 effekt)",
                         "ids": keyboard_IDS, "probe": keyboard_PROBE, "module": _ns_keyboard},
+    "evision": {"kind": "keyboard", "name": "EVision / Sonix billentyűzet-protokoll (világítás; pl. Trust GXT 864, Redragon, Glorious, Ajazz)",
+                "ids": evision_IDS, "probe": (evision_PAGE, None), "module": _ns_keyboard},
     "instant_mouse": {"kind": "mouse", "name": "Instant chipes egér protokoll (világítás + DPI, pl. ISY IGM-4000/4500)",
                       "ids": mouse_IDS, "probe": mouse_PROBE, "module": _ns_mouse},
 }
@@ -12140,6 +12220,8 @@ def scan(bindings=None, kinds=None):
             if (vid, pid) in drv["ids"]:
                 dev.driver = drv_id
                 dev.kind = drv["kind"]
+        if dev.driver is None and dev.kind == "keyboard" and any(u[0] == evision_PAGE for u in dev.usages):
+            dev.driver = "evision"          # exposes the EVision vendor page: same protocol, no manual set-up needed
         b = bindings.get(dev.key)
         if b and b.get("driver") in DRIVERS and compatible(vid, pid, b["driver"]):
             dev.driver, dev.kind, dev.manual = b["driver"], DRIVERS[b["driver"]]["kind"], True
@@ -12160,7 +12242,10 @@ def choose(devices, prefer=None):
             next((d for d in cands if d.driver), cands[0] if cands else None)
     for kind, module in (("keyboard", _ns_keyboard), ("mouse", _ns_mouse)):
         d = pick[kind]
-        module.TARGET = (d.vid, d.pid) if d and d.driver and DRIVERS[d.driver]["module"] is module else None
+        ok = bool(d and d.driver and DRIVERS[d.driver]["module"] is module)
+        module.TARGET = (d.vid, d.pid) if ok else None
+        if module is _ns_keyboard:
+            module.DRIVER = d.driver if ok else None
     return pick
 
 
