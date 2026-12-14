@@ -96,6 +96,10 @@ További funkciók:
 - **Adatnapló szövegfájlba (Windows és Linux):** a Rendszer oldalon bekapcsolható, hogy a program folyamatosan, soronként egy mintával fájlba írja a kiválasztott értékeket (fogyasztás, terhelés, hőmérsékletek, ventilátorok…). Naponta új fájl készül, a régieket törli. A kritikus értéket (állítható határok) kiemeli a fájlban (`!!! KRITIKUS`, kezdet/vége jelzéssel), és üzenetet is küld. Az ablak bezárása után a tálcán tovább naplóz.
 - **Reszponzív felület:** az ablak 420 px szélességig összehúzható; a kártyák, rácsok és a hangszínszabályzó átrendeződnek, a bal oldali sáv ikonosra szűkül, vízszintes görgetés nélkül.
 
+- **LED-szalagok – minden közeli eszköz:** a szalagkeresés a felismert szalagokat mutatja, de külön kártyán minden Bluetooth-eszköz és a WiFi-hálózat minden eszköze is listázható; bármelyik kézzel hozzáadható, a protokollt automatikusan kitalálja (vagy kiválaszthatod).
+- **Gyári program beolvasása:** a kézzel megadott gyári programot (vagy mappáját) a fájlkezelőből tallózhatod; a Kheta Tool megkeresi a szöveges beállításfájljait (JSON, INI, conf, YAML), és itt átírhatod az értékeket – előtte biztonsági mentés, visszaállítással.
+- **Kevesebb memória:** a program rendszeresen visszaadja a felesleges memóriát (tálcán futva pár MB). **Új oldalsáv-sorrend.**
+
 ### Teljes támogatású eszközök
 
 | Eszköz | USB azonosító | Vezérlő |
@@ -302,6 +306,10 @@ Also:
 
 - **Data log to a text file (Windows and Linux):** on the System page you can switch on continuous logging of the values you choose (power, load, temperatures, fans…), one line per sample. A new file is made every day and old ones are deleted. Critical values (adjustable limits) are flagged in the file (`!!! KRITIKUS`, with start/end markers) and a notification is shown. Logging continues from the tray after the window is closed.
 - **Responsive UI:** the window can be shrunk down to 420 px wide; cards, grids and the equalizer re-flow and the side bar collapses to icons, with no horizontal scrolling.
+
+- **LED strips – every nearby device:** strip search shows recognised strips, and a separate card lists every Bluetooth device and every device on the WiFi network; any of them can be added by hand, the protocol is guessed automatically (or you pick it).
+- **Reading a vendor program:** browse to a manually added vendor program (or its folder) in the file manager; Kheta Tool finds its plain-text settings files (JSON, INI, conf, YAML) and lets you edit the values – with a backup first and a restore button.
+- **Lower memory use:** free memory is handed back regularly (a few MB when running in the tray). **New side bar order.**
 
 ### Fully supported devices
 
