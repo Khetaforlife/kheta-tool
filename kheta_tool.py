@@ -1505,6 +1505,13 @@ def _wrap_buttons(page, width):
         if not lb.wordWrap() and lb.minimumWidth() != lb.maximumWidth() and lb.objectName() not in ("pill", "brand", "brandSub") \
                 and (lb.pixmap() is None or lb.pixmap().isNull()):
             lb.setWordWrap(True)
+    for cb in page.findChildren(QComboBox):                  # a drop-down is as wide as its longest entry, up to 260 px (rows flip when short of room)
+        if cb.isHidden() or cb.isEditable() or not cb.count():
+            continue
+        fm = cb.fontMetrics()
+        want = min(260, max(fm.horizontalAdvance(cb.itemText(i)) for i in range(cb.count())) + 44)
+        if cb.minimumWidth() != want:
+            cb.setMinimumWidth(want)
     for c in page.findChildren(QCheckBox) + page.findChildren(QRadioButton) + page.findChildren(QPushButton):
         if c.objectName() == "nav" or not c.text() or c.isHidden():
             continue
