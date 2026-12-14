@@ -1325,7 +1325,7 @@ class MainWindow(QMainWindow):
             b.setIcon(icons.nav_icon(icon)); b.setIconSize(QSize(22, 22))
             b._label = f"  {name}"; b.setToolTip(name)
             self.nav.addButton(b, i); sl.addWidget(b); self.nav_btns.append(b)
-            if i in (3, 5):                      # a line after the peripherals and after the lights
+            if i in (3, 5, 6):                   # lines: after the peripherals, after the lights, after the macros (alone)
                 sl.addSpacing(10)
                 line = QFrame(); line.setFixedHeight(1); line.setStyleSheet("background:#24212f;"); sl.addWidget(line)
                 sl.addSpacing(10)
