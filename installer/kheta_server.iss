@@ -68,6 +68,16 @@ Filename: "{app}\{#AppExe}"; Parameters: "service uninstall"; Flags: runhidden; 
 Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\Session Manager\Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Check: NeedsPath(ExpandConstant('{app}')); Tasks: addpath
 
 [Code]
+function PrepareToInstall(var NeedsRestart: Boolean): String;
+var Code: Integer;
+begin
+  { stop the running task and program, otherwise the old exe is locked during an update }
+  Exec(ExpandConstant('{sys}\schtasks.exe'), '/End /TN "Kheta Server"', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Exec(ExpandConstant('{sys}\taskkill.exe'), '/F /IM kheta-server.exe', '', SW_HIDE, ewWaitUntilTerminated, Code);
+  Sleep(800);
+  Result := '';
+end;
+
 function NeedsPath(Dir: string): Boolean;
 var Cur: string;
 begin
