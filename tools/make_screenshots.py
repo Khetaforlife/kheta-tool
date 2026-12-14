@@ -17,11 +17,12 @@ sys.path.insert(0, ROOT)
 from PySide6.QtCore import QEventLoop, QTimer  # noqa: E402
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
-from kheta import app as A, pages3, responsive  # noqa: E402
+import kheta_tool as A  # noqa: E402
+pages3 = A  # noqa: E402
 
 A.MainWindow.apply_saved = lambda self: None          # never touch real devices
 pages3.StripPage.apply_saved = lambda self: None
-qa = QApplication(sys.argv); qa.setStyleSheet(A.STYLE); responsive.install(qa)
+qa = QApplication(sys.argv); qa.setStyleSheet(A.STYLE); A.responsive_install(qa)
 w = A.MainWindow(); w.resize(1180, 780); w.show()
 
 

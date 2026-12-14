@@ -1,0 +1,12980 @@
+# Kheta Tool - peripheral controller and system monitor (developer: Khetaforlife, MIT licence).
+# The whole program lives in this one file: shared basics first, then every part (devices, pages, windows) in
+# dependency order, and the entry point (--selftest, --setup-input, --version, normal start) at the very end.
+# Platform pairs (Windows / Linux) are the `if IS_WIN: ... else: ...` blocks.
+
+class _Ns:
+    # stands in for a former module when it was passed around as a value: attributes resolve to the merged names
+    def __init__(self, mapping):
+        self._m = mapping
+
+    def __getattr__(self, n):
+        try:
+            return globals()[self._m[n]]
+        except KeyError:
+            raise AttributeError(n) from None
+
+
+_ns_display = _Ns({'GPU_OPTIONS': 'display_GPU_OPTIONS', '_MAKERS': '_display_MAKERS', 'set_mode': 'display_set_mode', '_set_info': '_display_set_info', 'open_windows_page': 'display_open_windows_page', '_edid': '_display_edid', 'TGT_NAME': 'display_TGT_NAME', '_paths': '_display_paths', 'IS_SUPPORTED': 'display_IS_SUPPORTED', 'place': 'display_place', 'ADV_COLOR': 'display_ADV_COLOR', 'VCP': 'display_VCP', 'CDS_NORESET': 'display_CDS_NORESET', '_TECH': '_display_TECH', 'WINDOWS_PAGES': 'display_WINDOWS_PAGES', 'PATH': 'display_PATH', 'current_profile': 'display_current_profile', 'CDS_UPDATEREGISTRY': 'display_CDS_UPDATEREGISTRY', 'set_gpu_option': 'display_set_gpu_option', 'user32': 'display_user32', '_ROT_BACK': '_display_ROT_BACK', '_Phys': '_display_Phys', 'SET_ADV': 'display_SET_ADV', '_GPU_VAL': '_display_GPU_VAL', 'set_primary': 'display_set_primary', 'FEATURES': 'display_FEATURES', 'color_profiles': 'display_color_profiles', '_input_list': '_display_input_list', 'DPI_SET': 'display_DPI_SET', 'DPI_GET': 'display_DPI_GET', 'dxva2': 'display_dxva2', 'P': 'display_P', 'run_tool': 'display_run_tool', 'DM_FREQ': 'display_DM_FREQ', 'set_cleartype': 'display_set_cleartype', 'set_text_scale': 'display_set_text_scale', 'MODE_T': 'display_MODE_T', 'set_topology': 'display_set_topology', 'set_control': 'display_set_control', 'DM_POSITION': 'display_DM_POSITION', 'set_profile': 'display_set_profile', '_gdi_for_path': '_display_gdi_for_path', '_dm': '_display_dm', '_apply': '_display_apply', 'set_enabled': 'display_set_enabled', 'DM_H': 'display_DM_H', 'HDR': 'display_HDR', '_parse_edid': '_display_parse_edid', 'MONITORINFOEX': 'display_MONITORINFOEX', 'controls': 'display_controls', '_gpu_flags': '_display_gpu_flags', '_info': '_display_info', 'SDR_WHITE': 'display_SDR_WHITE', 'ORIENT_NAMES': 'display_ORIENT_NAMES', 'gpu_option': 'display_gpu_option', 'TOPO': 'display_TOPO', 'gdi32': 'display_gdi32', 'DISPLAY_DEVICE': 'display_DISPLAY_DEVICE', 'CDS_SET_PRIMARY': 'display_CDS_SET_PRIMARY', '_ROT': '_display_ROT', '_x': '_display_x', 'LUID': 'display_LUID', '_one': '_display_one', 'set_hdr': 'display_set_hdr', 'DM_W': 'display_DM_W', 'PHYS': 'display_PHYS', 'DEVMODE': 'display_DEVMODE', 'monitors': 'display_monitors', 'cleartype': 'display_cleartype', '_GPU': '_display_GPU', 'DISP_CHANGE_OK': 'display_DISP_CHANGE_OK', 'topology': 'display_topology', 'DPI_LIST': 'display_DPI_LIST', '_ICC_DIR': '_display_ICC_DIR', 'DM_BITS': 'display_DM_BITS', 'text_scale': 'display_text_scale', '_kelvin_rgb': '_display_kelvin_rgb', '_info_raw': '_display_info_raw', 'DM_ORIENT': 'display_DM_ORIENT', 'set_scale': 'display_set_scale', '_path_for': '_display_path_for', 'set_color_filter': 'display_set_color_filter', 'RECT': 'display_RECT', 'NO_WINDOW': 'display_NO_WINDOW', 'SRC_NAME': 'display_SRC_NAME', 'set_sdr_level': 'display_set_sdr_level', '_wmi_ps': '_display_wmi_ps', 'CDS_TEST': 'display_CDS_TEST', 'subprocess': 'subprocess', 'shutil': 'shutil', 're': 're', 'os': 'os', 'winreg': 'winreg', 'ctypes': 'ctypes', 'W': 'W', 'math': 'math'})
+_ns_headset = _Ns({'_target': '_headset_target', '_peaks': '_headset_peaks', '_default': '_headset_default', '_devices': '_headset_devices', 'real_output': 'headset_real_output', 'HeadsetError': 'headset_HeadsetError', '_env': '_headset_env', 'current_ids': 'headset_current_ids', '_lock': '_headset_lock', 'hard_mute_for': 'headset_hard_mute_for', 'STATE_DISABLED': 'headset_STATE_DISABLED', '_set_visible': '_headset_set_visible', 'STATE_ACTIVE': 'headset_STATE_ACTIVE', '_Peak': '_headset_Peak', 'speaker_peak': 'headset_speaker_peak', 'MicMonitor': 'headset_MicMonitor', 'set_default': 'headset_set_default', 'mic_muted': 'headset_mic_muted', '_pactl': '_headset_pactl', '_json': '_headset_json', '_ensure_com': '_headset_ensure_com', 'get_state': 'headset_get_state', '_default_id': '_headset_default_id', '_device': '_headset_device', '_saved_vol': '_headset_saved_vol', '_activate': '_headset_activate', 'is_connected': 'headset_is_connected', '_vol': '_headset_vol', 'EQ_SINK': 'headset_EQ_SINK', '_IAudioCaptureClient': '_headset_IAudioCaptureClient', '_cfg': '_headset_cfg', 'set_volume': 'headset_set_volume', '_peak': '_headset_peak', '_peak_for': '_headset_peak_for', 'ROLES': 'headset_ROLES', 'IGNORES_MUTE': 'headset_IGNORES_MUTE', 'configure': 'headset_configure', '_endpoints': '_headset_endpoints', 'set_mute': 'headset_set_mute', 'mic_peak': 'headset_mic_peak', 'names': 'headset_names', 'list_devices': 'headset_list_devices', '_local': '_headset_local', '_gen': '_headset_gen', 'os': 'os', 'json': 'json', 'subprocess': 'subprocess', 'threading': 'threading', 'time': 'time', 'CLSCTX_ALL': 'CLSCTX_ALL', 'ctypes': 'ctypes', 'POINTER': 'POINTER', 'comtypes': 'comtypes', 'ERole': 'ERole', 'IAudioMeterInformation': 'IAudioMeterInformation', 'AudioUtilities': 'AudioUtilities', 'EDataFlow': 'EDataFlow'})
+_ns_keyboard = _Ns({'PALETTE_EFFECTS': 'PALETTE_EFFECTS', 'is_connected': 'keyboard_is_connected', 'REPORT_CMD': 'REPORT_CMD', 'PALETTE': 'PALETTE', 'PIDS': 'PIDS', 'IDS': 'keyboard_IDS', 'find': 'keyboard_find', 'nearest_palette': 'nearest_palette', 'EFFECTS': 'EFFECTS', 'PROBE': 'keyboard_PROBE', 'apply_effect': 'apply_effect', 'STEADY': 'STEADY', 'MULTICOLOR': 'MULTICOLOR', 'KeyboardError': 'KeyboardError', 'TARGET': 'keyboard_TARGET', 'VID': 'keyboard_VID', '_send': '_send', 'LEVEL_MAX': 'LEVEL_MAX', 'hid': 'hid', 'time': 'time'})
+_ns_macros = _Ns({'MEDIA': 'macros_MEDIA', 'parse_combo': 'macros_parse_combo', '_out_lock': '_macros_out_lock', 'MOD_CODES': 'macros_MOD_CODES', 'vk_name': 'macros_vk_name', 'close_output': 'macros_close_output', 'HOOKPROC': 'macros_HOOKPROC', 'KEYEVENTF_EXTENDEDKEY': 'macros_KEYEVENTF_EXTENDEDKEY', 'VK_WIN': 'macros_VK_WIN', 'MOD_VKS': 'macros_MOD_VKS', 'LLKHF_INJECTED': 'macros_LLKHF_INJECTED', 'WM_KEYDOWN': 'macros_WM_KEYDOWN', 'WM_XBUTTONDOWN': 'macros_WM_XBUTTONDOWN', 'KEYBDINPUT': 'macros_KEYBDINPUT', '_mods_down': '_macros_mods_down', 'MEDIA_HU': 'macros_MEDIA_HU', 'user32': 'macros_user32', 'WM_KEYUP': 'macros_WM_KEYUP', 'KEYEVENTF_UNICODE': 'macros_KEYEVENTF_UNICODE', 'WM_MBUTTONDOWN': 'macros_WM_MBUTTONDOWN', 'send': 'macros_send', 'NAMED': 'macros_NAMED', 'trigger_text': 'macros_trigger_text', 'LLMHF_INJECTED': 'macros_LLMHF_INJECTED', 'Engine': 'macros_Engine', '_k': '_macros_k', '_US': '_macros_US', 'type_text': 'macros_type_text', 'WM_QUIT': 'macros_WM_QUIT', '_c': '_macros_c', 'engine': 'macros_engine', '_wanted': '_macros_wanted', 'MOUSE_HU': 'macros_MOUSE_HU', 'WH_KEYBOARD_LL': 'macros_WH_KEYBOARD_LL', '_output': '_macros_output', 'MOUSE_CODES': 'macros_MOUSE_CODES', 'WM_SYSKEYUP': 'macros_WM_SYSKEYUP', 'KEYEVENTF_KEYUP': 'macros_KEYEVENTF_KEYUP', 'press_combo': 'macros_press_combo', 'VK_CTRL': 'macros_VK_CTRL', 'WH_MOUSE_LL': 'macros_WH_MOUSE_LL', 'WM_MBUTTONUP': 'macros_WM_MBUTTONUP', 'MSLLHOOKSTRUCT': 'macros_MSLLHOOKSTRUCT', 'INPUT': 'macros_INPUT', 'VK_SHIFT': 'macros_VK_SHIFT', 'MOUSEINPUT': 'macros_MOUSEINPUT', 'KBDLLHOOKSTRUCT': 'macros_KBDLLHOOKSTRUCT', '_i': '_macros_i', 'ec': 'macros_ec', '_out': '_macros_out', 'kernel32': 'macros_kernel32', 'EXTENDED': 'macros_EXTENDED', '_INPUTUNION': '_macros_INPUTUNION', 'WM_XBUTTONUP': 'macros_WM_XBUTTONUP', 'WM_SYSKEYDOWN': 'macros_WM_SYSKEYDOWN', '_key_input': '_macros_key_input', 'unavailable_reason': 'macros_unavailable_reason', 'run_action': 'macros_run_action', 'evdev': 'macros_evdev', 'VK_ALT': 'macros_VK_ALT', 'LRESULT': 'macros_LRESULT', '_s': '_macros_s', 'ULONG_PTR': 'macros_ULONG_PTR', 'os': 'os', 'subprocess': 'subprocess', 'threading': 'threading', 'select': 'select', 'shutil': 'shutil', 'time': 'time', 'wt': 'wt', 'ctypes': 'ctypes'})
+_ns_mouse = _Ns({'DPI_VALUES': 'DPI_VALUES', 'DPI_CODES': 'DPI_CODES', 'LED_MASK': 'LED_MASK', 'LEVELS': 'LEVELS', 'is_connected': 'mouse_is_connected', 'apply_lighting': 'apply_lighting', 'RID': 'RID', 'write_dpi': 'write_dpi', '_Conn': '_Conn', 'MODES': 'MODES', 'PID': 'PID', 'BRIGHTNESS_MAX': 'BRIGHTNESS_MAX', '_decode_dpi': '_decode_dpi', 'IDS': 'mouse_IDS', '_lighting_packets': '_lighting_packets', '_encode_dpi': '_encode_dpi', 'find': 'mouse_find', 'PROBE': 'mouse_PROBE', 'MouseError': 'MouseError', 'MODE_IDS': 'MODE_IDS', 'DPI_BLOCK': 'DPI_BLOCK', 'TARGET': 'mouse_TARGET', 'STATE_BLOCK': 'STATE_BLOCK', 'read_dpi': 'read_dpi', '_mode_packet': '_mode_packet', 'SPEED_MAX': 'SPEED_MAX', 'VID': 'mouse_VID', '_color_packet': '_color_packet', 'hid': 'hid', 'time': 'time'})
+_ns_scan = _Ns({'KNOWN_NAMES': 'KNOWN_NAMES', 'key_of': 'key_of', 'choose': 'choose', 'KIND_NAMES': 'KIND_NAMES', 'Device': 'Device', 'DRIVERS': 'DRIVERS', 'parse_key': 'parse_key', 'scan': 'scan', 'compatible': 'compatible', 'hid': 'hid', 'dataclass': 'dataclass', 'field': 'field'})
+_ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xset', 'SPI_SETWHEELSCROLLLINES': 'winsys_SPI_SETWHEELSCROLLLINES', '_xset_rate': '_winsys_xset_rate', '_set': '_winsys_set', 'SPI_GETMOUSESPEED': 'winsys_SPI_GETMOUSESPEED', 'SPI_SETMOUSE': 'winsys_SPI_SETMOUSE', '_PERSIST': '_winsys_PERSIST', 'set_mouse_speed': 'winsys_set_mouse_speed', 'SPI_GETWHEELSCROLLLINES': 'winsys_SPI_GETWHEELSCROLLLINES', 'set_keyboard_delay': 'winsys_set_keyboard_delay', '_found': '_winsys_found', 'SPI_GETMOUSE': 'winsys_SPI_GETMOUSE', '_schema_base': '_winsys_schema_base', 'SPI_SETKEYBOARDSPEED': 'winsys_SPI_SETKEYBOARDSPEED', '_SCHEMAS': '_winsys_SCHEMAS', '_user32': '_winsys_user32', '_need_gs': '_winsys_need_gs', 'set_keyboard_rate': 'winsys_set_keyboard_rate', 'WinSysError': 'winsys_WinSysError', '_SPI': '_winsys_SPI', 'SPI_SETKEYBOARDDELAY': 'winsys_SPI_SETKEYBOARDDELAY', 'set_wheel_lines': 'winsys_set_wheel_lines', '_get_uint': '_winsys_get_uint', 'keyboard_settings': 'winsys_keyboard_settings', '_cps': '_winsys_cps', 'set_double_click': 'winsys_set_double_click', 'SPI_SETMOUSESPEED': 'winsys_SPI_SETMOUSESPEED', 'SPI_GETKEYBOARDSPEED': 'winsys_SPI_GETKEYBOARDSPEED', '_get': '_winsys_get', 'SPI_GETKEYBOARDDELAY': 'winsys_SPI_GETKEYBOARDDELAY', 'set_swap_buttons': 'winsys_set_swap_buttons', 'DELAYS_MS': 'winsys_DELAYS_MS', 'mouse_settings': 'winsys_mouse_settings', 're': 're', 'ctypes': 'ctypes', 'wintypes': 'wintypes'})
+
+
+# ==============================================================================
+# __init__.py
+# ==============================================================================
+__version__ = "2.10.3"
+
+
+# ==============================================================================
+# plat.py
+# ==============================================================================
+# Platform helpers: one place that knows whether we run on Windows or Linux, and where files live.
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+IS_WIN = sys.platform == "win32"
+IS_LINUX = sys.platform.startswith("linux")
+APP_DIR_NAME = "Kheta Tool" if IS_WIN else "kheta-tool"
+
+
+def config_dir():
+    """Settings: %APPDATA%\\Kheta Tool on Windows, $XDG_CONFIG_HOME/kheta-tool (~/.config/kheta-tool) on Linux."""
+    if IS_WIN:
+        return Path(os.environ.get("APPDATA", Path.home())) / APP_DIR_NAME
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / APP_DIR_NAME
+
+
+def data_dir():
+    """Downloaded add-ons: %LOCALAPPDATA%\\Kheta Tool on Windows, $XDG_DATA_HOME/kheta-tool on Linux."""
+    if IS_WIN:
+        return Path(os.environ.get("LOCALAPPDATA", Path.home())) / APP_DIR_NAME
+    return Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share") / APP_DIR_NAME
+
+
+def which(name):
+    return shutil.which(name)
+
+
+def plat_run(args, timeout=10, **kw):
+    """Runs a command without a console window, never raises. Returns (returncode, stdout) - (-1, "") when it
+    cannot be started or times out."""
+    flags = {"creationflags": 0x08000000} if IS_WIN else {}
+    try:
+        p = subprocess.run(args, capture_output=True, text=True, timeout=timeout, errors="replace", **flags, **kw)
+        return p.returncode, p.stdout
+    except (OSError, subprocess.SubprocessError):
+        return -1, ""
+
+
+def session_type():
+    """'x11', 'wayland' or '' (Windows / unknown)."""
+    if not IS_LINUX:
+        return ""
+    t = (os.environ.get("XDG_SESSION_TYPE") or "").lower()
+    if t in ("x11", "wayland"):
+        return t
+    return "wayland" if os.environ.get("WAYLAND_DISPLAY") else ("x11" if os.environ.get("DISPLAY") else "")
+
+
+def desktop():
+    """Lower-case desktop environment name(s), e.g. 'gnome', 'kde', 'x-cinnamon', 'xfce'."""
+    return (os.environ.get("XDG_CURRENT_DESKTOP") or os.environ.get("DESKTOP_SESSION") or "").lower()
+
+
+def distro():
+    """(id, pretty name) from /etc/os-release, e.g. ('arch', 'Arch Linux')."""
+    info = {}
+    try:
+        for line in Path("/etc/os-release").read_text(encoding="utf-8", errors="replace").splitlines():
+            k, _, v = line.partition("=")
+            info[k] = v.strip().strip('"')
+    except OSError:
+        pass
+    return info.get("ID", ""), info.get("PRETTY_NAME", "Linux")
+
+
+def distro_family():
+    """'arch', 'debian' or '' - by ID / ID_LIKE."""
+    info = {}
+    try:
+        for line in Path("/etc/os-release").read_text(encoding="utf-8", errors="replace").splitlines():
+            k, _, v = line.partition("=")
+            info[k] = v.strip().strip('"')
+    except OSError:
+        return ""
+    ids = [info.get("ID", "")] + info.get("ID_LIKE", "").split()
+    for i in ids:
+        if i in ("arch", "manjaro", "endeavouros", "cachyos"):
+            return "arch"
+        if i in ("debian", "ubuntu", "linuxmint", "pop"):
+            return "debian"
+    return ""
+
+
+# Interface font: Segoe UI on Windows; on Linux the first of these that is installed (Qt falls back by itself too)
+UI_FONT = "Segoe UI" if IS_WIN else "Noto Sans"
+UI_FONT_STACK = "'Segoe UI'" if IS_WIN else "'Noto Sans', 'Cantarell', 'DejaVu Sans', 'Ubuntu', sans-serif"
+
+OS_NAME = "Windows" if IS_WIN else "Linux"
+
+
+# --------------------------------------------------------------------------- Linux: start at login (XDG autostart)
+def _autostart_file():
+    base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+    return os.path.join(base, "autostart", "kheta-tool.desktop")
+
+
+def autostart_enabled():
+    return os.path.exists(_autostart_file())
+
+
+def set_autostart(on):
+    """Linux: ~/.config/autostart/kheta-tool.desktop (every desktop environment reads it)."""
+    path = _autostart_file()
+    if not on:
+        try:
+            os.remove(path)
+        except OSError:
+            pass
+        return
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("[Desktop Entry]\nType=Application\nName=Kheta Tool\nComment=Peripheral controller\n"
+                "Exec=kheta-tool --minimized\nIcon=kheta-tool\nTerminal=false\nX-GNOME-Autostart-enabled=true\n")
+
+
+def trim_memory():
+    """Gives free memory back to the OS (the working set shrinks to what is actually in use). Cheap, safe to call
+    often; Windows: SetProcessWorkingSetSize(-1, -1), Linux: malloc_trim."""
+    try:
+        if IS_WIN:
+            import ctypes
+            k = ctypes.windll.kernel32
+            k.GetCurrentProcess.restype = ctypes.c_void_p
+            k.SetProcessWorkingSetSize(ctypes.c_void_p(k.GetCurrentProcess()), ctypes.c_size_t(-1), ctypes.c_size_t(-1))
+        else:
+            import ctypes
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:  # noqa: BLE001 - an optimisation only
+        pass
+
+
+# ==============================================================================
+# settings.py
+# ==============================================================================
+import json
+import os
+from pathlib import Path
+
+
+DIR = config_dir()
+FILE = DIR / "settings.json"
+
+settings_DEFAULTS = {
+    "keyboard": {"effect": 16, "brightness": 4, "speed": 2, "color_index": 7, "rgb": "#7c5cff"},
+    "mouse": {"mode": "static", "speed": 2, "brightness": 7, "direction": 0, "color": "#7c5cff"},
+    "unified": {"effect": "steady", "color": "#7c5cff", "brightness": 100, "speed": 50},
+    "combos": [],
+    "headset": {"light": "multi"},
+    "audio": {"out": None, "in": None, "hard_mute": None},  # controlled audio devices (None = Windows default/auto)
+    "bindings": {},  # devices added by hand: {"VID:PID": {"driver": id or None, "kind": "keyboard"/"mouse"}}
+    "scanned_once": False,
+    "apply_on_start": True,
+    "chosen": {},  # {"keyboard": "VID:PID", "mouse": "VID:PID"} when several are connected
+    "openrgb": {"enabled": False, "devices": {}},  # devices: {id: {"mode", "color", "leds": [hex,...]}}
+    "macros": [],
+    "vendor_apps": {},  # {"VID:PID": {"target": path to the vendor program or https link}}
+    "strips": [],  # WiFi/Bluetooth LED strips: [{"dev": Strip dict, "color", "brightness", "on", "in_combos"}]
+    "eq": {"enabled": False, "gains": [0] * 10, "preset": "Sík", "device_only": True},
+    "auto_update": True,
+    "overlay": {},  # on-screen display; defaults in monitor.OVERLAY_DEFAULTS
+    "power": {"price": 36.0, "eff": 87},  # power meter: electricity price (Ft/kWh), power supply efficiency (%)
+    "sensors_auto": False,  # start LibreHardwareMonitor (detailed temperatures) together with Kheta Tool
+    "last_update_check": 0,
+}
+
+
+def settings_load():
+    data = json.loads(json.dumps(settings_DEFAULTS))
+    try:
+        stored = json.loads(FILE.read_text(encoding="utf-8"))
+        for k, v in stored.items():
+            if isinstance(v, dict) and isinstance(data.get(k), dict):
+                data[k].update(v)
+            else:
+                data[k] = v
+    except (OSError, ValueError):
+        pass
+    m = data["mouse"]
+    if "colors" in m:  # older versions stored one colour per DPI level
+        m.setdefault("color", (m.pop("colors") or [settings_DEFAULTS["mouse"]["color"]])[0])
+    return data
+
+
+def settings_save(data):
+    DIR.mkdir(parents=True, exist_ok=True)
+    FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+
+
+# ==============================================================================
+# devices/keyboard.py
+# ==============================================================================
+# Genesis Thor 303 (USB 331A:5019 / 331A:500D) lighting control.
+#
+# Protocol recovered from the official Genesis Thor 303 software (Config.exe v1.1):
+#   * Commands: 8-byte feature report, report ID 0x0A, vendor collection usage page 0xFF00 / usage 0x02.
+#   * Apply effect sequence:  0A 0F  ->  0A 0A mode brightness speed color   (verified: 0..4, 0 = off / slowest)
+#                             ->  (Steady: 0A 0B 00 04 R G B)  ->  0A 03 01
+#   * Per-key colour:         0A 0C 00 key R G B   (key = row * 23 + column)
+import time
+
+import hid
+
+keyboard_VID = 0x331A
+PIDS = (0x5019, 0x500D)
+REPORT_CMD = 0x0A
+
+# Effect list in the order of the official software (mode byte = index).
+EFFECTS = [
+    "Prismo", "Lélegzés", "Hullám balról jobbra", "Virágzás", "Szivárvány",
+    "Hullám 2", "Forgás (óramutató)", "Hullám 3", "Reakció", "Forgás (ellentétes)",
+    "Kígyó", "Hullám 4", "Tornádó", "Neon", "Csillagok",
+    "Egyszínű reakció", "Állandó szín", "Esőcseppek", "Hullám 5",
+]
+STEADY = 16
+# Effects where the official software passes the palette colour (others always get 7 = multicolour).
+PALETTE_EFFECTS = {1, 2, 7, 10, 11, 12, 13, 14, 15, 16, 17}
+PALETTE = ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff", "#00ffff", "#ffffff"]
+MULTICOLOR = 7
+LEVEL_MAX = 4  # brightness / speed steps 0..4
+
+
+def nearest_palette(hex_color):
+    """Index of the built-in palette colour closest to an arbitrary colour (for effects without RGB)."""
+    h = hex_color.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+    def dist(p):
+        pr, pg, pb = (int(p[1:][i:i + 2], 16) for i in (0, 2, 4))
+        return (pr - r) ** 2 + (pg - g) ** 2 + (pb - b) ** 2
+    return min(range(len(PALETTE)), key=lambda i: dist(PALETTE[i]))
+
+
+class KeyboardError(RuntimeError):
+    pass
+
+
+keyboard_IDS = {(keyboard_VID, p) for p in PIDS}
+keyboard_PROBE = (0xFF00, 0x02)  # vendor command collection this protocol needs
+keyboard_TARGET = None  # (vid, pid) chosen by the scanner (also manually added compatible keyboards); None = built-in ids
+
+
+def keyboard_find():
+    for vid, pid in ([keyboard_TARGET] if keyboard_TARGET else sorted(keyboard_IDS)):
+        for d in hid.enumerate(vid, pid):
+            if (d["usage_page"], d["usage"]) == keyboard_PROBE:
+                return d
+    return None
+
+
+def keyboard_is_connected():
+    return keyboard_find() is not None
+
+
+def _send(h, *payload):
+    buf = bytes([REPORT_CMD, *payload])
+    buf = buf + bytes(8 - len(buf))
+    if h.send_feature_report(buf) < 0:
+        raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
+
+
+def apply_effect(effect, brightness=LEVEL_MAX, speed=2, color_index=MULTICOLOR, rgb=(255, 255, 255)):
+    info = keyboard_find()
+    if not info:
+        raise KeyboardError("Nem találom a támogatott billentyűzetet.")
+    if not 0 <= effect < len(EFFECTS):
+        raise KeyboardError(f"Ismeretlen effekt: {effect}")
+    brightness = max(0, min(LEVEL_MAX, int(brightness)))
+    speed = max(0, min(LEVEL_MAX, int(speed)))
+    color = color_index if effect in PALETTE_EFFECTS else MULTICOLOR
+    h = hid.device()
+    h.open_path(info["path"])
+    try:
+        _send(h, 0x0F)
+        time.sleep(0.2)
+        _send(h, 0x0A, effect, brightness, speed, color)
+        time.sleep(0.2)
+        if effect == STEADY:
+            # The keyboard ignores the brightness byte in Steady mode (verified on hardware),
+            # so brightness is applied by scaling the colour itself.
+            scale = brightness / LEVEL_MAX
+            r, g, b = (round(c * scale) for c in rgb)
+            _send(h, 0x0B, 0x00, 0x04, r, g, b)
+            time.sleep(0.2)
+        _send(h, 0x03, 0x01)
+        time.sleep(0.02)
+    finally:
+        h.close()
+
+
+# ==============================================================================
+# combos.py
+# ==============================================================================
+# Unified lighting: one colour/effect for keyboard + mouse, and ready-made combos.
+
+# unified effect -> (keyboard effect index, mouse mode id)
+UNIFIED = {
+    "steady": ("Állandó", STEADY, "static"),
+    "breathing": ("Lélegzés", 1, "breathing"),
+    "rainbow": ("Szivárvány", 4, "rainbow"),
+    "off": ("Kikapcsolva", STEADY, "off"),
+}
+
+
+def unified(effect, color, brightness_pct=100, speed_pct=50):
+    """Build keyboard + mouse configs from one colour/effect. brightness/speed are 0-100 %."""
+    _, kb_effect, mouse_mode = UNIFIED[effect]
+    kb_bri = 0 if effect == "off" else max(1, round(brightness_pct / 100 * LEVEL_MAX))
+    return {
+        "keyboard": {"effect": kb_effect, "brightness": kb_bri, "speed": round(speed_pct / 100 * LEVEL_MAX),
+                     "color_index": nearest_palette(color), "rgb": color},
+        "mouse": {"mode": mouse_mode, "speed": round(speed_pct / 100 * 5), "brightness": round(brightness_pct / 100 * 7),
+                  "direction": 0, "color": color},
+    }
+
+
+def _combos_k(effect, rgb="#ffffff", color_index=None, brightness=4, speed=2):
+    return {"effect": effect, "brightness": brightness, "speed": speed,
+            "color_index": nearest_palette(rgb) if color_index is None else color_index, "rgb": rgb}
+
+
+def _m(mode, color="#ffffff", speed=2, brightness=7, direction=0):
+    return {"mode": mode, "speed": speed, "brightness": brightness, "direction": direction, "color": color}
+
+
+combos_PRESETS = [
+    {"name": "Neon lila", "keyboard": _combos_k(STEADY, "#7c5cff"), "mouse": _m("static", "#7c5cff")},
+    {"name": "Kiber", "keyboard": _combos_k(STEADY, "#00e5ff"), "mouse": _m("breathing", "#ff00cc", speed=3)},
+    {"name": "Tűz", "keyboard": _combos_k(STEADY, "#ff3c00"), "mouse": _m("breathing", "#ff7a00", speed=3)},
+    {"name": "Óceán", "keyboard": _combos_k(2, "#0000ff", speed=1), "mouse": _m("breathing", "#0050ff", speed=1)},
+    {"name": "Mátrix", "keyboard": _combos_k(STEADY, "#00ff44"), "mouse": _m("static", "#00ff44")},
+    {"name": "Szivárvány", "keyboard": _combos_k(4, "#ffffff", color_index=MULTICOLOR, speed=3), "mouse": _m("rainbow", speed=3)},
+    {"name": "Hó", "keyboard": _combos_k(STEADY, "#ffffff", brightness=3), "mouse": _m("static", "#ffffff", brightness=5)},
+    {"name": "Lopakodó", "keyboard": _combos_k(STEADY, "#000000", brightness=0), "mouse": _m("off")},
+]
+
+
+def preview_colors(combo):
+    """Two colours (keyboard, mouse) to draw a combo card; 'multi' for rainbow-like effects."""
+    k, m = combo["keyboard"], combo["mouse"]
+    if k["brightness"] == 0:
+        kc = "#202028"
+    elif k["effect"] == STEADY:
+        kc = k["rgb"]
+    elif k["effect"] in PALETTE_EFFECTS and k["color_index"] < len(PALETTE):
+        kc = PALETTE[k["color_index"]]
+    else:
+        kc = "multi"
+    if m["mode"] == "off":
+        mc = "#202028"
+    elif m["mode"] in ("static", "breathing"):
+        mc = m["color"]
+    else:
+        mc = "multi"
+    return kc, mc
+
+
+# ==============================================================================
+# icons.py
+# ==============================================================================
+# Vector-drawn logo and menu icons (no image files needed).
+from PySide6.QtCore import QPointF, QRectF, Qt
+from PySide6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
+
+C1, C2 = QColor("#8b5cff"), QColor("#00d4ff")
+
+
+def _hexagon(cx, cy, r):
+    import math
+    return QPolygonF([QPointF(cx + r * math.cos(math.radians(60 * i - 90)),
+                              cy + r * math.sin(math.radians(60 * i - 90))) for i in range(6)])
+
+
+def logo_pixmap(size=256):
+    pm = QPixmap(size, size); pm.fill(Qt.transparent)
+    s = size / 256.0
+    p = QPainter(pm); p.setRenderHint(QPainter.Antialiasing)
+    # squircle background with diagonal gradient
+    g = QLinearGradient(0, 0, size, size); g.setColorAt(0, QColor("#1b1433")); g.setColorAt(1, QColor("#0b1a2b"))
+    p.setPen(Qt.NoPen); p.setBrush(g)
+    p.drawRoundedRect(QRectF(8 * s, 8 * s, 240 * s, 240 * s), 58 * s, 58 * s)
+    # gradient hexagon ring
+    ring = QLinearGradient(40 * s, 30 * s, 216 * s, 226 * s); ring.setColorAt(0, C1); ring.setColorAt(1, C2)
+    pen = QPen(ring, 14 * s); pen.setJoinStyle(Qt.RoundJoin)
+    p.setPen(pen); p.setBrush(Qt.NoBrush)
+    p.drawPolygon(_hexagon(128 * s, 128 * s, 86 * s))
+    # stylised K: vertical bar + two angled strokes
+    path = QPainterPath()
+    path.moveTo(98 * s, 82 * s); path.lineTo(98 * s, 174 * s)
+    path.moveTo(160 * s, 82 * s); path.lineTo(112 * s, 128 * s); path.lineTo(160 * s, 174 * s)
+    kp = QPen(ring, 18 * s); kp.setCapStyle(Qt.RoundCap); kp.setJoinStyle(Qt.RoundJoin)
+    p.setPen(kp); p.drawPath(path)
+    p.end()
+    return pm
+
+
+def logo_icon():
+    ic = QIcon()
+    for sz in (16, 24, 32, 48, 64, 128, 256):
+        ic.addPixmap(logo_pixmap(sz))
+    return ic
+
+
+def _canvas(size):
+    pm = QPixmap(size, size); pm.fill(Qt.transparent)
+    p = QPainter(pm); p.setRenderHint(QPainter.Antialiasing)
+    return pm, p
+
+
+def nav_icon(kind, color="#cfcfe0", size=40):
+    pm, p = _canvas(size)
+    s = size / 24.0
+    pen = QPen(QColor(color), 1.7 * s); pen.setCapStyle(Qt.RoundCap); pen.setJoinStyle(Qt.RoundJoin)
+    p.setPen(pen); p.setBrush(Qt.NoBrush)
+    if kind == "keyboard":
+        p.drawRoundedRect(QRectF(2.5 * s, 6 * s, 19 * s, 12 * s), 2.5 * s, 2.5 * s)
+        for x in (6, 9, 12, 15, 18):
+            p.drawPoint(QPointF(x * s, 10 * s))
+        p.drawLine(QPointF(8 * s, 14.2 * s), QPointF(16 * s, 14.2 * s))
+    elif kind == "mouse":
+        p.drawRoundedRect(QRectF(6.5 * s, 3 * s, 11 * s, 18 * s), 5.5 * s, 5.5 * s)
+        p.drawLine(QPointF(12 * s, 6.5 * s), QPointF(12 * s, 10 * s))
+    elif kind == "headset":
+        path = QPainterPath(); path.moveTo(4 * s, 15 * s); path.cubicTo(4 * s, 3 * s, 20 * s, 3 * s, 20 * s, 15 * s)
+        p.drawPath(path)
+        p.drawRoundedRect(QRectF(3 * s, 13 * s, 4 * s, 7 * s), 1.5 * s, 1.5 * s)
+        p.drawRoundedRect(QRectF(17 * s, 13 * s, 4 * s, 7 * s), 1.5 * s, 1.5 * s)
+    elif kind == "scan":  # magnifier over a chip: device scanner
+        p.drawRoundedRect(QRectF(3 * s, 3 * s, 12 * s, 12 * s), 2.5 * s, 2.5 * s)
+        for k in (6, 9, 12):
+            p.drawLine(QPointF(k * s, 1 * s), QPointF(k * s, 3 * s)); p.drawLine(QPointF(1 * s, k * s), QPointF(3 * s, k * s))
+        p.setPen(QPen(C2, 1.9 * s, Qt.SolidLine, Qt.RoundCap)); p.setBrush(QColor("#0d0d12"))
+        p.drawEllipse(QPointF(15 * s, 15 * s), 4.3 * s, 4.3 * s)
+        p.drawLine(QPointF(18.2 * s, 18.2 * s), QPointF(21.5 * s, 21.5 * s))
+    elif kind == "sync":
+        for (x, y, c) in ((9, 9.5, "#ff4d6d"), (15, 9.5, "#3dd6ff"), (12, 14.5, "#8b5cff")):
+            p.setPen(QPen(QColor(c), 1.7 * s)); p.drawEllipse(QPointF(x * s, y * s), 5 * s, 5 * s)
+    elif kind == "rgb":  # light bulb with colour rays: lighting of every brand
+        p.drawEllipse(QPointF(12 * s, 10 * s), 5 * s, 5 * s)
+        p.drawLine(QPointF(10 * s, 17 * s), QPointF(14 * s, 17 * s)); p.drawLine(QPointF(10.5 * s, 20 * s), QPointF(13.5 * s, 20 * s))
+        for (x1, y1, x2, y2, c) in ((3, 10, 1, 10, "#ff4d6d"), (21, 10, 23, 10, "#3dd6ff"), (12, 1.5, 12, 0, "#ffd36b"),
+                                    (5.5, 4, 4, 2.5, "#5ff0a8"), (18.5, 4, 20, 2.5, "#8b5cff")):
+            p.setPen(QPen(QColor(c), 1.7 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(x1 * s, y1 * s), QPointF(x2 * s, y2 * s))
+    elif kind == "strip":  # wavy LED strip with coloured dots
+        path = QPainterPath(); path.moveTo(2 * s, 14 * s)
+        path.cubicTo(7 * s, 4 * s, 11 * s, 22 * s, 16 * s, 12 * s); path.cubicTo(18 * s, 8 * s, 20 * s, 8 * s, 22 * s, 10 * s)
+        p.drawPath(path)
+        p.setPen(Qt.NoPen)
+        for (x, y, c) in ((4.5, 10.2, "#ff4d6d"), (9.5, 13.2, "#ffd36b"), (13.6, 14.2, "#5ff0a8"), (18.5, 9.0, "#3dd6ff")):
+            p.setBrush(QColor(c)); p.drawEllipse(QPointF(x * s, y * s), 1.6 * s, 1.6 * s)
+    elif kind == "system":  # thermometer next to a chip: temperatures and hardware
+        p.drawRoundedRect(QRectF(2.5 * s, 6 * s, 11 * s, 11 * s), 2 * s, 2 * s)
+        for k in (5.5, 9.5):
+            p.drawLine(QPointF(k * s, 3.5 * s), QPointF(k * s, 6 * s)); p.drawLine(QPointF(k * s, 17 * s), QPointF(k * s, 19.5 * s))
+        p.drawRoundedRect(QRectF(16.5 * s, 2.5 * s, 4 * s, 13 * s), 2 * s, 2 * s)
+        p.setPen(Qt.NoPen); p.setBrush(QColor("#ff4d6d"))
+        p.drawEllipse(QPointF(18.5 * s, 18.5 * s), 3 * s, 3 * s); p.drawRect(QRectF(17.7 * s, 8 * s, 1.6 * s, 9 * s))
+        p.setBrush(QColor("#3dd6ff")); p.drawRect(QRectF(5.5 * s, 9 * s, 5 * s, 5 * s))
+    elif kind == "speed":  # speedometer: arc with a needle
+        p.drawArc(QRectF(2.5 * s, 4.5 * s, 19 * s, 19 * s), 25 * 16, -205 * 16)
+        p.setPen(QPen(C2, 1.9 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(12 * s, 14 * s), QPointF(17 * s, 8.5 * s))
+        p.setPen(Qt.NoPen); p.setBrush(QColor("#8b5cff")); p.drawEllipse(QPointF(12 * s, 14 * s), 1.8 * s, 1.8 * s)
+    elif kind == "monitor":  # screen on a stand
+        p.drawRoundedRect(QRectF(3 * s, 4 * s, 18 * s, 12.5 * s), 2 * s, 2 * s)
+        p.setPen(QPen(C2, 1.9 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(12 * s, 16.5 * s), QPointF(12 * s, 20 * s))
+        p.drawLine(QPointF(8 * s, 20 * s), QPointF(16 * s, 20 * s))
+    elif kind == "macro":  # key with a play arrow
+        p.drawRoundedRect(QRectF(2.5 * s, 4 * s, 19 * s, 16 * s), 3 * s, 3 * s)
+        path = QPainterPath(); path.moveTo(10 * s, 8.5 * s); path.lineTo(16 * s, 12 * s); path.lineTo(10 * s, 15.5 * s)
+        path.closeSubpath(); p.setBrush(C2); p.setPen(Qt.NoPen); p.drawPath(path)
+    p.end()
+    return QIcon(pm)
+
+
+# ==============================================================================
+# devices/mouse.py
+# ==============================================================================
+# ISY IGM-4000 (Instant chip, USB 30FA:1040) lighting and DPI control.
+#
+# Protocol after open-isy4500-customizer (MIT, Copyright (c) 2026 Buho Corps Systems),
+# which documents the same chip (ISY IGM 4500, 30FA:1040):
+#   * 8-byte feature reports, report ID 0x07, vendor collection usage page 0xFF01.
+#   * Lighting lives in RAM (lost on unplug); DPI is stored in the mouse's config memory.
+import time
+
+import hid
+
+mouse_VID = 0x30FA
+PID = 0x1040
+RID = 0x07
+LEVELS = 6
+SPEED_MAX = 5
+BRIGHTNESS_MAX = 7
+DPI_BLOCK = 0x10
+STATE_BLOCK = 0x18
+DPI_CODES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+DPI_VALUES = [c * 200 for c in DPI_CODES]
+
+# id, name, value, uses colour, speed, brightness, direction
+MODES = [
+    ("static", "Állandó", 0x0A, True, False, True, False),
+    ("breathing", "Lélegzés", 0x08, True, True, False, False),
+    ("breathing-multi", "Lélegzés (többszínű)", 0x09, False, True, False, False),
+    ("rainbow", "Szivárvány hullám", 0x07, False, True, False, True),
+    ("spectrum", "Színciklus", 0x06, False, True, False, False),
+    ("fill", "Feltöltés", 0x03, False, True, True, True),
+    ("loop", "Körbefutás", 0x04, False, True, True, True),
+    ("enraptured", "Extázis", 0xBB, False, True, False, False),
+    ("flicker", "Villódzás", 0xB8, False, True, False, False),
+    ("ripple", "Hullámzás", 0xBA, False, True, False, True),
+    ("startrek", "Star Trek", 0xB9, False, False, False, False),
+    ("off", "Kikapcsolva", 0x0A, False, False, False, False),
+]
+MODE_IDS = [m[0] for m in MODES]
+
+
+class MouseError(RuntimeError):
+    pass
+
+
+mouse_IDS = {(mouse_VID, PID)}
+mouse_PROBE = (0xFF01, None)  # vendor collection (any usage) carrying feature report 0x07
+mouse_TARGET = None  # (vid, pid) chosen by the scanner (also manually added compatible mice); None = built-in ids
+
+
+def mouse_find():
+    for vid, pid in ([mouse_TARGET] if mouse_TARGET else sorted(mouse_IDS)):
+        for d in hid.enumerate(vid, pid):
+            if d["usage_page"] == mouse_PROBE[0]:
+                return d
+    return None
+
+
+def mouse_is_connected():
+    return mouse_find() is not None
+
+
+class _Conn:
+    def __enter__(self):
+        info = mouse_find()
+        if not info:
+            raise MouseError("Nem találom a támogatott egeret.")
+        self.h = hid.device()
+        self.h.open_path(info["path"])
+        return self
+
+    def __exit__(self, *exc):
+        self.h.close()
+
+    def send(self, pkt):
+        pkt = list(pkt) + [0] * (8 - len(pkt))
+        if self.h.send_feature_report(bytes(pkt)) < 0:
+            raise MouseError("Az egér nem fogadta a parancsot.")
+
+    def get(self):
+        return self.h.get_feature_report(RID, 8)
+
+    # --- config memory -------------------------------------------------
+    def read_block(self, addr, n=8):
+        out = []
+        for i in range(n):
+            self.send([RID, 0x18, 0x05, i, addr & 0xFF, addr >> 8, 0, n - 1])
+            time.sleep(0.002)
+            out.append(self.get()[1])
+        self.send([RID, 0x18, 0, 0, 0, 0, 0, 0])
+        time.sleep(0.002)
+        return out
+
+    def write_block(self, addr, data):
+        if addr not in (DPI_BLOCK, STATE_BLOCK):
+            raise MouseError("Csak a DPI és az aktív szint blokk írható.")
+        n = len(data)
+        for i, b in enumerate(data):
+            self.send([RID, 0x18, 0x03, i, addr & 0xFF, addr >> 8, b, n - 1])
+        time.sleep(0.004)
+        self.send([RID, 0x18, 0x09, 0, addr & 0xFF, addr >> 8, 0, n - 1])
+        time.sleep(0.002)
+        self.send([RID, 0x18, 0, 0, addr & 0xFF, addr >> 8, 0, 0])
+        time.sleep(0.002)
+
+    def reload(self):
+        self.send([RID, 0x18, 0x10, 0, 0, 0, 0, 0])
+        time.sleep(0.005)
+        self.send([RID, 0x18, 0, 0, 0, 0, 0, 0])
+        time.sleep(0.05)
+
+
+# --- lighting ----------------------------------------------------------
+# LED zone mask: 0x0B lights only the bottom strip on the IGM-4000; 0x0F adds the wheel and the ISY logo
+# (verified on hardware).
+LED_MASK = 0x0F
+
+
+def _mode_packet(value, speed, brightness, direction):
+    return [RID, 0x13, 0xFF, ((value << 4) & 0xFF) | (speed & 0xF), ((direction & 1) << 4) | LED_MASK,
+            0xF - (brightness & 0xF), value & 0xF0, 0x00]
+
+
+def _color_packet(level, hex_color):
+    h = hex_color.lstrip("#")
+    r, g, b = (0xF - (int(h[i:i + 2], 16) >> 4) for i in (0, 2, 4))
+    return [RID, 0x14, ((level * 2) << 4) | g, (r << 4) | b, 0, 0, 0, 0]
+
+
+def _lighting_packets(mode_id, speed, brightness, direction, colors):
+    m = MODES[MODE_IDS.index(mode_id)]
+    _, _, value, use_color, use_speed, use_bri, use_dir = m
+    if mode_id == "off":
+        return [_mode_packet(value, 0, 0, 0)] + [_color_packet(i, "#000000") for i in range(LEVELS)]
+    pkts = [_mode_packet(value,
+                         max(0, min(SPEED_MAX, speed)) if use_speed else 0,
+                         max(0, min(BRIGHTNESS_MAX, brightness)) if use_bri else 0,
+                         max(0, min(1, direction)) if use_dir else 0)]
+    if use_color:
+        pkts += [_color_packet(i, colors[i]) for i in range(LEVELS)]
+    return pkts
+
+
+def apply_lighting(mode_id="static", speed=2, brightness=BRIGHTNESS_MAX, direction=0, color="#22e3ff"):
+    """One colour for the whole mouse: it is written to every DPI level so it never changes with DPI."""
+    colors = [color] * LEVELS
+    with _Conn() as c:
+        for p in _lighting_packets(mode_id, speed, brightness, direction, colors):
+            c.send(p)
+
+
+# --- DPI ---------------------------------------------------------------
+def _decode_dpi(block):
+    lo = [block[5] >> 4, block[5] & 15, block[6] >> 4, block[6] & 15, block[7] >> 4, block[7] & 15]
+    return [l | (((block[3] >> i) & 1) << 4) for i, l in enumerate(lo)]
+
+
+def _encode_dpi(block, codes):
+    for c in codes:
+        if c not in DPI_CODES:
+            raise MouseError(f"Érvénytelen DPI kód: {c}")
+    b = list(block)
+    bits = 0
+    for i, c in enumerate(codes):
+        bits |= ((c >> 4) & 1) << i
+    b[3] = (block[3] & 0xC0) | bits
+    b[5] = ((codes[0] & 15) << 4) | (codes[1] & 15)
+    b[6] = ((codes[2] & 15) << 4) | (codes[3] & 15)
+    b[7] = ((codes[4] & 15) << 4) | (codes[5] & 15)
+    return b
+
+
+def read_dpi():
+    """Returns (dpi values per level, active level 0-5, enabled-level mask)."""
+    with _Conn() as c:
+        dpi = c.read_block(DPI_BLOCK)
+        state = c.read_block(STATE_BLOCK)
+    return [code * 200 for code in _decode_dpi(dpi)], state[0] & 7, state[1] & 0x3F
+
+
+def write_dpi(values, active=None):
+    """Store DPI values (and optionally the active level) with read-back verification."""
+    codes = [max(DPI_CODES, key=lambda c: -abs(c * 200 - v)) for v in values]
+    with _Conn() as c:
+        before = c.read_block(DPI_BLOCK)
+        after = _encode_dpi(before, codes)
+        if after != before:
+            c.write_block(DPI_BLOCK, after)
+            check = c.read_block(DPI_BLOCK)
+            if check != after:
+                c.write_block(DPI_BLOCK, before)
+                raise MouseError("Az egér nem mentette el jól a DPI-t, visszaállítottam az előzőt.")
+        if active is not None:
+            sb = c.read_block(STATE_BLOCK)
+            if not (sb[1] >> active) & 1:
+                raise MouseError(f"A(z) {active + 1}. DPI szint ki van kapcsolva az egérben.")
+            sa = list(sb)
+            sa[0] = (sb[0] & 0xF8) | active
+            if sa != sb:
+                c.write_block(STATE_BLOCK, sa)
+                if c.read_block(STATE_BLOCK) != sa:
+                    c.write_block(STATE_BLOCK, sb)
+                    raise MouseError("Az egér nem mentette el az aktív szintet, visszaállítottam.")
+        c.reload()  # reload clears RAM lighting: caller must re-apply lighting
+    return [code * 200 for code in codes]
+
+
+# ==============================================================================
+# preview.py
+# ==============================================================================
+# Animated live previews of the devices: they simulate the lighting the device shows for a given config.
+#
+# The painters (paint_keyboard / paint_mouse / paint_headset / paint_desk) draw into any rect, so the same code
+# renders the big page previews, the desk scene and the small combo tiles. One shared clock drives every visible
+# preview; hidden ones do not repaint, so the animations cost nothing when they are off-screen.
+import math
+import random
+import time
+
+from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import (QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient)
+from PySide6.QtWidgets import QWidget
+
+
+DARK = QColor(0, 0, 0)
+
+
+# --------------------------------------------------------------------------- clock
+class _Clock(QObject):
+    tick = Signal(float)
+
+    def __init__(self):
+        super().__init__()
+        self.t0 = time.perf_counter()
+        self.timer = QTimer(self); self.timer.setInterval(33); self.timer.timeout.connect(self._tick)
+        self.users = 0
+
+    def _tick(self):
+        self.tick.emit(time.perf_counter() - self.t0)
+
+    def add(self):
+        self.users += 1
+        if not self.timer.isActive():
+            self.timer.start()
+
+    def remove(self):
+        self.users = max(0, self.users - 1)
+        if not self.users:
+            self.timer.stop()
+
+
+_clock = None
+
+
+def clock():
+    global _clock
+    if _clock is None:
+        _clock = _Clock()
+    return _clock
+
+
+class Animated(QWidget):
+    """Base widget: repaints on the shared clock while visible. Subclasses implement draw(p, rect, t)."""
+
+    def __init__(self):
+        super().__init__()
+        self.t = 0.0
+        self._on = False
+
+    CARD_BG = QColor("#15141d")  # #card background in app.STYLE
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        # inside a card: paint the card colour ourselves and tell Qt the widget is opaque, so a frame repaints only
+        # this widget and not the window, page and card beneath it (that cost ~10 % CPU at 30 frames a second)
+        w, self._bg = self.parentWidget(), None
+        while w is not None and not self._bg:
+            if w.objectName() == "card":
+                self._bg = self.CARD_BG
+            w = w.parentWidget()
+        self.setAttribute(Qt.WA_OpaquePaintEvent, self._bg is not None)
+        if not self._on:
+            self._on = True; clock().add(); clock().tick.connect(self._tick)
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        if self._on:
+            self._on = False; clock().tick.disconnect(self._tick); clock().remove()
+
+    def _tick(self, t):
+        win = self.window()
+        if win.isMinimized():
+            return
+        if not win.isActiveWindow():  # another program (a game) is in front: ~5 frames a second is plenty
+            self._skip = (getattr(self, "_skip", 0) + 1) % 4
+            if self._skip:
+                return
+        self.t = t
+        self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self)
+        if getattr(self, "_bg", None) is not None:
+            p.fillRect(self.rect(), self._bg)
+        p.setRenderHint(QPainter.Antialiasing)
+        self.draw(p, QRectF(self.rect()), self.t)
+
+
+# --------------------------------------------------------------------------- colour helpers
+def hue(h, v=1.0):
+    return QColor.fromHsvF(h % 1.0, 1.0, max(0.0, min(1.0, v)))
+
+
+def scaled(c, f):
+    f = max(0.0, min(1.0, f))
+    return QColor(int(c.red() * f), int(c.green() * f), int(c.blue() * f))
+
+
+def _noise(i, t, rate):
+    """Deterministic per-key pseudo random 0..1 that changes `rate` times a second."""
+    slot = int(t * rate + (i * 0.6180339) % 1.0)
+    return random.Random(i * 7919 + slot * 104729).random(), (t * rate + (i * 0.6180339) % 1.0) % 1.0
+
+
+# --------------------------------------------------------------------------- keyboard
+def _kb_layout():
+    """Full-size keyboard: list of (x, y, w, h) in key units (23 x 6.5)."""
+    keys = []
+
+    def row(y, items, x=0.0):
+        for w in items:
+            if w < 0:
+                x += -w
+            else:
+                keys.append((x, y, w, 1.0)); x += w
+    row(0, [1, -1, 1, 1, 1, 1, -0.5, 1, 1, 1, 1, -0.5, 1, 1, 1, 1, -0.5, 1, 1, 1])
+    y = 1.5
+    row(y, [1] * 13 + [2, -0.5, 1, 1, 1, -0.5, 1, 1, 1, 1])
+    row(y + 1, [1.5] + [1] * 12 + [1.5, -0.5, 1, 1, 1, -0.5, 1, 1, 1])
+    keys.append((21.75 - 0.25 + 0.5, y + 1, 1, 2))  # numpad +
+    row(y + 2, [1.75] + [1] * 11 + [2.25, -4.0, 1, 1, 1])
+    row(y + 3, [2.25] + [1] * 10 + [2.75, -1.5, 1, -1.5, 1, 1, 1])
+    keys.append((21.75 - 0.25 + 0.5, y + 3, 1, 2))  # numpad enter
+    row(y + 4, [1.25, 1.25, 1.25, 6.25, 1.25, 1.25, 1.25, 1.25, -0.5, 1, 1, 1, -0.5, 2, 1])
+    return keys
+
+
+KB_KEYS = _kb_layout()
+KB_W, KB_H = 23.0, 6.5
+
+
+def kb_base(cfg):
+    """Base colour of the keyboard config, or None for multicolour."""
+    e = cfg["effect"]
+    if e == STEADY:
+        return QColor(cfg["rgb"])
+    if e in PALETTE_EFFECTS and cfg["color_index"] < len(PALETTE):
+        return QColor(PALETTE[cfg["color_index"]])
+    return None
+
+
+def kb_key_color(cfg, i, x, y, t):
+    """Colour of key i at normalised position (x, y) at time t for the keyboard config."""
+    bri = cfg["brightness"] / LEVEL_MAX
+    if bri <= 0:
+        return DARK
+    e, sp = cfg["effect"], 0.25 + cfg["speed"] * 0.35
+    base = kb_base(cfg)
+
+    def col(h, v=1.0):  # palette colour or rainbow hue
+        return scaled(base, v * bri) if base is not None else hue(h, v * bri)
+    if e == STEADY:
+        return scaled(base, bri)
+    if e == 1:  # breathing
+        return col(t * 0.05, 0.12 + 0.88 * (0.5 - 0.5 * math.cos(t * sp * 2)))
+    if e == 0 or e == 13:  # prismo / neon: whole board colour cycle
+        return hue(t * sp * 0.12, bri) if base is None or e == 0 else col(0, 0.6 + 0.4 * math.sin(t * sp * 2))
+    if e in (2, 5, 7, 11, 18, 4):
+        dx, dy = {2: (1, 0), 5: (-1, 0), 7: (0, 1), 11: (0.7, 0.7), 18: (-0.7, 0.7), 4: (1, 0)}[e]
+        ph = x * dx + y * dy * 0.3 - t * sp * 0.35
+        if base is not None:
+            return col(0, 0.15 + 0.85 * (0.5 + 0.5 * math.sin(ph * math.tau)))
+        return hue(ph, bri)
+    if e in (6, 9, 12):  # rotation / tornado
+        ang = math.atan2((y - 0.5) * 0.35, x - 0.5) / math.tau
+        d = math.hypot(x - 0.5, (y - 0.5) * 0.35)
+        s = -1 if e == 9 else 1
+        ph = ang * s - t * sp * 0.25 + (d * 2 if e == 12 else 0)
+        return hue(ph, bri) if base is None else col(0, 0.15 + 0.85 * (0.5 + 0.5 * math.sin(ph * math.tau)))
+    if e == 3:  # bloom
+        d = math.hypot(x - 0.5, (y - 0.5) * 0.35)
+        return hue(d * 1.5 - t * sp * 0.3, bri)
+    if e in (8, 15):  # reactive: simulated typing
+        r, ph = _noise(i, t, 0.35)
+        v = max(0.0, 1 - ph * 3) if r < 0.25 else 0.0
+        c = col(r * 3 + t * 0.02, v) if e == 8 or base is None else scaled(base, v * bri)
+        return c
+    if e == 14:  # stars
+        r, ph = _noise(i, t, 0.6 * sp)
+        v = math.sin(ph * math.pi) if r < 0.3 else 0.0
+        return col(r * 5, v)
+    if e == 10:  # snake along the rows
+        pos = (y * 23 + x * 23) / 46
+        head = (t * sp * 0.25) % 1.0
+        d = (head - pos) % 1.0
+        return col(pos + t * 0.05, max(0.0, 1 - d * 8))
+    if e == 17:  # raindrops falling down the columns
+        r = random.Random(int(x * 40) * 31).random()
+        p_ = (t * sp * 0.4 + r) % 1.4
+        v = max(0.0, 1 - abs(y - p_) * 3)
+        return col(r + t * 0.03, v)
+    return col(x + t * 0.1)
+
+
+_caps_cache = {}
+
+
+def _caps_layer(p, rect, ox, oy, s, pad, gap):
+    """The keycaps never change: drawn once into a transparent image of the widget's size and reused every frame
+    (halves the drawing work of the animated preview)."""
+    dev = p.device()
+    dpr = dev.devicePixelRatioF() if hasattr(dev, "devicePixelRatioF") else 1.0
+    key = (round(ox, 2), round(oy, 2), round(s, 3), dpr, int(rect.right()) + 2, int(rect.bottom()) + 2)
+    pm = _caps_cache.get(key)
+    if pm is None:
+        if len(_caps_cache) > 8:
+            _caps_cache.clear()
+        pm = QPixmap(int(key[4] * dpr), int(key[5] * dpr)); pm.setDevicePixelRatio(dpr); pm.fill(Qt.transparent)
+        q = QPainter(pm); q.setRenderHint(QPainter.Antialiasing); q.setPen(Qt.NoPen)
+        cap, topc = QColor("#1b1a21"), QColor("#25242d")
+        for (x, y, kw, kh) in KB_KEYS:
+            r = QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap)
+            q.setBrush(cap); q.drawRoundedRect(r, s * 0.13, s * 0.13)
+            q.setBrush(topc); q.drawRoundedRect(r.adjusted(s * 0.08, s * 0.05, -s * 0.08, -s * 0.16), s * 0.1, s * 0.1)
+        q.end()
+        _caps_cache[key] = pm
+    return pm
+
+
+def paint_keyboard(p, rect, cfg, t, detail=True):
+    """Draw a lit full-size keyboard fitted into rect."""
+    s = min(rect.width() / (KB_W + 1.2), rect.height() / (KB_H + 1.2))
+    w, h = (KB_W + 1.2) * s, (KB_H + 1.2) * s
+    ox, oy = rect.center().x() - w / 2, rect.center().y() - h / 2
+    body = QRectF(ox, oy, w, h)
+    colors = [kb_key_color(cfg, i, (x + kw / 2) / KB_W, (y + kh / 2) / KB_H, t)
+              for i, (x, y, kw, kh) in enumerate(KB_KEYS)]
+    # ambient glow on the desk below the keyboard
+    avg = QColor(sum(c.red() for c in colors) // len(colors), sum(c.green() for c in colors) // len(colors),
+                 sum(c.blue() for c in colors) // len(colors))
+    if detail:  # soft light spill on the desk around the keyboard
+        g = QLinearGradient(body.topLeft(), body.bottomLeft())
+        for edge in (body.adjusted(-s * 0.5, -s * 0.35, s * 0.5, s * 0.35), body.adjusted(-s * 0.25, -s * 0.18, s * 0.25, s * 0.18)):
+            a = QColor(avg); a.setAlpha(40)
+            p.setPen(Qt.NoPen); p.setBrush(a); p.drawRoundedRect(edge, s * 0.9, s * 0.9)
+    bg = QLinearGradient(body.topLeft(), body.bottomLeft())
+    bg.setColorAt(0, QColor("#24232b")); bg.setColorAt(1, QColor("#111015"))
+    p.setPen(QPen(QColor("#33313d"), max(1.0, s * 0.06))); p.setBrush(bg)
+    p.drawRoundedRect(body, s * 0.45, s * 0.45)
+    pad = s * 0.6
+    gap = s * 0.09
+    if not detail:  # small thumbnails: plain tinted keys, no antialiasing (5x cheaper)
+        p.setRenderHint(QPainter.Antialiasing, False)
+        cap = QColor("#1b1a21")
+        for (x, y, kw, kh), c in zip(KB_KEYS, colors):
+            k = QColor((cap.red() + c.red() * 2) // 3, (cap.green() + c.green() * 2) // 3, (cap.blue() + c.blue() * 2) // 3)
+            p.fillRect(QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap), k)
+        p.setRenderHint(QPainter.Antialiasing, True)
+        return
+    lit_keys = []
+    p.setPen(Qt.NoPen)
+    for (x, y, kw, kh), c in zip(KB_KEYS, colors):
+        if c.red() + c.green() + c.blue() > 12:  # backlight bleeding around the keycap
+            r = QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap)
+            glow = QColor(c); glow.setAlpha(150); p.setBrush(glow)
+            p.drawRoundedRect(r.adjusted(-gap * 0.9, -gap * 0.9, gap * 0.9, gap * 0.9), s * 0.18, s * 0.18)
+            lit_keys.append((r, c))
+    p.drawPixmap(0, 0, _caps_layer(p, rect, ox, oy, s, pad, gap))
+    for r, c in lit_keys:  # light shining through the legend
+        leg = QColor(c); leg.setAlpha(235); p.setBrush(leg)
+        lw = min(r.width() * 0.32, s * 0.32)
+        p.drawRoundedRect(QRectF(r.left() + s * 0.16, r.top() + s * 0.14, lw, s * 0.09), s * 0.04, s * 0.04)
+    # three status LEDs
+    for k in range(3):
+        p.setBrush(QColor("#3a3946")); p.drawEllipse(QPointF(ox + w - pad - s * (2.6 - k * 0.9), oy + pad * 0.5), s * 0.07,
+                                                      s * 0.07)
+
+
+# --------------------------------------------------------------------------- mouse
+def mouse_zone_color(cfg, s, t):
+    """Colour of the mouse light at position s (0..1 along the strip; wheel=0.0)."""
+    mode = cfg["mode"]
+    if mode == "off":
+        return DARK
+    base = QColor(cfg["color"])
+    bri = 0.25 + 0.75 * cfg["brightness"] / BRIGHTNESS_MAX
+    sp = 0.3 + cfg["speed"] * 0.35
+    d = -1 if cfg.get("direction") else 1
+    if mode == "static":
+        return scaled(base, bri)
+    if mode == "breathing":
+        return scaled(base, 0.08 + 0.92 * (0.5 - 0.5 * math.cos(t * sp * 2)))
+    if mode == "breathing-multi":
+        k = int(t * sp * 2 / math.tau)
+        return hue(k * 0.17, 0.08 + 0.92 * (0.5 - 0.5 * math.cos(t * sp * 2)))
+    if mode == "rainbow":
+        return hue(s * d - t * sp * 0.2)
+    if mode == "spectrum":
+        return hue(t * sp * 0.1)
+    if mode == "fill":
+        f = (t * sp * 0.25) % 2.0
+        k = int(t * sp * 0.125)
+        on = s < f if f <= 1 else s >= f - 1
+        return hue(k * 0.23, bri if on else 0.0)
+    if mode == "loop":
+        head = (t * sp * 0.3 * d) % 1.0
+        dist = min((s - head) % 1.0, (head - s) % 1.0)
+        return hue(t * 0.05, bri * max(0.0, 1 - dist * 6))
+    if mode == "enraptured":
+        return hue(math.floor(t * sp * 3) * 0.29, 1.0 if (t * sp * 3) % 1 < 0.6 else 0.15)
+    if mode == "flicker":
+        r = random.Random(int(t * 12 * sp)).random()
+        return hue(t * 0.07, 0.2 + 0.8 * r)
+    if mode == "ripple":
+        return hue(t * 0.05, 0.2 + 0.8 * (0.5 + 0.5 * math.sin((s * d * 3 - t * sp) * math.tau / 2)))
+    if mode == "startrek":
+        return QColor("#ff1a1a") if (t * 2 + s) % 1 < 0.5 else QColor("#1a3cff")
+    return scaled(base, bri)
+
+
+def _mouse_path(r):
+    """Top-down outline of the mouse fitted to rect r."""
+    w, h = r.width(), r.height()
+    x, y = r.left(), r.top()
+    path = QPainterPath()
+    path.moveTo(x + w * 0.5, y)
+    path.cubicTo(x + w * 0.92, y, x + w, y + h * 0.22, x + w, y + h * 0.45)
+    path.cubicTo(x + w, y + h * 0.78, x + w * 0.86, y + h, x + w * 0.5, y + h)
+    path.cubicTo(x + w * 0.14, y + h, x, y + h * 0.78, x, y + h * 0.45)
+    path.cubicTo(x, y + h * 0.22, x + w * 0.08, y, x + w * 0.5, y)
+    return path
+
+
+def paint_mouse(p, rect, cfg, t, detail=True):
+    h = min(rect.height(), rect.width() * 1.75)
+    w = h / 1.75
+    r = QRectF(rect.center().x() - w / 2, rect.center().y() - h / 2, w, h)
+    path = _mouse_path(r)
+    n = 36 if detail else 12
+    pts = [path.pointAtPercent(i / n) for i in range(n + 1)]
+    cols = [mouse_zone_color(cfg, i / n, t) for i in range(n)]
+    pen_w = max(1.5, w * 0.035)
+    # light strip around the bottom edge: soft glow = a few wide translucent strokes, then the strip itself.
+    # When the whole strip has one colour (most modes) the outline is stroked in one go: far cheaper.
+    uniform = all(c == cols[0] for c in cols)
+    passes = ((w * 0.30, 28), (w * 0.17, 45), (w * 0.08, 90)) if detail else ((w * 0.2, 45),)
+    for width, alpha in passes + ((pen_w, 255),):
+        if uniform:
+            c = QColor(cols[0]) if cols[0].red() + cols[0].green() + cols[0].blue() >= 10 else None
+            if c is None and alpha < 255:
+                continue
+            c = c or QColor("#2a2933"); c.setAlpha(alpha)
+            p.setPen(QPen(c, width, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)); p.setBrush(Qt.NoBrush); p.drawPath(path)
+            continue
+        for i, c in enumerate(cols):
+            lit = c.red() + c.green() + c.blue() >= 10
+            if not lit and alpha < 255:
+                continue
+            c = QColor(c) if lit else QColor("#2a2933"); c.setAlpha(alpha)
+            p.setPen(QPen(c, width, Qt.SolidLine, Qt.FlatCap if alpha < 255 else Qt.RoundCap))
+            p.drawLine(pts[i], pts[i + 1])
+    inner = _mouse_path(r.adjusted(w * 0.05, h * 0.03, -w * 0.05, -h * 0.03))
+    body = QLinearGradient(r.topLeft(), r.bottomRight())
+    body.setColorAt(0, QColor("#2b2a33")); body.setColorAt(1, QColor("#121117"))
+    p.setPen(Qt.NoPen); p.setBrush(body); p.drawPath(inner)
+    # button split and side buttons
+    p.setPen(QPen(QColor("#0b0b0f"), max(1.0, w * 0.015)))
+    p.drawLine(QPointF(r.center().x(), r.top() + h * 0.04), QPointF(r.center().x(), r.top() + h * 0.36))
+    p.drawLine(QPointF(r.left() + w * 0.08, r.top() + h * 0.38), QPointF(r.right() - w * 0.08, r.top() + h * 0.38))
+    # scroll wheel
+    wc = mouse_zone_color(cfg, 0.0, t)
+    wheel = QRectF(r.center().x() - w * 0.07, r.top() + h * 0.1, w * 0.14, h * 0.18)
+    if wc.red() + wc.green() + wc.blue() >= 10:
+        g = QRadialGradient(wheel.center(), w * 0.2)
+        a = QColor(wc); a.setAlpha(150); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
+        p.setPen(Qt.NoPen); p.setBrush(g); p.drawEllipse(wheel.center(), w * 0.2, w * 0.2)
+    p.setPen(QPen(wc if wc.red() + wc.green() + wc.blue() >= 10 else QColor("#2a2933"), max(1.0, w * 0.02)))
+    p.setBrush(QColor("#0e0e12")); p.drawRoundedRect(wheel, w * 0.06, w * 0.06)
+    if detail:
+        p.setPen(QPen(QColor("#2c2b35"), 1))
+        for k in range(1, 6):
+            yy = wheel.top() + wheel.height() * k / 6 + (t * 6) % (wheel.height() / 6) * 0
+            p.drawLine(QPointF(wheel.left() + 3, yy), QPointF(wheel.right() - 3, yy))
+    # DPI button
+    p.setPen(Qt.NoPen); p.setBrush(QColor("#0d0d11"))
+    p.drawRoundedRect(QRectF(r.center().x() - w * 0.05, r.top() + h * 0.31, w * 0.1, h * 0.04), 2, 2)
+
+
+# --------------------------------------------------------------------------- headset
+def headset_light(color, t):
+    if color == "multi":
+        return hue(t * 0.08)
+    return QColor(color)
+
+
+def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, detail=True):
+    """Headset with lit ear cups; mic and speaker levels animate the sound waves."""
+    s = min(rect.width() / 1.15, rect.height() / 1.1)
+    cx, cy = rect.center().x(), rect.center().y() + s * 0.05
+    lc = headset_light(light, t)
+    band = QPainterPath()
+    band.moveTo(cx - s * 0.36, cy + s * 0.02)
+    band.cubicTo(cx - s * 0.40, cy - s * 0.52, cx + s * 0.40, cy - s * 0.52, cx + s * 0.36, cy + s * 0.02)
+    p.setBrush(Qt.NoBrush)
+    p.setPen(QPen(QColor("#2a2933"), s * 0.075, Qt.SolidLine, Qt.RoundCap)); p.drawPath(band)
+    p.setPen(QPen(QColor("#3a3946"), s * 0.02, Qt.SolidLine, Qt.RoundCap)); p.drawPath(band)
+    # speaker sound rings
+    if detail and spk > 0.01:
+        for side in (-1, 1):
+            for k in range(3):
+                ph = (t * 1.2 + k / 3) % 1.0
+                a = int(160 * (1 - ph) * min(1.0, spk ** 0.5 * 2))
+                c = QColor(lc); c.setAlpha(a)
+                p.setPen(QPen(c, s * 0.012)); p.setBrush(Qt.NoBrush)
+                rr = s * (0.16 + ph * 0.18)
+                p.drawArc(QRectF(cx + side * s * 0.40 - rr, cy + s * 0.12 - rr, rr * 2, rr * 2),
+                          (130 if side < 0 else -50) * 16, 100 * 16)
+    for side in (-1, 1):
+        ex = cx + side * s * 0.36
+        cup = QRectF(ex - s * 0.12, cy - s * 0.06, s * 0.24, s * 0.36)
+        g = QRadialGradient(cup.center(), s * 0.30)
+        a = QColor(lc); a.setAlpha(110); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
+        p.setPen(Qt.NoPen); p.setBrush(g); p.drawEllipse(cup.center(), s * 0.30, s * 0.32)
+        body = QLinearGradient(cup.topLeft(), cup.bottomRight())
+        body.setColorAt(0, QColor("#2d2c36")); body.setColorAt(1, QColor("#121117"))
+        p.setBrush(body); p.setPen(QPen(QColor("#3b3a47"), 1)); p.drawRoundedRect(cup, s * 0.1, s * 0.1)
+        ring = cup.adjusted(s * 0.035, s * 0.05, -s * 0.035, -s * 0.05)
+        p.setPen(QPen(lc, s * 0.022)); p.setBrush(Qt.NoBrush); p.drawRoundedRect(ring, s * 0.07, s * 0.07)
+        p.setPen(Qt.NoPen); p.setBrush(QColor("#17161c")); p.drawRoundedRect(ring.adjusted(s * 0.03, s * 0.03, -s * 0.03, -s * 0.03),
+                                                                           s * 0.05, s * 0.05)
+    # microphone boom on the left cup
+    boom = QPainterPath()
+    bx, by = cx - s * 0.40, cy + s * 0.22
+    tip = QPointF(cx - s * 0.12, cy + s * 0.46)
+    boom.moveTo(bx, by); boom.quadTo(cx - s * 0.38, cy + s * 0.46, tip.x(), tip.y())
+    p.setPen(QPen(QColor("#2a2933"), s * 0.03, Qt.SolidLine, Qt.RoundCap)); p.setBrush(Qt.NoBrush); p.drawPath(boom)
+    mc = QColor("#ff4d6d") if mic_muted else QColor("#3ddc84")
+    p.setPen(Qt.NoPen); p.setBrush(QColor("#1d1c24")); p.drawEllipse(tip, s * 0.035, s * 0.035)
+    lvl = 0.0 if mic_muted else min(1.0, mic ** 0.5 * 1.6)
+    if lvl > 0.04:
+        for k in range(3):
+            rr = s * (0.05 + k * 0.035)
+            c = QColor(mc); c.setAlpha(int(220 * lvl * (1 - k / 3)))
+            p.setPen(QPen(c, s * 0.012)); p.drawArc(QRectF(tip.x() - rr, tip.y() - rr, rr * 2, rr * 2), -50 * 16, 100 * 16)
+    if mic_muted:
+        p.setPen(QPen(mc, s * 0.014)); p.drawLine(QPointF(tip.x() - s * 0.05, tip.y() - s * 0.05), QPointF(tip.x() + s * 0.05, tip.y() + s * 0.05))
+
+
+# --------------------------------------------------------------------------- desk scene
+def paint_desk(p, rect, kcfg, mcfg, t, light="multi", detail=True):
+    """All three devices on a small desk."""
+    r = rect
+    desk = QRectF(r.left(), r.top() + r.height() * 0.30, r.width(), r.height() * 0.70)
+    g = QLinearGradient(desk.topLeft(), desk.bottomLeft())
+    g.setColorAt(0, QColor("#1a1822")); g.setColorAt(1, QColor("#0f0e14"))
+    p.setPen(Qt.NoPen); p.setBrush(g); p.drawRoundedRect(desk, 10, 10)
+    if detail:  # desk mat
+        mat = desk.adjusted(desk.width() * 0.04, desk.height() * 0.12, -desk.width() * 0.04, -desk.height() * 0.12)
+        p.setBrush(QColor("#121118")); p.drawRoundedRect(mat, 8, 8)
+    kw = r.width() * 0.58
+    paint_keyboard(p, QRectF(r.left() + r.width() * 0.05, desk.top() + desk.height() * 0.2, kw, desk.height() * 0.62),
+                   kcfg, t, detail)
+    paint_mouse(p, QRectF(r.left() + r.width() * 0.68, desk.top() + desk.height() * 0.22, r.width() * 0.09,
+                          desk.height() * 0.58), mcfg, t, detail)
+    paint_headset(p, QRectF(r.left() + r.width() * 0.79, r.top(), r.width() * 0.2, r.height() * 0.62), t, light,
+                  detail=detail)
+
+
+# --------------------------------------------------------------------------- widgets
+class KeyboardView(Animated):
+    def __init__(self, cfg_fn):
+        super().__init__(); self.cfg_fn = cfg_fn; self.setMinimumHeight(180)
+
+    def draw(self, p, r, t):
+        paint_keyboard(p, r.adjusted(10, 8, -10, -8), self.cfg_fn(), t)
+
+
+class MouseView(Animated):
+    def __init__(self, cfg_fn):
+        super().__init__(); self.cfg_fn = cfg_fn; self.setMinimumSize(150, 230)
+
+    def draw(self, p, r, t):
+        paint_mouse(p, r.adjusted(20, 16, -20, -16), self.cfg_fn(), t)
+
+
+class HeadsetView(Animated):
+    def __init__(self, state_fn):
+        super().__init__(); self.state_fn = state_fn; self.setMinimumSize(220, 200)
+
+    def draw(self, p, r, t):
+        st = self.state_fn()
+        paint_headset(p, r.adjusted(8, 8, -8, -8), t, **st)
+
+
+class DeskView(Animated):
+    def __init__(self, cfg_fn):
+        super().__init__(); self.cfg_fn = cfg_fn; self.setMinimumHeight(200)
+
+    def draw(self, p, r, t):
+        k, m, light = self.cfg_fn()
+        paint_desk(p, r.adjusted(4, 4, -4, -4), k, m, t, light)
+
+
+# ==============================================================================
+# responsive.py
+# ==============================================================================
+# Responsive layout: every page fits any window width, down to a phone-sized window.
+#
+# How it works (no per-page code needed):
+#   * Every horizontal row (QHBoxLayout) may flip to a vertical stack when its children no longer fit side by side,
+#     and flips back when there is room again. Rows are measured against the width the page really has (the scroll
+#     area's viewport), nested rows and cards included, so a page never needs a horizontal scroll bar.
+#   * Long labels word-wrap (set once, when a label is first shown).
+#   * Margins shrink on narrow windows (compact mode).
+# Same code on Windows and Linux.
+from PySide6.QtCore import QEvent, QObject, QTimer, Qt
+from PySide6.QtWidgets import QBoxLayout, QComboBox, QFrame, QGridLayout, QLabel, QLayout, QPushButton, QScrollArea, QWidget
+
+NARROW = 620      # px of page width: below this the margins shrink
+_dir = {}         # id(layout) -> original direction (a layout is only ever flipped between these two)
+_responsive_grid = {}        # id(layout) -> (original column count, [(item, row, col, rowspan, colspan)])
+
+
+def _is_row(lay):
+    return isinstance(lay, QBoxLayout) and _dir.setdefault(id(lay), lay.direction()) == QBoxLayout.LeftToRight
+
+
+def _min_w(item):
+    """Smallest width this item can take if every row below it flips when needed."""
+    w = item.widget()
+    if w is not None:
+        if w.isHidden():
+            return 0
+        lay = w.layout()
+        if lay is not None and not isinstance(w, QScrollArea):
+            m = lay.contentsMargins()
+            return max(_min_layout(lay) + m.left() + m.right(), w.minimumWidth())
+        if w.minimumWidth() > 0:           # explicit minimum: Qt uses it instead of the size hint
+            return w.minimumWidth()
+        return w.minimumSizeHint().width()
+    lay = item.layout()
+    if lay is not None:
+        m = lay.contentsMargins()
+        return _min_layout(lay) + m.left() + m.right()
+    return 0   # spacer
+
+
+def _min_layout(lay):
+    items = [lay.itemAt(i) for i in range(lay.count())]
+    if isinstance(lay, QBoxLayout):
+        ws = [_min_w(it) for it in items]
+        if _is_row(lay) or lay.direction() == QBoxLayout.LeftToRight:
+            return max(ws, default=0)           # can flip to a stack: widest child
+        return max(ws, default=0)
+    if isinstance(lay, QGridLayout) and _grid_info(lay):
+        return max((_min_w(it) for it in items), default=0)   # can drop to one column
+    return lay.minimumSize().width()            # label / value tables: as Qt measures it
+
+
+def _grid_info(lay):
+    """(columns, entries) of a grid whose cells are blocks (cards, buttons, ...) that may re-flow; None for the
+    label / value tables, which stay as they are."""
+    got = _responsive_grid.get(id(lay))
+    if got is None or got[2] != lay.count():   # first look, or the page rebuilt the grid
+        lay.__dict__.pop('_kheta_cols', None)
+        entries = []
+        for i in range(lay.count()):
+            r, c, rs, cs = lay.getItemPosition(i)
+            entries.append((lay.itemAt(i), r, c, rs, cs))
+        blocks = [e for e in entries if not (e[0].widget() is not None and isinstance(e[0].widget(), QLabel))]
+        ok = lay.columnCount() >= 2 and len(blocks) * 2 > len(entries) and len(entries) >= 2
+        got = (lay.columnCount(), entries if ok else None, lay.count(), lay.columnCount())
+        _responsive_grid[id(lay)] = got
+    return got[1] and (got[0], got[1])
+
+
+def _grid_flow(lay, avail):
+    info = _grid_info(lay)
+    if not info:
+        return False
+    cols, entries = info
+    colw = max((_min_w(e[0]) for e in entries), default=0)
+    sp = lay.horizontalSpacing() if lay.horizontalSpacing() >= 0 else 6
+    fit = max(1, min(cols, int((avail + sp) // (colw + sp)))) if colw else cols
+    if getattr(lay, "_kheta_cols", cols) == fit:
+        return True
+    for _ in range(lay.count()):
+        lay.takeAt(0)
+    if fit == cols:
+        for it, r, c, rs, cs in entries:
+            lay.addItem(it, r, c, rs, cs)
+    else:
+        pos = 0
+        for it, r, c, rs, cs in sorted(entries, key=lambda e: (e[1], e[2])):
+            span = min(cs, fit)
+            if pos % fit + span > fit:
+                pos += fit - pos % fit
+            lay.addItem(it, pos // fit, pos % fit, 1, span)
+            pos += span
+    lay._kheta_cols = fit
+    return True
+
+
+def _responsive_apply(lay, avail, narrow):
+    """Decide the direction of `lay` and its descendants for `avail` pixels of width."""
+    m = lay.contentsMargins()
+    avail -= m.left() + m.right()
+    items = [lay.itemAt(i) for i in range(lay.count())]
+    if isinstance(lay, QBoxLayout) and _is_row(lay):
+        mins = [_min_w(it) for it in items]
+        shown = [it for it in items if (it.widget() is None or not it.widget().isHidden())
+                 and (it.widget() is not None or it.layout() is not None)]
+        need = sum(_min_w(it) for it in shown) + lay.spacing() * max(0, len(shown) - 1)
+        # a row of one thing or only spacers never needs to flip
+        if lay.direction() == QBoxLayout.LeftToRight:
+            lay._kheta_hmin = lay.minimumSize().width()      # the real width of the row laid out horizontally
+        hmin = getattr(lay, "_kheta_hmin", 0)                # (remembered, so a flipped row does not flip back and forth)
+        horizontal = (need <= avail and hmin <= avail + m.left() + m.right()) or len(shown) < 2
+        want = QBoxLayout.LeftToRight if horizontal else QBoxLayout.TopToBottom
+        if lay.direction() != want:
+            lay.setDirection(want)
+        share = (avail - need) / max(1, len(shown)) if horizontal else 0
+        for it, mn in zip(items, mins):
+            sub = (mn + share) if horizontal else avail
+            _child(it, max(sub, 0), narrow)
+    else:
+        if isinstance(lay, QGridLayout) and _grid_flow(lay, avail):
+            items = [lay.itemAt(i) for i in range(lay.count())]
+            cols = max(1, getattr(lay, "_kheta_cols", lay.columnCount()))
+            for it in items:
+                _child(it, avail / cols, narrow)
+            return
+        for it in items:
+            _child(it, avail, narrow)
+
+
+def _child(it, avail, narrow):
+    w = it.widget()
+    if w is not None:
+        _squeeze(w, narrow)
+        lay = w.layout()
+        if lay is not None and not isinstance(w, QScrollArea):
+            _margins(w, lay, narrow)
+            _responsive_apply(lay, avail, narrow)
+        return
+    lay = it.layout()
+    if lay is not None:
+        _responsive_apply(lay, avail, narrow)
+
+
+def _squeeze(w, narrow):
+    """Labels that reserve a wide column (to line values up on wide windows) give that up on narrow ones."""
+    if isinstance(w, QLabel) and w.minimumWidth() != w.maximumWidth():
+        base = w.property("kheta_minw")
+        if base is None and w.minimumWidth() > 120:
+            base = w.minimumWidth(); w.setProperty("kheta_minw", base)
+        if base:
+            w.setMinimumWidth(0 if narrow else base)
+
+
+def _margins(w, lay, narrow):
+    if w.objectName() == "card":
+        lay.setContentsMargins(*((12, 12, 12, 14) if narrow else (20, 16, 20, 18)))
+
+
+def reflow(page, width):
+    """Lay `page` out for a viewport `width`."""
+    narrow = width < NARROW
+    lay = page.layout()
+    if lay is None:
+        return
+    lay.setContentsMargins(*((12, 14, 12, 12) if narrow else (34, 26, 34, 20)))
+    _responsive_apply(lay, width, narrow)
+    page.updateGeometry()
+
+
+class _Wrap(QObject):
+    """Application-wide: wraps long labels when they are first shown."""
+
+    def eventFilter(self, obj, ev):
+        if ev.type() == QEvent.Polish and isinstance(obj, QLabel):
+            if obj.pixmap() is None or obj.pixmap().isNull():
+                if obj.minimumWidth() != obj.maximumWidth() and obj.objectName() not in ("pill", "brand", "brandSub"):
+                    obj.setWordWrap(True)
+        elif ev.type() == QEvent.Polish and isinstance(obj, QPushButton):
+            if obj.objectName() != "nav" and obj.minimumWidth() == 0 and obj.maximumWidth() > 1000:
+                obj.setMinimumWidth(min(obj.sizeHint().width(), 200))   # long captions may be clipped, never overflow
+        elif ev.type() == QEvent.Polish and isinstance(obj, QComboBox):
+            obj.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+            obj.setMinimumContentsLength(8)
+        return False
+
+
+class Responsive(QObject):
+    """Watches one scroll area + page and re-flows the page when the viewport width changes or content changes."""
+
+    def __init__(self, scroll, page):
+        super().__init__(scroll)
+        self.scroll, self.page = scroll, page
+        self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.setInterval(40)
+        self._timer.timeout.connect(self.run)
+        self._busy = False
+        scroll.viewport().installEventFilter(self)
+        page.installEventFilter(self)
+
+    def eventFilter(self, obj, ev):
+        if ev.type() in (QEvent.Resize, QEvent.Show, QEvent.LayoutRequest) and not self._busy:
+            self._timer.start()
+        return False
+
+    def run(self):
+        self._busy = True
+        try:
+            reflow(self.page, self.scroll.viewport().width())
+        finally:
+            self._busy = False
+
+
+def responsive_install(app):
+    app._kheta_wrap = _Wrap(app)
+    app.installEventFilter(app._kheta_wrap)
+
+
+def attach(scroll, page):
+    scroll._kheta_responsive = Responsive(scroll, page)
+    scroll._kheta_responsive.run()
+
+
+# ==============================================================================
+# app.py
+# ==============================================================================
+import copy
+import json
+import sys
+import traceback
+
+from PySide6.QtCore import QObject, QPointF, QRectF, QRunnable, QSize, Qt, QThreadPool, QTimer, Signal
+from PySide6.QtGui import QColor, QConicalGradient, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDialog, QComboBox, QFrame, QGridLayout,
+                               QDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QPushButton,
+                               QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget, QMessageBox)
+
+
+ACCENT = "#8b5cff"
+ACCENT2 = "#00d4ff"
+PRESET_COLORS = ["#ff0000", "#ff7a00", "#ffd400", "#00ff66", "#00e5ff", "#0050ff", "#8b5cff", "#ff00cc", "#ffffff"]
+
+
+def headset_mod():
+    """pycaw/comtypes are imported lazily: they are the slowest imports and only needed for audio."""
+    return _ns_headset
+
+
+FONT = UI_FONT_STACK
+STYLE = f"""
+* {{ font-family: {FONT}; color: #e6e6f0; }}
+QMainWindow, #root {{ background: #0d0d12; }}
+#sidebar {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #14121f, stop:1 #0f0f16);
+    border-right: 1px solid #1f1d2b; }}
+#brand {{ font-size: 19px; font-weight: 700; letter-spacing: 0.3px; }}
+#brandSub {{ color: #6f6c86; font-size: 11px; }}
+QPushButton#nav {{ text-align: left; padding: 11px 14px; border: none; border-radius: 11px;
+    background: transparent; font-size: 14px; color: #9d9ab4; }}
+QPushButton#nav:hover {{ background: #1a1826; color: #ffffff; }}
+QPushButton#nav:checked {{ color: #ffffff; border-left: 3px solid {ACCENT};
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #2a2148, stop:1 #16141f); }}
+#pageTitle {{ font-size: 26px; font-weight: 700; }}
+#pageSub {{ color: #77748e; font-size: 12px; }}
+#pill {{ border-radius: 10px; padding: 4px 12px; font-size: 11px; font-weight: 600; }}
+#card {{ background: #15141d; border: 1px solid #22202f; border-radius: 16px; }}
+#cardTitle {{ font-size: 12px; font-weight: 700; color: #a7a3c2; letter-spacing: 1.2px; }}
+#hint {{ color: #75728c; font-size: 11px; }}
+QPushButton#chip {{ background: #1c1a27; border: 1px solid #2a2739; border-radius: 10px; padding: 8px 10px;
+    min-height: 18px; font-size: 12px; color: #c6c3da; }}
+QPushButton#chip:hover {{ border-color: #4b4668; color: #ffffff; }}
+QPushButton#chip:checked {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 {ACCENT}, stop:1 #6a4cf0);
+    border-color: {ACCENT}; color: white; font-weight: 600; }}
+QPushButton#primary {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {ACCENT}, stop:1 {ACCENT2});
+    border: none; border-radius: 12px; padding: 11px 24px; font-size: 13px; font-weight: 700; color: white; }}
+QPushButton#primary:hover {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #9d74ff, stop:1 #39e0ff); }}
+QPushButton#primary:pressed {{ padding-top: 12px; padding-bottom: 10px; }}
+QPushButton#ghost {{ background: transparent; border: 1px solid #312e44; border-radius: 12px; padding: 10px 18px;
+    font-size: 13px; color: #c6c3da; }}
+QPushButton#ghost:hover {{ border-color: {ACCENT}; color: white; background: #1a1826; }}
+QSlider::groove:horizontal {{ height: 6px; background: #24222f; border-radius: 3px; }}
+QSlider::sub-page:horizontal {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {ACCENT}, stop:1 {ACCENT2});
+    border-radius: 3px; }}
+QSlider::handle:horizontal {{ width: 16px; height: 16px; margin: -6px 0; border-radius: 8px; background: white;
+    border: 2px solid {ACCENT}; }}
+QSlider::groove:vertical {{ width: 6px; background: #24222f; border-radius: 3px; }}
+QSlider::add-page:vertical {{ background: qlineargradient(x1:0, y1:1, x2:0, y2:0, stop:0 {ACCENT}, stop:1 {ACCENT2});
+    border-radius: 3px; }}
+QSlider::sub-page:vertical {{ background: #24222f; border-radius: 3px; }}
+QSlider::handle:vertical {{ width: 16px; height: 16px; margin: 0 -6px; border-radius: 8px; background: white;
+    border: 2px solid {ACCENT}; }}
+QComboBox {{ background: #1c1a27; border: 1px solid #2a2739; border-radius: 8px; padding: 6px 10px; }}
+QComboBox:hover {{ border-color: #4b4668; }}
+QComboBox QAbstractItemView {{ background: #1c1a27; selection-background-color: {ACCENT}; border: 1px solid #2a2739; }}
+QCheckBox::indicator {{ width: 18px; height: 18px; border-radius: 6px; border: 1px solid #3a3650; background: #1c1a27; }}
+QCheckBox::indicator:checked {{ background: {ACCENT}; border-color: {ACCENT}; }}
+QMenu {{ background: #1c1a27; border: 1px solid #2a2739; padding: 4px; }}
+QMenu::item {{ padding: 6px 18px; border-radius: 6px; }}
+QMenu::item:selected {{ background: {ACCENT}; }}
+QToolTip {{ background: #1c1a27; color: #e6e6f0; border: 1px solid #2a2739; }}
+#statusBar {{ background: #111018; border-top: 1px solid #1f1d2b; }}
+QDialog {{ background: #15141d; }}
+QLineEdit {{ background: #1c1a27; border: 1px solid #2a2739; border-radius: 8px; padding: 6px 10px; }}
+QLineEdit:disabled {{ color: #55526a; }}
+QLineEdit:focus {{ border-color: {ACCENT}; }}
+#row {{ background: #1a1824; border: 1px solid #24222f; border-radius: 12px; }}
+QScrollArea, QScrollArea > QWidget > QWidget {{ background: #0d0d12; }}
+QScrollBar:vertical {{ background: transparent; width: 10px; margin: 4px 2px; }}
+QScrollBar::handle:vertical {{ background: #2c2a3c; border-radius: 3px; min-height: 40px; }}
+QScrollBar::handle:vertical:hover {{ background: #4b4668; }}
+QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::sub-page {{ height: 0; background: none; }}
+"""
+
+
+# --------------------------------------------------------------------------- helpers
+class _Signals(QObject):
+    done = Signal(object)
+    failed = Signal(str)
+
+
+class Job(QRunnable):
+    def __init__(self, fn, *args, **kw):
+        super().__init__()
+        self.fn, self.args, self.kw = fn, args, kw
+        self.signals = _Signals()
+
+    def run(self):
+        try:
+            res = self.fn(*self.args, **self.kw)
+        except Exception as e:  # noqa: BLE001 - surface every device error in the UI
+            traceback.print_exc()
+            try:
+                self.signals.failed.emit(str(e))
+            except RuntimeError:  # window already closed
+                pass
+            return
+        try:
+            self.signals.done.emit(res)
+        except RuntimeError:  # window already closed while the job was running
+            pass
+
+
+def card(title=None):
+    f = QFrame(); f.setObjectName("card")
+    lay = QVBoxLayout(f); lay.setContentsMargins(20, 16, 20, 18); lay.setSpacing(12)
+    if title:
+        t = QLabel(title.upper()); t.setObjectName("cardTitle"); lay.addWidget(t)
+    return f, lay
+
+
+def labeled_slider(text, lo, hi, value, suffix=""):
+    row = QHBoxLayout()
+    lab = QLabel(text); lab.setFixedWidth(96)
+    s = QSlider(Qt.Horizontal); s.setRange(lo, hi); s.setValue(value)
+    val = QLabel(f"{value}{suffix}"); val.setFixedWidth(44); val.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+    s.valueChanged.connect(lambda v: val.setText(f"{v}{suffix}"))
+    row.addWidget(lab); row.addWidget(s, 1); row.addWidget(val)
+    return row, s
+
+
+def chip_grid(names, columns, checked):
+    grid = QGridLayout(); grid.setSpacing(8)
+    group = QButtonGroup(); group.setExclusive(True)
+    for i, name in enumerate(names):
+        b = QPushButton(name); b.setObjectName("chip"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
+        group.addButton(b, i); grid.addWidget(b, i // columns, i % columns)
+    group.button(checked).setChecked(True)
+    return grid, group
+
+
+def paint_color(p, rect, color):
+    if color == "multi":
+        g = QConicalGradient(rect.center(), 0)
+        for i, c in enumerate(["#ff0000", "#ffff00", "#00ff00", "#00ffff", "#0000ff", "#ff00ff", "#ff0000"]):
+            g.setColorAt(i / 6, QColor(c))
+        p.setBrush(g)
+    else:
+        p.setBrush(QColor(color))
+    p.drawEllipse(rect)
+
+
+class Swatch(QPushButton):
+    """Round colour button; click opens a colour picker unless fixed."""
+    changed = Signal(str)
+
+    def __init__(self, color, size=30, pickable=True, checkable=False):
+        super().__init__()
+        self.color = color
+        self.setFixedSize(size, size)
+        self.setCheckable(checkable)
+        self.setCursor(Qt.PointingHandCursor)
+        if pickable:
+            self.clicked.connect(self._pick)
+            self.setToolTip("Egyéni szín választása")
+
+    def _pick(self):
+        c = QColorDialog.getColor(QColor(self.color), self, "Szín kiválasztása")
+        if c.isValid():
+            self.set_color(c.name())
+            self.changed.emit(self.color)
+
+    def set_color(self, color):
+        self.color = color
+        self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
+        r = QRectF(self.rect()).adjusted(3, 3, -3, -3)
+        p.setPen(QPen(QColor("#2f2c42"), 1))
+        paint_color(p, r, self.color)
+        if self.isChecked() or self.underMouse():
+            p.setBrush(Qt.NoBrush)
+            p.setPen(QPen(QColor("white") if self.isChecked() else QColor("#6a6585"), 2))
+            p.drawEllipse(QRectF(self.rect()).adjusted(1, 1, -1, -1))
+
+
+class LevelMeter(QWidget):
+    """Horizontal microphone level bar with a short peak-decay."""
+
+    def __init__(self):
+        super().__init__()
+        self.level = 0.0
+        self.setFixedHeight(12)
+        self.setAttribute(Qt.WA_OpaquePaintEvent)  # paints its card background itself: no repaint of the page beneath
+
+    def set_level(self, v):
+        v = max(0.0, min(1.0, v ** 0.5))  # perceptual scale
+        new = v if v > self.level else self.level * 0.85
+        if abs(new - self.level) > 0.004 or (new <= 0.01 < self.level):
+            self.level = new; self.update()
+        else:
+            self.level = new
+
+    def paintEvent(self, _):
+        from PySide6.QtGui import QLinearGradient
+        p = QPainter(self); p.fillRect(self.rect(), QColor("#15141d")); p.setRenderHint(QPainter.Antialiasing)
+        r = QRectF(self.rect()).adjusted(0, 2, 0, -2)
+        p.setPen(Qt.NoPen); p.setBrush(QColor("#24222f")); p.drawRoundedRect(r, 4, 4)
+        if self.level > 0.01:
+            g = QLinearGradient(r.topLeft(), r.topRight())
+            g.setColorAt(0, QColor("#3ddc84")); g.setColorAt(0.7, QColor("#ffd400")); g.setColorAt(1, QColor("#ff4d6d"))
+            p.setBrush(g); p.drawRoundedRect(QRectF(r.left(), r.top(), r.width() * self.level, r.height()), 4, 4)
+
+
+class ComboCard(QPushButton):
+    """Clickable combo tile with a small animated desk (keyboard, mouse, headset) in the combo's lighting."""
+    hovered = Signal(object)
+
+    def __init__(self, combo, light_fn, custom=False):
+        super().__init__()
+        self.combo, self.custom, self.light_fn = combo, custom, light_fn
+        self.t = 0.0; self._on = False
+        self.setFixedHeight(128); self.setMinimumWidth(170)
+        self.setCursor(Qt.PointingHandCursor)
+        self.setToolTip("Kattints az alkalmazáshoz" + (" · jobb klikk: törlés" if custom else ""))
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        if not self._on:
+            self._on = True; clock().add(); clock().tick.connect(self._tick)
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        if self._on:
+            self._on = False; clock().tick.disconnect(self._tick); clock().remove()
+
+    def _tick(self, t):
+        self._n = getattr(self, "_n", 0) + 1
+        win = self.window()
+        # thumbnails animate at 10 fps, and at about 2 fps while another program (a game) is in front
+        if self._n % (3 if win.isActiveWindow() else 15) == 0 and not win.isMinimized():
+            self.t = t; self.update()
+
+    def enterEvent(self, e):
+        super().enterEvent(e); self.hovered.emit(self.combo)
+
+    def leaveEvent(self, e):
+        super().leaveEvent(e); self.hovered.emit(None)
+
+    def paintEvent(self, _):
+        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
+        r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        hover = self.underMouse()
+        p.setPen(QPen(QColor(ACCENT if hover else "#2a2739"), 1.5 if hover else 1))
+        p.setBrush(QColor("#1d1b2a" if hover else "#17151f"))
+        p.drawRoundedRect(r, 12, 12)
+        p.save()
+        clip = QPainterPath(); clip.addRoundedRect(r.adjusted(1, 1, -1, -1), 11, 11); p.setClipPath(clip)
+        paint_desk(p, QRectF(r.left() + 8, r.top() + 6, r.width() - 16, r.height() - 38),
+                           self.combo["keyboard"], self.combo["mouse"], self.t, self.light_fn(), detail=False)
+        p.restore()
+        p.setPen(QColor("white")); f = QFont(UI_FONT, 10); f.setBold(True); p.setFont(f)
+        p.drawText(QRectF(r.left() + 12, r.bottom() - 30, r.width() - 20, 24), Qt.AlignLeft | Qt.AlignVCenter,
+                   self.combo["name"])
+        if self.custom:
+            p.setPen(QColor("#8a86a0")); f.setBold(False); f.setPointSize(8); p.setFont(f)
+            p.drawText(QRectF(r.right() - 60, r.bottom() - 30, 50, 24), Qt.AlignRight | Qt.AlignVCenter, "saját")
+
+
+def preview_card(widget, title="Élő előnézet"):
+    c, l = card(title)
+    l.addWidget(widget, 1)
+    return c
+
+
+def set_card_title(c, text):
+    t = c.findChild(QLabel, "cardTitle")
+    if t:
+        t.setText(text.upper())
+
+
+def audio_short(name):
+    """'Hangszórók (Trust GXT Headset)' -> 'Trust GXT Headset' (the device name Windows scanned)."""
+    if name and name.endswith(")") and "(" in name:
+        return name[name.rfind("(") + 1:-1]
+    return name
+
+
+class Page(QWidget):
+    def __init__(self, win, icon, title, sub):
+        super().__init__()
+        self.win = win
+        self.outer = QVBoxLayout(self); self.outer.setContentsMargins(34, 26, 34, 20); self.outer.setSpacing(16)
+        head = QHBoxLayout(); head.setSpacing(14)
+        ic = QLabel(); ic.setPixmap(nav_icon(icon, "#ffffff", 44).pixmap(44, 44)); head.addWidget(ic)
+        tbox = QVBoxLayout(); tbox.setSpacing(0)
+        t = QLabel(title); t.setObjectName("pageTitle")
+        self.sub = QLabel(sub); self.sub.setObjectName("pageSub")
+        tbox.addWidget(t); tbox.addWidget(self.sub); head.addLayout(tbox); head.addStretch(1)
+        self.pill = QLabel("…"); self.pill.setObjectName("pill"); head.addWidget(self.pill, 0, Qt.AlignVCenter)
+        self.head, self.page_title, self.reset_btn = head, title, None
+        self.outer.addLayout(head)
+
+    def enable_reset(self, keys, note, custom=None):
+        """Add the 'Alaphelyzet' button: restores this page's settings (config keys `keys`, reset to the program's
+        defaults; or `custom()` when the page restores something else, e.g. the monitor's original values)."""
+        b = QPushButton("↺  Alaphelyzet"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+        b.setToolTip("Visszaállítja az oldal beállításait az eredetire")
+        b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 44)
+        b.clicked.connect(lambda: self._ask_reset(keys, note, custom))
+        self.head.addWidget(b, 0, Qt.AlignVCenter); self.reset_btn = b
+
+    def _ask_reset(self, keys, note, custom):
+        tail = ""
+        r = QMessageBox.question(self, "Alaphelyzet", f"Visszaállítod a(z) „{self.page_title}” oldal beállításait az eredetire?\n\n{note}{tail}",
+                                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if r != QMessageBox.Yes:
+            return
+        if custom:
+            custom(); return
+        for k in keys:
+            if k in settings_DEFAULTS:
+                self.win.cfg[k] = json.loads(json.dumps(settings_DEFAULTS[k]))
+            else:
+                self.win.cfg.pop(k, None)
+        settings_save(self.win.cfg)
+        self.win.reload_ui()
+
+    PILLS = {"full": ("● Teljes támogatás", "background:#123326; color:#5ff0a8;"),
+             "openrgb": ("● Teljes támogatás (OpenRGB)", "background:#123326; color:#5ff0a8;"),
+             "basic": ("● Alap támogatás", "background:#2b2614; color:#ffd36b;"),
+             None: ("○ Nincs csatlakoztatva", "background:#2a1820; color:#ff7b93;")}
+
+    def set_present(self, state):
+        if state is True:
+            state = "full"
+        text, style = self.PILLS[state or None]
+        self.pill.setText(text); self.pill.setStyleSheet(style)
+
+    def run(self, fn, *a, **kw):
+        self.win.run(fn, *a, **kw)
+
+
+def box(*widgets):
+    """Plain container stacking widgets/layouts vertically (used to show/hide a group of cards)."""
+    w = QWidget(); lay = QVBoxLayout(w); lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(16)
+    for x in widgets:
+        (lay.addLayout if isinstance(x, QHBoxLayout) else lay.addWidget)(x)
+    return w, lay
+
+
+def unsupported_card(win, what):
+    c, l = card("Világítás")
+    lab = QLabel(); lab.setObjectName("hint"); lab.setWordWrap(True); l.addWidget(lab)
+    b = QPushButton("Eszköz hozzáadása kézzel"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+    b.clicked.connect(lambda: win.go_devices())
+    r = QHBoxLayout(); r.addWidget(b); r.addStretch(1); l.addLayout(r)
+    c.label = lab
+    c.what = what
+    return c
+
+
+def openrgb_running():
+    return last_running
+
+
+def set_unsupported_text(c, dev, rgb=False):
+    if dev is None:
+        c.label.setText(f"Nem találtam {c.what}. Csatlakoztasd, és a Kheta Tool automatikusan felismeri.")
+    elif rgb:
+        c.label.setText(f"A(z) „{dev.title}” világítását az OpenRGB vezérli: lent állíthatod (effektek, színek és ha az "
+                        "eszköz tudja, billentyűnkénti / LED-enkénti színezés), alatta a rendszer beállításai.")
+    else:
+        c.label.setText(f"A(z) „{dev.title}” ({dev.key}) világítását a Kheta Tool nem ismeri, ezért ehhez csak a "
+                        "a rendszer beállításai érhetők el (lent). Ha az eszközöd egy támogatott típus átnevezett "
+                        "változata, az Eszközök oldalon kézzel hozzárendelheted.")
+
+
+class WinCard(QFrame):
+    """Card with Windows input settings (work with every keyboard/mouse). Values are re-read when shown and
+    written (debounced) when changed, so they always match what Windows uses."""
+    TITLE = ""
+
+    def __init__(self, win):
+        super().__init__()
+        self.win = win
+        self.setObjectName("card")
+        self.lay = QVBoxLayout(self); self.lay.setContentsMargins(20, 16, 20, 18); self.lay.setSpacing(12)
+        t = QLabel(self.TITLE.upper()); t.setObjectName("cardTitle"); self.lay.addWidget(t)
+        self._loading = False
+        self._pending = {}
+        self.note = QLabel(""); self.note.setObjectName("hint"); self.note.setWordWrap(True); self.note.hide()
+        self.lay.addWidget(self.note)  # why a setting is unavailable (Linux desktops differ)
+        self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.setInterval(250)
+        self._timer.timeout.connect(self._flush)
+
+    def _later(self, fn, value):
+        if not self._loading:
+            self._pending[fn] = value; self._timer.start()
+
+    def _flush(self):
+        items, self._pending = self._pending, {}
+        try:
+            for fn, value in items.items():
+                getattr(_ns_winsys, fn)(value)
+            self.win.status(f"{OS_NAME}-beállítás mentve.")
+        except Exception as e:  # noqa: BLE001
+            self.win.status(f"Hiba: {e}", error=True)
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        self._loading = True
+        try:
+            self.load()
+            self.note.hide()
+        except Exception as e:  # noqa: BLE001
+            if type(e).__name__ == "WinSysError":
+                self.note.setText(str(e)); self.note.show()
+            else:
+                traceback.print_exc()
+        finally:
+            self._loading = False
+
+
+class TypingCard(WinCard):
+    TITLE = f"Gépelés ({OS_NAME})"
+    DELAYS = ["250 ms", "500 ms", "750 ms", "1 s"]
+
+    def __init__(self, win):
+        super().__init__(win)
+        r, self.delay = labeled_slider("Ismétlés késl.", 0, 3, 1); self.lay.addLayout(r)
+        r, self.rate = labeled_slider("Ismétlés sebes.", 0, 31, 31); self.lay.addLayout(r)
+        h = QLabel("Mennyi idő után és milyen gyorsan ismétlődik egy lenyomva tartott billentyű. "
+                   "Minden billentyűzetre érvényes."); h.setObjectName("hint"); h.setWordWrap(True); self.lay.addWidget(h)
+        self.delay.valueChanged.connect(lambda v: self._later("set_keyboard_delay", v))
+        self.rate.valueChanged.connect(lambda v: self._later("set_keyboard_rate", v))
+
+    def load(self):
+        s = winsys_keyboard_settings()
+        self.delay.setValue(s["delay"]); self.rate.setValue(s["rate"])
+
+
+class PointerCard(WinCard):
+    TITLE = f"Érzékenység ({OS_NAME})"
+
+    def __init__(self, win):
+        super().__init__(win)
+        r, self.speed = labeled_slider("Mutató sebesség", 1, 20, 10); self.lay.addLayout(r)
+        r, self.wheel = labeled_slider("Görgetés (sor)", 1, 20, 3)
+        if IS_WIN:  # no such desktop setting on Linux
+            self.lay.addLayout(r)
+        else:
+            self.wheel.hide()
+        r, self.dbl = labeled_slider("Dupla katt. idő", 200, 900, 500, " ms"); self.lay.addLayout(r)
+        row = QHBoxLayout()
+        self.precision = QCheckBox("Mutató pontosítása (gyorsítás)"); row.addWidget(self.precision)
+        self.swap = QCheckBox("Bal és jobb gomb csere"); row.addWidget(self.swap); row.addStretch(1)
+        self.lay.addLayout(row)
+        h = QLabel(f"A DPI-től függetlenül, minden egérre érvényes {OS_NAME}-beállítások."); h.setObjectName("hint")
+        self.lay.addWidget(h)
+        self.speed.valueChanged.connect(lambda v: self._later("set_mouse_speed", v))
+        self.wheel.valueChanged.connect(lambda v: self._later("set_wheel_lines", v))
+        self.dbl.valueChanged.connect(lambda v: self._later("set_double_click", v))
+        self.precision.toggled.connect(lambda v: self._later("set_precision", v))
+        self.swap.toggled.connect(lambda v: self._later("set_swap_buttons", v))
+
+    def load(self):
+        s = winsys_mouse_settings()
+        self.speed.setValue(s["speed"]); self.dbl.setValue(s["double_click"])
+        if s["wheel"] is not None:
+            self.wheel.setValue(min(20, s["wheel"]))
+        self.precision.setChecked(s["precision"]); self.swap.setChecked(s["swap"])
+
+
+# --------------------------------------------------------------------------- keyboard
+class KeyboardPage(Page):
+    def __init__(self, win):
+        super().__init__(win, "keyboard", "Billentyűzet", "Keresés…")
+        c1, l1 = card("Effekt")
+        grid, self.effects = chip_grid(EFFECTS, 4, 0)
+        self.effects.setParent(self)
+        self.effects.idToggled.connect(lambda *_: self._sync())
+        l1.addLayout(grid)
+
+        c2, l2 = card("Beállítások")
+        r, self.brightness = labeled_slider("Fényerő", 0, LEVEL_MAX, 4); l2.addLayout(r)
+        r, self.speed = labeled_slider("Sebesség", 0, LEVEL_MAX, 2); l2.addLayout(r)
+
+        c3, l3 = card("Szín")
+        pal = QHBoxLayout(); pal.setSpacing(10)
+        self.palette = QButtonGroup(self)
+        for i, col in enumerate(PALETTE + ["multi"]):
+            s = Swatch(col, 34, pickable=False, checkable=True)
+            s.setToolTip("Többszínű" if col == "multi" else col)
+            self.palette.addButton(s, i); pal.addWidget(s)
+        pal.addStretch(1)
+        self.pal_box = QWidget(); self.pal_box.setLayout(pal)
+        self.custom_row = QWidget(); cr = QHBoxLayout(self.custom_row); cr.setContentsMargins(0, 0, 0, 0)
+        cr.addWidget(QLabel("Egyéni szín")); self.rgb = Swatch("#8b5cff", 38); cr.addWidget(self.rgb); cr.addStretch(1)
+        self.color_hint = QLabel(); self.color_hint.setObjectName("hint")
+        l3.addWidget(self.pal_box); l3.addWidget(self.custom_row); l3.addWidget(self.color_hint)
+
+        row = QHBoxLayout(); row.setSpacing(16); row.addWidget(c2, 1); row.addWidget(c3, 1)
+        self.view = KeyboardView(self.config); self.view.setMinimumHeight(200)
+        btns = QHBoxLayout(); btns.addStretch(1)
+        b = QPushButton("Alkalmazás"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+        b.clicked.connect(self.apply); btns.addWidget(b)
+        self.pcard = preview_card(self.view, "Élő előnézet")
+        self.light_box, _ = box(self.pcard, c1, row, btns)
+        self.unsupported = unsupported_card(win, "billentyűzetet")
+        self.typing = TypingCard(win)
+        self.outer.addWidget(self.light_box); self.outer.addWidget(self.unsupported); self.outer.addWidget(self.typing)
+        self.outer.addStretch(1)
+        self.load(win.cfg["keyboard"])
+        self.set_device(None, searching=True)
+
+    def set_device(self, dev, searching=False):
+        """Show full lighting control for a supported keyboard, otherwise only the Windows settings."""
+        ok = bool(dev and dev.driver)
+        self.light_box.setVisible(ok)
+        self.unsupported.setVisible(not ok and not searching)
+        set_unsupported_text(self.unsupported, dev, self.win.has_rgb(dev))
+        self.sub.setText("Keresés…" if searching else
+                         f"{dev.title}{' · ' + dev.maker if dev.maker else ''} · {dev.key}" if dev else "Nincs csatlakoztatva")
+        ctrl = None if ok else self.win.rgb_ctrl_for(dev)
+        if getattr(self, "orgb", None):
+            self.orgb.set_controller(ctrl)
+        self.set_present(None if not dev else "full" if ok else "openrgb" if ctrl else "basic")
+        if dev:
+            set_card_title(self.pcard, f"Élő előnézet · így világít: {dev.title}")
+
+    def load(self, c):
+        self.effects.button(c["effect"]).setChecked(True)
+        self.brightness.setValue(c["brightness"]); self.speed.setValue(c["speed"])
+        self.palette.button(c["color_index"]).setChecked(True)
+        self.rgb.set_color(c["rgb"])
+        self._sync()
+
+    def _sync(self):
+        e = self.effects.checkedId()
+        steady = e == STEADY
+        self.custom_row.setVisible(steady)
+        self.pal_box.setVisible(not steady and e in PALETTE_EFFECTS)
+        self.color_hint.setText("" if steady or e in PALETTE_EFFECTS else "Ez az effekt saját színeket használ.")
+
+    def config(self):
+        return {"effect": self.effects.checkedId(), "brightness": self.brightness.value(), "speed": self.speed.value(),
+                "color_index": self.palette.checkedId(), "rgb": self.rgb.color}
+
+    def apply(self):
+        c = self.config()
+        self.win.cfg["keyboard"] = c; settings_save(self.win.cfg)
+        self.run(apply_keyboard, c, ok="Billentyűzet beállítva.", coalesce="kb")
+
+
+def apply_keyboard(c):
+    rgb = QColor(c["rgb"])
+    apply_effect(c["effect"], c["brightness"], c["speed"], c["color_index"], (rgb.red(), rgb.green(), rgb.blue()))
+
+
+def apply_mouse(c):
+    apply_lighting(c["mode"], c["speed"], c["brightness"], c["direction"], c["color"])
+
+
+# --------------------------------------------------------------------------- mouse
+class MousePage(Page):
+    def __init__(self, win):
+        super().__init__(win, "mouse", "Egér", "Keresés…")
+        self._loading = False
+        c1, l1 = card("Világítási mód")
+        grid, self.modes = chip_grid([m[1] for m in MODES], 4, 0)
+        self.modes.setParent(self)
+        self.modes.idToggled.connect(lambda *_: self._sync())
+        l1.addLayout(grid)
+        r, self.speed = labeled_slider("Sebesség", 0, SPEED_MAX, 2); self.speed_w = QWidget(); self.speed_w.setLayout(r)
+        r, self.bri = labeled_slider("Fényerő", 0, BRIGHTNESS_MAX, 7); self.bri_w = QWidget(); self.bri_w.setLayout(r)
+        self.dir = QCheckBox("Fordított irány")
+        for w in (self.speed_w, self.bri_w, self.dir):
+            l1.addWidget(w)
+
+        cc, lc = card("Szín")
+        crow = QHBoxLayout(); crow.setSpacing(10)
+        self.color = Swatch("#8b5cff", 46)
+        crow.addWidget(self.color)
+        sep = QFrame(); sep.setFixedWidth(1); sep.setStyleSheet("background:#2a2739;"); crow.addWidget(sep)
+        for col in PRESET_COLORS:
+            s = Swatch(col, 30, pickable=False)
+            s.clicked.connect(lambda _=False, c=col: self._set_color(c))
+            crow.addWidget(s)
+        crow.addStretch(1)
+        lc.addLayout(crow)
+        self.color_hint = QLabel(); self.color_hint.setObjectName("hint"); lc.addWidget(self.color_hint)
+        self.color.changed.connect(lambda _: self._preview())
+
+        c2, l2 = card("DPI szintek")
+        hint = QLabel("A kijelölt szint az aktív. A DPI gombbal az egéren ezek között lépkedsz.")
+        hint.setObjectName("hint"); l2.addWidget(hint)
+        g = QGridLayout(); g.setHorizontalSpacing(14); g.setVerticalSpacing(6)
+        self.level_dpi = []
+        self.active = QButtonGroup(self)
+        for i in range(LEVELS):
+            col = QVBoxLayout(); col.setAlignment(Qt.AlignHCenter)
+            lab = QLabel(f"{i + 1}. szint"); lab.setAlignment(Qt.AlignCenter); lab.setObjectName("hint")
+            cb = QComboBox(); cb.addItems([str(v) for v in DPI_VALUES]); cb.setCurrentText("1600")
+            rb = QCheckBox("aktív"); rb.setObjectName("hint")
+            self.active.addButton(rb, i)
+            for w in (lab, cb, rb):
+                col.addWidget(w, 0, Qt.AlignHCenter)
+            self.level_dpi.append(cb)
+            g.addLayout(col, 0, i)
+        self.active.button(0).setChecked(True)
+        l2.addLayout(g)
+
+        # live preview: lighting changes are sent automatically (debounced); they live in the mouse's RAM
+        self._debounce = QTimer(self); self._debounce.setSingleShot(True); self._debounce.setInterval(150)
+        self._debounce.timeout.connect(self.apply)
+        self.modes.idToggled.connect(lambda _i, on: on and self._preview())
+        for s in (self.speed, self.bri):
+            s.valueChanged.connect(lambda *_: self._preview())
+        self.dir.toggled.connect(lambda *_: self._preview())
+
+        self.view = MouseView(self.config); self.view.setFixedWidth(190)
+        top = QHBoxLayout(); top.setSpacing(16)
+        self.pcard = preview_card(self.view, "Élő előnézet")
+        top.addWidget(self.pcard); top.addWidget(c1, 1)
+        btns = QHBoxLayout()
+        for text, fn in (("DPI beolvasása", self.read), ("DPI mentése az egérbe", self.save_dpi)):
+            b = QPushButton(text); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor); b.clicked.connect(fn)
+            btns.addWidget(b)
+        btns.addStretch(1)
+        b = QPushButton("Világítás alkalmazása"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+        b.clicked.connect(self.apply); btns.addWidget(b)
+        self.light_box, _ = box(top, cc, c2, btns)
+        self.unsupported = unsupported_card(win, "egeret")
+        self.pointer = PointerCard(win)
+        self.outer.addWidget(self.light_box); self.outer.addWidget(self.unsupported); self.outer.addWidget(self.pointer)
+        self.outer.addStretch(1)
+        self.load(win.cfg["mouse"])
+        self.dev = None
+        self.set_device(None, searching=True)
+
+    def set_device(self, dev, searching=False):
+        ok = bool(dev and dev.driver)
+        self.dev = dev
+        self.light_box.setVisible(ok)
+        self.unsupported.setVisible(not ok and not searching)
+        set_unsupported_text(self.unsupported, dev, self.win.has_rgb(dev))
+        self.sub.setText("Keresés…" if searching else
+                         f"{dev.title}{' · ' + dev.maker if dev.maker else ''} · {dev.key}" if dev else "Nincs csatlakoztatva")
+        ctrl = None if ok else self.win.rgb_ctrl_for(dev)
+        if getattr(self, "orgb", None):
+            self.orgb.set_controller(ctrl)
+        self.set_present(None if not dev else "full" if ok else "openrgb" if ctrl else "basic")
+        if dev:
+            set_card_title(self.pcard, f"Élő előnézet · {dev.title}")
+            self._sync()
+
+    def load(self, c):
+        self._loading = True
+        try:
+            self.modes.button(MODE_IDS.index(c["mode"])).setChecked(True)
+            self.speed.setValue(c["speed"]); self.bri.setValue(c["brightness"])
+            self.dir.setChecked(bool(c["direction"])); self.color.set_color(c["color"])
+            self._sync()
+        finally:
+            self._loading = False
+
+    def _sync(self):
+        m = MODES[self.modes.checkedId()]
+        self.speed_w.setVisible(m[4]); self.bri_w.setVisible(m[5]); self.dir.setVisible(m[6])
+        self.color.setEnabled(m[3])
+        who = f"A(z) {self.dev.title}" if getattr(self, "dev", None) else "Az egér"
+        self.color_hint.setText(f"{who} minden fényzónája (alsó csík, görgő, logó) egyszerre kapja meg a színt." if m[3]
+                                else "Ez a mód saját színeket használ, a választott szín nem hat rá.")
+
+    def _set_color(self, c):
+        self.color.set_color(c)
+        self._preview()
+
+    def _preview(self):
+        if not self._loading:
+            self._debounce.start()
+
+    def config(self):
+        return {"mode": MODE_IDS[self.modes.checkedId()], "speed": self.speed.value(), "brightness": self.bri.value(),
+                "direction": int(self.dir.isChecked()), "color": self.color.color}
+
+    def apply(self):
+        c = self.config(); self.win.cfg["mouse"] = c; settings_save(self.win.cfg)
+        self.run(apply_mouse, c, ok="Egér világítás beállítva.", coalesce="mouse")
+
+    def read(self):
+        def show(res):
+            values, active, _mask = res
+            for cb, v in zip(self.level_dpi, values):
+                cb.setCurrentText(str(v))
+            self.active.button(active).setChecked(True)
+        self.run(read_dpi, ok="DPI beolvasva az egérből.", done=show)
+
+    def save_dpi(self):
+        values = [int(cb.currentText()) for cb in self.level_dpi]
+        c = self.config()
+
+        def job():
+            saved = write_dpi(values, self.active.checkedId())
+            apply_mouse(c)  # reload clears RAM lighting -> send it again
+            return saved
+        self.run(job, ok="DPI elmentve az egérbe.")
+
+
+# --------------------------------------------------------------------------- headset
+class HeadsetPage(Page):
+    def __init__(self, win):
+        super().__init__(win, "headset", "Fejhallgató", "Keresés…")
+        self._loading = False
+        c1, l1 = card("Hang")
+        r, self.spk = labeled_slider("Hangerő", 0, 100, 50, "%"); l1.addLayout(r)
+        self.spk_mute = QCheckBox("Némítás"); l1.addWidget(self.spk_mute)
+        c2, l2 = card("Mikrofon")
+        mr = QHBoxLayout(); ml = QLabel("Jelszint"); ml.setFixedWidth(96); mr.addWidget(ml)
+        self.meter = LevelMeter(); mr.addWidget(self.meter, 1); l2.addLayout(mr)
+        r, self.mic_vol = labeled_slider("Érzékenység", 0, 100, 100, "%"); l2.addLayout(r)
+        mm = QHBoxLayout()
+        self.mic_mute = QCheckBox("Mikrofon némítása"); mm.addWidget(self.mic_mute)
+        self.hard = QCheckBox("Erős némítás"); mm.addWidget(self.hard); mm.addStretch(1)
+        self.hard.setToolTip(f"Némításkor letiltja a mikrofont a(z) {OS_NAME} rendszerben. Olyan fejhallgatókhoz kell, "
+                             f"amelyek figyelmen kívül hagyják a rendszer némítását. Az ismert ilyen típusoknál magától "
+                             f"bekapcsol.")
+        l2.addLayout(mm)
+        mh = QLabel("Az erős némítás kikapcsolja a mikrofont a rendszerben, így a Discord és a játékok biztosan nem "
+                    "hallanak. A jelszint méréséhez az oldal megnyitja a mikrofont (nem rögzít semmit), ezért közben a "
+                    "rendszer használatban lévőnek jelzi.")
+        mh.setObjectName("hint"); mh.setWordWrap(True); l2.addWidget(mh)
+
+        # live picture of the headset: light colour, sound waves from the ear cups and the microphone
+        self._mic_lvl = self._spk_lvl = 0.0
+        self.view = HeadsetView(self._view_state)
+        pc, pl = card("Élő előnézet")
+        self.pcard = pc
+        pl.addWidget(self.view, 1)
+        lr = QHBoxLayout(); ll = QLabel("Fény színe a képen"); ll.setObjectName("hint"); lr.addWidget(ll); lr.addStretch(1)
+        self.light = Swatch(win.cfg["headset"]["light"], 26)
+        self.light.setToolTip("Állítsd arra a színre, amilyennel a fejhallgatód világít (csak a képhez)")
+        self.light.changed.connect(self._light_changed); lr.addWidget(self.light)
+        multi = Swatch("multi", 26, pickable=False); multi.setToolTip("Színváltó")
+        multi.clicked.connect(lambda: (self.light.set_color("multi"), self._light_changed("multi"))); lr.addWidget(multi)
+        pl.addLayout(lr); pc.setMaximumWidth(300); pc.setMinimumWidth(1)
+        right = QVBoxLayout(); right.setSpacing(16); right.addWidget(c1); right.addWidget(c2)
+        row = QHBoxLayout(); row.setSpacing(16); row.addWidget(pc); row.addLayout(right, 1)
+        self.outer.addLayout(row)
+
+        c3, l3 = card("Hangeszközök")
+        g = QGridLayout(); g.setHorizontalSpacing(14); g.setVerticalSpacing(10)
+        self.out_sel, self.in_sel = QComboBox(), QComboBox()
+        for i, (label, cb, kind) in enumerate((("Kimenet", self.out_sel, "out"), ("Bemenet", self.in_sel, "in"))):
+            lab = QLabel(label); lab.setFixedWidth(96); g.addWidget(lab, i, 0); g.addWidget(cb, i, 1)
+            cb.activated.connect(lambda _i, cb=cb, kind=kind: self._pick_device(cb, kind))
+        g.setColumnStretch(1, 1); l3.addLayout(g)
+        h = QLabel(f"A kiválasztott eszköz lesz a(z) {OS_NAME} alapértelmezett hangeszköze."); h.setObjectName("hint")
+        l3.addWidget(h)
+        self.light_slot = QVBoxLayout(); self.outer.addLayout(self.light_slot)  # filled once the RGB page exists
+        self.outer.addWidget(c3)
+        self.eq = EqCard(win); self.outer.addWidget(self.eq); self.outer.addStretch(1)
+        self.spk.valueChanged.connect(lambda v: self._set("set_volume", "speaker", v))
+        self.mic_vol.valueChanged.connect(lambda v: self._set("set_volume", "mic", v))
+        self.spk_mute.toggled.connect(lambda v: self._mute("speaker", v))
+        self.mic_mute.toggled.connect(lambda v: self._mute("mic", v))
+        self.hard.toggled.connect(self._hard_changed)
+        # keep the page in sync with changes made elsewhere (Windows mixer, headset buttons)
+        self.sync = QTimer(self); self.sync.setInterval(1500); self.sync.timeout.connect(lambda: self.refresh(quiet=True))
+        self.meter_timer = QTimer(self); self.meter_timer.setInterval(50); self.meter_timer.timeout.connect(self._meter)
+        self.monitor = None
+
+    def show_light(self, color):
+        """Real headset light changed: show the same colour on the picture."""
+        if color:
+            self.light.set_color(color); self._light_changed(color)
+
+    def _view_state(self):
+        return {"light": self.light.color, "mic": self._mic_lvl, "spk": self._spk_lvl,
+                "mic_muted": self.mic_mute.isChecked()}
+
+    def _light_changed(self, c):
+        self.win.cfg["headset"]["light"] = c; settings_save(self.win.cfg)
+
+    def _meter(self):
+        """The page keeps the microphone open itself, so the level shows even when no program uses it."""
+        if not self.window().isActiveWindow():  # another program in front: 5 updates a second are enough
+            self._meter_skip = (getattr(self, "_meter_skip", 0) + 1) % 4
+            if self._meter_skip:
+                return
+        hs = headset_mod()
+        try:
+            if self.mic_mute.isChecked():
+                if self.monitor:
+                    self.monitor.stop()
+                mic = 0.0
+            else:
+                if self.monitor is None:
+                    self.monitor = hs.MicMonitor()
+                if self.monitor.capture is None and not self.monitor.start():
+                    mic = 0.0
+                else:
+                    mic = self.monitor.level()
+            spk = hs.speaker_peak()
+        except Exception:  # noqa: BLE001 - device unplugged etc.
+            mic = spk = 0.0
+            if self.monitor:
+                self.monitor.stop()
+        self.meter.set_level(mic)
+        self._mic_lvl = max(mic, self._mic_lvl * 0.8)
+        self._spk_lvl = max(spk, self._spk_lvl * 0.85)
+
+    def _fill_devices(self):
+        hs = headset_mod()
+        for cb, kind in ((self.out_sel, "out"), (self.in_sel, "in")):
+            if cb.view().isVisible():
+                continue
+            try:
+                items, default = hs.list_devices(kind)
+            except Exception:  # noqa: BLE001
+                continue
+            if [cb.itemData(i) for i in range(cb.count())] == [i for i, _ in items] and cb.currentData() == default:
+                continue
+            cb.blockSignals(True); cb.clear()
+            for dev_id, name in items:
+                cb.addItem(name, dev_id)
+            if not items:
+                cb.addItem("Nincs elérhető eszköz", None)
+            idx = cb.findData(default)
+            cb.setCurrentIndex(max(0, idx)); cb.blockSignals(False)
+
+    def _save_audio(self):
+        ids = headset_mod().current_ids()
+        a = self.win.cfg["audio"]
+        a["out"], a["in"] = ids["out"], ids["in"]
+        settings_save(self.win.cfg)
+
+    def _hard_changed(self, on):
+        if self._loading:
+            return
+        self.win.cfg["audio"]["hard_mute"] = on
+        hs = headset_mod(); ids = hs.current_ids()
+        hs.configure(ids["out"], ids["in"], on); self._save_audio()
+
+    def _pick_device(self, cb, kind):
+        dev = cb.currentData()
+        if not dev:
+            return
+        if kind == "in" and self.monitor:
+            self.monitor.stop()
+        try:
+            headset_mod().set_default(kind, dev)
+            self._save_audio()
+            self.win.status(f"{'Kimenet' if kind == 'out' else 'Bemenet'}: {cb.currentText()}")
+        except Exception as e:  # noqa: BLE001
+            self.win.status(f"Hiba: {e}", error=True)
+        self.refresh(quiet=True)
+
+    def _set(self, fn, kind, value):
+        if self._loading:
+            return
+        try:
+            getattr(headset_mod(), fn)(kind, value)
+        except Exception as e:  # noqa: BLE001
+            self.win.status(str(e), error=True)
+
+    def _mute(self, kind, on):
+        if self._loading:
+            return
+        what = "Fejhallgató" if kind == "speaker" else "Mikrofon"
+        if kind == "mic" and self.monitor:
+            self.monitor.stop()
+        try:
+            headset_mod().set_mute(kind, on)
+            if kind == "mic":
+                self._save_audio()  # a hard-muted microphone must be found again after a restart
+            self.win.status(f"{what} {'némítva' if on else 'bekapcsolva'}.")
+        except Exception as e:  # noqa: BLE001
+            self.win.status(f"Hiba: {e}", error=True)
+            self.refresh(quiet=True)
+
+    def refresh(self, quiet=False):
+        """quiet = the 1.5 s background sync: volume and mute every time; the device lists and names (slow: every
+        Windows audio device is read) only every 8th time - plugging something in triggers a full scan anyway."""
+        self._ticks = getattr(self, "_ticks", 0) + 1
+        if quiet and not self.window().isActiveWindow() and self._ticks % 4:
+            return  # another program (a game) is in front: every 6 s is enough
+        heavy = not quiet or self._ticks % 8 == 1
+        if heavy:
+            self._fill_devices()
+        try:
+            st = headset_mod().get_state()
+        except Exception as e:  # noqa: BLE001
+            if not quiet:
+                self.win.status(str(e), error=True)
+            return
+        if heavy:
+            self.set_names()
+        if self.spk.isSliderDown() or self.mic_vol.isSliderDown():
+            return
+        self._loading = True
+        try:
+            if "speaker" in st:
+                self.spk.setValue(st["speaker"]["volume"]); self.spk_mute.setChecked(st["speaker"]["mute"])
+            if "mic" in st:
+                m = st["mic"]
+                self.mic_mute.setChecked(m["mute"]); self.hard.setChecked(m["hard"])
+                self.mic_vol.setEnabled(m["volume"] is not None)
+                if m["volume"] is not None:
+                    self.mic_vol.setValue(m["volume"])
+        finally:
+            self._loading = False
+
+    def set_names(self):
+        try:
+            n = headset_mod().names()
+        except Exception:  # noqa: BLE001
+            n = {"out": None, "in": None}
+        parts = [x for x in (n["out"], n["in"]) if x]
+        self.sub.setText(" · ".join(parts) if parts else "Nincs hangeszköz")
+        self.set_present("full" if parts else None)
+        short = audio_short(n["out"] or n["in"])
+        set_card_title(self.pcard, f"Élő előnézet · {short}" if short else "Élő előnézet")
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        self.refresh(); self.sync.start(); self.meter_timer.start()
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        self.sync.stop(); self.meter_timer.stop()
+        if self.monitor:
+            self.monitor.stop()  # release the microphone as soon as the page is not visible
+
+
+# --------------------------------------------------------------------------- sync / combos
+class SyncPage(Page):
+    def __init__(self, win):
+        super().__init__(win, "sync", "Szinkron", "Egy szín vagy kombó minden eszközre egyszerre")
+        self.pill.hide()
+        u = win.cfg["unified"]
+        keys = list(UNIFIED)
+
+        c1, l1 = card("Egységes szín")
+        top = QHBoxLayout(); top.setSpacing(10)
+        self.color = Swatch(u["color"], 52); top.addWidget(self.color)
+        sep = QFrame(); sep.setFixedWidth(1); sep.setStyleSheet("background:#2a2739;"); top.addWidget(sep)
+        for col in PRESET_COLORS:
+            s = Swatch(col, 30, pickable=False)
+            s.clicked.connect(lambda _=False, c=col: self.color.set_color(c))
+            top.addWidget(s)
+        top.addStretch(1)
+        l1.addLayout(top)
+        grid, self.effect = chip_grid([UNIFIED[k][0] for k in keys], 4, keys.index(u["effect"]))
+        self.effect.setParent(self)
+        self._keys = keys
+        l1.addLayout(grid)
+        r, self.bri = labeled_slider("Fényerő", 0, 100, u["brightness"], "%"); l1.addLayout(r)
+        r, self.speed = labeled_slider("Sebesség", 0, 100, u["speed"], "%"); l1.addLayout(r)
+        note = QLabel("A szín minden támogatott világítású eszközre kerül (billentyűzet, egér). A billentyűzet a "
+                      "Lélegzés effektnél a hozzá legközelebbi beépített színt használja.")
+        note.setObjectName("hint"); note.setWordWrap(True); l1.addWidget(note)
+        b = QPushButton("Alkalmazás mindenre"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+        b.clicked.connect(self.apply_unified)
+        br = QHBoxLayout(); br.addStretch(1); br.addWidget(b); l1.addLayout(br)
+
+        c2, self.l2 = card("Kombók")
+        h = QLabel("Kész színösszeállítások: kattintásra a billentyűzet, az egér, a fejhallgató, a gépház és a "
+                   "LED-szalagok is átváltanak (amelyiknél be van jelölve: „A kombók és a Szinkron is állítsák”). "
+                   "A jelenlegi beállítást elmentheted saját kombóként.")
+        h.setObjectName("hint"); h.setWordWrap(True); self.l2.addWidget(h)
+        self.grid = QGridLayout(); self.grid.setSpacing(10); self.l2.addLayout(self.grid)
+        sb = QPushButton("＋  Jelenlegi mentése kombóként"); sb.setObjectName("ghost"); sb.setCursor(Qt.PointingHandCursor)
+        sb.clicked.connect(self.save_combo)
+        sr = QHBoxLayout(); sr.addWidget(sb); sr.addStretch(1); self.l2.addLayout(sr)
+
+        self._hover = None
+        self.desk = DeskView(self._desk_cfg); self.desk.setMinimumHeight(230)
+        self.desk_card = preview_card(self.desk, "Élő előnézet · az asztalod")
+        self.outer.addWidget(self.desk_card); self.outer.addWidget(c1); self.outer.addWidget(c2); self.outer.addStretch(1)
+        self.build_combos()
+
+    def _light(self):
+        return self.win.cfg["headset"]["light"]
+
+    def _desk_cfg(self):
+        c = self._hover or self.win.cfg
+        return c["keyboard"], c["mouse"], self._light()
+
+    def _hovered(self, combo):
+        self._hover = combo
+        t = self.desk_card.findChild(QLabel)
+        if t:
+            t.setText(f"ÉLŐ ELŐNÉZET · {combo['name'].upper()}" if combo else "ÉLŐ ELŐNÉZET · AZ ASZTALOD")
+
+    def build_combos(self):
+        while self.grid.count():
+            w = self.grid.takeAt(0).widget()
+            if w:
+                w.deleteLater()
+        items = [(c, False) for c in combos_PRESETS] + [(c, True) for c in self.win.cfg.get("combos", [])]
+        for i, (c, custom) in enumerate(items):
+            t = ComboCard(c, self._light, custom)
+            t.hovered.connect(self._hovered)
+            t.clicked.connect(lambda _=False, c=c: self.win.apply_combo(c))
+            if custom:
+                t.setContextMenuPolicy(Qt.CustomContextMenu)
+                t.customContextMenuRequested.connect(lambda pos, c=c, t=t: self._combo_menu(c, t, pos))
+            self.grid.addWidget(t, i // 4, i % 4)
+
+    def _combo_menu(self, combo, tile, pos):
+        m = QMenu(self)
+        act = m.addAction("Kombó törlése")
+        if m.exec(tile.mapToGlobal(pos)) == act:
+            self.win.cfg["combos"].remove(combo); settings_save(self.win.cfg); self.build_combos()
+
+    def save_combo(self):
+        name, ok = QInputDialog.getText(self, "Saját kombó", "A kombó neve:",
+                                        text=f"Saját {len(self.win.cfg.get('combos', [])) + 1}")
+        if ok and name.strip():
+            self.win.cfg.setdefault("combos", []).append({"name": name.strip()[:24],
+                                                           "keyboard": copy.deepcopy(self.win.cfg["keyboard"]),
+                                                           "mouse": copy.deepcopy(self.win.cfg["mouse"])})
+            settings_save(self.win.cfg); self.build_combos()
+            self.win.status(f"„{name.strip()}” kombó elmentve.")
+
+    def apply_unified(self):
+        u = {"effect": self._keys[self.effect.checkedId()], "color": self.color.color,
+             "brightness": self.bri.value(), "speed": self.speed.value()}
+        self.win.cfg["unified"] = u
+        c = unified(u["effect"], u["color"], u["brightness"], u["speed"])
+        c["name"] = "Egységes szín"
+        self.win.apply_combo(c)
+
+
+# --------------------------------------------------------------------------- devices (scanner)
+KIND_HU = {"keyboard": "Billentyűzet", "mouse": "Egér", "other": "Egyéb"}
+
+
+class ManualDialog(QDialog):
+    """Add a keyboard/mouse by hand: pick a detected device (or type VID:PID) and the driver to use.
+    A lighting driver is accepted only if the device has the HID collection that driver talks to."""
+
+    def __init__(self, parent, devices, preselect=None):
+        super().__init__(parent)
+        self.scan = _ns_scan
+        self.setWindowTitle("Eszköz hozzáadása kézzel")
+        self.setMinimumWidth(520)
+        lay = QVBoxLayout(self); lay.setContentsMargins(22, 20, 22, 18); lay.setSpacing(12)
+        t = QLabel("Eszköz hozzáadása kézzel"); t.setObjectName("pageTitle"); t.setStyleSheet("font-size:20px;")
+        lay.addWidget(t)
+        g = QGridLayout(); g.setHorizontalSpacing(12); g.setVerticalSpacing(10)
+        self.dev = QComboBox()
+        self.devices = devices
+        for d in devices:
+            self.dev.addItem(f"{d.title}  ({d.key})", d.key)
+        self.dev.addItem("Nincs a listán – azonosító megadása…", "")
+        self.vidpid = QLineEdit(); self.vidpid.setPlaceholderText("VID:PID, pl. 30FA:1040 (Eszközkezelő → Hardverazonosítók)")
+        self.kind = QComboBox(); self.kind.addItem("Billentyűzet", "keyboard"); self.kind.addItem("Egér", "mouse")
+        self.driver = QComboBox()
+        for i, (lab, w) in enumerate((("Eszköz", self.dev), ("Azonosító", self.vidpid), ("Típus", self.kind),
+                                       ("Vezérlő", self.driver))):
+            l = QLabel(lab); l.setFixedWidth(80); g.addWidget(l, i, 0); g.addWidget(w, i, 1)
+        lay.addLayout(g)
+        self.info = QLabel(); self.info.setObjectName("hint"); self.info.setWordWrap(True); lay.addWidget(self.info)
+        self.err = QLabel(); self.err.setWordWrap(True); self.err.setStyleSheet("color:#ff7b93;"); lay.addWidget(self.err)
+        bb = QHBoxLayout(); bb.addStretch(1)
+        cancel = QPushButton("Mégse"); cancel.setObjectName("ghost"); cancel.clicked.connect(self.reject)
+        ok = QPushButton("Hozzáadás"); ok.setObjectName("primary"); ok.clicked.connect(self._accept)
+        bb.addWidget(cancel); bb.addWidget(ok); lay.addLayout(bb)
+        self.dev.currentIndexChanged.connect(self._dev_changed)
+        self.kind.currentIndexChanged.connect(self._fill_drivers)
+        self.driver.currentIndexChanged.connect(self._info)
+        if preselect:
+            self.dev.setCurrentIndex(max(0, self.dev.findData(preselect)))
+        self._dev_changed()
+        self.result_binding = None
+
+    def _dev_changed(self):
+        key = self.dev.currentData()
+        self.vidpid.setEnabled(not key)
+        d = next((x for x in self.devices if x.key == key), None)
+        if d and d.kind in ("keyboard", "mouse"):
+            self.kind.setCurrentIndex(0 if d.kind == "keyboard" else 1)
+        self._fill_drivers()
+
+    def _fill_drivers(self):
+        kind = self.kind.currentData()
+        self.driver.blockSignals(True); self.driver.clear()
+        for drv_id, drv in self.scan.DRIVERS.items():
+            if drv["kind"] == kind:
+                self.driver.addItem(drv["name"], drv_id)
+        self.driver.addItem("Csak rendszerbeállítások (minden eszközzel biztonságos)", "")
+        self.driver.blockSignals(False)
+        self._info()
+
+    def _info(self):
+        if self.driver.currentData():
+            self.info.setText("A világítás-vezérlőt csak akkor rendelem hozzá, ha az eszköz ugyanazt a vezérlő "
+                              "csatornát tartalmazza, amit ez a protokoll használ. Akkor válaszd, ha az eszközöd egy "
+                              "támogatott típus átnevezett változata (ugyanaz a gyártó/chip).")
+        else:
+            self.info.setText("Az eszköz a rendszer beállításaival (érzékenység, gépelés) kezelhető, a Kheta Tool "
+                              "nem küld rá parancsot.")
+        self.err.clear()
+
+    def _accept(self):
+        key = self.dev.currentData() or self.vidpid.text()
+        try:
+            vid, pid = self.scan.parse_key(key)
+        except ValueError:
+            self.err.setText("Érvénytelen azonosító. Formátum: VID:PID, pl. 30FA:1040."); return
+        key = self.scan.key_of(vid, pid)
+        drv = self.driver.currentData()
+        connected = any(d.key == key for d in self.devices)
+        if drv and connected and not self.scan.compatible(vid, pid, drv):
+            self.err.setText("Ez az eszköz nem kompatibilis ezzel a vezérlővel (hiányzik a vezérlő csatornája), "
+                             "ezért biztonsági okból nem rendelem hozzá. Válaszd a „Csak rendszerbeállítások” "
+                             "lehetőséget."); return
+        self.result_binding = (key, {"driver": drv or None, "kind": self.kind.currentData()})
+        self.accept()
+
+
+class DevicesPage(Page):
+    def __init__(self, win):
+        super().__init__(win, "scan", "Eszközök", "Felismert perifériák és a támogatásuk")
+        self.pill.hide()
+        self.devices, self.pick = [], {}
+        c, l = card("Felismert billentyűzetek és egerek")
+        self.list_lay = QVBoxLayout(); self.list_lay.setSpacing(8); l.addLayout(self.list_lay)
+        self.other_btn = QPushButton(); self.other_btn.setObjectName("ghost"); self.other_btn.setCheckable(True)
+        self.other_btn.setCursor(Qt.PointingHandCursor); self.other_btn.toggled.connect(lambda *_: self._render())
+        self.other_lay = QVBoxLayout(); self.other_lay.setSpacing(8)
+        r = QHBoxLayout(); r.addWidget(self.other_btn); r.addStretch(1); l.addLayout(r); l.addLayout(self.other_lay)
+        btns = QHBoxLayout()
+        b = QPushButton("⟳  Újraszkennelés"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+        b.clicked.connect(lambda: win.rescan(manual=True)); btns.addWidget(b)
+        btns.addStretch(1)
+        b = QPushButton("＋  Eszköz hozzáadása kézzel"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+        b.clicked.connect(lambda: self.add_manual()); btns.addWidget(b)
+        l.addLayout(btns)
+
+        c2, l2 = card("Hang")
+        self.audio = QLabel("Keresés…"); self.audio.setWordWrap(True); l2.addWidget(self.audio)
+        c3, l3 = card("Mit jelent?")
+        for color, title, text in (
+                ("#5ff0a8", "Teljes támogatás", "a világítás (színek, effektek) és – egérnél – a DPI is állítható."),
+                ("#ffd36b", "Alap támogatás", "a gyártó saját vezérlése nem ismert, de a rendszer beállításai "
+                                              "(mutató sebesség, görgetés, gépelés, hang) állíthatók."),
+                ("#9d9ab4", "Kézi hozzáadás", "ha egy eszközt nem ismer fel automatikusan (pl. átnevezett típus), "
+                                              "itt hozzárendelheted egy vezérlőhöz.")):
+            lab = QLabel(f"<span style='color:{color}; font-weight:700'>●&nbsp; {title}:</span> {text}")
+            lab.setWordWrap(True); lab.setObjectName("hint"); l3.addWidget(lab)
+        row = QHBoxLayout(); row.setSpacing(16); row.addWidget(c2, 1); row.addWidget(c3, 2)
+        c4, l4 = card("RGB eszközök (OpenRGB – minden márka)")
+        self.rgb_lay = QVBoxLayout(); self.rgb_lay.setSpacing(6); l4.addLayout(self.rgb_lay)
+        b = QPushButton("RGB eszközök oldal"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+        b.clicked.connect(lambda: win.go_page(win.rgb)); r4 = QHBoxLayout(); r4.addWidget(b); r4.addStretch(1); l4.addLayout(r4)
+        self.outer.addWidget(c); self.outer.addWidget(c4); self.outer.addLayout(row); self.outer.addStretch(1)
+        self.show_rgb([], False)
+
+    def show_devices(self, devices, pick, audio_names):
+        self.devices, self.pick = devices, pick
+        parts = [f"<b>Kimenet:</b> {audio_names.get('out') or '—'}", f"<b>Bemenet:</b> {audio_names.get('in') or '—'}"]
+        self.audio.setText("<br>".join(parts) + "<br><span style='color:#75728c'>A Fejhallgató oldalon bármely "
+                                                 "hangeszközt kiválaszthatod.</span>")
+        self._render()
+
+    def _clear(self, lay):
+        while lay.count():
+            w = lay.takeAt(0).widget()
+            if w:
+                w.deleteLater()
+
+    def _render(self):
+        self._clear(self.list_lay); self._clear(self.other_lay)
+        main = [d for d in self.devices if d.kind in ("keyboard", "mouse")]
+        other = [d for d in self.devices if d.kind == "other"]
+        for d in main:
+            self.list_lay.addWidget(self._row(d))
+        if not main:
+            lab = QLabel("Nem találtam billentyűzetet vagy egeret."); lab.setObjectName("hint"); self.list_lay.addWidget(lab)
+        self.other_btn.setText(f"{'▾' if self.other_btn.isChecked() else '▸'}  Egyéb USB eszközök ({len(other)})")
+        self.other_btn.setVisible(bool(other))
+        if self.other_btn.isChecked():
+            for d in other:
+                self.other_lay.addWidget(self._row(d))
+
+    def _row(self, d):
+        f = QFrame(); f.setObjectName("row")
+        h = QHBoxLayout(f); h.setContentsMargins(14, 10, 14, 10); h.setSpacing(12)
+        ic = QLabel(); ic.setPixmap(nav_icon(d.kind if d.kind != "other" else "scan", "#cfcfe0", 28).pixmap(28, 28))
+        h.addWidget(ic)
+        t = QVBoxLayout(); t.setSpacing(1)
+        active = self.pick.get(d.kind) is d
+        name = QLabel(d.title + ("  · vezérelve" if active else "")); name.setStyleSheet("font-weight:600;")
+        sub = QLabel(" · ".join(x for x in (KIND_HU[d.kind], d.maker, d.key, "kézzel hozzáadva" if d.manual else "") if x))
+        sub.setObjectName("hint")
+        t.addWidget(name); t.addWidget(sub); h.addLayout(t, 1)
+        ctrl = None if d.driver else self.win.rgb_ctrl_for(d)
+        if d.kind != "other" or ctrl:
+            level = "full" if d.driver else "openrgb" if ctrl else "basic"
+            chip = QLabel({"full": "Teljes támogatás", "openrgb": "Teljes (OpenRGB)", "basic": "Alap támogatás"}[level])
+            chip.setObjectName("pill"); chip.setStyleSheet(Page.PILLS[level][1]); h.addWidget(chip)
+            why = QLabel({"full": "Kheta Tool saját vezérlő: világítás, effektek" + (", DPI" if d.kind == "mouse" else ""),
+                          "openrgb": f"világítás az OpenRGB-n át ({len(ctrl.leds)} LED"
+                                     f"{', billentyűnként' if ctrl and ctrl.keymap else ''})" if ctrl else "",
+                          "basic": "a rendszer beállításai működnek; a világítás gyártói vezérlését "
+                                   + ("az OpenRGB sem ismeri" if self.win.rgb_shown or openrgb_running() else
+                                      "az OpenRGB még nem vizsgálta")}[level])
+            why.setObjectName("hint"); t.addWidget(why)
+        if d.manual:
+            b = QPushButton("Eltávolítás"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda _=False, k=d.key: self.remove_binding(k)); h.addWidget(b)
+        elif not d.driver:
+            b = QPushButton("Hozzárendelés…"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda _=False, k=d.key: self.add_manual(k)); h.addWidget(b)
+        # vendor software launcher: for everything not fully controlled by Kheta Tool / OpenRGB
+        va = get(self.win.cfg, d.key)
+        if va:
+            b = QPushButton("Gyári program ▸"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+            b.setToolTip(va["target"]); b.clicked.connect(lambda _=False, t=va["target"]: self._open_vendor(t)); h.addWidget(b)
+        if va or not d.driver:
+            b = QPushButton("⚙" if va else "Gyári program…"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+            b.setToolTip("Gyári program vagy letöltési oldal megadása")
+            b.clicked.connect(lambda _=False, d=d: self._edit_vendor(d)); h.addWidget(b)
+        if d.kind in ("keyboard", "mouse") and not active:
+            b = QPushButton("Ezt állítsd"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda _=False, d=d: self.win.choose_device(d.kind, d.key)); h.addWidget(b)
+        return f
+
+    def _edit_vendor(self, d):
+        if VendorDialog(self, self.win.cfg, d.key, d.title).exec():
+            self._render(); self.win.status("Gyári program elmentve." if get(self.win.cfg, d.key) else "Gyári program törölve.")
+
+    def _open_vendor(self, target):
+        err = open_target(target)
+        self.win.status(err or "Gyári program megnyitva.", error=bool(err))
+
+    def show_rgb(self, ctrls, running):
+        self._clear(self.rgb_lay)
+        if not running:
+            inst = openrgb_installed()
+            lab = QLabel("Az OpenRGB nincs bekapcsolva. Bekapcsolva a Kheta Tool több mint 500 márkás eszköz világítását "
+                         "is felismeri és állítja – azoknál az eszközöknél is teljes támogatást adhat, amelyek most "
+                         "„Alap” szintűek.")
+            lab.setWordWrap(True); self.rgb_lay.addWidget(lab)
+            b = QPushButton("OpenRGB bekapcsolása" if inst else
+                            "OpenRGB nincs telepítve (futtasd újra a telepítőt)" if IS_WIN else "OpenRGB telepítési útmutató")
+            b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda: (self.win.go_page(self.win.rgb), self.win.rgb._action()))
+            w = QWidget(); r = QHBoxLayout(w); r.setContentsMargins(0, 0, 0, 0); r.addWidget(b); r.addStretch(1)
+            self.rgb_lay.addWidget(w)
+        elif not ctrls:
+            self.rgb_lay.addWidget(QLabel("Az OpenRGB fut, de nem talált általa vezérelhető további eszközt."))
+        for c in ctrls:
+            name = QLabel(f"●&nbsp; <b>{self.win.rgb.title_of(c)}</b> <span style='color:#75728c'>· "
+                          f"{len(c.leds)} LED{' · billentyűnként színezhető' if c.keymap else ''}</span>")
+            self.rgb_lay.addWidget(name)
+
+    def add_manual(self, key=None):
+        dlg = ManualDialog(self, self.devices, key)
+        if dlg.exec() == QDialog.Accepted and dlg.result_binding:
+            k, b = dlg.result_binding
+            self.win.cfg.setdefault("bindings", {})[k] = b; settings_save(self.win.cfg)
+            self.win.status(f"{k} hozzáadva."); self.win.rescan(manual=True)
+
+    def remove_binding(self, key):
+        self.win.cfg.get("bindings", {}).pop(key, None); settings_save(self.win.cfg)
+        self.win.status(f"{key} kézi hozzárendelése törölve."); self.win.rescan(manual=True)
+
+
+# --------------------------------------------------------------------------- window
+class MainWindow(QMainWindow):
+    def __init__(self):
+        super().__init__()
+        self.cfg = settings_load()
+        self._jobs = set()
+        self._latest = {}
+        self.pool = QThreadPool.globalInstance(); self.pool.setMaxThreadCount(1)
+        self.setWindowTitle("Kheta Tool")
+        self.setWindowIcon(logo_icon())
+        self.resize(1180, 940); self.setMinimumSize(420, 420)
+        # memory: hand back everything that is free, now and then (and 2 s after the window is hidden to the tray)
+        self._trim = QTimer(self); self._trim.setInterval(30000); self._trim.timeout.connect(self._trim_now)
+        self._trim.start(); self._later(8000, self._trim_now)
+
+        root = QWidget(); root.setObjectName("root"); self.setCentralWidget(root)
+        lay = QHBoxLayout(root); lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(0)
+
+        side = QFrame(); side.setObjectName("sidebar"); side.setFixedWidth(236)
+        self.side, self._sl = side, None
+        sl = QVBoxLayout(side); sl.setContentsMargins(16, 22, 16, 16); sl.setSpacing(6); self._sl = sl
+        brand_row = QHBoxLayout(); brand_row.setSpacing(10)
+        logo = QLabel(); logo.setPixmap(logo_pixmap(44)); brand_row.addWidget(logo)
+        bt = QVBoxLayout(); bt.setSpacing(0)
+        b1 = QLabel("Kheta Tool"); b1.setObjectName("brand"); b2 = QLabel("Perifériavezérlő"); b2.setObjectName("brandSub")
+        bt.addWidget(b1); bt.addWidget(b2); brand_row.addLayout(bt); brand_row.addStretch(1)
+        self._brand_txt = [b1, b2]
+        sl.addLayout(brand_row); sl.addSpacing(18)
+
+        self.stack = QStackedWidget()
+        self.devices, self.pick, self.rgb_shown = [], {}, []
+        self.kb, self.ms, self.hs, self.sy = KeyboardPage(self), MousePage(self), HeadsetPage(self), SyncPage(self)
+        self.dv = DevicesPage(self)
+        self.rgb, self.mc = RgbPage(self), MacroPage(self)
+        self.strips = StripPage(self)
+        self.sysp = SystemPage(self)
+        self.speed = SpeedPage(self)
+        self.monitor = MonitorPage(self)
+        self.case = CaseCard(self); self.rgb.outer.insertWidget(2, self.case)
+        for page in (self.kb, self.ms):
+            page.orgb = OrgbLight(self); page.orgb.hide()
+            page.outer.insertWidget(page.outer.indexOf(page.unsupported) + 1, page.orgb)
+        self.hs_light = HeadsetLight(self, self.hs); self.hs.light_slot.addWidget(self.hs_light)
+        self.choosers = {"keyboard": DeviceChooser(self, "keyboard"), "mouse": DeviceChooser(self, "mouse")}
+        self.kb.outer.insertWidget(1, self.choosers["keyboard"]); self.ms.outer.insertWidget(1, self.choosers["mouse"])
+        self.nav = QButtonGroup(self)
+        self.nav_btns = []
+        pages = ((self.monitor, "monitor", "Monitor"), (self.kb, "keyboard", "Billentyűzet"), (self.ms, "mouse", "Egér"),
+                 (self.hs, "headset", "Fejhallgató"), (self.sy, "sync", "Szinkron"),      # peripherals + the combos
+                 (self.dv, "scan", "Eszközök"),                                               # devices, alone
+                 (self.rgb, "rgb", "RGB eszközök"), (self.strips, "strip", "LED-szalagok"),   # other lights
+                 (self.mc, "macro", "Makrók"),
+                 (self.sysp, "system", "Rendszer"), (self.speed, "speed", "Speedtest"))
+        resets = {self.monitor: None,
+                  self.kb: (("keyboard",), "A billentyűzet világítása (effekt, szín, fényerő, sebesség) az alapértékekre áll."),
+                  self.ms: (("mouse",), "Az egér világítása és beállításai az alapértékekre állnak."),
+                  self.hs: (("headset", "audio", "eq"), "A fejhallgató világítása, a kiválasztott hangeszközök és az equalizer az alapértékekre állnak."),
+                  self.sy: (("unified", "combos"), "A közös (szinkron) világítás és a mentett kombók törlődnek."),
+                  self.dv: (("bindings", "chosen", "scanned_once", "vendor_apps"), "A kézzel hozzáadott eszközök, a választott eszközök és a gyártói programok hivatkozásai törlődnek."),
+                  self.rgb: (("openrgb",), "Az RGB eszközök mentett színei és módjai törlődnek."),
+                  self.strips: (("strips",), "A felvett LED-szalagok listája és színei törlődnek."),
+                  self.mc: (("macros", "macros_on"), "FIGYELEM: az összes makró törlődik."),
+                  self.sysp: (("overlay", "power", "sensors_auto", "sensors_off", "datalog"),
+                              "A képernyő-kijelző, az áramfogyasztás-számoló és az adatnapló beállításai az alapértékekre állnak (a már elmentett naplófájlok megmaradnak)."),
+                  self.speed: (("speedtest",), "A Speedtest beállításai és a mérési előzmények törlődnek.")}
+        for pg, rv in resets.items():
+            if rv:
+                pg.enable_reset(*rv)
+        self.page_index = {}
+        for i, (page, icon, name) in enumerate(pages):
+            self.page_index[page] = i
+            sc = QScrollArea(); sc.setWidget(page); sc.setWidgetResizable(True); sc.setFrameShape(QFrame.NoFrame)
+            sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            attach(sc, page)
+            self.stack.addWidget(sc)
+            b = QPushButton(f"  {name}"); b.setObjectName("nav"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
+            b.setIcon(nav_icon(icon)); b.setIconSize(QSize(22, 22))
+            b._label = f"  {name}"; b.setToolTip(name)
+            self.nav.addButton(b, i); sl.addWidget(b); self.nav_btns.append(b)
+            if i in (0, 4, 5, 7, 8):                # lines: after the peripherals, after Devices, after the lights, after Macros
+                sl.addSpacing(10)
+                line = QFrame(); line.setFixedHeight(1); line.setStyleSheet("background:#24212f;"); sl.addWidget(line)
+                sl.addSpacing(10)
+        self.nav.idClicked.connect(self._go)
+        self.nav.button(0).setChecked(True)
+        sl.addStretch(1)
+        self.auto = QCheckBox("Beállítások betöltése indításkor"); self.auto.setChecked(bool(self.cfg.get("apply_on_start", True)))
+        self.auto.setObjectName("hint")
+        self.auto.toggled.connect(self._auto_changed)
+        sl.addWidget(self.auto)
+        self.upd = QCheckBox("Automatikus frissítés" if IS_WIN else "Új verzió jelzése")
+        self.upd.setChecked(bool(self.cfg.get("auto_update", True)))
+        self.upd.setObjectName("hint"); self.upd.toggled.connect(self._upd_changed); sl.addWidget(self.upd)
+        if IS_LINUX:  # on Windows the installer offers this; on Linux it is one switch here
+            self.login = QCheckBox("Indítás bejelentkezéskor"); self.login.setObjectName("hint")
+            self.login.setChecked(autostart_enabled()); self.login.toggled.connect(set_autostart)
+            sl.addWidget(self.login)
+
+        main = QVBoxLayout(); main.setContentsMargins(0, 0, 0, 0); main.setSpacing(0)
+        main.addWidget(self.stack, 1)
+        bar = QFrame(); bar.setObjectName("statusBar"); bl = QHBoxLayout(bar); bl.setContentsMargins(34, 8, 34, 8)
+        self.status_lbl = QLabel("Kész."); bl.addWidget(self.status_lbl); bl.addStretch(1)
+        self.upd_btn = QPushButton(); self.upd_btn.setObjectName("primary"); self.upd_btn.setCursor(Qt.PointingHandCursor)
+        self.upd_btn.setStyleSheet("padding: 4px 14px; font-size: 12px;"); self.upd_btn.hide()
+        self.upd_btn.clicked.connect(lambda: self.install_update(self._update_info)); bl.addWidget(self.upd_btn)
+        ver = QLabel(f"v{__version__}"); ver.setObjectName("hint"); bl.addWidget(ver)
+        main.addWidget(bar)
+        lay.addWidget(side); lay.addLayout(main, 1)
+
+        # Devices are scanned on a background thread: at start, whenever Windows reports a device change
+        # (WM_DEVICECHANGE, no polling) and, as a safety net, every 30 s.
+        self.poll_pool = QThreadPool(self); self.poll_pool.setMaxThreadCount(1)
+        self._scanning = False
+        self._first_scan = True
+        self._rescan_timer = QTimer(self); self._rescan_timer.setSingleShot(True); self._rescan_timer.setInterval(700)
+        self._rescan_timer.timeout.connect(self.rescan)
+        self.timer = QTimer(self); self.timer.timeout.connect(self.rescan); self.timer.start(30000)
+        self._later(0, self.rescan)
+        self.tray = None
+        self.sync_macros()
+        # updates: first check shortly after start, then every 6 hours
+        self._update_info = None
+        self.upd_timer = QTimer(self); self.upd_timer.timeout.connect(lambda: self.check_update(auto=False))
+        self.upd_timer.start(6 * 3600 * 1000)
+        self._later(4000, lambda: self.check_update(auto=True))
+
+    # ------------------------------------------------------------------ 2.1 features
+    def go_page(self, page):
+        i = self.page_index[page]
+        self.nav.button(i).setChecked(True); self._go(i)
+
+    def choose_device(self, kind, key):
+        self.cfg.setdefault("chosen", {})[kind] = key; settings_save(self.cfg)
+        self.status("Vezérelt eszköz átállítva."); self.rescan(manual=True)
+
+    def has_rgb(self, dev):
+        return self.rgb_ctrl_for(dev) is not None
+
+    def rgb_ctrl_for(self, dev):
+        """The OpenRGB controller of this USB device (None when OpenRGB does not control it)."""
+        if not dev:
+            return None
+        return next((c for c in getattr(self, "rgb_shown", []) if c.vidpid == (dev.vid, dev.pid)), None)
+
+    def rgb_changed(self, shown):
+        self.rgb_shown = shown
+        self.dv.show_rgb(shown, last_running)
+        self.dv._render()
+        # the scan decides: a headset whose light can be controlled gets its colour controls on the Headset page
+        hs = next((c for c in shown if c.type == "headset"), None)
+        self.hs_light.set_controller(hs)
+        self.kb.set_device(self.pick.get("keyboard")); self.ms.set_device(self.pick.get("mouse"))
+
+    def start_openrgb(self, only_if_running=False):
+        """Connects to OpenRGB (starting it if enabled). Runs on the scan thread, never blocks the window."""
+
+        def job():
+            if only_if_running:
+                return openrgb_running_()
+            if not openrgb_running_() and exists(OPENRGB):
+                return start_admin()  # installed by the setup: admin rights (motherboard / RAM too), no prompt
+            return start()
+
+        def done(ok):
+            self.rgb._update_state()
+            if ok:
+                self._later(1500, lambda: self.rgb.refresh(quiet=True))
+                if self.cfg.get("apply_on_start", True):
+                    self._later(3500, self.rgb.apply_saved)
+        j = Job(job); j.setAutoDelete(False); self._orgb_job = j
+        j.signals.done.connect(done)
+        j.signals.failed.connect(lambda m: self.status(f"OpenRGB: {m}", error=True))
+        self.poll_pool.start(j)
+
+    def sync_macros(self):
+        on = self.cfg.get("macros_on", True)
+        macros_engine.set_macros(self.cfg.get("macros", []) if on else [])
+        macros_on = on and any(m.get("enabled") for m in self.cfg.get("macros", []))
+        overlay_on = bool((self.cfg.get("overlay") or {}).get("enabled"))
+        log_on = bool((self.cfg.get("datalog") or {}).get("enabled"))
+        active = macros_on or overlay_on or log_on
+        if active and not self.tray:
+            from PySide6.QtWidgets import QSystemTrayIcon
+            self.tray = QSystemTrayIcon(logo_icon(), self)
+            self.tray.setToolTip("Kheta Tool – a háttérben fut (makrók / képernyő-kijelző / adatnapló)")
+            menu = QMenu(); menu.addAction("Megnyitás", self._restore); menu.addAction("Kilépés", self._quit)
+            self.tray.setContextMenu(menu); self._tray_menu = menu
+            self.tray.activated.connect(lambda r: self._restore() if r == QSystemTrayIcon.Trigger else None)
+        if self.tray:
+            self.tray.setVisible(active)
+
+    def _restore(self):
+        self.showNormal(); self.raise_(); self.activateWindow()
+
+    def _quit(self):
+        self._really_quit = True; self.close()
+
+    def _later(self, ms, fn):
+        """Single-shot timer owned by this window: it disappears with the window (so a replaced window never fires)."""
+        t = QTimer(self); t.setSingleShot(True); t.timeout.connect(fn); t.start(ms)
+
+    def reload_ui(self):
+        """Rebuild every page from the saved settings inside the running program (used after a reset): a fresh main
+        window replaces this one on the same spot and page. No restart, the process keeps running."""
+        app = QApplication.instance()
+        geo, cur, shown = self.geometry(), self.stack.currentIndex(), self.isVisible()
+        app.setQuitOnLastWindowClosed(False)
+        self._really_quit = True
+        macros_engine.stop(); stop()
+        if getattr(self, "sysp", None) is not None and self.sysp.overlay is not None:
+            self.sysp.overlay.close()
+        if self.tray:
+            self.tray.hide(); self.tray.deleteLater()
+        new = MainWindow()
+        app._kheta_win = new                      # keeps the new window alive
+        new.setGeometry(geo); new._go(cur); new.nav.button(cur).setChecked(True)
+        if shown:
+            new.show()
+        for t in self.findChildren(QTimer):
+            t.stop()
+        self.hide(); self.deleteLater()
+        app.setQuitOnLastWindowClosed(True)
+
+    def closeEvent(self, e):
+        if self.tray and self.tray.isVisible() and not getattr(self, "_really_quit", False):
+            e.ignore(); self.hide()
+            if not getattr(self, "_tray_told", False):
+                self._tray_told = True
+                self.tray.showMessage("Kheta Tool", "A makrók, a képernyő-kijelző vagy az adatnapló miatt a tálcán fut tovább. "
+                                                    "Kilépés: jobb klikk az ikonon.")
+            return
+        macros_engine.stop(); stop()
+        if getattr(self, "sysp", None) is not None and self.sysp.overlay is not None:
+            self.sysp.overlay.close()
+        QApplication.quit()
+        super().closeEvent(e)
+
+    def _upd_changed(self, v):
+        self.cfg["auto_update"] = v; settings_save(self.cfg)
+
+    def check_update(self, auto):
+
+        def job():
+            return updater_check()
+
+        def done(info):
+            import time as _t
+            self.cfg["last_update_check"] = int(_t.time()); settings_save(self.cfg)
+            if not info:
+                return
+            self._update_info = info
+            self.upd_btn.setText(f"Új verzió: v{info['version']} – frissítés"); self.upd_btn.show()
+            if auto and self.cfg.get("auto_update", True) and can_install():
+                self.install_update(info)
+        job = Job(job); job.setAutoDelete(False); self._upd_job = job
+        job.signals.done.connect(done)
+        job.signals.failed.connect(lambda _m: None)  # offline: try again later, silently
+        self.poll_pool.start(job)
+
+    def install_update(self, info):
+        if not info:
+            return
+        if not can_install():
+            import webbrowser
+            webbrowser.open(PAGE); return
+        self.upd_btn.setEnabled(False); self.upd_btn.setText("Frissítés letöltése…")
+
+        def job():
+            return updater_download(info)
+
+        def done(path):
+            self.status(f"v{info['version']} telepítése – a Kheta Tool magától újraindul.")
+            updater_install(path)
+            QTimer.singleShot(800, self._quit)
+
+        def failed(msg):
+            self.upd_btn.setEnabled(True); self.upd_btn.setText(f"Új verzió: v{info['version']} – frissítés")
+            self.status(f"A frissítés nem sikerült: {msg}", error=True)
+        job = Job(job); job.setAutoDelete(False); self._upd_dl = job
+        job.signals.done.connect(done); job.signals.failed.connect(failed)
+        self.poll_pool.start(job)
+
+    COMPACT_W = 820   # window width below which the side bar shows only icons
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._compact(e.size().width() < self.COMPACT_W)
+
+    def _trim_now(self):
+        import gc
+        gc.collect(); trim_memory()
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        self._later(2000, self._trim_now)
+
+    def _compact(self, on):
+        if getattr(self, "_is_compact", None) == on or not hasattr(self, "nav_btns"):
+            return
+        self._is_compact = on
+        self.side.setFixedWidth(60 if on else 236)
+        m = (8, 16, 8, 10) if on else (16, 22, 16, 16)
+        self._sl.setContentsMargins(*m)
+        for b in self._brand_txt:
+            b.setVisible(not on)
+        for cb in (self.auto, self.upd, getattr(self, "login", None)):
+            if cb is not None:
+                cb.setVisible(not on)
+        for b in self.nav_btns:
+            b.setText("" if on else b._label)
+
+    def nativeEvent(self, event_type, message):
+        if event_type == b"windows_generic_MSG":
+            import ctypes.wintypes
+            msg = ctypes.wintypes.MSG.from_address(int(message))
+            if msg.message == 0x0219:  # WM_DEVICECHANGE: something was plugged in or out
+                self._rescan_timer.start()
+            elif msg.message == 0x0312:  # WM_HOTKEY: the on-screen display's on/off key
+                if msg.wParam == HOTKEY_ID and hasattr(self, "sysp"):
+                    self.sysp.toggle_overlay()
+        return super().nativeEvent(event_type, message)
+
+    def _go(self, i):
+        self.stack.setCurrentIndex(i)
+        if i == self.page_index.get(self.ms) and not getattr(self, "_dpi_loaded", False) and self.supported("mouse"):
+            self._dpi_loaded = True
+            self.ms.read()
+
+    def go_devices(self):
+        self.go_page(self.dv)
+
+    def _auto_changed(self, v):
+        self.cfg["apply_on_start"] = v; settings_save(self.cfg)
+
+    def supported(self, kind):
+        d = self.pick.get(kind)
+        return bool(d and d.driver)
+
+    def rescan(self, manual=False):
+        if self._scanning:
+            self._rescan_timer.start(); return
+        self._scanning = True
+        bindings = copy.deepcopy(self.cfg.get("bindings", {}))
+        prefer = dict(self.cfg.get("chosen", {}))
+        audio = dict(self.cfg["audio"]) if self._first_scan else None
+
+        def job():
+            devs = scan(bindings)
+            pick = choose(devs, prefer)
+            hs = headset_mod()
+            if audio is not None:
+                hs.configure(audio.get("out"), audio.get("in"), audio.get("hard_mute"))
+            try:
+                names = hs.names()
+            except Exception:  # noqa: BLE001
+                names = {}
+            return devs, pick, names
+        job = Job(job); job.setAutoDelete(False); self._scan_job = job
+        job.signals.done.connect(lambda res: self._scanned(res, manual))
+        job.signals.failed.connect(lambda msg: (setattr(self, "_scanning", False), self.status(f"Hiba: {msg}", error=True)))
+        self.poll_pool.start(job)
+
+    def _scanned(self, res, manual):
+        self._scanning = False
+        devs, pick, names = res
+        old = {k: (d.key if d else None, bool(d and d.driver)) for k, d in self.pick.items()}
+        self.devices, self.pick = devs, pick
+        self.kb.set_device(pick.get("keyboard")); self.ms.set_device(pick.get("mouse"))
+        for kind, ch in self.choosers.items():
+            ch.set_devices(devs, pick.get(kind))
+        self.hs.set_names()
+        self.dv.show_devices(devs, pick, names)
+        first, self._first_scan = self._first_scan, False
+        if first:
+            # every route on: OpenRGB starts by itself when it is downloaded and a device has no own driver
+            need = any(not d.driver for d in devs if d.kind in ("keyboard", "mouse")) or bool(names.get("out"))
+            auto = self.cfg.get("auto_routes", True) and need and openrgb_installed()
+            self.start_openrgb(only_if_running=not (self.cfg["openrgb"].get("enabled") or auto))
+            n_full = sum(1 for k in ("keyboard", "mouse") if self.supported(k))
+            n_all = sum(1 for k in ("keyboard", "mouse") if pick.get(k)) + (1 if names.get("out") or names.get("in") else 0)
+            self.status(f"{n_all} eszköz felismerve, ebből {n_full} teljes világítás-támogatással.")
+            if not self.cfg.get("scanned_once"):
+                self.cfg["scanned_once"] = True; settings_save(self.cfg)
+                self.go_devices()  # first start: show what was found
+            if self.cfg.get("apply_on_start", True):
+                self.apply_saved()
+                self.strips.apply_saved()
+            return
+        if manual:
+            self.status("Újraszkennelés kész.")
+        # a newly plugged-in supported mouse has lost its RAM lighting: send the saved lighting again
+        if self.cfg.get("apply_on_start", True) and self.supported("mouse"):
+            new = (pick["mouse"].key, True)
+            if old.get("mouse") != new:
+                self.run(apply_mouse, self.cfg["mouse"], ok="Egér csatlakoztatva, világítás visszaállítva.", coalesce="mouse")
+
+    def apply_combo(self, c):
+        self.cfg["keyboard"] = copy.deepcopy(c["keyboard"]); self.cfg["mouse"] = copy.deepcopy(c["mouse"])
+        settings_save(self.cfg)
+        self.kb.load(self.cfg["keyboard"]); self.ms.load(self.cfg["mouse"])
+        k, m = self.cfg["keyboard"], self.cfg["mouse"]
+        extra = apply_combo_everywhere(self, c)  # OpenRGB devices (headset, case, ...) and LED strips
+        if not (self.supported("mouse") or self.supported("keyboard")):
+            if extra:
+                self.status(f"„{c['name']}” alkalmazva ({extra} további eszközön).")
+            else:
+                self.status("Nincs támogatott világítású eszköz csatlakoztatva.", error=True)
+            return
+        # mouse first: it is instant, the keyboard needs ~0.6 s
+        if self.supported("mouse"):
+            self.run(apply_mouse, m, coalesce="mouse", ok=None if self.supported("keyboard") else f"„{c['name']}” alkalmazva.")
+        if self.supported("keyboard"):
+            self.run(apply_keyboard, k, ok=f"„{c['name']}” alkalmazva.", coalesce="kb")
+
+    def apply_saved(self):
+        k, m = self.cfg["keyboard"], self.cfg["mouse"]
+        do_m, do_k = self.supported("mouse"), self.supported("keyboard")
+
+        def job():
+            msgs = []
+            if do_m:
+                apply_mouse(m); msgs.append("egér")
+            if do_k:
+                apply_keyboard(k); msgs.append("billentyűzet")
+            return msgs
+        if do_m or do_k:
+            self.run(job, done=lambda msgs: self.status(f"Mentett világítás betöltve: {', '.join(msgs)}."))
+
+    def status(self, text, error=False):
+        self.status_lbl.setText(text)
+        self.status_lbl.setStyleSheet("color: #ff7b93;" if error else "color: #5ff0a8;")
+
+    def run(self, fn, *a, ok=None, done=None, coalesce=None, **kw):
+        """Run a device job on the worker thread. Jobs with the same `coalesce` key replace each other
+        while waiting, so fast slider/colour changes send only the newest state."""
+        if coalesce:
+            inner = fn
+            token = object()
+            self._latest[coalesce] = token
+
+            def fn(*args, **kwargs):  # noqa: F811 - wraps the original
+                if self._latest.get(coalesce) is not token:
+                    return None  # a newer request superseded this one
+                return inner(*args, **kwargs)
+        job = Job(fn, *a, **kw)
+        self.status_lbl.setText("Folyamatban…"); self.status_lbl.setStyleSheet("color: #9a97b0;")
+
+        def finished(res):
+            if done:
+                done(res)
+            if ok:
+                self.status(ok)
+            elif len(self._jobs) <= 1 and self.status_lbl.text() == "Folyamatban…":
+                self.status_lbl.setText("")  # a silent job finished: do not leave "in progress" on screen
+        self._jobs.add(job)
+        job.setAutoDelete(False)
+        job.signals.done.connect(finished)
+        job.signals.failed.connect(lambda msg: self.status(f"Hiba: {msg}", error=True))
+        job.signals.done.connect(lambda *_: self._jobs.discard(job))
+        job.signals.failed.connect(lambda *_: self._jobs.discard(job))
+        self.pool.start(job)
+
+
+def main():
+    if sys.platform == "win32":
+        import ctypes
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Kheta.Tool")  # own taskbar icon
+    app = QApplication(sys.argv)
+    app.setApplicationName("Kheta Tool")
+    responsive_install(app)
+    if IS_LINUX:
+        app.setDesktopFileName("kheta-tool")  # matches kheta-tool.desktop: icon and name in the task bar (Wayland too)
+    app.setWindowIcon(logo_icon())
+    app.setStyleSheet(STYLE)
+    w = MainWindow()
+    if "--minimized" in sys.argv:  # started with Windows: restore the lighting quietly on the taskbar
+        w.showMinimized()
+    else:
+        w.show()
+    sys.exit(app.exec())
+
+
+# ==============================================================================
+# datalog.py
+# ==============================================================================
+# Continuous data log: the values of the System page (load, temperatures, power, fans, ...) written to a plain
+# text file, one line per sample, with critical values called out. Same code on Windows and Linux.
+#
+# File: <folder>/kheta-YYYY-MM-DD.txt  (a new file every day; files older than `keep_days` are deleted; a file that
+# grows past 40 MB is continued in kheta-YYYY-MM-DD-2.txt ...). Default folder: the program's data folder
+# (Windows %LOCALAPPDATA%\Kheta Tool\logs, Linux ~/.local/share/kheta-tool/logs).
+#
+# Line format:
+#   2026-12-14 17:02:03  CPU 23% | CPU hő 65 °C | GPU 13 % | Gép 122 W
+#   2026-12-14 17:02:05  !!! KRITIKUS  CPU hő 96 °C (határ 90 °C) | CPU 99% | ...
+#   2026-12-14 17:02:05  >>> KRITIKUS KEZDET: CPU hő 96 °C (határ 90 °C)
+#   2026-12-14 17:02:19  <<< RENDBEN: CPU hő 71 °C (kritikus volt 14 mp-ig, csúcs 97 °C)
+# Temperatures are critical at once; loads (CPU, memory) when they stay above the limit for 3 samples in a row, so a
+# short spike does not raise an alarm.
+import glob
+import os
+import re
+import time
+
+
+datalog_DEFAULTS = {
+    "enabled": False,
+    "interval": 5,            # seconds between lines
+    "dir": "",                # empty = the default folder
+    "items": ["cpu", "cpu_temp", "gpu", "gpu_temp", "ram", "pw_wall", "pw_dc", "pw_energy"],
+    "all": False,             # log every measured value instead of the chosen ones
+    "keep_days": 14,
+    "limits": {"cpu_temp": 90, "gpu_temp": 85, "temp": 90, "cpu": 98, "ram": 95, "pw_wall": 0},   # 0 = no limit
+}
+datalog_INTERVALS = {1: "1 mp", 2: "2 mp", 5: "5 mp", 10: "10 mp", 30: "30 mp", 60: "1 perc", 300: "5 perc"}
+LIMIT_NAMES = {"cpu_temp": ("Processzor hőmérséklete", "°C"), "gpu_temp": ("Videókártya hőmérséklete", "°C"),
+               "temp": ("Többi hőmérséklet (alaplap, lemez, ...)", "°C"), "cpu": ("Processzor terhelése", "%"),
+               "ram": ("Memória használata", "%"), "pw_wall": ("Fogyasztás a konnektorból (0 = nincs határ)", "W")}
+SUSTAINED = 3
+datalog_MAX_BYTES = 40 * 1024 * 1024
+_datalog_NUM = re.compile(r"-?\d+(?:[.,]\d+)?")
+
+
+def cfg_of(cfg):
+    o = dict(datalog_DEFAULTS); o.update(cfg.get("datalog") or {})
+    o["limits"] = {**datalog_DEFAULTS["limits"], **(o.get("limits") or {})}
+    if o.get("keep_days") == 30:        # the old default (2.6.0) -> 14 days
+        o["keep_days"] = 14
+    return o
+
+
+def default_dir():
+    return os.path.join(data_dir(), "logs")
+
+
+def number(text):
+    m = _datalog_NUM.search(re.sub(r"<[^>]+>", "", text or ""))
+    return float(m.group(0).replace(",", ".")) if m else None
+
+
+def limit_for(mid, limits):
+    """(key, limit) of the critical limit that applies to a value id, or None."""
+    if mid in ("cpu_temp", "gpu_temp", "cpu", "ram", "pw_wall"):
+        key = mid
+    elif mid.startswith("t:"):
+        key = "temp"
+    else:
+        return None
+    lim = limits.get(key) or 0
+    return (key, lim) if lim > 0 else None
+
+
+class DataLog:
+    def __init__(self, cfg):
+        self.cfg = cfg                 # the live dict (cfg_of(...)), replaced by configure()
+        self.path = None
+        self._last = 0.0
+        self._streak = {}              # id -> consecutive samples above the limit
+        self._crit = {}                # id -> (start time, peak value) while critical
+        self.error = None
+        self.lines = 0
+        self._pruned = None
+
+    def configure(self, cfg):
+        self.cfg = cfg
+        self._last = 0.0
+
+    # -- file handling
+    def folder(self):
+        return self.cfg.get("dir") or default_dir()
+
+    def _file(self, now):
+        base = os.path.join(self.folder(), time.strftime("kheta-%Y-%m-%d", time.localtime(now)))
+        n = 1
+        while True:
+            p = base + ("" if n == 1 else f"-{n}") + ".txt"
+            if not os.path.exists(p) or os.path.getsize(p) < datalog_MAX_BYTES:
+                return p
+            n += 1
+
+    def _prune(self, now):
+        """Deletes only the daily files whose date (in the file name) is more than `keep_days` days old."""
+        keep = int(self.cfg.get("keep_days") or 0)
+        if keep <= 0:
+            return
+        limit = time.strftime("%Y-%m-%d", time.localtime(now - keep * 86400))
+        for p in glob.glob(os.path.join(self.folder(), "kheta-*.txt")):
+            m = re.match(r"kheta-(\d{4}-\d{2}-\d{2})(?:-\d+)?\.txt$", os.path.basename(p))
+            if m and m.group(1) < limit:
+                try:
+                    os.remove(p)
+                except OSError:
+                    pass
+
+    def _write(self, now, lines, header):
+        path = self._file(now)
+        new = not os.path.exists(path)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:
+            if new:
+                f.write(header)
+            f.write("\n".join(lines) + "\n")
+        self.path = path
+        day = time.strftime("%Y-%m-%d", time.localtime(now))
+        if day != self._pruned:            # once a day (and at the first write after start-up)
+            self._pruned = day
+            self._prune(now)
+
+    def _header(self, names, now):
+        lim = ", ".join(f"{LIMIT_NAMES[k][0]} ≥ {v} {LIMIT_NAMES[k][1]}" for k, v in self.cfg["limits"].items() if v)
+        return (f"# Kheta Tool {__version__} adatnapló – {OS_NAME} – {time.strftime('%Y-%m-%d', time.localtime(now))}\n"
+                f"# Mintavétel: {self.cfg.get('interval', 5)} mp. Kritikus határok: {lim or 'nincs'}.\n"
+                f"# '!!!' kezdetű sor = kritikus érték; '>>>' / '<<<' = a kritikus állapot kezdete / vége.\n"
+                f"# Értékek: {', '.join(names)}\n")
+
+    # -- sampling
+    def due(self, now=None):
+        return self.cfg.get("enabled") and (now or time.time()) - self._last >= max(1, int(self.cfg.get("interval", 5))) - 0.2
+
+    def sample(self, metrics, names, now=None):
+        """metrics: {id: (short, text, colour)}; names: {id: long name}. Writes one line when it is time.
+        Returns the list of critical items that just started: [(id, text)] (for a notification), or None."""
+        now = now or time.time()
+        if not self.due(now):
+            return None
+        self._last = now
+        want = list(metrics) if self.cfg.get("all") else [m for m in self.cfg.get("items", []) if m in metrics]
+        limits = self.cfg["limits"]
+        # the limits also watch values that are not in the line (a hot sensor must never be missed)
+        watch = set(want) | {m for m in metrics if limit_for(m, limits)}
+        started, events, bad = [], [], {}
+        ts = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now))
+        for mid in sorted(watch):
+            lf = limit_for(mid, limits)
+            v = number(metrics[mid][1]) if mid in metrics else None
+            if not lf or v is None:
+                self._streak.pop(mid, None)
+                continue
+            key, lim = lf
+            over = v >= lim
+            self._streak[mid] = self._streak.get(mid, 0) + 1 if over else 0
+            need = SUSTAINED if key in ("cpu", "ram") else 1
+            unit = LIMIT_NAMES[key][1]
+            label = names.get(mid) or metrics[mid][0]
+            if over and self._streak[mid] >= need:
+                bad[mid] = f"{label} {metrics[mid][1]} (határ {lim} {unit})"
+                if mid not in self._crit:
+                    self._crit[mid] = [now, v]
+                    started.append((mid, bad[mid]))
+                    events.append(f"{ts}  >>> KRITIKUS KEZDET: {bad[mid]}")
+                self._crit[mid][1] = max(self._crit[mid][1], v)
+            elif mid in self._crit and not over:
+                t0, peak = self._crit.pop(mid)
+                events.append(f"{ts}  <<< RENDBEN: {label} {metrics[mid][1]} (kritikus volt {int(now - t0)} mp-ig, "
+                              f"csúcs {peak:g} {unit})")
+        parts = [f"{metrics[m][0]} {_datalog_plain(metrics[m][1])}" for m in want if m in metrics]
+        if bad:
+            line = f"{ts}  !!! KRITIKUS  " + "; ".join(bad.values()) + (" | " + " | ".join(parts) if parts else "")
+        else:
+            line = f"{ts}  " + " | ".join(parts)
+        try:
+            self._write(now, events + [line], self._header([metrics[m][0] for m in want if m in metrics], now))
+            self.lines += 1
+            self.error = None
+        except OSError as e:
+            self.error = e.strerror or str(e)
+        return started
+
+
+def _datalog_plain(t):
+    return re.sub(r"<[^>]+>", "", t or "").replace("\n", " ")
+
+
+# ==============================================================================
+# display  (devices/display_win.py on Windows, devices/display_linux.py on Linux)
+# ==============================================================================
+if IS_WIN:
+    # Windows display settings through the official Win32 APIs (ctypes, no extra packages):
+    #   modes / orientation / position     EnumDisplaySettingsEx, ChangeDisplaySettingsEx
+    #   topology (extend, clone, ...)      SetDisplayConfig
+    #   names, HDR, bit depth, SDR level   QueryDisplayConfig + DisplayConfigGet/SetDeviceInfo
+    #   scaling (100-500 %)                DisplayConfig DPI-scale info (the call Windows Settings itself uses)
+    #   brightness, contrast, RGB, ...     DDC/CI through dxva2 (monitors that allow it) or WMI for laptop panels
+    #   night filter, gamma                SetDeviceGammaRamp
+    #   text size, ClearType, VRR, auto HDR   per-user registry values + SystemParametersInfo
+    # Every function returns plain dicts / values and never raises for a missing feature (None / False instead).
+    import ctypes
+    import math
+    import os
+    import re
+    import subprocess
+    import winreg
+    from ctypes import wintypes as W
+
+    display_user32, display_gdi32 = ctypes.windll.user32, ctypes.windll.gdi32
+    display_dxva2 = ctypes.windll.dxva2
+    display_NO_WINDOW = 0x08000000
+    display_IS_SUPPORTED = True
+    display_FEATURES = {"mode", "orient", "scale", "hdr", "sdr", "ddc", "filter", "topology", "primary", "place", "enable", "text",
+                "cleartype", "gpu", "profile", "identify"}
+
+
+    class display_DEVMODE(ctypes.Structure):
+        _fields_ = [("dmDeviceName", ctypes.c_wchar * 32), ("dmSpecVersion", W.WORD), ("dmDriverVersion", W.WORD),
+                    ("dmSize", W.WORD), ("dmDriverExtra", W.WORD), ("dmFields", W.DWORD),
+                    ("dmPositionX", ctypes.c_long), ("dmPositionY", ctypes.c_long), ("dmDisplayOrientation", W.DWORD),
+                    ("dmDisplayFixedOutput", W.DWORD), ("dmColor", ctypes.c_short), ("dmDuplex", ctypes.c_short),
+                    ("dmYResolution", ctypes.c_short), ("dmTTOption", ctypes.c_short), ("dmCollate", ctypes.c_short),
+                    ("dmFormName", ctypes.c_wchar * 32), ("dmLogPixels", W.WORD), ("dmBitsPerPel", W.DWORD),
+                    ("dmPelsWidth", W.DWORD), ("dmPelsHeight", W.DWORD), ("dmDisplayFlags", W.DWORD),
+                    ("dmDisplayFrequency", W.DWORD), ("dmICMMethod", W.DWORD), ("dmICMIntent", W.DWORD),
+                    ("dmMediaType", W.DWORD), ("dmDitherType", W.DWORD), ("dmReserved1", W.DWORD),
+                    ("dmReserved2", W.DWORD), ("dmPanningWidth", W.DWORD), ("dmPanningHeight", W.DWORD)]
+
+
+    class display_DISPLAY_DEVICE(ctypes.Structure):
+        _fields_ = [("cb", W.DWORD), ("DeviceName", ctypes.c_wchar * 32), ("DeviceString", ctypes.c_wchar * 128),
+                    ("StateFlags", W.DWORD), ("DeviceID", ctypes.c_wchar * 128), ("DeviceKey", ctypes.c_wchar * 128)]
+
+
+    class display_LUID(ctypes.Structure):
+        _fields_ = [("Low", W.DWORD), ("High", ctypes.c_long)]
+
+
+    class display_HDR(ctypes.Structure):
+        _fields_ = [("type", W.DWORD), ("size", W.DWORD), ("adapter", display_LUID), ("id", W.UINT)]
+
+
+    class display_SRC_NAME(ctypes.Structure):
+        _fields_ = [("h", display_HDR), ("name", ctypes.c_wchar * 32)]
+
+
+    class display_TGT_NAME(ctypes.Structure):
+        _fields_ = [("h", display_HDR), ("flags", W.UINT), ("tech", W.DWORD), ("mfg", W.WORD), ("prod", W.WORD),
+                    ("conn", W.UINT), ("friendly", ctypes.c_wchar * 64), ("path", ctypes.c_wchar * 128)]
+
+
+    class display_ADV_COLOR(ctypes.Structure):
+        _fields_ = [("h", display_HDR), ("value", W.UINT), ("encoding", W.DWORD), ("bits", W.UINT)]
+
+
+    class display_SET_ADV(ctypes.Structure):
+        _fields_ = [("h", display_HDR), ("value", W.UINT)]
+
+
+    class display_SDR_WHITE(ctypes.Structure):
+        _fields_ = [("h", display_HDR), ("level", W.ULONG), ("final", ctypes.c_ubyte)]
+
+
+    class display_DPI_GET(ctypes.Structure):
+        _fields_ = [("h", display_HDR), ("min", ctypes.c_int), ("cur", ctypes.c_int), ("max", ctypes.c_int)]
+
+
+    class display_DPI_SET(ctypes.Structure):
+        _fields_ = [("h", display_HDR), ("rel", ctypes.c_int)]
+
+
+    class display_RECT(ctypes.Structure):
+        _fields_ = [("l", ctypes.c_long), ("t", ctypes.c_long), ("r", ctypes.c_long), ("b", ctypes.c_long)]
+
+
+    class display_MONITORINFOEX(ctypes.Structure):
+        _fields_ = [("cb", W.DWORD), ("rc", display_RECT), ("work", display_RECT), ("flags", W.DWORD), ("dev", ctypes.c_wchar * 32)]
+
+
+    class display_PHYS(ctypes.Structure):
+        _pack_ = 1
+        _fields_ = [("h", W.HANDLE), ("desc", ctypes.c_wchar * 128)]
+
+
+    class display_PATH(ctypes.Structure):          # DISPLAYCONFIG_PATH_INFO (72 bytes)
+        _fields_ = [("sAdapter", display_LUID), ("sId", W.UINT), ("sModeIdx", W.UINT), ("sFlags", W.UINT),
+                    ("tAdapter", display_LUID), ("tId", W.UINT), ("tModeIdx", W.UINT), ("tTech", W.UINT), ("tRot", W.UINT),
+                    ("tScaling", W.UINT), ("tRateN", W.UINT), ("tRateD", W.UINT), ("tOrder", W.UINT),
+                    ("tAvail", W.BOOL), ("tFlags", W.UINT), ("flags", W.UINT)]
+
+
+    display_MODE_T = ctypes.c_ubyte * 64
+    display_DM_POSITION, display_DM_ORIENT, display_DM_BITS, display_DM_W, display_DM_H, display_DM_FREQ = 0x20, 0x80, 0x40000, 0x80000, 0x100000, 0x400000
+    display_CDS_UPDATEREGISTRY, display_CDS_NORESET, display_CDS_SET_PRIMARY, display_CDS_TEST = 1, 0x10000000, 0x10, 2
+    display_DISP_CHANGE_OK = 0
+    display_ORIENT_NAMES = {0: "Fekvő", 1: "Álló", 2: "Fekvő, fordított", 3: "Álló, fordított"}
+    display_DPI_LIST = (100, 125, 150, 175, 200, 225, 250, 300, 350, 400, 450, 500)
+    display_TOPO = {"extend": 0x4, "clone": 0x2, "internal": 0x1, "external": 0x8}
+
+    display_user32.EnumDisplaySettingsExW.argtypes = [W.LPCWSTR, W.DWORD, ctypes.POINTER(display_DEVMODE), W.DWORD]
+    display_user32.ChangeDisplaySettingsExW.argtypes = [W.LPCWSTR, ctypes.POINTER(display_DEVMODE), W.HWND, W.DWORD, W.LPVOID]
+    display_user32.EnumDisplayDevicesW.argtypes = [W.LPCWSTR, W.DWORD, ctypes.POINTER(display_DISPLAY_DEVICE), W.DWORD]
+    display_user32.GetMonitorInfoW.argtypes = [W.HMONITOR, ctypes.POINTER(display_MONITORINFOEX)]
+
+
+    display_P = ctypes.POINTER
+    display_dxva2.GetNumberOfPhysicalMonitorsFromHMONITOR.argtypes = [W.HMONITOR, display_P(W.DWORD)]
+    display_dxva2.GetPhysicalMonitorsFromHMONITOR.argtypes = [W.HMONITOR, W.DWORD, display_P(display_PHYS)]
+    display_dxva2.DestroyPhysicalMonitors.argtypes = [W.DWORD, display_P(display_PHYS)]
+    display_dxva2.GetVCPFeatureAndVCPFeatureReply.argtypes = [W.HANDLE, ctypes.c_ubyte, display_P(W.DWORD), display_P(W.DWORD), display_P(W.DWORD)]
+    display_dxva2.SetVCPFeature.argtypes = [W.HANDLE, ctypes.c_ubyte, W.DWORD]
+    display_user32.EnumDisplayMonitors.argtypes = [W.HDC, display_P(display_RECT), ctypes.c_void_p, W.LPARAM]
+    display_gdi32.CreateDCW.argtypes = [W.LPCWSTR, W.LPCWSTR, W.LPCWSTR, ctypes.c_void_p]
+    display_gdi32.CreateDCW.restype = ctypes.c_void_p
+    display_gdi32.SetDeviceGammaRamp.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    display_gdi32.DeleteDC.argtypes = [ctypes.c_void_p]
+
+
+    def _display_dm(dev, idx=-1):
+        m = display_DEVMODE(); m.dmSize = ctypes.sizeof(display_DEVMODE)
+        ok = display_user32.EnumDisplaySettingsExW(dev, idx, ctypes.byref(m), 0)
+        return m if ok else None
+
+
+    # ------------------------------------------------------------------ DisplayConfig plumbing
+    def _display_paths():
+        np_, nm = W.UINT(), W.UINT()
+        if ctypes.windll.user32.GetDisplayConfigBufferSizes(2, ctypes.byref(np_), ctypes.byref(nm)) != 0:
+            return []
+        paths, modes = (display_PATH * np_.value)(), (display_MODE_T * max(1, nm.value))()
+        if ctypes.windll.user32.QueryDisplayConfig(2, ctypes.byref(np_), paths, ctypes.byref(nm), modes, None) != 0:
+            return []
+        return list(paths)[:np_.value]
+
+
+    def _display_info(struct, typ, adapter, ident):
+        struct.h.type, struct.h.size, struct.h.adapter, struct.h.id = typ, ctypes.sizeof(struct), adapter, ident
+        return ctypes.windll.user32.DisplayConfigGetDeviceInfo(ctypes.byref(struct)) == 0
+
+
+    def _display_set_info(struct, typ, adapter, ident):
+        struct.h.type, struct.h.size, struct.h.adapter, struct.h.id = typ, ctypes.sizeof(struct), adapter, ident
+        return ctypes.windll.user32.DisplayConfigSetDeviceInfo(ctypes.byref(struct)) == 0
+
+
+    def _display_gdi_for_path(p):
+        s = display_SRC_NAME()
+        return s.name if _display_info(s, 1, p.sAdapter, p.sId) else ""
+
+
+    def _display_path_for(dev):
+        for p in _display_paths():
+            if _display_gdi_for_path(p).lower() == dev.lower():
+                return p
+        return None
+
+
+    def _display_edid(device_path):
+        """Raw EDID bytes for a monitorDevicePath like \\\\?\\DISPLAY#DELA0A5#5&1234&0&UID4352#{guid}."""
+        try:
+            parts = device_path.split("#")
+            key = rf"SYSTEM\CurrentControlSet\Enum\DISPLAY\{parts[1]}\{parts[2]}\Device Parameters"
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key) as k:
+                return bytes(winreg.QueryValueEx(k, "EDID")[0])
+        except OSError:
+            return b""
+
+
+    def _display_parse_edid(e):
+        out = {}
+        if len(e) >= 128:
+            m = (e[8] << 8) | e[9]
+            out["maker_id"] = "".join(chr(((m >> s) & 31) + 64) for s in (10, 5, 0))
+            out["week"], out["year"] = e[16], 1990 + e[17]
+            out["w_cm"], out["h_cm"] = e[21], e[22]
+            if e[21] and e[22]:
+                out["inch"] = round(math.hypot(e[21], e[22]) / 2.54, 1)
+            for i in range(54, 126, 18):
+                blk = e[i:i + 18]
+                if blk[:3] == b"\0\0\0" and blk[3] in (0xFC, 0xFF):
+                    txt = blk[5:].split(b"\n")[0].decode("latin-1").strip()
+                    out["model" if blk[3] == 0xFC else "serial"] = txt
+        return out
+
+
+    _display_MAKERS = {"DEL": "Dell", "DLL": "Dell", "GSM": "LG", "LGD": "LG", "SAM": "Samsung", "SEC": "Samsung", "AUS": "ASUS",
+               "ACI": "ASUS", "ACR": "Acer", "BNQ": "BenQ", "MSI": "MSI", "GBT": "Gigabyte", "AOC": "AOC", "PHL": "Philips",
+               "HWP": "HP", "HPN": "HP", "LEN": "Lenovo", "VSC": "ViewSonic", "IVM": "Iiyama", "NEC": "NEC", "EIZ": "EIZO",
+               "SNY": "Sony", "PAN": "Panasonic", "TOS": "Toshiba", "MEI": "Panasonic", "APP": "Apple", "HSD": "Hannspree",
+               "CMN": "Innolux (laptop)", "BOE": "BOE (laptop)", "LGD": "LG (laptop)", "AUO": "AUO (laptop)",
+               "SHP": "Sharp", "XMI": "Xiaomi", "HKC": "HKC", "KOS": "KDS", "MAX": "Maxdata", "FUS": "Fujitsu"}
+    _display_TECH = {0: "VGA", 1: "S-Video", 2: "Composite", 3: "Component", 4: "DVI", 5: "HDMI", 6: "LVDS", 8: "D-Sub", 9: "SDI",
+             10: "DisplayPort", 11: "DisplayPort", 12: "UDI", 13: "UDI", 14: "SDTV dongle", 15: "Miracast",
+             16: "Indirect (vezetéknélküli)", 17: "Indirect (kábeles)", 0x80000000: "Belső panel"}
+
+
+    # ------------------------------------------------------------------ reading
+    def display_monitors():
+        """All attached monitors with everything we can read. Slow-ish (tens of ms), call from a worker thread."""
+        out, i = [], 0
+        while True:
+            d = display_DISPLAY_DEVICE(); d.cb = ctypes.sizeof(d)
+            if not display_user32.EnumDisplayDevicesW(None, i, ctypes.byref(d), 0):
+                break
+            i += 1
+            if not (d.StateFlags & 1):          # not attached to the desktop
+                continue
+            out.append(_display_one(d))
+        return out
+
+
+    def _display_one(d):
+        dev = d.DeviceName
+        m = _display_dm(dev)
+        cur = {"w": m.dmPelsWidth, "h": m.dmPelsHeight, "hz": m.dmDisplayFrequency, "bits": m.dmBitsPerPel,
+               "orient": m.dmDisplayOrientation} if m else {}
+        pos = (m.dmPositionX, m.dmPositionY) if m else (0, 0)
+        native = _display_dm(dev, -1)
+        modes, seen, k = [], set(), 0
+        while True:
+            mm = _display_dm(dev, k)
+            if not mm:
+                break
+            k += 1
+            key = (mm.dmPelsWidth, mm.dmPelsHeight, mm.dmDisplayFrequency)
+            if key not in seen and mm.dmBitsPerPel >= 32:
+                seen.add(key); modes.append(key)
+        info = {"dev": dev, "primary": bool(d.StateFlags & 4), "x": pos[0], "y": pos[1], "cur": cur,
+                "modes": sorted(modes, reverse=True), "name": "", "maker": "", "model": "", "inch": None, "serial": "",
+                "year": None, "tech": "", "hdr": None, "bits_color": None, "scale": None, "sdr": None}
+        mon = ctypes.windll.user32
+        p = _display_path_for(dev)
+        if p:
+            t = display_TGT_NAME()
+            if _display_info(t, 2, p.tAdapter, p.tId):
+                info["name"] = t.friendly or ""
+                info["tech"] = _display_TECH.get(t.tech & 0xFFFFFFFF, "")
+                e = _display_parse_edid(_display_edid(t.path)); info["edid"] = e
+                info["model"] = e.get("model", ""); info["inch"] = e.get("inch"); info["serial"] = e.get("serial", "")
+                info["maker"] = e.get("maker_id", ""); info["year"] = e.get("year"); info["size_cm"] = (e.get("w_cm"), e.get("h_cm"))
+                info["path"] = t.path
+            a = display_ADV_COLOR()
+            if _display_info(a, 9, p.tAdapter, p.tId):
+                info["hdr"] = {"supported": bool(a.value & 1), "enabled": bool(a.value & 2),
+                               "forced_off": bool(a.value & 8)}
+                info["bits_color"] = a.bits or None
+            s = display_SDR_WHITE()
+            if info["hdr"] and info["hdr"]["enabled"] and _display_info(s, 11, p.tAdapter, p.tId):
+                info["sdr"] = s.level
+            g = display_DPI_GET()
+            if _display_info_raw(g, 0xFFFFFFFD, p.sAdapter, p.sId):
+                rec = abs(g.min)
+                info["scale"] = {"list": [x for x in display_DPI_LIST[rec + g.min:rec + g.max + 1]] if rec + g.max < len(display_DPI_LIST) else [],
+                                 "cur": display_DPI_LIST[rec + g.cur] if 0 <= rec + g.cur < len(display_DPI_LIST) else None,
+                                 "recommended": display_DPI_LIST[rec] if rec < len(display_DPI_LIST) else None}
+        if not info["name"]:
+            dd = display_DISPLAY_DEVICE(); dd.cb = ctypes.sizeof(dd)
+            if display_user32.EnumDisplayDevicesW(dev, 0, ctypes.byref(dd), 0):
+                info["name"] = dd.DeviceString
+        nm = (info["model"] or info["name"] or "").strip()
+        if nm.lower() in ("", "generic pnp monitor", "generic monitor", "default monitor", "pnp monitor"):
+            nm = "Monitor"
+        brand = _display_MAKERS.get(info["maker"], "")
+        if brand and not nm.lower().startswith(brand.lower()):
+            nm = f"{brand} {nm}"
+        info["label"] = nm
+        return info
+
+
+    def _display_info_raw(struct, typ, adapter, ident):
+        struct.h.type, struct.h.size, struct.h.adapter, struct.h.id = typ & 0xFFFFFFFF, ctypes.sizeof(struct), adapter, ident
+        return ctypes.windll.user32.DisplayConfigGetDeviceInfo(ctypes.byref(struct)) == 0
+
+
+    def display_topology():
+        """'extend' | 'clone' | 'single' by comparing positions of the attached monitors."""
+        ms = []
+        i = 0
+        while True:
+            d = display_DISPLAY_DEVICE(); d.cb = ctypes.sizeof(d)
+            if not display_user32.EnumDisplayDevicesW(None, i, ctypes.byref(d), 0):
+                break
+            i += 1
+            if d.StateFlags & 1:
+                m = _display_dm(d.DeviceName)
+                if m:
+                    ms.append((m.dmPositionX, m.dmPositionY))
+        if len(ms) <= 1:
+            return "single"
+        return "clone" if len(set(ms)) == 1 else "extend"
+
+
+    # ------------------------------------------------------------------ mode changes
+    def _display_apply(dev, m, flags):
+        r = display_user32.ChangeDisplaySettingsExW(dev, ctypes.byref(m), None, flags, None)
+        return r == display_DISP_CHANGE_OK, r
+
+
+    def display_set_mode(dev, w=None, h=None, hz=None, orient=None):
+        """Change resolution / refresh rate / orientation. Returns (ok, message)."""
+        m = _display_dm(dev)
+        if not m:
+            return False, "A monitor nem olvasható."
+        cw, ch = m.dmPelsWidth, m.dmPelsHeight
+        if orient is not None and (orient % 2) != (m.dmDisplayOrientation % 2):
+            cw, ch = ch, cw                       # a quarter turn swaps width and height
+            if w is None and h is None:
+                w, h = cw, ch
+        if orient is not None:
+            m.dmDisplayOrientation = orient; m.dmFields |= display_DM_ORIENT
+        if w and h:
+            m.dmPelsWidth, m.dmPelsHeight = w, h; m.dmFields |= display_DM_W | display_DM_H
+        if hz:
+            m.dmDisplayFrequency = hz; m.dmFields |= display_DM_FREQ
+        ok, r = _display_apply(dev, m, display_CDS_TEST)
+        if not ok:
+            return False, "Ezt a monitor vagy a videókártya nem támogatja ebben a kombinációban."
+        ok, r = _display_apply(dev, m, display_CDS_UPDATEREGISTRY)
+        return ok, "" if ok else f"A Windows elutasította (kód: {r})."
+
+
+    def display_set_enabled(dev, on, x=0, y=0):
+        """Switch a single monitor off (detach) or on again."""
+        m = _display_dm(dev, -1 if not on else -2) if on else _display_dm(dev)
+        if not on:
+            m = display_DEVMODE(); m.dmSize = ctypes.sizeof(display_DEVMODE)
+            m.dmFields = display_DM_POSITION | display_DM_W | display_DM_H; m.dmPelsWidth = m.dmPelsHeight = 0
+        else:
+            m = _display_dm(dev, -2) or _display_dm(dev)
+            if not m:
+                return False
+            m.dmPositionX, m.dmPositionY = x, y; m.dmFields |= display_DM_POSITION
+        r1 = display_user32.ChangeDisplaySettingsExW(dev, ctypes.byref(m), None, display_CDS_UPDATEREGISTRY | display_CDS_NORESET, None)
+        r2 = display_user32.ChangeDisplaySettingsExW(None, None, None, 0, None)
+        return r1 == 0 and r2 == 0
+
+
+    def display_set_topology(kind):
+        f = display_TOPO.get(kind)
+        if not f:
+            return False
+        return ctypes.windll.user32.SetDisplayConfig(0, None, 0, None, f | 0x80) == 0
+
+
+    def display_set_primary(dev):
+        """Make `dev` the main monitor: it moves to (0,0), every other monitor shifts by the same amount."""
+        ms = display_monitors()
+        me = next((x for x in ms if x["dev"] == dev), None)
+        if not me:
+            return False
+        dx, dy = me["x"], me["y"]
+        for x in ms:
+            mm = _display_dm(x["dev"])
+            if not mm:
+                continue
+            mm.dmPositionX, mm.dmPositionY = x["x"] - dx, x["y"] - dy; mm.dmFields |= display_DM_POSITION
+            fl = display_CDS_UPDATEREGISTRY | display_CDS_NORESET | (display_CDS_SET_PRIMARY if x["dev"] == dev else 0)
+            display_user32.ChangeDisplaySettingsExW(x["dev"], ctypes.byref(mm), None, fl, None)
+        return display_user32.ChangeDisplaySettingsExW(None, None, None, 0, None) == 0
+
+
+    def display_place(dev, side, ref):
+        """Put monitor `dev` to the left / right / above / below monitor `ref` (dict from monitors())."""
+        m = _display_dm(dev); r = ref["cur"]
+        if not m or not r:
+            return False
+        w, h = m.dmPelsWidth, m.dmPelsHeight
+        x, y = {"right": (ref["x"] + r["w"], ref["y"]), "left": (ref["x"] - w, ref["y"]),
+                "above": (ref["x"], ref["y"] - h), "below": (ref["x"], ref["y"] + r["h"])}[side]
+        m.dmPositionX, m.dmPositionY = x, y; m.dmFields |= display_DM_POSITION
+        display_user32.ChangeDisplaySettingsExW(dev, ctypes.byref(m), None, display_CDS_UPDATEREGISTRY | display_CDS_NORESET, None)
+        return display_user32.ChangeDisplaySettingsExW(None, None, None, 0, None) == 0
+
+
+    # ------------------------------------------------------------------ HDR, scaling
+    def display_set_hdr(dev, on):
+        p = _display_path_for(dev)
+        if not p:
+            return False
+        s = display_SET_ADV(); s.value = 1 if on else 0
+        return _display_set_info(s, 10, p.tAdapter, p.tId)
+
+
+    def display_set_sdr_level(dev, nits):
+        p = _display_path_for(dev)
+        if not p:
+            return False
+        s = display_SDR_WHITE(); s.level = int(max(80, min(480, nits)) * 1000 / 80); s.final = 1
+        return _display_set_info(s, 0xFFFFFFEE, p.tAdapter, p.tId)
+
+
+    def display_set_scale(dev, percent):
+        p = _display_path_for(dev)
+        if not p:
+            return False
+        g = display_DPI_GET()
+        if not _display_info_raw(g, 0xFFFFFFFD, p.sAdapter, p.sId) or percent not in display_DPI_LIST:
+            return False
+        rec = abs(g.min)
+        s = display_DPI_SET(); s.rel = display_DPI_LIST.index(percent) - rec
+        return _display_set_info(s, 0xFFFFFFFC, p.sAdapter, p.sId)
+
+
+    # ------------------------------------------------------------------ DDC/CI (monitor's own menu) and laptop panels
+    class _display_Phys:
+        """Physical monitor handle for one GDI device name (closed on exit)."""
+        def __init__(self, dev):
+            self.dev, self.hs = dev, []
+
+        def __enter__(self):
+            found = []
+            CB = ctypes.WINFUNCTYPE(W.BOOL, W.HMONITOR, W.HDC, ctypes.POINTER(display_RECT), W.LPARAM)
+
+            def cb(hm, _dc, _r, _l):
+                mi = display_MONITORINFOEX(); mi.cb = ctypes.sizeof(mi)
+                if display_user32.GetMonitorInfoW(hm, ctypes.byref(mi)) and mi.dev.lower() == self.dev.lower():
+                    found.append(hm)
+                return True
+            display_user32.EnumDisplayMonitors(None, None, CB(cb), 0)
+            for hm in found:
+                n = W.DWORD()
+                if display_dxva2.GetNumberOfPhysicalMonitorsFromHMONITOR(hm, ctypes.byref(n)) and n.value:
+                    arr = (display_PHYS * n.value)()
+                    if display_dxva2.GetPhysicalMonitorsFromHMONITOR(hm, n.value, arr):
+                        self.hs = list(arr)
+            return self
+
+        def __exit__(self, *a):
+            if self.hs:
+                arr = (display_PHYS * len(self.hs))(*self.hs)
+                display_dxva2.DestroyPhysicalMonitors(len(self.hs), arr)
+
+        @property
+        def h(self):
+            return self.hs[0].h if self.hs else None
+
+        def vcp(self, code):
+            """(current, maximum) for a VCP code or None."""
+            if not self.hs:
+                return None
+            cur, mx, typ = W.DWORD(), W.DWORD(), W.DWORD()
+            if display_dxva2.GetVCPFeatureAndVCPFeatureReply(self.h, code, ctypes.byref(typ), ctypes.byref(cur),
+                                                     ctypes.byref(mx)):
+                return cur.value, mx.value
+            return None
+
+        def set_vcp(self, code, v):
+            return bool(self.hs) and bool(display_dxva2.SetVCPFeature(self.h, code, W.DWORD(int(v))))
+
+
+    display_VCP = {"brightness": 0x10, "contrast": 0x12, "red": 0x16, "green": 0x18, "blue": 0x1A, "sharpness": 0x87,
+           "volume": 0x62, "input": 0x60, "preset": 0x14}
+
+
+    def _display_wmi_ps(script):
+        try:
+            r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True,
+                               text=True, timeout=15, creationflags=display_NO_WINDOW)
+            return r.stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            return ""
+
+
+    def _display_input_list(p):
+        """Inputs the monitor itself lists in its DDC/CI capabilities string, e.g. 60(01 0F 11) -> (1, 15, 17); () if unknown."""
+        try:
+            n = W.DWORD()
+            display_dxva2.GetCapabilitiesStringLength.argtypes = [W.HANDLE, display_P(W.DWORD)]
+            display_dxva2.CapabilitiesRequestAndCapabilitiesReply.argtypes = [W.HANDLE, ctypes.c_char_p, W.DWORD]
+            if not p.hs or not display_dxva2.GetCapabilitiesStringLength(p.hs[0].h, ctypes.byref(n)) or n.value < 4:
+                return ()
+            buf = ctypes.create_string_buffer(n.value + 1)
+            if not display_dxva2.CapabilitiesRequestAndCapabilitiesReply(p.hs[0].h, buf, n.value):
+                return ()
+            m = re.search(r"\b60\(([0-9A-Fa-f ]+)\)", buf.value.decode("latin-1"))
+            return tuple(int(x, 16) for x in m.group(1).split()) if m else ()
+        except (OSError, ValueError):
+            return ()
+
+
+    def display_controls(dev):
+        """What the monitor itself lets us change: {name: (current, max)}; 'laptop' key when it is the built-in panel."""
+        out = {}
+        with _display_Phys(dev) as p:
+            for k, code in display_VCP.items():
+                v = p.vcp(code)
+                if v and v[1] > 0:
+                    out[k] = v
+            if "input" in out:
+                out["inputs"] = (_display_input_list(p),)
+        if "brightness" not in out:
+            v = _display_wmi_ps("(Get-CimInstance -Namespace root/wmi -ClassName WmiMonitorBrightness | Select -First 1)"
+                        ".CurrentBrightness")
+            if v.isdigit():
+                out["brightness"] = (int(v), 100); out["laptop"] = (1, 1)
+        return out
+
+
+    def display_set_control(dev, name, value, laptop=False):
+        if laptop and name == "brightness":
+            _display_wmi_ps(f"(Get-CimInstance -Namespace root/wmi -ClassName WmiMonitorBrightnessMethods | Select -First 1)"
+                    f" | Invoke-CimMethod -MethodName WmiSetBrightness -Arguments @{{Timeout=1;Brightness={int(value)}}}")
+            return True
+        with _display_Phys(dev) as p:
+            return p.set_vcp(display_VCP[name], value)
+
+
+    # ------------------------------------------------------------------ night filter / colour temperature (gamma ramp)
+    def _display_kelvin_rgb(k):
+        if k >= 6500:
+            return (1.0, 1.0, 1.0)
+        t = k / 100.0
+        r = 255 if t <= 66 else max(0, min(255, 329.698727446 * ((t - 60) ** -0.1332047592)))
+        g = (99.4708025861 * math.log(t) - 161.1195681661) if t <= 66 else 288.1221695283 * ((t - 60) ** -0.0755148492)
+        b = 255 if t >= 66 else (0 if t <= 19 else 138.5177312231 * math.log(t - 10) - 305.0447927307)
+        return tuple(max(0.0, min(255.0, c)) / 255.0 for c in (r, g, b))
+
+
+    def display_set_color_filter(dev, kelvin=6500, gamma=1.0, dim=1.0):
+        """Warm the picture (kelvin 1900-6500), set gamma (0.5-2.5) and software dimming (0.3-1). 6500/1.0/1.0 = off."""
+        dc = display_gdi32.CreateDCW("DISPLAY", dev, None, None)
+        if not dc:
+            return False
+        try:
+            rgb = _display_kelvin_rgb(kelvin)
+            ramp = (ctypes.c_ushort * 768)()
+            for c in range(3):
+                for i in range(256):
+                    v = ((i / 255.0) ** (1.0 / gamma)) * rgb[c] * dim
+                    ramp[c * 256 + i] = int(max(0.0, min(1.0, v)) * 65535)
+            return bool(display_gdi32.SetDeviceGammaRamp(dc, ctypes.byref(ramp)))
+        finally:
+            display_gdi32.DeleteDC(dc)
+
+
+    # ------------------------------------------------------------------ system-wide display options
+    _display_GPU = r"Software\Microsoft\DirectX\UserGpuPreferences"
+    _display_GPU_VAL = "DirectXUserGlobalSettings"
+
+
+    def _display_gpu_flags():
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _display_GPU) as k:
+                s = winreg.QueryValueEx(k, _display_GPU_VAL)[0]
+        except OSError:
+            s = ""
+        return dict(x.split("=", 1) for x in s.split(";") if "=" in x)
+
+
+    def display_gpu_option(name):
+        v = _display_gpu_flags().get(name)
+        return None if v is None else v == "1"
+
+
+    def display_set_gpu_option(name, on):
+        f = _display_gpu_flags(); f[name] = "1" if on else "0"
+        try:
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, _display_GPU) as k:
+                winreg.SetValueEx(k, _display_GPU_VAL, 0, winreg.REG_SZ, "".join(f"{a}={b};" for a, b in f.items()))
+            return True
+        except OSError:
+            return False
+
+
+    display_GPU_OPTIONS = {"vrr": "VRROptimizeEnable", "autohdr": "AutoHDREnable", "windowed": "SwapEffectUpgradeEnable"}
+
+
+    def display_text_scale():
+        try:
+            with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Accessibility") as k:
+                return int(winreg.QueryValueEx(k, "TextScaleFactor")[0])
+        except OSError:
+            return 100
+
+
+    def display_set_text_scale(pct):
+        try:
+            with winreg.CreateKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Accessibility") as k:
+                winreg.SetValueEx(k, "TextScaleFactor", 0, winreg.REG_DWORD, int(pct))
+            display_user32.SendMessageTimeoutW(0xFFFF, 0x1A, 0, "WindowMetrics", 2, 2000, None)   # WM_SETTINGCHANGE
+            display_user32.SendMessageTimeoutW(0xFFFF, 0x1A, 0, "TextScaleFactor", 2, 2000, None)
+            return True
+        except OSError:
+            return False
+
+
+    def display_cleartype():
+        v = W.BOOL()
+        return bool(display_user32.SystemParametersInfoW(0x1048, 0, ctypes.byref(v), 0)) and bool(v.value)   # SPI_GETCLEARTYPE
+
+
+    def display_set_cleartype(on):
+        return bool(display_user32.SystemParametersInfoW(0x1049, 0, ctypes.c_void_p(1 if on else 0), 3))     # SPI_SETCLEARTYPE
+
+
+    # ------------------------------------------------------------------ colour profiles
+    _display_ICC_DIR = os.path.join(os.environ.get("WINDIR", r"C:\Windows"), r"System32\spool\drivers\color")
+
+
+    def display_color_profiles():
+        try:
+            return sorted(f for f in os.listdir(_display_ICC_DIR) if f.lower().endswith((".icm", ".icc")))
+        except OSError:
+            return []
+
+
+    def display_current_profile(dev_path):
+        try:
+            mscms = ctypes.windll.mscms
+            buf = ctypes.create_unicode_buffer(520)
+            n = W.DWORD(ctypes.sizeof(buf))
+            if mscms.WcsGetDefaultColorProfile(1, dev_path, 0, 0, 0, n, buf) and buf.value:   # 1 = current user, CPT_ICC=0
+                return os.path.basename(buf.value)
+        except (OSError, AttributeError):
+            pass
+        return ""
+
+
+    def display_set_profile(dev_path, profile):
+        try:
+            mscms = ctypes.windll.mscms
+            ok = mscms.WcsAssociateColorProfileWithDevice(1, profile, dev_path)
+            if ok:
+                mscms.WcsSetDefaultColorProfile(1, dev_path, 0, 0, 0, profile)
+            return bool(ok)
+        except (OSError, AttributeError):
+            return False
+
+
+    # ------------------------------------------------------------------ Windows' own pages
+    display_WINDOWS_PAGES = {
+        "nightlight": "ms-settings:nightlight", "hdr": "ms-settings:display-hdr", "advanced": "ms-settings:display-advanced",
+        "graphics": "ms-settings:display-advancedgraphics", "display": "ms-settings:display",
+        "brightness": "ms-settings:display",
+    }
+
+
+    def display_open_windows_page(key):
+        try:
+            os.startfile(display_WINDOWS_PAGES[key])
+            return True
+        except OSError:
+            return False
+
+
+    def display_run_tool(name):
+        """Colour calibration (dccw) or ClearType text tuner (cttune)."""
+        try:
+            subprocess.Popen([name + ".exe"], creationflags=display_NO_WINDOW)
+            return True
+        except OSError:
+            return False
+else:
+    # Linux (X11, via xrandr): resolution, refresh rate, rotation, main monitor, placement, extend/clone and a software
+    # night filter (gamma / brightness). Wayland sessions without XWayland xrandr and DDC/CI are not covered here.
+    # Same public functions as display_win; features that do not exist return None / False and are listed missing in FEATURES.
+    import re
+    import shutil
+    import subprocess
+
+    display_IS_SUPPORTED = shutil.which("xrandr") is not None
+    display_FEATURES = {"mode", "orient", "filter", "topology", "primary", "place", "identify"} if display_IS_SUPPORTED else set()
+    display_ORIENT_NAMES = {0: "Fekvő", 1: "Álló", 2: "Fekvő, fordított", 3: "Álló, fordított"}
+    display_DPI_LIST = ()
+    display_GPU_OPTIONS = {}
+    _display_ROT = {0: "normal", 1: "left", 2: "inverted", 3: "right"}
+    _display_ROT_BACK = {v: k for k, v in _display_ROT.items()}
+
+
+    def _display_x(*args):
+        try:
+            r = subprocess.run(["xrandr", *args], capture_output=True, text=True, timeout=10)
+            return r.returncode == 0, r.stdout
+        except (OSError, subprocess.SubprocessError):
+            return False, ""
+
+
+    def display_monitors():
+        ok, txt = _display_x("--query")
+        out, cur = [], None
+        for line in txt.splitlines():
+            m = re.match(r"^(\S+) connected( primary)? (?:(\d+)x(\d+)\+(\d+)\+(\d+))?\s*(normal|left|right|inverted)?", line)
+            if m:
+                cur = {"dev": m.group(1), "primary": bool(m.group(2)), "x": int(m.group(5) or 0), "y": int(m.group(6) or 0),
+                       "cur": {}, "modes": [], "name": m.group(1), "label": m.group(1), "maker": "", "model": "",
+                       "inch": None, "serial": "", "year": None, "tech": m.group(1).split("-")[0], "hdr": None,
+                       "bits_color": None, "scale": None, "sdr": None, "active": bool(m.group(3)),
+                       "rot": _display_ROT_BACK.get(m.group(7) or "normal", 0)}
+                out.append(cur)
+                continue
+            if re.match(r"^\S+ disconnected", line):
+                cur = None
+                continue
+            mm = re.match(r"^\s+(\d+)x(\d+)i?\s+(.*)$", line)
+            if cur and mm:
+                w, h = int(mm.group(1)), int(mm.group(2))
+                for tok in re.findall(r"(\d+\.\d+)([*+ ]{0,2})", mm.group(3)):
+                    hz = round(float(tok[0]))
+                    cur["modes"].append((w, h, hz))
+                    if "*" in tok[1]:
+                        cur["cur"] = {"w": w, "h": h, "hz": hz, "bits": 32, "orient": cur["rot"]}
+        for d in out:
+            d["modes"] = sorted(set(d["modes"]), reverse=True)
+        return [d for d in out if d["active"]]
+
+
+    def display_topology():
+        ms = display_monitors()
+        if len(ms) <= 1:
+            return "single"
+        return "clone" if len({(m["x"], m["y"]) for m in ms}) == 1 else "extend"
+
+
+    def display_set_mode(dev, w=None, h=None, hz=None, orient=None):
+        args = ["--output", dev]
+        if w and h:
+            args += ["--mode", f"{w}x{h}"]
+        if hz:
+            args += ["--rate", str(hz)]
+        if orient is not None:
+            args += ["--rotate", _display_ROT[orient]]
+        ok, _ = _display_x(*args)
+        return ok, "" if ok else "Az xrandr elutasította."
+
+
+    def display_set_primary(dev):
+        return _display_x("--output", dev, "--primary")[0]
+
+
+    def display_place(dev, side, ref):
+        flag = {"right": "--right-of", "left": "--left-of", "above": "--above", "below": "--below"}[side]
+        return _display_x("--output", dev, flag, ref["dev"])[0]
+
+
+    def display_set_topology(kind):
+        ms = display_monitors()
+        if len(ms) < 2 or kind not in ("extend", "clone", "internal", "external"):
+            return False
+        a, b = ms[0]["dev"], ms[1]["dev"]
+        if kind == "clone":
+            return _display_x("--output", b, "--same-as", a)[0]
+        if kind == "extend":
+            return _display_x("--output", b, "--right-of", a)[0]
+        keep, drop = (a, b) if kind == "internal" else (b, a)
+        return _display_x("--output", drop, "--off", "--output", keep, "--auto")[0]
+
+
+    def display_set_color_filter(dev, kelvin=6500, gamma=1.0, dim=1.0):
+        t = max(0.0, min(1.0, (kelvin - 1900) / 4600.0))
+        r, g, b = 1.0, 0.55 + 0.45 * t, 0.25 + 0.75 * t
+        return _display_x("--output", dev, "--gamma", f"{r / gamma:.3f}:{g / gamma:.3f}:{b / gamma:.3f}", "--brightness",
+                  f"{dim:.2f}")[0]
+
+
+    def display_controls(dev):
+        return {}
+
+
+    def display_set_control(dev, name, value, laptop=False):
+        return False
+
+
+    def display_gpu_option(name):
+        return None
+
+
+    def display_set_gpu_option(name, on):
+        return False
+
+
+    def display_text_scale():
+        return None
+
+
+    def display_cleartype():
+        return None
+
+
+    def display_color_profiles():
+        return []
+
+
+# ==============================================================================
+# eq  (devices/eq_win.py on Windows, devices/eq_linux.py on Linux)
+# ==============================================================================
+if IS_WIN:
+    # System-wide equalizer through Equalizer APO (https://sourceforge.net/projects/equalizerapo, GPL-2.0).
+    #
+    # Windows has no built-in EQ, so Kheta Tool writes a small include file for Equalizer APO:
+    #   <APO>\config\config.txt  gets one line  "Include: kheta_eq.txt"   (one-time, needs admin -> UAC prompt)
+    #   <APO>\config\kheta_eq.txt  is made writable for the user, so later changes need no admin rights.
+    # Equalizer APO reloads the files by itself, so every change is heard immediately.
+    import ctypes
+    import os
+    import tempfile
+    import winreg
+
+    eq_BANDS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
+    eq_PRESETS = {
+        "Sík": [0] * 10,
+        "Basszus": [7, 6, 4, 2, 0, 0, 0, 0, 0, 0],
+        "Játék (lépések)": [-2, -1, 0, 0, 1, 3, 5, 5, 3, 1],
+        "Zene": [4, 3, 1, 0, -1, 0, 1, 3, 4, 4],
+        "Beszéd": [-4, -3, -1, 0, 2, 4, 4, 3, 1, 0],
+        "Mozi": [5, 4, 2, 0, 0, 1, 2, 3, 3, 2],
+    }
+    eq_INCLUDE = "kheta_eq.txt"
+    eq_DOWNLOAD_URL = "https://downloads.sourceforge.net/project/equalizerapo/1.4.2/EqualizerAPO-x64-1.4.2.exe"
+    eq_DOWNLOAD_SHA256 = "7403be7427bbe1936a40dded082829b6e217fc4f5990fee5cba501f0ae055afa"
+
+
+    def eq_install_path():
+        for view in (winreg.KEY_WOW64_64KEY, 0):
+            try:
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\EqualizerAPO", 0, winreg.KEY_READ | view) as k:
+                    p = winreg.QueryValueEx(k, "InstallPath")[0]
+                    if os.path.isdir(p):
+                        return p
+            except OSError:
+                pass
+        p = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "EqualizerAPO")
+        return p if os.path.isdir(p) else None
+
+
+    def eq_installed():
+        return eq_install_path() is not None
+
+
+    def _eq_cfg_dir():
+        p = eq_install_path()
+        return os.path.join(p, "config") if p else None
+
+
+    def eq_linked():
+        """True when config.txt includes our file and the file is writable (setup done)."""
+        d = _eq_cfg_dir()
+        if not d:
+            return False
+        try:
+            with open(os.path.join(d, "config.txt"), encoding="utf-8", errors="replace") as f:
+                if not any(line.strip().lower() == f"include: {eq_INCLUDE}" for line in f):
+                    return False
+            with open(os.path.join(d, eq_INCLUDE), "a", encoding="utf-8"):
+                return True
+        except OSError:
+            return False
+
+
+    def _eq_runas(exe, args, wait=True):
+        """Starts exe elevated (Windows shows the UAC prompt). Returns the exit code, or None if cancelled."""
+        class SEI(ctypes.Structure):
+            _fields_ = [("cbSize", ctypes.c_ulong), ("fMask", ctypes.c_ulong), ("hwnd", ctypes.c_void_p),
+                        ("lpVerb", ctypes.c_wchar_p), ("lpFile", ctypes.c_wchar_p), ("lpParameters", ctypes.c_wchar_p),
+                        ("lpDirectory", ctypes.c_wchar_p), ("nShow", ctypes.c_int), ("hInstApp", ctypes.c_void_p),
+                        ("lpIDList", ctypes.c_void_p), ("lpClass", ctypes.c_wchar_p), ("hkeyClass", ctypes.c_void_p),
+                        ("dwHotKey", ctypes.c_ulong), ("hIcon", ctypes.c_void_p), ("hProcess", ctypes.c_void_p)]
+        sei = SEI(); sei.cbSize = ctypes.sizeof(SEI); sei.fMask = 0x40  # SEE_MASK_NOCLOSEPROCESS
+        sei.lpVerb, sei.lpFile, sei.lpParameters, sei.nShow = "runas", exe, args, 0
+        if not ctypes.windll.shell32.ShellExecuteExW(ctypes.byref(sei)):
+            return None
+        if not wait:
+            return 0
+        ctypes.windll.kernel32.WaitForSingleObject(sei.hProcess, 0xFFFFFFFF)
+        code = ctypes.c_ulong()
+        ctypes.windll.kernel32.GetExitCodeProcess(sei.hProcess, ctypes.byref(code))
+        ctypes.windll.kernel32.CloseHandle(sei.hProcess)
+        return code.value
+
+
+    def eq_link():
+        """One-time setup (UAC): adds our include line and lets the current user write our file."""
+        d = _eq_cfg_dir()
+        if not d:
+            raise RuntimeError("Az Equalizer APO nincs telepítve.")
+        cfg, inc = os.path.join(d, "config.txt"), os.path.join(d, eq_INCLUDE)
+        user = os.environ.get("USERNAME", "")
+        ps = (f"$c='{cfg}'; $i='{inc}'; if (-not (Test-Path $i)) {{ Set-Content -LiteralPath $i -Value '# Kheta Tool EQ' -Encoding UTF8 }}; "
+              f"if (-not (Select-String -LiteralPath $c -SimpleMatch 'Include: {eq_INCLUDE}' -Quiet)) "
+              f"{{ Add-Content -LiteralPath $c -Value \"`r`nInclude: {eq_INCLUDE}\" -Encoding UTF8 }}; "
+              f"icacls $i /grant \"{user}:(M)\" | Out-Null")
+        code = _eq_runas("powershell.exe", f'-NoProfile -ExecutionPolicy Bypass -Command "{ps}"')
+        if code is None:
+            raise RuntimeError("A beállítást megszakítottad (rendszergazdai jóváhagyás kellett volna).")
+        if not eq_linked():
+            raise RuntimeError("Nem sikerült összekapcsolni az Equalizer APO-val.")
+
+
+    def eq_write(gains, enabled=True, device=None):
+        """Writes the EQ. gains: 10 values in dB (-12..12). device: output name to limit the EQ to (None = all)."""
+        d = _eq_cfg_dir()
+        lines = ["# Kheta Tool EQ - ezt a fajlt a Kheta Tool irja"]
+        if enabled and any(gains):
+            if device:
+                lines.append(f"Device: {device}")
+            lines.append(f"Preamp: {-max(0, max(gains)):.1f} dB")  # avoid clipping when bands are boosted
+            lines.append("GraphicEQ: " + "; ".join(f"{f} {g:.1f}" for f, g in zip(eq_BANDS, gains)))
+            if device:
+                lines.append("Device: all")
+        with open(os.path.join(d, eq_INCLUDE), "w", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+
+
+    def eq_open_configurator():
+        p = eq_install_path()
+        exe = os.path.join(p, "DeviceSelector.exe") if p else None
+        if exe and os.path.exists(exe):
+            _eq_runas(exe, "", wait=False)
+            return True
+        return False
+else:
+    # System-wide equalizer on Linux through PipeWire's own filter-chain module (no extra program to install).
+    #
+    # PipeWire is the sound server of every current Debian / Ubuntu / Mint / Arch desktop. A drop-in file
+    #   ~/.config/pipewire/pipewire.conf.d/kheta-eq.conf
+    # loads a "Kheta Tool EQ" virtual output (10 biquad bands: low shelf, 8 peaking, high shelf, plus a pre-gain that
+    # keeps boosted bands from clipping). While the EQ is on, that virtual output is the default sound output and plays
+    # into the real one (the headset / speakers); when it is off, the previous default output is restored. Band gains are
+    # changed live (pw-cli), so dragging a slider is heard at once and needs no restart. Only the very first set-up
+    # restarts the user's PipeWire services (about a second of silence).
+    # The public names and meanings are the same as in eq_win, so the equalizer card is shared.
+    import json
+    import os
+    import re
+    import shutil
+    import time
+
+
+    eq_BANDS = [31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000]
+    eq_PRESETS = {
+        "Sík": [0] * 10,
+        "Basszus": [7, 6, 4, 2, 0, 0, 0, 0, 0, 0],
+        "Játék (lépések)": [-2, -1, 0, 0, 1, 3, 5, 5, 3, 1],
+        "Zene": [4, 3, 1, 0, -1, 0, 1, 3, 4, 4],
+        "Beszéd": [-4, -3, -1, 0, 2, 4, 4, 3, 1, 0],
+        "Mozi": [5, 4, 2, 0, 0, 1, 2, 3, 3, 2],
+    }
+    eq_SINK = "effect_input.kheta_eq"
+    eq_CONF_NAME = "kheta-eq.conf"
+    eq_CONF_VERSION = 2  # bump when the generated file changes: link() is then offered again
+
+    # Texts that differ from Windows (the equalizer card shows them)
+    eq_TEXT_NOT_INSTALLED = ("A hangszínszabályzóhoz a PipeWire hangszerver kell (a mai Debian, Ubuntu, Mint és Arch asztalok "
+                          "alapból ezt használják). Telepítsd: Debian/Ubuntu: sudo apt install pipewire pipewire-pulse "
+                          "wireplumber – Arch: sudo pacman -S pipewire pipewire-pulse wireplumber.")
+    eq_TEXT_NOT_LINKED = ("A PipeWire megvan. Egyszeri összekapcsolás kell: a Kheta Tool beír egy kis beállításfájlt a saját "
+                       "mappádba, és újraindítja a hangszervert (egy másodpercnyi csend). Nem kell hozzá rendszergazdai jog.")
+    eq_TEXT_LINKED = ("Az EQ a PipeWire beépített szűrőláncán keresztül működik. Bekapcsolva a „Kheta Tool EQ” lesz az "
+                   "alapértelmezett kimenet, és az a kiválasztott hangeszközre játszik; kikapcsolva az eredeti kimenet "
+                   "áll vissza.")
+    eq_ACTION_INSTALL = "Telepítési útmutató"
+    eq_SELECTOR_TEXT = "Kimenetek megnyitása"
+
+
+    def _eq_state_path():
+        return os.path.join(config_dir(), "eq_state.json")
+
+
+    def _eq_state():
+        try:
+            with open(_eq_state_path(), encoding="utf-8") as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            return {}
+
+
+    def _eq_save_state(st):
+        os.makedirs(config_dir(), exist_ok=True)
+        with open(_eq_state_path(), "w", encoding="utf-8") as f:
+            json.dump(st, f)
+
+
+    def eq_conf_path():
+        base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
+        return os.path.join(base, "pipewire", "pipewire.conf.d", eq_CONF_NAME)
+
+
+    def _eq_module_file():
+        import glob
+        for pat in ("/usr/lib*/pipewire-0.3/libpipewire-module-filter-chain.so",
+                    "/usr/lib/*/pipewire-0.3/libpipewire-module-filter-chain.so"):
+            hits = glob.glob(pat)
+            if hits:
+                return hits[0]
+        return None
+
+
+    def eq_install_path():
+        return _eq_module_file()
+
+
+    def eq_installed():
+        return bool(shutil.which("pw-cli") and shutil.which("pactl") and _eq_module_file())
+
+
+    def _eq_sink_present():
+        rc, out = plat_run(["pactl", "list", "short", "sinks"], timeout=5)
+        return rc == 0 and any(l.split("\t")[1:2] == [eq_SINK] for l in out.splitlines())
+
+
+    _eq_linked_cache = [0.0, False]
+
+
+    def eq_linked():
+        """True when our drop-in (current version) exists and PipeWire has loaded the virtual output."""
+        now = time.monotonic()
+        if now - _eq_linked_cache[0] < 2.0:
+            return _eq_linked_cache[1]
+        ok = False
+        try:
+            with open(eq_conf_path(), encoding="utf-8") as f:
+                ok = f"# kheta-eq-version {eq_CONF_VERSION}" in f.read() and _eq_sink_present()
+        except OSError:
+            pass
+        _eq_linked_cache[:] = [now, ok]
+        return ok
+
+
+    # --------------------------------------------------------------------------- configuration file
+    def _eq_db_to_mult(db):
+        return 10 ** (db / 20.0)
+
+
+    def _eq_conf(target, gains):
+        nodes, links = [], []
+        labels = ["bq_lowshelf"] + ["bq_peaking"] * 8 + ["bq_highshelf"]
+        nodes.append('          { type = builtin name = preamp label = linear control = { "Mult" = %.4f "Add" = 0.0 } }'
+                     % _eq_db_to_mult(-max(0.0, max(gains))))
+        prev = "preamp"
+        for i, (f, lab, g) in enumerate(zip(eq_BANDS, labels, gains), 1):
+            nodes.append('          { type = builtin name = eq_band_%d label = %s control = { "Freq" = %d "Q" = 1.0 "Gain" = %.2f } }'
+                         % (i, lab, f, g))
+            links.append('          { output = "%s:Out" input = "eq_band_%d:In" }' % (prev, i))
+            prev = f"eq_band_{i}"
+        tgt = f'        target.object = "{target}"\n' if target else ""
+        return f"""# kheta-eq-version {eq_CONF_VERSION}
+# Written by Kheta Tool (Equalizer). Safe to delete: the EQ is then simply gone.
+context.modules = [
+  {{ name = libpipewire-module-filter-chain
+    args = {{
+      node.description = "Kheta Tool EQ"
+      media.name = "Kheta Tool EQ"
+      filter.graph = {{
+        nodes = [
+{chr(10).join(nodes)}
+        ]
+        links = [
+{chr(10).join(links)}
+        ]
+        inputs = [ "preamp:In" ]
+        outputs = [ "eq_band_10:Out" ]
+      }}
+      audio.channels = 2
+      audio.position = [ FL FR ]
+      capture.props = {{
+        node.name = "{eq_SINK}"
+        media.class = Audio/Sink
+      }}
+      playback.props = {{
+        node.name = "effect_output.kheta_eq"
+        node.passive = true
+{tgt}      }}
+    }}
+  }}
+]
+"""
+
+
+    def _eq_write_conf(target, gains):
+        """The drop-in always holds the current sound, so the EQ is the same after a restart or reboot."""
+        path = eq_conf_path()
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(_eq_conf(target, gains or [0.0] * 10))
+
+
+    def _eq_restart_audio():
+        if not shutil.which("systemctl"):
+            raise RuntimeError("Indítsd újra a hangszervert (vagy jelentkezz ki és be), hogy az EQ betöltődjön.")
+        rc, _ = plat_run(["systemctl", "--user", "restart", "pipewire.service", "pipewire-pulse.service", "wireplumber.service"],
+                         timeout=30)
+        if rc != 0:
+            raise RuntimeError("A PipeWire nem indult újra (systemctl --user). Jelentkezz ki és be újra.")
+        for _ in range(40):
+            time.sleep(0.25)
+            if _eq_sink_present():
+                return
+        raise RuntimeError("A Kheta Tool EQ kimenet nem jelent meg a PipeWire újraindítása után. Nézd meg: "
+                           "journalctl --user -u pipewire")
+
+
+    def _eq_real_output():
+        """Node name of the output the EQ plays into: the user's selected / default one, never our own."""
+        return headset_real_output()
+
+
+    def eq_link():
+        """One-time (and whenever the target output changes): writes the drop-in and restarts the user's audio services."""
+        if not eq_installed():
+            raise RuntimeError(eq_TEXT_NOT_INSTALLED)
+        st = _eq_state()
+        target = _eq_real_output()
+        _eq_write_conf(target, st.get("gains") if st.get("on") else None)
+        st["target"] = target
+        _eq_save_state(st)
+        _eq_linked_cache[0] = 0.0
+        _eq_restart_audio()
+        _eq_linked_cache[0] = 0.0
+
+
+    # --------------------------------------------------------------------------- live control
+    _eq_node_id = [None]
+
+
+    def _eq_find_node():
+        rc, out = plat_run(["pw-dump"], timeout=8)
+        if rc != 0:
+            return None
+        try:
+            for o in json.loads(out):
+                if o.get("type") == "PipeWire:Interface:Node" and \
+                        (o.get("info", {}).get("props", {}).get("node.name") == eq_SINK):
+                    return o["id"]
+        except ValueError:
+            pass
+        return None
+
+
+    def _eq_set_params(gains):
+        for attempt in (0, 1):
+            if _eq_node_id[0] is None:
+                _eq_node_id[0] = _eq_find_node()
+            if _eq_node_id[0] is None:
+                return False
+            params = ['"preamp:Mult"', "%.4f" % _eq_db_to_mult(-max(0.0, max(gains)))]
+            for i, g in enumerate(gains, 1):
+                params += [f'"eq_band_{i}:Gain"', "%.2f" % g]
+            rc, _ = plat_run(["pw-cli", "s", str(_eq_node_id[0]), "Props", "{ params = [ %s ] }" % " ".join(params)], timeout=6)
+            if rc == 0:
+                return True
+            _eq_node_id[0] = None  # the daemon was restarted: the node has a new id
+        return False
+
+
+    def _eq_default_sink():
+        rc, out = plat_run(["pactl", "get-default-sink"], timeout=4)
+        return out.strip() if rc == 0 else ""
+
+
+    def _eq_route(on, st):
+        cur = _eq_default_sink()
+        if on and cur != eq_SINK:
+            st["previous"] = cur
+            plat_run(["pactl", "set-default-sink", eq_SINK], timeout=4)
+            rc, out = plat_run(["pactl", "list", "short", "sink-inputs"], timeout=4)
+            for line in out.splitlines() if rc == 0 else []:
+                idx = line.split("\t", 1)[0]
+                if idx.isdigit():
+                    plat_run(["pactl", "move-sink-input", idx, eq_SINK], timeout=4)
+        elif not on and cur == eq_SINK:
+            prev = st.get("previous") or st.get("target")
+            if prev:
+                plat_run(["pactl", "set-default-sink", prev], timeout=4)
+                rc, out = plat_run(["pactl", "list", "short", "sink-inputs"], timeout=4)
+                for line in out.splitlines() if rc == 0 else []:
+                    idx = line.split("\t", 1)[0]
+                    if idx.isdigit():
+                        plat_run(["pactl", "move-sink-input", idx, prev], timeout=4)
+
+
+    def eq_write(gains, enabled=True, device=None):
+        """Applies the EQ. gains: 10 values in dB (-12..12). device: truthy = play into the selected output only (always
+    the case on Linux: the EQ plays into exactly one real output)."""
+        gains = [float(g) for g in gains]
+        on = bool(enabled and any(gains))
+        st = _eq_state()
+        st["gains"], st["on"] = gains, on
+        target = _eq_real_output()
+        if on and target and st.get("target") != target and eq_linked():
+            _eq_save_state(st)
+            eq_link()  # the output changed: the module needs the new target
+            st = _eq_state()
+        if not _eq_set_params(gains if on else [0.0] * 10):
+            raise OSError("A hangszerver nem érhető el (pw-cli).")
+        _eq_route(on, st)
+        try:
+            _eq_write_conf(st.get("target") or target, gains if on else None)
+        except OSError:
+            pass
+        _eq_save_state(st)
+
+
+    def eq_real_target():
+        """Node name of the output behind the EQ (headset_linux uses it while our virtual output is the default)."""
+        st = _eq_state()
+        return st.get("previous") if st.get("previous") and st["previous"] != eq_SINK else st.get("target")
+
+
+    def eq_open_configurator():
+        for cmd in (["pavucontrol"], ["gnome-control-center", "sound"], ["kcmshell6", "kcm_pulseaudio"],
+                    ["systemsettings", "kcm_pulseaudio"], ["cinnamon-settings", "sound"], ["xfce4-settings-manager"]):
+            if shutil.which(cmd[0]):
+                import subprocess
+                subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                return True
+        return False
+
+
+# ==============================================================================
+# headset  (devices/headset_win.py on Windows, devices/headset_linux.py on Linux)
+# ==============================================================================
+if IS_WIN:
+    # Headset / audio control for any Windows audio device (volume, mute, microphone, default device).
+    #
+    # The controlled devices are the selected output and input (by default the Windows default devices).
+    #
+    # Microphone mute: most microphones obey the Windows endpoint mute. Some headsets report hardware mute to
+    # Windows and then ignore it (measured on the Trust GXT Headset 145F:030B: the input level did not change when
+    # muted, and per-application mute does not reach Discord either). For those the microphone is "hard muted":
+    # the endpoint is disabled, like "Disable" in the Windows Sound panel, which always silences it (verified with
+    # Discord). Known devices get hard mute automatically; it can also be switched on per user setting.
+    import ctypes
+    import threading
+    from ctypes import POINTER
+
+    import comtypes
+    from comtypes import CLSCTX_ALL
+    from pycaw.constants import EDataFlow, ERole
+    from pycaw.pycaw import AudioUtilities, IAudioMeterInformation
+
+    headset_STATE_ACTIVE, headset_STATE_DISABLED = 1, 2
+    headset_IGNORES_MUTE = ("Trust GXT Headset",)  # microphones that ignore Windows mute -> hard mute
+    headset_ROLES = [ERole.eConsole, ERole.eMultimedia, ERole.eCommunications]
+    _headset_local = threading.local()
+    _headset_cfg = {"out": None, "in": None, "hard_mute": None}  # device ids (None = Windows default), hard mute (None = auto)
+    _headset_lock = threading.Lock()
+    _headset_gen = [0]  # bumped when the controlled devices change: every thread then refreshes its endpoint cache
+
+
+    class headset_HeadsetError(RuntimeError):
+        pass
+
+
+    def headset_configure(out_id=None, in_id=None, hard_mute=None):
+        with _headset_lock:
+            _headset_cfg.update({"out": out_id, "in": in_id, "hard_mute": hard_mute})
+            _headset_gen[0] += 1
+
+
+    def headset_current_ids():
+        return dict(_headset_cfg)
+
+
+    def _headset_ensure_com():
+        # COM objects are per thread: initialise once per thread and keep a per-thread endpoint cache.
+        if not getattr(_headset_local, "com", False):
+            try:
+                comtypes.CoInitialize()
+            except OSError:
+                pass
+            _headset_local.com = True
+
+
+    def _headset_device(dev_id):
+        """(AudioDevice, state) for an id, or (None, None) if it is not present."""
+        if not dev_id:
+            return None, None
+        try:
+            imm = AudioUtilities.GetDeviceEnumerator().GetDevice(dev_id)
+            state = imm.GetState()
+            if state not in (headset_STATE_ACTIVE, headset_STATE_DISABLED):
+                return None, None
+            return AudioUtilities.CreateDevice(imm), state
+        except comtypes.COMError:
+            return None, None
+
+
+    def _headset_default_id(flow):
+        try:
+            return AudioUtilities.GetDeviceEnumerator().GetDefaultAudioEndpoint(flow.value, ERole.eConsole.value).GetId()
+        except comtypes.COMError:
+            return None
+
+
+    def _headset_target(kind):
+        """(AudioDevice, state) of the controlled output ('out') or input ('in'), in any state."""
+        _headset_ensure_com()
+        dev, state = _headset_device(_headset_cfg[kind])
+        if dev is None:
+            dev, state = _headset_device(_headset_default_id(EDataFlow.eRender if kind == "out" else EDataFlow.eCapture))
+        return dev, state
+
+
+    def _headset_endpoints(refresh=False):
+        """Active (speaker, microphone) devices, cached per thread."""
+        _headset_ensure_com()
+        if refresh or getattr(_headset_local, "eps_gen", -1) != _headset_gen[0]:
+            spk, s1 = _headset_target("out")
+            mic, s2 = _headset_target("in")
+            _headset_local.eps = (spk if s1 == headset_STATE_ACTIVE else None, mic if s2 == headset_STATE_ACTIVE else None)
+            _headset_local.eps_gen = _headset_gen[0]
+        return _headset_local.eps
+
+
+    def headset_is_connected():
+        return _headset_target("out")[0] is not None or _headset_target("in")[0] is not None
+
+
+    def headset_names():
+        out, _ = _headset_target("out")
+        mic, _ = _headset_target("in")
+        return {"out": out.FriendlyName if out else None, "in": mic.FriendlyName if mic else None}
+
+
+    def headset_hard_mute_for(name):
+        if _headset_cfg["hard_mute"] is not None:
+            return bool(_headset_cfg["hard_mute"])
+        return any(n in (name or "") for n in headset_IGNORES_MUTE)
+
+
+    def _headset_vol(kind):
+        for attempt in (False, True):  # retry once with a fresh lookup (device may have been re-plugged)
+            spk, mic = _headset_endpoints(refresh=attempt)
+            d = spk if kind == "speaker" else mic
+            if d is not None:
+                try:
+                    return d.EndpointVolume
+                except comtypes.COMError:
+                    continue
+        raise headset_HeadsetError("Nem találom a hangeszközt." if kind == "speaker" else "Nem találom a mikrofont.")
+
+
+    def headset_mic_muted():
+        mic, state = _headset_target("in")
+        if mic is None:
+            return False
+        if state == headset_STATE_DISABLED:
+            return True
+        try:
+            return bool(mic.EndpointVolume.GetMute())
+        except comtypes.COMError:
+            return False
+
+
+    def headset_get_state():
+        _headset_endpoints(refresh=True)
+        out = {}
+        try:
+            v = _headset_vol("speaker")
+            out["speaker"] = {"volume": round(v.GetMasterVolumeLevelScalar() * 100), "mute": bool(v.GetMute())}
+        except headset_HeadsetError:
+            pass
+        mic, state = _headset_target("in")
+        if mic is not None:
+            m = {"mute": state == headset_STATE_DISABLED, "name": mic.FriendlyName, "hard": headset_hard_mute_for(mic.FriendlyName),
+                 "volume": None}
+            if state == headset_STATE_ACTIVE:
+                try:
+                    ev = mic.EndpointVolume
+                    m["volume"] = round(ev.GetMasterVolumeLevelScalar() * 100)
+                    m["mute"] = m["mute"] or bool(ev.GetMute())
+                except comtypes.COMError:
+                    pass
+            out["mic"] = m
+        return out
+
+
+    def headset_set_volume(kind, percent):
+        _headset_vol(kind).SetMasterVolumeLevelScalar(max(0, min(100, percent)) / 100.0, None)
+
+
+    def _headset_set_visible(dev_id, visible):
+        from pycaw.api.policyconfig import IPolicyConfig
+        from pycaw.utils import CLSID_CPolicyConfigClient
+        pc = comtypes.CoCreateInstance(CLSID_CPolicyConfigClient, IPolicyConfig, CLSCTX_ALL)
+        pc.SetEndpointVisibility(dev_id, 1 if visible else 0)
+
+
+    def headset_set_mute(kind, mute):
+        if kind != "mic":
+            v = _headset_vol(kind)
+            v.SetMute(1 if mute else 0, None)
+            if bool(v.GetMute()) != bool(mute):
+                raise headset_HeadsetError("A Windows nem hajtotta végre a némítást.")
+            return
+        mic, state = _headset_target("in")
+        if mic is None:
+            raise headset_HeadsetError("Nem találom a mikrofont.")
+        with _headset_lock:
+            _headset_cfg["in"] = mic.id  # remember it: a disabled microphone is no longer the Windows default
+            _headset_gen[0] += 1
+        if state == headset_STATE_DISABLED and not mute:
+            _headset_set_visible(mic.id, True)
+        elif mute and headset_hard_mute_for(mic.FriendlyName):
+            if state != headset_STATE_DISABLED:
+                _headset_set_visible(mic.id, False)
+        if state == headset_STATE_ACTIVE or not mute:
+            dev, st = _headset_device(mic.id)
+            if st == headset_STATE_ACTIVE and not (mute and headset_hard_mute_for(mic.FriendlyName)):
+                ev = dev.EndpointVolume
+                ev.SetMute(1 if mute else 0, None)
+        _headset_endpoints(refresh=True)
+        if headset_mic_muted() != bool(mute):
+            raise headset_HeadsetError("A Windows nem hajtotta végre a mikrofon némítását.")
+
+
+    def _headset_activate(dev, iface):
+        """Activate a COM interface on an endpoint. QueryInterface takes its own reference: ctypes.cast would make a
+    second Python wrapper of the same pointer and release it twice (access violation)."""
+        return dev._dev.Activate(iface._iid_, CLSCTX_ALL, None).QueryInterface(iface)
+
+
+    def _headset_peak(dev):
+        """Peak level 0..1 of an endpoint; the meter interface is cached per thread and device."""
+        cache = getattr(_headset_local, "meters", None)
+        if cache is None:
+            cache = _headset_local.meters = {}
+        m = cache.get(dev.id)
+        if m is None:
+            m = cache[dev.id] = _headset_activate(dev, IAudioMeterInformation)
+        try:
+            return float(m.GetPeakValue())
+        except comtypes.COMError:
+            cache.pop(dev.id, None)
+            raise
+
+
+    def headset_mic_peak():
+        _, mic = _headset_endpoints()
+        if mic is None:
+            return 0.0
+        try:
+            return _headset_peak(mic)
+        except comtypes.COMError:
+            _headset_endpoints(refresh=True)
+            return 0.0
+
+
+    def headset_speaker_peak():
+        """Current output level 0..1 (what is being played)."""
+        spk, _ = _headset_endpoints()
+        if spk is None:
+            return 0.0
+        try:
+            return _headset_peak(spk)
+        except comtypes.COMError:
+            _headset_endpoints(refresh=True)
+            return 0.0
+
+
+    class _headset_IAudioCaptureClient(comtypes.IUnknown):
+        from ctypes import c_ubyte, c_uint32, c_uint64
+        from ctypes.wintypes import DWORD
+        _iid_ = comtypes.GUID("{C8ADBD64-E71E-48a0-A4DE-185C395CD317}")
+        _methods_ = (
+            comtypes.COMMETHOD([], comtypes.HRESULT, "GetBuffer",
+                               (["out"], POINTER(POINTER(c_ubyte)), "ppData"), (["out"], POINTER(c_uint32), "pNumFrames"),
+                               (["out"], POINTER(DWORD), "pdwFlags"), (["out"], POINTER(c_uint64), "pu64DevicePosition"),
+                               (["out"], POINTER(c_uint64), "pu64QPCPosition")),
+            comtypes.COMMETHOD([], comtypes.HRESULT, "ReleaseBuffer", (["in"], c_uint32, "NumFramesRead")),
+            comtypes.COMMETHOD([], comtypes.HRESULT, "GetNextPacketSize", (["out"], POINTER(c_uint32), "pNumFrames")),
+        )
+
+
+    class headset_MicMonitor:
+        """Keeps the microphone open (audio is read and thrown away, nothing is stored) so the Windows level meter
+    works even when no other program is using the microphone. Used only while the headset page is visible."""
+
+        def __init__(self):
+            self.client = self.capture = self.dev = None
+
+        def start(self):
+            from pycaw.api.audioclient import IAudioClient
+            self.stop()
+            _, mic = _headset_endpoints(refresh=True)
+            if mic is None:
+                return False
+            client = _headset_activate(mic, IAudioClient)
+            fmt = client.GetMixFormat()
+            try:
+                client.Initialize(0, 0, 2_000_000, 0, fmt, None)  # shared mode, 200 ms buffer
+            finally:
+                ctypes.windll.ole32.CoTaskMemFree(fmt)
+            cap = client.GetService(_headset_IAudioCaptureClient._iid_).QueryInterface(_headset_IAudioCaptureClient)
+            client.Start()
+            self.client, self.capture, self.dev = client, cap, mic
+            return True
+
+        def level(self):
+            """Drain captured audio and return the current input peak 0..1."""
+            if self.capture is None:
+                return 0.0
+            try:
+                n = self.capture.GetNextPacketSize()
+                while n:
+                    _data, frames, _f, _p, _q = self.capture.GetBuffer()
+                    self.capture.ReleaseBuffer(frames)
+                    n = self.capture.GetNextPacketSize()
+                return _headset_peak(self.dev)
+            except comtypes.COMError:  # device unplugged or disabled (muted)
+                self.stop()
+                return 0.0
+
+        def stop(self):
+            if self.client is not None:
+                try:
+                    self.client.Stop()
+                except comtypes.COMError:
+                    pass
+            self.client = self.capture = self.dev = None
+
+
+    def headset_list_devices(kind):
+        """[(id, name)] of active output ('out') or input ('in') devices, and the id of the controlled one."""
+        _headset_ensure_com()
+        flow = EDataFlow.eRender if kind == "out" else EDataFlow.eCapture
+        en = AudioUtilities.GetDeviceEnumerator()
+        coll = en.EnumAudioEndpoints(flow.value, headset_STATE_ACTIVE)
+        out = []
+        for i in range(coll.GetCount()):
+            d = AudioUtilities.CreateDevice(coll.Item(i))
+            if d:
+                out.append((d.id, d.FriendlyName or "Ismeretlen eszköz"))
+        cur, _ = _headset_target(kind)
+        return out, cur.id if cur else None
+
+
+    def headset_set_default(kind, device_id):
+        """Make a device the Windows default (all roles) and the one this app controls."""
+        AudioUtilities.SetDefaultDevice(device_id, roles=headset_ROLES)
+        with _headset_lock:
+            _headset_cfg[kind] = device_id
+            _headset_gen[0] += 1
+else:
+    # Headset / audio control on Linux: volume, mute, microphone, default device, level meters.
+    #
+    # Talks to the sound server through `pactl` / `parec` (pulseaudio-utils, or libpulse on Arch). That works the same on
+    # PipeWire (pipewire-pulse) and on PulseAudio, so it covers every current desktop. The public functions are the same
+    # as in headset_win, so the pages do not care which system they run on.
+    #
+    # Device ids are the server's sink / source names (e.g. "alsa_output.usb-..."). The controlled output and input are
+    # the selected ones, by default the server's default devices.
+    import json
+    import os
+    import subprocess
+    import threading
+    import time
+
+
+    _headset_cfg = {"out": None, "in": None, "hard_mute": None}
+    _headset_lock = threading.Lock()
+    _headset_saved_vol = {}  # source name -> volume before a "hard mute" (restored when unmuted)
+
+
+    class headset_HeadsetError(RuntimeError):
+        pass
+
+
+    def headset_configure(out_id=None, in_id=None, hard_mute=None):
+        with _headset_lock:
+            _headset_cfg.update({"out": out_id, "in": in_id, "hard_mute": hard_mute})
+
+
+    def headset_current_ids():
+        return dict(_headset_cfg)
+
+
+    def _headset_env():
+        env = dict(os.environ)
+        sock = "/mnt/wslg/PulseServer"  # WSLg (Windows Subsystem for Linux) has no per-user runtime dir socket
+        if "PULSE_SERVER" not in env and os.path.exists(sock) and not os.path.exists(f"/run/user/{os.getuid()}/pulse/native"):
+            env["PULSE_SERVER"] = f"unix:{sock}"
+        return env
+
+
+    def _headset_pactl(*args, timeout=6):
+        rc, out = plat_run(["pactl", *args], timeout=timeout, env=_headset_env())
+        return rc, out
+
+
+    def _headset_json(what):
+        rc, out = _headset_pactl("--format=json", "list", what)
+        if rc != 0:
+            raise headset_HeadsetError("A hangszerver nem érhető el (pactl). Telepítsd a pulseaudio-utils csomagot, és ellenőrizd, "
+                               "hogy fut a PipeWire vagy a PulseAudio.")
+        try:
+            return json.loads(out)
+        except ValueError:
+            return []
+
+
+    def _headset_default(kind):
+        rc, out = _headset_pactl("get-default-sink" if kind == "out" else "get-default-source")
+        return out.strip() if rc == 0 and out.strip() else None
+
+
+    headset_EQ_SINK = "effect_input.kheta_eq"  # the equalizer's virtual output (eq_linux): not a real device
+
+
+    def headset_real_output():
+        """Name of the real output that is controlled / that the equalizer plays into."""
+        d = _headset_target("out")
+        return d["name"] if d else None
+
+
+    def _headset_devices(kind):
+        """[{name, desc, mute, volume (0..100 or None), state}] of sinks ('out') or real sources ('in')."""
+        items = []
+        for d in _headset_json("sinks" if kind == "out" else "sources"):
+            name = d.get("name", "")
+            if name in (headset_EQ_SINK, headset_EQ_SINK + ".monitor"):
+                continue
+            if kind == "in" and (d.get("monitor_of_sink") not in (None, "n/a") or name.endswith(".monitor")):
+                continue  # "monitor of ..." sources are loop-backs of outputs, not microphones
+            vols = [v.get("value_percent", "0%") for v in (d.get("volume") or {}).values()]
+            vol = None
+            if vols:
+                try:
+                    vol = max(int(str(v).rstrip("%")) for v in vols)
+                except ValueError:
+                    vol = None
+            items.append({"name": name, "desc": d.get("description") or name, "mute": bool(d.get("mute")),
+                          "volume": vol, "state": d.get("state", "")})
+        return items
+
+
+    def _headset_target(kind):
+        devs = _headset_devices(kind)
+        want = _headset_cfg[kind]
+        for d in devs:
+            if want and d["name"] == want:
+                return d
+        default = _headset_default(kind)
+        if kind == "out" and default == headset_EQ_SINK:  # the equalizer is the default: look through it to the real output
+            default = eq_real_target() or default
+        for d in devs:
+            if d["name"] == default:
+                return d
+        return devs[0] if devs else None
+
+
+    def headset_is_connected():
+        try:
+            return _headset_target("out") is not None or _headset_target("in") is not None
+        except headset_HeadsetError:
+            return False
+
+
+    def headset_names():
+        out, mic = _headset_target("out"), _headset_target("in")
+        return {"out": out["desc"] if out else None, "in": mic["desc"] if mic else None}
+
+
+    def headset_hard_mute_for(_name):
+        """On Linux the server's own mute works for every microphone; 'hard mute' (volume to 0 as well) is opt-in."""
+        return bool(_headset_cfg["hard_mute"])
+
+
+    def headset_mic_muted():
+        m = _headset_target("in")
+        return bool(m and m["mute"])
+
+
+    def headset_get_state():
+        out = {}
+        spk = _headset_target("out")
+        if spk is not None:
+            out["speaker"] = {"volume": spk["volume"] or 0, "mute": spk["mute"]}
+        mic = _headset_target("in")
+        if mic is not None:
+            out["mic"] = {"mute": mic["mute"], "name": mic["desc"], "hard": headset_hard_mute_for(mic["desc"]),
+                          "volume": mic["volume"]}
+        return out
+
+
+    def headset_set_volume(kind, percent):
+        d = _headset_target("out" if kind == "speaker" else "in")
+        if d is None:
+            raise headset_HeadsetError("Nem találom a hangeszközt." if kind == "speaker" else "Nem találom a mikrofont.")
+        cmd = "set-sink-volume" if kind == "speaker" else "set-source-volume"
+        rc, _ = _headset_pactl(cmd, d["name"], f"{max(0, min(100, int(percent)))}%")
+        if rc != 0:
+            raise headset_HeadsetError("A hangszerver nem fogadta el a hangerőt.")
+
+
+    def headset_set_mute(kind, mute):
+        d = _headset_target("out" if kind == "speaker" else "in")
+        if d is None:
+            raise headset_HeadsetError("Nem találom a hangeszközt." if kind == "speaker" else "Nem találom a mikrofont.")
+        if kind == "mic":
+            with _headset_lock:
+                _headset_cfg["in"] = d["name"]
+            if headset_hard_mute_for(d["desc"]):
+                if mute and d["volume"]:
+                    _headset_saved_vol[d["name"]] = d["volume"]
+                    _headset_pactl("set-source-volume", d["name"], "0%")
+                elif not mute:
+                    _headset_pactl("set-source-volume", d["name"], f"{_headset_saved_vol.pop(d['name'], d['volume'] or 100)}%")
+        cmd = "set-sink-mute" if kind == "speaker" else "set-source-mute"
+        rc, _ = _headset_pactl(cmd, d["name"], "1" if mute else "0")
+        if rc != 0:
+            raise headset_HeadsetError("A hangszerver nem hajtotta végre a némítást.")
+        now = _headset_target("out" if kind == "speaker" else "in")
+        if now and now["mute"] != bool(mute):
+            raise headset_HeadsetError("A hangszerver nem hajtotta végre a némítást.")
+
+
+    def headset_list_devices(kind):
+        """[(id, name)] of the available outputs ('out') or inputs ('in'), and the id of the controlled one."""
+        devs = _headset_devices(kind)
+        cur = _headset_target(kind)
+        return [(d["name"], d["desc"]) for d in devs], cur["name"] if cur else None
+
+
+    def headset_set_default(kind, device_id):
+        """Make a device the default and move the playing streams / recordings to it."""
+        rc, _ = _headset_pactl("set-default-sink" if kind == "out" else "set-default-source", device_id)
+        if rc != 0:
+            raise headset_HeadsetError("A hangszerver nem fogadta el az eszközt.")
+        rc, out = _headset_pactl("list", "short", "sink-inputs" if kind == "out" else "source-outputs")
+        for line in out.splitlines() if rc == 0 else []:
+            idx = line.split("\t", 1)[0]
+            if idx.isdigit():
+                _headset_pactl("move-sink-input" if kind == "out" else "move-source-output", idx, device_id)
+        with _headset_lock:
+            _headset_cfg[kind] = device_id
+
+
+    # --------------------------------------------------------------------------- level meters (parec)
+    class _headset_Peak:
+        """Reads a device's audio through `parec` (small mono stream, thrown away) and keeps the latest peak 0..1."""
+
+        def __init__(self, device):
+            self.device = device
+            self.peak, self.polled, self.proc = 0.0, time.monotonic(), None
+            self.stop_flag = threading.Event()
+            self.thread = threading.Thread(target=self._run, name="kheta-peak", daemon=True)
+            self.thread.start()
+
+        def _run(self):
+            try:
+                self.proc = subprocess.Popen(
+                    ["parec", f"--device={self.device}", "--format=s16le", "--rate=8000", "--channels=1",
+                     "--latency-msec=40", "--client-name=Kheta Tool level", "--stream-name=level"],
+                    stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=_headset_env())
+            except OSError:
+                return
+            import array
+            while not self.stop_flag.is_set():
+                data = self.proc.stdout.read(640)  # 40 ms
+                if not data:
+                    break
+                a = array.array("h", data[: len(data) // 2 * 2])
+                self.peak = max(abs(v) for v in a) / 32768.0 if a else 0.0
+                if time.monotonic() - self.polled > 3.0:  # nobody asked for a while: stop recording
+                    break
+            self.close()
+
+        def close(self):
+            self.stop_flag.set()
+            p, self.proc = self.proc, None
+            if p:
+                try:
+                    p.terminate(); p.wait(1)
+                except (OSError, subprocess.SubprocessError):
+                    pass
+
+        @property
+        def alive(self):
+            return self.thread.is_alive() and not self.stop_flag.is_set()
+
+        def level(self):
+            self.polled = time.monotonic()
+            return self.peak
+
+
+    _headset_peaks = {}
+
+
+    def _headset_peak_for(device):
+        p = _headset_peaks.get(device)
+        if p is None or not p.alive:
+            for k in [k for k, v in _headset_peaks.items() if not v.alive]:
+                _headset_peaks.pop(k, None)
+            p = _headset_peaks[device] = _headset_Peak(device)
+        return p.level()
+
+
+    def headset_mic_peak():
+        d = _headset_target("in")
+        return _headset_peak_for(d["name"]) if d else 0.0
+
+
+    def headset_speaker_peak():
+        """Current output level 0..1 (what is being played): the sink's monitor source."""
+        d = _headset_target("out")
+        return _headset_peak_for(d["name"] + ".monitor") if d else 0.0
+
+
+    class headset_MicMonitor:
+        """Keeps the microphone open while the headset page is visible, so the level shows even when no program uses
+    the microphone. The audio is read and thrown away, nothing is stored."""
+
+        def __init__(self):
+            self.capture = self.dev = None
+            self._p = None
+
+        def start(self):
+            self.stop()
+            d = _headset_target("in")
+            if d is None:
+                return False
+            self.dev, self._p = d["name"], _headset_Peak(d["name"])
+            self.capture = self._p
+            return True
+
+        def level(self):
+            if self._p is None or not self._p.alive:
+                self.stop()
+                return 0.0
+            return self._p.level()
+
+        def stop(self):
+            if self._p is not None:
+                self._p.close()
+            self._p = self.capture = self.dev = None
+
+
+# ==============================================================================
+# inputsetup.py
+# ==============================================================================
+# Linux: gives the logged-in user access to the keyboard / mouse event devices that macros and the on-screen
+# display's hotkey need. Opt-in, because it lets every program of that user read key presses (the same access the
+# `input` group gives, and what an X11 session allows anyway).
+#
+#   kheta-tool --setup-input     installs /etc/udev/rules.d/71-kheta-tool-input.rules  (asks for the password via pkexec)
+#   kheta-tool --remove-input    removes it again
+import os
+import shutil
+import subprocess
+
+RULE_NAME = "71-kheta-tool-input.rules"
+RULE_PATH = "/etc/udev/rules.d/" + RULE_NAME
+MODULES_PATH = "/etc/modules-load.d/kheta-tool.conf"
+RULE = (
+    "# Kheta Tool: macros and the on-screen display hotkey read the keyboard / mouse event devices and write a\n"
+    "# virtual keyboard (uinput). 'uaccess' gives the user who is logged in at the machine access, nobody else.\n"
+    'SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_KEYBOARD}=="1", TAG+="uaccess"\n'
+    'SUBSYSTEM=="input", KERNEL=="event*", ENV{ID_INPUT_MOUSE}=="1", TAG+="uaccess"\n'
+    'KERNEL=="uinput", SUBSYSTEM=="misc", TAG+="uaccess", OPTIONS+="static_node=uinput"\n'
+)
+
+
+def enabled():
+    return os.path.exists(RULE_PATH)
+
+
+def _pkexec(script):
+    if not shutil.which("pkexec"):
+        raise RuntimeError("A pkexec nem található (polkit csomag). Futtasd ezt rendszergazdaként: kheta-tool --setup-input")
+    r = subprocess.run(["pkexec", "sh", "-c", script], capture_output=True, text=True, timeout=180)
+    if r.returncode != 0:
+        raise RuntimeError("A jogosultság megadása nem sikerült (megszakítottad a jelszókérést?).")
+
+
+def enable():
+    script = (f"printf '%s' '{RULE}' > {RULE_PATH} && echo uinput > {MODULES_PATH} && modprobe uinput; "
+              "udevadm control --reload-rules && udevadm trigger --subsystem-match=input --subsystem-match=misc; true")
+    _pkexec(script)
+
+
+def disable():
+    _pkexec(f"rm -f {RULE_PATH} {MODULES_PATH}; udevadm control --reload-rules; true")
+
+
+def cli(arg):
+    """Used by `kheta-tool --setup-input / --remove-input` (root: writes directly, otherwise via pkexec)."""
+    try:
+        if os.geteuid() == 0:
+            if arg == "--setup-input":
+                with open(RULE_PATH, "w", encoding="utf-8") as f:
+                    f.write(RULE)
+                with open(MODULES_PATH, "w", encoding="utf-8") as f:
+                    f.write("uinput\n")
+                subprocess.run(["modprobe", "uinput"])
+                subprocess.run(["udevadm", "control", "--reload-rules"])
+                subprocess.run(["udevadm", "trigger", "--subsystem-match=input", "--subsystem-match=misc"])
+            else:
+                for p in (RULE_PATH, MODULES_PATH):
+                    if os.path.exists(p):
+                        os.remove(p)
+                subprocess.run(["udevadm", "control", "--reload-rules"])
+        else:
+            (enable if arg == "--setup-input" else disable)()
+    except RuntimeError as e:
+        print(e)
+        return 1
+    print("Kész. Jelentkezz ki és be újra (vagy indítsd újra a gépet), hogy a változás érvényesüljön.")
+    return 0
+
+
+# ==============================================================================
+# macros  (macros_win.py on Windows, macros_linux.py on Linux)
+# ==============================================================================
+if IS_WIN:
+    # Macros and button remapping for any keyboard and mouse (works with every brand, in software).
+    #
+    # A background thread installs Windows low-level keyboard/mouse hooks (WH_KEYBOARD_LL / WH_MOUSE_LL) while at
+    # least one macro is enabled. When a trigger key/button is pressed, its action runs on a worker thread through
+    # SendInput. Events that Kheta Tool injects itself are ignored, so macros never trigger each other.
+    #
+    # Macro (dict, stored in settings):
+    #   {"name", "enabled", "trigger": {"dev": "key"|"mouse", "code": vk | "middle"|"x1"|"x2", "mods": ["ctrl",...]},
+    #    "action": {"type": "keys"|"text"|"sequence"|"run"|"media"|"disable", "value": ...}, "block": True}
+    #   keys:     "ctrl+shift+esc"       text: "gg wp"        run: path or URL       media: "playpause"/"next"/...
+    #   sequence: [[vk, "down"|"up", delay_ms], ...]  (recorded)     disable: swallow the key/button
+    import ctypes
+    import ctypes.wintypes as wt
+    import os
+    import threading
+    import time
+
+    macros_user32 = ctypes.WinDLL("user32", use_last_error=True)
+    macros_kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+
+    macros_WH_KEYBOARD_LL, macros_WH_MOUSE_LL = 13, 14
+    macros_WM_KEYDOWN, macros_WM_KEYUP, macros_WM_SYSKEYDOWN, macros_WM_SYSKEYUP = 0x100, 0x101, 0x104, 0x105
+    macros_WM_MBUTTONDOWN, macros_WM_MBUTTONUP, macros_WM_XBUTTONDOWN, macros_WM_XBUTTONUP = 0x207, 0x208, 0x20B, 0x20C
+    macros_WM_QUIT = 0x12
+    macros_LLKHF_INJECTED, macros_LLMHF_INJECTED = 0x10, 0x01
+    macros_KEYEVENTF_KEYUP, macros_KEYEVENTF_UNICODE, macros_KEYEVENTF_EXTENDEDKEY = 0x2, 0x4, 0x1
+    macros_VK_CTRL, macros_VK_SHIFT, macros_VK_ALT, macros_VK_WIN = 0x11, 0x10, 0x12, 0x5B
+
+    macros_ULONG_PTR = ctypes.c_size_t
+    macros_LRESULT = ctypes.c_ssize_t
+
+
+    class macros_KBDLLHOOKSTRUCT(ctypes.Structure):
+        _fields_ = [("vkCode", wt.DWORD), ("scanCode", wt.DWORD), ("flags", wt.DWORD), ("time", wt.DWORD),
+                    ("dwExtraInfo", macros_ULONG_PTR)]
+
+
+    class macros_MSLLHOOKSTRUCT(ctypes.Structure):
+        _fields_ = [("pt", wt.POINT), ("mouseData", wt.DWORD), ("flags", wt.DWORD), ("time", wt.DWORD),
+                    ("dwExtraInfo", macros_ULONG_PTR)]
+
+
+    class macros_KEYBDINPUT(ctypes.Structure):
+        _fields_ = [("wVk", wt.WORD), ("wScan", wt.WORD), ("dwFlags", wt.DWORD), ("time", wt.DWORD),
+                    ("dwExtraInfo", macros_ULONG_PTR)]
+
+
+    class macros_MOUSEINPUT(ctypes.Structure):
+        _fields_ = [("dx", wt.LONG), ("dy", wt.LONG), ("mouseData", wt.DWORD), ("dwFlags", wt.DWORD),
+                    ("time", wt.DWORD), ("dwExtraInfo", macros_ULONG_PTR)]
+
+
+    class _macros_INPUTUNION(ctypes.Union):
+        _fields_ = [("ki", macros_KEYBDINPUT), ("mi", macros_MOUSEINPUT)]
+
+
+    class macros_INPUT(ctypes.Structure):
+        _fields_ = [("type", wt.DWORD), ("u", _macros_INPUTUNION)]
+
+
+    macros_HOOKPROC = ctypes.WINFUNCTYPE(macros_LRESULT, ctypes.c_int, wt.WPARAM, wt.LPARAM)
+    macros_user32.SetWindowsHookExW.argtypes = [ctypes.c_int, macros_HOOKPROC, wt.HINSTANCE, wt.DWORD]
+    macros_user32.SetWindowsHookExW.restype = wt.HHOOK
+    macros_user32.CallNextHookEx.argtypes = [wt.HHOOK, ctypes.c_int, wt.WPARAM, wt.LPARAM]
+    macros_user32.CallNextHookEx.restype = macros_LRESULT
+    macros_user32.UnhookWindowsHookEx.argtypes = [wt.HHOOK]
+    macros_user32.GetMessageW.argtypes = [ctypes.POINTER(wt.MSG), wt.HWND, wt.UINT, wt.UINT]
+    macros_user32.PostThreadMessageW.argtypes = [wt.DWORD, wt.UINT, wt.WPARAM, wt.LPARAM]
+    macros_user32.SendInput.argtypes = [wt.UINT, ctypes.POINTER(macros_INPUT), ctypes.c_int]
+    macros_user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
+    macros_user32.GetAsyncKeyState.restype = ctypes.c_short
+    macros_user32.GetKeyNameTextW.argtypes = [wt.LONG, wt.LPWSTR, ctypes.c_int]
+    macros_user32.MapVirtualKeyW.argtypes = [wt.UINT, wt.UINT]
+
+    # --------------------------------------------------------------------------- key names
+    macros_NAMED = {
+        "ctrl": 0x11, "shift": 0x10, "alt": 0x12, "win": 0x5B, "enter": 0x0D, "esc": 0x1B, "tab": 0x09, "space": 0x20,
+        "backspace": 0x08, "delete": 0x2E, "insert": 0x2D, "home": 0x24, "end": 0x23, "pageup": 0x21, "pagedown": 0x22,
+        "up": 0x26, "down": 0x28, "left": 0x25, "right": 0x27, "printscreen": 0x2C, "capslock": 0x14,
+        **{f"f{i}": 0x6F + i for i in range(1, 25)},
+    }
+    macros_MEDIA = {"playpause": 0xB3, "next": 0xB0, "prev": 0xB1, "stop": 0xB2, "volup": 0xAF, "voldown": 0xAE,
+             "mute": 0xAD}
+    macros_MEDIA_HU = {"playpause": "Lejátszás / szünet", "next": "Következő szám", "prev": "Előző szám", "stop": "Leállítás",
+                "volup": "Hangerő fel", "voldown": "Hangerő le", "mute": "Némítás"}
+    macros_MOUSE_HU = {"middle": "Középső egérgomb", "x1": "Egér oldalgomb (hátra)", "x2": "Egér oldalgomb (előre)"}
+    macros_EXTENDED = {0x21, 0x22, 0x23, 0x24, 0x25, 0x26, 0x27, 0x28, 0x2D, 0x2E, 0x5B, 0x5C, 0x6F, 0x90, 0xA3, 0xA5}
+    macros_MOD_VKS = {0x10: "shift", 0xA0: "shift", 0xA1: "shift", 0x11: "ctrl", 0xA2: "ctrl", 0xA3: "ctrl",
+               0x12: "alt", 0xA4: "alt", 0xA5: "alt", 0x5B: "win", 0x5C: "win"}
+
+
+    def macros_vk_name(vk):
+        for n, v in macros_NAMED.items():
+            if v == vk and n not in ("ctrl", "shift", "alt", "win"):
+                return n.upper() if len(n) <= 3 else n.capitalize()
+        sc = macros_user32.MapVirtualKeyW(vk, 0)
+        buf = ctypes.create_unicode_buffer(32)
+        if sc and macros_user32.GetKeyNameTextW((sc << 16) | ((1 << 24) if vk in macros_EXTENDED else 0), buf, 32):
+            return buf.value
+        return f"VK {vk}"
+
+
+    def macros_trigger_text(t):
+        if not t:
+            return "—"
+        mods = "+".join(m.capitalize() for m in t.get("mods", []))
+        base = macros_MOUSE_HU.get(t["code"]) if t["dev"] == "mouse" else macros_vk_name(t["code"])
+        return f"{mods}+{base}" if mods else base
+
+
+    def macros_parse_combo(text):
+        """'ctrl+shift+s' -> [0x11, 0x10, 0x53]; raises ValueError."""
+        out = []
+        for part in [p.strip().lower() for p in text.split("+") if p.strip()]:
+            if part in macros_NAMED:
+                out.append(macros_NAMED[part])
+            elif len(part) == 1:
+                vk = macros_user32.VkKeyScanW(ord(part)) & 0xFF
+                if vk == 0xFF:
+                    raise ValueError(part)
+                out.append(vk)
+            else:
+                raise ValueError(part)
+        if not out:
+            raise ValueError(text)
+        return out
+
+
+    # --------------------------------------------------------------------------- output (SendInput)
+    def _macros_key_input(vk=0, up=False, unicode_char=None):
+        i = macros_INPUT(type=1)
+        if unicode_char is not None:
+            i.u.ki = macros_KEYBDINPUT(0, ord(unicode_char), macros_KEYEVENTF_UNICODE | (macros_KEYEVENTF_KEYUP if up else 0), 0, 0)
+        else:
+            flags = (macros_KEYEVENTF_KEYUP if up else 0) | (macros_KEYEVENTF_EXTENDEDKEY if vk in macros_EXTENDED else 0)
+            i.u.ki = macros_KEYBDINPUT(vk, macros_user32.MapVirtualKeyW(vk, 0), flags, 0, 0)
+        return i
+
+
+    def macros_send(inputs):
+        arr = (macros_INPUT * len(inputs))(*inputs)
+        macros_user32.SendInput(len(inputs), arr, ctypes.sizeof(macros_INPUT))
+
+
+    def macros_press_combo(vks):
+        macros_send([_macros_key_input(v) for v in vks] + [_macros_key_input(v, up=True) for v in reversed(vks)])
+
+
+    def macros_type_text(text):
+        for ch in text:
+            if ch == "\n":
+                macros_press_combo([0x0D])
+            else:
+                macros_send([_macros_key_input(unicode_char=ch), _macros_key_input(unicode_char=ch, up=True)])
+            time.sleep(0.004)
+
+
+    def macros_run_action(action):
+        t, v = action.get("type"), action.get("value")
+        if t == "keys":
+            macros_press_combo(macros_parse_combo(v))
+        elif t == "text":
+            macros_type_text(v or "")
+        elif t == "media":
+            macros_press_combo([macros_MEDIA[v]])
+        elif t == "run":
+            os.startfile(v)  # program, file or URL
+        elif t == "sequence":
+            for vk, kind, delay in v or []:
+                time.sleep(max(0, min(delay, 5000)) / 1000)
+                macros_send([_macros_key_input(vk, up=(kind == "up"))])
+
+
+    # --------------------------------------------------------------------------- hook engine
+    def _macros_mods_down():
+        return {m for vk, m in ((macros_VK_CTRL, "ctrl"), (macros_VK_SHIFT, "shift"), (macros_VK_ALT, "alt"), (macros_VK_WIN, "win"))
+                if macros_user32.GetAsyncKeyState(vk) & 0x8000}
+
+
+    class macros_Engine:
+        """Owns the hook thread. Callbacks may be called from that thread: keep them short."""
+
+        def __init__(self):
+            self.macros = []
+            self.thread = None
+            self.tid = 0
+            self.capture = None    # fn(trigger) - next key/button is captured instead of triggering
+            self.recorder = None   # list of [vk, kind, t] while recording
+            self.on_fire = None    # fn(macro) for the UI status line
+            self._held = set()
+            self.lock = threading.Lock()
+
+        # -- lifecycle
+        def set_macros(self, macros):
+            with self.lock:
+                self.macros = [m for m in macros if m.get("enabled") and m.get("trigger") and m.get("action")]
+            self._update()
+
+        def _needed(self):
+            return bool(self.macros or self.capture or self.recorder is not None)
+
+        def _update(self):
+            if self._needed() and not self.thread:
+                self.thread = threading.Thread(target=self._loop, name="kheta-macros", daemon=True); self.thread.start()
+            elif not self._needed() and self.thread:
+                self.stop()
+
+        def stop(self):
+            if self.thread and self.tid:
+                macros_user32.PostThreadMessageW(self.tid, macros_WM_QUIT, 0, 0)
+                self.thread.join(1.0)
+            self.thread, self.tid = None, 0
+
+        def start_capture(self, fn):
+            self.capture = fn; self._update()
+
+        def start_recording(self):
+            self.recorder = []; self._t0 = time.perf_counter(); self._update()
+
+        def stop_recording(self):
+            rec, self.recorder = self.recorder or [], None
+            seq, last = [], None
+            for vk, kind, t in rec:
+                seq.append([vk, kind, 0 if last is None else int((t - last) * 1000)]); last = t
+            self._update()
+            return seq
+
+        # -- hook thread
+        def _loop(self):
+            self.tid = macros_kernel32.GetCurrentThreadId()
+            self._kp, self._mp = macros_HOOKPROC(self._kb), macros_HOOKPROC(self._ms)
+            hk = macros_user32.SetWindowsHookExW(macros_WH_KEYBOARD_LL, self._kp, None, 0)
+            hm = macros_user32.SetWindowsHookExW(macros_WH_MOUSE_LL, self._mp, None, 0)
+            msg = wt.MSG()
+            while macros_user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+                pass
+            macros_user32.UnhookWindowsHookEx(hk); macros_user32.UnhookWindowsHookEx(hm)
+
+        def _match(self, dev, code, mods):
+            with self.lock:
+                for m in self.macros:
+                    t = m["trigger"]
+                    if t["dev"] == dev and t["code"] == code and set(t.get("mods", [])) == mods:
+                        return m
+            return None
+
+        def _fire(self, m):
+            threading.Thread(target=self._safe_run, args=(m,), daemon=True).start()
+
+        def _safe_run(self, m):
+            try:
+                if m["action"]["type"] != "disable":
+                    macros_run_action(m["action"])
+                if self.on_fire:
+                    self.on_fire(m)
+            except Exception:  # noqa: BLE001 - a broken macro must never break input
+                pass
+
+        def _kb(self, n, wparam, lparam):
+            if n == 0:
+                k = macros_KBDLLHOOKSTRUCT.from_address(lparam)
+                if not k.flags & macros_LLKHF_INJECTED:
+                    down = wparam in (macros_WM_KEYDOWN, macros_WM_SYSKEYDOWN)
+                    vk = k.vkCode
+                    if self.recorder is not None:
+                        self.recorder.append([vk, "down" if down else "up", time.perf_counter()])
+                    elif self.capture and down and vk not in macros_MOD_VKS:
+                        fn, self.capture = self.capture, None
+                        fn({"dev": "key", "code": vk, "mods": sorted(_macros_mods_down())})
+                        return 1
+                    elif vk not in macros_MOD_VKS:
+                        m = self._match("key", vk, _macros_mods_down())
+                        if m:
+                            if down and vk not in self._held:
+                                self._held.add(vk); self._fire(m)
+                            elif not down:
+                                self._held.discard(vk)
+                            if m.get("block", True):
+                                return 1
+            return macros_user32.CallNextHookEx(None, n, wparam, lparam)
+
+        def _ms(self, n, wparam, lparam):
+            if n == 0 and wparam in (macros_WM_MBUTTONDOWN, macros_WM_MBUTTONUP, macros_WM_XBUTTONDOWN, macros_WM_XBUTTONUP):
+                s = macros_MSLLHOOKSTRUCT.from_address(lparam)
+                if not s.flags & macros_LLMHF_INJECTED:
+                    down = wparam in (macros_WM_MBUTTONDOWN, macros_WM_XBUTTONDOWN)
+                    code = "middle" if wparam in (macros_WM_MBUTTONDOWN, macros_WM_MBUTTONUP) else \
+                        ("x1" if (s.mouseData >> 16) == 1 else "x2")
+                    if self.capture and down:
+                        fn, self.capture = self.capture, None
+                        fn({"dev": "mouse", "code": code, "mods": sorted(_macros_mods_down())})
+                        return 1
+                    m = self._match("mouse", code, _macros_mods_down())
+                    if m:
+                        if down:
+                            self._fire(m)
+                        if m.get("block", True):
+                            return 1
+            return macros_user32.CallNextHookEx(None, n, wparam, lparam)
+
+
+    macros_engine = macros_Engine()
+else:
+    # Macros and button remapping on Linux (any keyboard and mouse, any desktop - X11 and Wayland alike).
+    #
+    # Works below the desktop, on the kernel input layer (evdev), so it does not care which display server runs:
+    #   * input is read from every keyboard / mouse node under /dev/input;
+    #   * while a macro that blocks its key is enabled (or a key is being captured), the devices are grabbed and every
+    #     event that is not a macro trigger is passed on through a virtual copy (uinput) - so typing keeps working and the
+    #     trigger key never reaches the focused program;
+    #   * macro output is sent through one virtual keyboard (uinput). Events Kheta Tool injects itself are never read
+    #     back (the virtual devices are skipped), so macros never trigger each other.
+    # Needs read access to /dev/input/event* and write access to /dev/uinput: the Kheta Tool package installs a udev rule
+    # that gives both to the logged-in user (uaccess), and the user may also be put in the `input` group.
+    #
+    # Macro format (same as on Windows, only `code` is a Linux key code / button name instead of a Windows VK):
+    #   {"name", "enabled", "trigger": {"dev": "key"|"mouse", "code": KEY_* code | "middle"|"x1"|"x2", "mods": [...]},
+    #    "action": {"type": "keys"|"text"|"sequence"|"run"|"media"|"disable", "value": ...}, "block": True}
+    import os
+    import select
+    import shutil
+    import subprocess
+    import threading
+    import time
+
+
+    try:
+        import evdev
+        from evdev import ecodes as ec
+    except ImportError:  # python-evdev not installed: macros are reported as unavailable, the rest of the app works
+        macros_evdev = macros_ec = None
+
+    macros_MOD_CODES = {}
+    macros_NAMED = {}
+    macros_MEDIA = {}
+    if macros_ec:
+        macros_MOD_CODES = {macros_ec.KEY_LEFTCTRL: "ctrl", macros_ec.KEY_RIGHTCTRL: "ctrl", macros_ec.KEY_LEFTSHIFT: "shift", macros_ec.KEY_RIGHTSHIFT: "shift",
+                     macros_ec.KEY_LEFTALT: "alt", macros_ec.KEY_RIGHTALT: "alt", macros_ec.KEY_LEFTMETA: "win", macros_ec.KEY_RIGHTMETA: "win"}
+        macros_NAMED = {
+            "ctrl": macros_ec.KEY_LEFTCTRL, "shift": macros_ec.KEY_LEFTSHIFT, "alt": macros_ec.KEY_LEFTALT, "win": macros_ec.KEY_LEFTMETA,
+            "super": macros_ec.KEY_LEFTMETA, "enter": macros_ec.KEY_ENTER, "esc": macros_ec.KEY_ESC, "tab": macros_ec.KEY_TAB, "space": macros_ec.KEY_SPACE,
+            "backspace": macros_ec.KEY_BACKSPACE, "delete": macros_ec.KEY_DELETE, "insert": macros_ec.KEY_INSERT, "home": macros_ec.KEY_HOME,
+            "end": macros_ec.KEY_END, "pageup": macros_ec.KEY_PAGEUP, "pagedown": macros_ec.KEY_PAGEDOWN, "up": macros_ec.KEY_UP, "down": macros_ec.KEY_DOWN,
+            "left": macros_ec.KEY_LEFT, "right": macros_ec.KEY_RIGHT, "printscreen": macros_ec.KEY_SYSRQ, "capslock": macros_ec.KEY_CAPSLOCK,
+            **{f"f{i}": getattr(macros_ec, f"KEY_F{i}") for i in range(1, 25) if hasattr(macros_ec, f"KEY_F{i}")},
+        }
+        macros_MEDIA = {"playpause": macros_ec.KEY_PLAYPAUSE, "next": macros_ec.KEY_NEXTSONG, "prev": macros_ec.KEY_PREVIOUSSONG, "stop": macros_ec.KEY_STOPCD,
+                 "volup": macros_ec.KEY_VOLUMEUP, "voldown": macros_ec.KEY_VOLUMEDOWN, "mute": macros_ec.KEY_MUTE}
+    macros_MEDIA_HU = {"playpause": "Lejátszás / szünet", "next": "Következő szám", "prev": "Előző szám", "stop": "Leállítás",
+                "volup": "Hangerő fel", "voldown": "Hangerő le", "mute": "Némítás"}
+    macros_MOUSE_HU = {"middle": "Középső egérgomb", "x1": "Egér oldalgomb (hátra)", "x2": "Egér oldalgomb (előre)"}
+    macros_MOUSE_CODES = {}  # evdev button -> our name
+    if macros_ec:
+        macros_MOUSE_CODES = {macros_ec.BTN_MIDDLE: "middle", macros_ec.BTN_SIDE: "x1", macros_ec.BTN_EXTRA: "x2"}
+
+    # US-layout fallback for typing text without xdotool / wtype: char -> (key code name, needs shift)
+    _macros_US = {}
+    if macros_ec:
+        for _macros_c in "abcdefghijklmnopqrstuvwxyz":
+            _macros_US[_macros_c] = (getattr(macros_ec, f"KEY_{_macros_c.upper()}"), False); _macros_US[_macros_c.upper()] = (getattr(macros_ec, f"KEY_{_macros_c.upper()}"), True)
+        for _macros_i, _macros_c in enumerate("1234567890"):
+            _macros_US[_macros_c] = (getattr(macros_ec, f"KEY_{_macros_c}"), False)
+        for _macros_c, _macros_k in zip("!@#$%^&*()", "1234567890"):
+            _macros_US[_macros_c] = (getattr(macros_ec, f"KEY_{_macros_k}"), True)
+        for _macros_c, (_macros_k, _macros_s) in {" ": ("SPACE", False), "\t": ("TAB", False), "-": ("MINUS", False), "_": ("MINUS", True),
+                             "=": ("EQUAL", False), "+": ("EQUAL", True), "[": ("LEFTBRACE", False), "{": ("LEFTBRACE", True),
+                             "]": ("RIGHTBRACE", False), "}": ("RIGHTBRACE", True), ";": ("SEMICOLON", False),
+                             ":": ("SEMICOLON", True), "'": ("APOSTROPHE", False), '"': ("APOSTROPHE", True),
+                             ",": ("COMMA", False), "<": ("COMMA", True), ".": ("DOT", False), ">": ("DOT", True),
+                             "/": ("SLASH", False), "?": ("SLASH", True), "\\": ("BACKSLASH", False),
+                             "|": ("BACKSLASH", True), "`": ("GRAVE", False), "~": ("GRAVE", True)}.items():
+            _macros_US[_macros_c] = (getattr(macros_ec, f"KEY_{_macros_k}"), _macros_s)
+
+
+    def macros_unavailable_reason():
+        """None when macros can work, otherwise a Hungarian explanation of what is missing."""
+        if macros_evdev is None:
+            return "A makrókhoz a python-evdev csomag kell (Debian: python3-evdev, Arch: python-evdev)."
+        if not os.path.exists("/dev/uinput"):
+            return "A /dev/uinput nem létezik: töltsd be az uinput modult (sudo modprobe uinput)."
+        if not os.access("/dev/uinput", os.W_OK):
+            return ("Nincs jogod a /dev/uinput használatához. A Kheta Tool csomag udev-szabályt telepít hozzá: jelentkezz "
+                    "ki és be újra, vagy add magad az input csoporthoz (sudo usermod -aG input $USER).")
+        try:
+            if not any(os.access(os.path.join("/dev/input", n), os.R_OK) for n in os.listdir("/dev/input")
+                       if n.startswith("event")):
+                return ("Nincs jogod a /dev/input/event* olvasásához: jelentkezz ki és be újra, vagy add magad az input "
+                        "csoporthoz (sudo usermod -aG input $USER).")
+        except OSError:
+            return "A /dev/input nem olvasható."
+        return None
+
+
+    # --------------------------------------------------------------------------- key names
+    def macros_vk_name(code):
+        if not macros_ec:
+            return str(code)
+        for n, v in macros_NAMED.items():
+            if v == code and n not in ("ctrl", "shift", "alt", "win", "super"):
+                return n.upper() if len(n) <= 3 else n.capitalize()
+        n = macros_ec.KEY.get(code) or macros_ec.BTN.get(code)
+        if isinstance(n, (list, tuple)):
+            n = n[0]
+        if not n:
+            return f"Key {code}"
+        n = n.replace("KEY_", "").replace("BTN_", "")
+        return n if len(n) <= 1 else n.capitalize()
+
+
+    def macros_trigger_text(t):
+        if not t:
+            return "—"
+        mods = "+".join(m.capitalize() for m in t.get("mods", []))
+        base = macros_MOUSE_HU.get(t["code"]) if t["dev"] == "mouse" else macros_vk_name(t["code"])
+        return f"{mods}+{base}" if mods else base
+
+
+    def macros_parse_combo(text):
+        """'ctrl+shift+s' -> [KEY_LEFTCTRL, KEY_LEFTSHIFT, KEY_S]; raises ValueError."""
+        out = []
+        for part in [p.strip().lower() for p in text.split("+") if p.strip()]:
+            if part in macros_NAMED:
+                out.append(macros_NAMED[part])
+            elif len(part) == 1 and part in _macros_US and not _macros_US[part][1]:
+                out.append(_macros_US[part][0])
+            else:
+                raise ValueError(part)
+        if not out:
+            raise ValueError(text)
+        return out
+
+
+    # --------------------------------------------------------------------------- output (uinput)
+    _macros_out = None
+    _macros_out_lock = threading.Lock()
+
+
+    def _macros_output():
+        global _macros_out
+        with _macros_out_lock:
+            if _macros_out is None:
+                caps = {macros_ec.EV_KEY: sorted(set(range(1, 249)) | set(macros_MEDIA.values()))}
+                _macros_out = macros_evdev.UInput(caps, name="Kheta Tool virtual keyboard")
+            return _macros_out
+
+
+    def macros_close_output():
+        global _macros_out
+        with _macros_out_lock:
+            if _macros_out is not None:
+                try:
+                    _macros_out.close()
+                except OSError:
+                    pass
+                _macros_out = None
+
+
+    def macros_send(events):
+        """events: [(code, 1|0)] written in order, each followed by a sync."""
+        ui = _macros_output()
+        for code, val in events:
+            ui.write(macros_ec.EV_KEY, code, val); ui.syn()
+
+
+    def macros_press_combo(codes):
+        macros_send([(c, 1) for c in codes] + [(c, 0) for c in reversed(codes)])
+
+
+    def macros_type_text(text):
+        if session_type() == "wayland" and shutil.which("wtype"):
+            subprocess.run(["wtype", "--", text], timeout=30, check=False)
+            return
+        if shutil.which("xdotool") and (session_type() == "x11" or os.environ.get("DISPLAY")):
+            subprocess.run(["xdotool", "type", "--clearmodifiers", "--", text], timeout=30, check=False)
+            return
+        for ch in text:  # no helper installed: US keyboard layout, ASCII only
+            if ch == "\n":
+                macros_press_combo([macros_ec.KEY_ENTER])
+            elif ch in _macros_US:
+                code, shift = _macros_US[ch]
+                macros_press_combo(([macros_ec.KEY_LEFTSHIFT] if shift else []) + [code])
+            time.sleep(0.004)
+
+
+    def macros_run_action(action):
+        t, v = action.get("type"), action.get("value")
+        if t == "keys":
+            macros_press_combo(macros_parse_combo(v))
+        elif t == "text":
+            macros_type_text(v or "")
+        elif t == "media":
+            macros_press_combo([macros_MEDIA[v]])
+        elif t == "run":
+            target = os.path.expanduser(v or "")
+            if os.path.isfile(target) and os.access(target, os.X_OK):
+                subprocess.Popen([target], start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            else:
+                subprocess.Popen(["xdg-open", target], start_new_session=True, stdout=subprocess.DEVNULL,
+                                 stderr=subprocess.DEVNULL)
+        elif t == "sequence":
+            for code, kind, delay in v or []:
+                time.sleep(max(0, min(delay, 5000)) / 1000)
+                macros_send([(code, 0 if kind == "up" else 1)])
+
+
+    # --------------------------------------------------------------------------- input engine
+    def _macros_wanted(dev):
+        """Keyboards and mice (also those with several nodes), never our own virtual devices."""
+        if dev.name.startswith("Kheta Tool"):
+            return False
+        keys = set(dev.capabilities().get(macros_ec.EV_KEY, []))
+        return macros_ec.KEY_A in keys or macros_ec.BTN_MIDDLE in keys or macros_ec.BTN_SIDE in keys
+
+
+    class macros_Engine:
+        """Owns the input thread. Callbacks may be called from that thread: keep them short."""
+
+        def __init__(self):
+            self.macros = []
+            self.thread = None
+            self.capture = None    # fn(trigger) - next key/button is captured instead of triggering
+            self.recorder = None   # list of [code, kind, t] while recording
+            self.on_fire = None    # fn(macro) for the UI status line
+            self.hotkey = None     # (mods set, evdev code, fn) - global key for the on-screen display, never grabbed
+            self.last_error = None
+            self._held, self._mods = set(), set()
+            self._stop = threading.Event()
+            self.lock = threading.Lock()
+
+        # -- lifecycle
+        def set_macros(self, macros):
+            with self.lock:
+                self.macros = [m for m in macros if m.get("enabled") and m.get("trigger") and m.get("action")]
+            self._update()
+
+        def set_hotkey(self, hk):
+            self.hotkey = hk; self._update()
+
+        def _needed(self):
+            return bool(self.macros or self.capture or self.recorder is not None or self.hotkey)
+
+        def _want_grab(self):
+            return bool(self.capture) or any(m.get("block", True) or m["action"].get("type") == "disable"
+                                             for m in self.macros)
+
+        def _update(self):
+            if self._needed() and not (self.thread and self.thread.is_alive()):
+                why = macros_unavailable_reason()
+                self.last_error = why
+                if why:
+                    return
+                self._stop.clear()
+                self.thread = threading.Thread(target=self._loop, name="kheta-macros", daemon=True); self.thread.start()
+            elif not self._needed() and self.thread:
+                self.stop()
+
+        def stop(self):
+            self._stop.set()
+            if self.thread:
+                self.thread.join(2.0)
+            self.thread = None
+            macros_close_output()
+
+        def start_capture(self, fn):
+            self.capture = fn; self._update()
+
+        def start_recording(self):
+            self.recorder = []; self._update()
+
+        def stop_recording(self):
+            rec, self.recorder = self.recorder or [], None
+            seq, last = [], None
+            for code, kind, t in rec:
+                seq.append([code, kind, 0 if last is None else int((t - last) * 1000)]); last = t
+            self._update()
+            return seq
+
+        # -- input thread
+        def _loop(self):
+            devs = {}      # fd -> [InputDevice, UInput passthrough or None, grabbed]
+            last_scan = 0.0
+            try:
+                while not self._stop.is_set():
+                    now = time.monotonic()
+                    if now - last_scan > 3.0:
+                        self._scan(devs); last_scan = now
+                    self._regrab(devs)
+                    if not devs:
+                        self._stop.wait(0.5); continue
+                    try:
+                        ready, _, _ = select.select(list(devs), [], [], 0.4)
+                    except (OSError, ValueError):
+                        self._scan(devs); continue
+                    for fd in ready:
+                        d = devs.get(fd)
+                        if d is None:
+                            continue
+                        try:
+                            for ev in d[0].read():
+                                self._event(d, ev)
+                        except OSError:  # unplugged
+                            self._drop(devs, fd)
+            finally:
+                for fd in list(devs):
+                    self._drop(devs, fd)
+
+        def _scan(self, devs):
+            known = {d[0].path for d in devs.values()}
+            try:
+                paths = macros_evdev.list_devices()
+            except OSError:
+                return
+            for p in paths:
+                if p in known:
+                    continue
+                try:
+                    dev = macros_evdev.InputDevice(p)
+                    if _macros_wanted(dev):
+                        devs[dev.fd] = [dev, None, False]
+                    else:
+                        dev.close()
+                except OSError:
+                    pass
+            for fd in [f for f, d in devs.items() if not os.path.exists(d[0].path)]:
+                self._drop(devs, fd)
+
+        def _drop(self, devs, fd):
+            d = devs.pop(fd, None)
+            if not d:
+                return
+            for obj in (d[1], d[0]):
+                try:
+                    if obj is d[0] and d[2]:
+                        obj.ungrab()
+                    obj.close()
+                except OSError:
+                    pass
+
+        def _regrab(self, devs):
+            want = self._want_grab()
+            for d in devs.values():
+                if want and not d[2]:
+                    try:
+                        d[1] = d[1] or macros_evdev.UInput.from_device(d[0], name=f"Kheta Tool passthrough {d[0].name}"[:80])
+                        d[0].grab(); d[2] = True
+                    except OSError:
+                        d[2] = False
+                elif not want and d[2]:
+                    try:
+                        d[0].ungrab()
+                    except OSError:
+                        pass
+                    d[2] = False
+
+        def _pass(self, d, ev):
+            if d[2] and d[1] is not None:
+                try:
+                    d[1].write_event(ev)
+                except OSError:
+                    pass
+
+        def _match(self, dev, code, mods):
+            with self.lock:
+                for m in self.macros:
+                    t = m["trigger"]
+                    if t["dev"] == dev and t["code"] == code and set(t.get("mods", [])) == mods:
+                        return m
+            return None
+
+        def _fire(self, m):
+            threading.Thread(target=self._safe_run, args=(m,), daemon=True).start()
+
+        def _safe_run(self, m):
+            try:
+                if m["action"]["type"] != "disable":
+                    macros_run_action(m["action"])
+                if self.on_fire:
+                    self.on_fire(m)
+            except Exception:  # noqa: BLE001 - a broken macro must never break input
+                pass
+
+        def _event(self, d, ev):
+            if ev.type != macros_ec.EV_KEY:
+                self._pass(d, ev); return
+            code, val = ev.code, ev.value          # val: 1 down, 0 up, 2 auto-repeat
+            if code in macros_MOD_CODES:
+                (self._mods.add if val else self._mods.discard)(code)
+                self._pass(d, ev); return
+            mods = {macros_MOD_CODES[c] for c in self._mods}
+            hk = self.hotkey
+            if hk and val == 1 and code == hk[1] and mods == hk[0]:
+                try:
+                    hk[2]()
+                except Exception:  # noqa: BLE001
+                    pass
+            mouse = code in macros_MOUSE_CODES
+            if not mouse and code >= macros_ec.BTN_MISC:  # left/right button, touch, ... : never ours
+                self._pass(d, ev); return
+            down = val != 0
+            if self.recorder is not None and not mouse:
+                if val != 2:
+                    self.recorder.append([code, "down" if val else "up", time.perf_counter()])
+                self._pass(d, ev); return
+            if self.capture and val == 1:
+                fn, self.capture = self.capture, None
+                fn({"dev": "mouse", "code": macros_MOUSE_CODES[code], "mods": sorted(mods)} if mouse
+                   else {"dev": "key", "code": code, "mods": sorted(mods)})
+                return                                    # swallowed (the device is grabbed while capturing)
+            m = self._match("mouse" if mouse else "key", macros_MOUSE_CODES[code] if mouse else code, mods)
+            if m:
+                if val == 1 and code not in self._held:
+                    self._held.add(code); self._fire(m)
+                elif val == 0:
+                    self._held.discard(code)
+                if m.get("block", True) and d[2]:
+                    return
+            self._pass(d, ev)
+
+
+    macros_engine = macros_Engine()
+
+
+# ==============================================================================
+# devices/openrgb.py
+# ==============================================================================
+# OpenRGB bridge: lighting for every brand OpenRGB knows (500+ devices), incl. per-key colours.
+#
+# Kheta Tool talks to OpenRGB's SDK server (TCP, localhost:6742) with its own small client (protocol v3, the
+# documented binary "ORGB" protocol), so no OpenRGB code is bundled. OpenRGB itself (GPL-2.0, https://openrgb.org)
+# is downloaded on request into %LOCALAPPDATA%\Kheta Tool\OpenRGB and started hidden as a server.
+import os
+import socket
+import struct
+import subprocess
+import threading
+import time
+import zipfile
+from dataclasses import dataclass, field
+
+
+openrgb_HOST, PORT = "127.0.0.1", 6742
+PROTOCOL = 3
+openrgb_DOWNLOAD_URL = "https://codeberg.org/OpenRGB/OpenRGB/releases/download/release_1.1/OpenRGB_1.1_Windows_64_8e16de2.zip"
+openrgb_DOWNLOAD_SHA256 = "63291726c6fc84eb479ef2ee752e97e1187f6ce9c49fd27eee40ded588a8172a"
+HOME = os.path.join(data_dir(), "OpenRGB")
+
+# packet ids
+COUNT, DATA, PROTO, NAME, UPDATE_LEDS, UPDATE_ZONE, CUSTOM, UPDATE_MODE = 0, 1, 40, 50, 1050, 1051, 1100, 1101
+TYPES = {0: "motherboard", 1: "dram", 2: "gpu", 3: "cooler", 4: "ledstrip", 5: "keyboard", 6: "mouse", 7: "mousemat",
+         8: "headset", 9: "headset_stand", 10: "gamepad", 11: "light", 12: "speaker", 13: "virtual", 14: "storage",
+         15: "case", 16: "microphone", 17: "accessory", 18: "keypad"}
+
+
+@dataclass
+class Mode:
+    name: str
+    value: int
+    flags: int
+    raw: tuple  # remaining fields, re-sent unchanged by set_mode
+
+
+@dataclass
+class Zone:
+    name: str
+    type: int
+    count: int
+    matrix: list = None  # rows of LED indexes (0xFFFFFFFF = empty)
+
+
+@dataclass
+class Controller:
+    index: int
+    type: str
+    name: str
+    vendor: str
+    description: str
+    serial: str
+    location: str
+    modes: list
+    active_mode: int
+    zones: list
+    leds: list  # LED names
+    colors: list = field(default_factory=list)
+
+    @property
+    def vidpid(self):
+        """(vid, pid) from a HID location like 'HID: \\\\?\\hid#vid_145f&pid_030b...', else None."""
+        loc = self.location.lower()
+        try:
+            v = loc.index("vid_"); p = loc.index("pid_")
+            return int(loc[v + 4:v + 8], 16), int(loc[p + 4:p + 8], 16)
+        except ValueError:
+            return None
+
+    @property
+    def per_led(self):
+        return len(self.leds) > 1
+
+    @property
+    def keymap(self):
+        """Matrix zone (rows of LED indexes) if the device has one – keyboards with per-key lighting."""
+        for z in self.zones:
+            if z.matrix:
+                return z
+        return None
+
+
+class _Reader:
+    def __init__(self, b):
+        self.b, self.i = b, 0
+
+    def u(self, fmt):
+        v = struct.unpack_from("<" + fmt, self.b, self.i); self.i += struct.calcsize(fmt)
+        return v if len(v) > 1 else v[0]
+
+    def s(self):
+        n = self.u("H"); v = self.b[self.i:self.i + n]; self.i += n
+        return v.rstrip(b"\0").decode("utf-8", "replace")
+
+
+def _string(s):
+    b = s.encode() + b"\0"
+    return struct.pack("<H", len(b)) + b
+
+
+def _colors(cols):
+    return struct.pack("<H", len(cols)) + b"".join(struct.pack("<BBBx", *c) for c in cols)
+
+
+class Client:
+    def __init__(self, timeout=2.0):
+        self.lock = threading.Lock()
+        self.sock = socket.create_connection((openrgb_HOST, PORT), timeout=timeout)
+        self.sock.settimeout(5)
+        self._send(PROTO, 0, struct.pack("<I", PROTOCOL))
+        self.version = min(PROTOCOL, struct.unpack("<I", self._recv(PROTO))[0])
+        self._send(NAME, 0, b"Kheta Tool\0")
+
+    def close(self):
+        try:
+            self.sock.close()
+        except OSError:
+            pass
+
+    def _send(self, pid, dev, data=b""):
+        self.sock.sendall(b"ORGB" + struct.pack("<III", dev, pid, len(data)) + data)
+
+    def _exact(self, n):
+        buf = b""
+        while len(buf) < n:
+            chunk = self.sock.recv(n - len(buf))
+            if not chunk:
+                raise ConnectionError("OpenRGB closed the connection")
+            buf += chunk
+        return buf
+
+    def _recv(self, want):
+        while True:
+            head = self._exact(16)
+            _, pid, size = struct.unpack("<III", head[4:])
+            body = self._exact(size)
+            if pid == want:
+                return body  # other packets (e.g. device list updated) are skipped
+
+    def controllers(self):
+        with self.lock:
+            self._send(COUNT, 0)
+            n = struct.unpack("<I", self._recv(COUNT))[0]
+            out = []
+            for i in range(n):
+                self._send(DATA, i, struct.pack("<I", self.version))
+                out.append(self._parse(i, self._recv(DATA)))
+            return out
+
+    def _parse(self, idx, b):
+        r = _Reader(b); r.u("I")
+        typ = r.u("i"); name = r.s(); vendor = r.s() if self.version >= 1 else ""
+        desc, _ver, serial, loc = r.s(), r.s(), r.s(), r.s()
+        nmodes = r.u("H"); active = r.u("i"); modes = []
+        for _ in range(nmodes):
+            mname = r.s(); value, flags = r.u("iI")
+            # v3: speed_min/max, brightness_min/max, colors_min/max, speed, brightness, direction, color_mode
+            nums = r.u("I" * 10 if self.version >= 3 else "I" * 7)
+            ncol = r.u("H"); cols = [r.u("BBBx") for _ in range(ncol)]
+            modes.append(Mode(mname, value, flags, (nums, cols)))
+        zones = []
+        for _ in range(r.u("H")):
+            zname = r.s(); ztype = r.u("i"); _mn, _mx, count = r.u("III"); mlen = r.u("H"); matrix = None
+            if mlen:
+                h, w = r.u("II"); flat = [r.u("I") for _ in range(h * w)]
+                matrix = [flat[y * w:(y + 1) * w] for y in range(h)]
+            zones.append(Zone(zname, ztype, count, matrix))
+        leds = []
+        for _ in range(r.u("H")):
+            leds.append(r.s()); r.u("I")
+        colors = [r.u("BBBx") for _ in range(r.u("H"))]
+        return Controller(idx, TYPES.get(typ, "other"), name, vendor, desc, serial, loc, modes, active, zones, leds,
+                          colors)
+
+    def direct(self, idx):
+        """Switch to the per-LED ('Direct'/'Custom') mode."""
+        with self.lock:
+            self._send(CUSTOM, idx)
+
+    def set_mode(self, ctrl, mode_index, color=None, speed=None, brightness=None):
+        m = ctrl.modes[mode_index]
+        nums, cols = list(m.raw[0]), list(m.raw[1])
+        v3 = self.version >= 3
+        if speed is not None:
+            nums[6 if v3 else 4] = speed
+        if brightness is not None and v3:
+            nums[7] = brightness
+        if color is not None and cols:
+            cols = [tuple(color)] * len(cols)
+        body = struct.pack("<i", mode_index) + _string(m.name) + struct.pack("<iI", m.value, m.flags)
+        body += struct.pack("<" + "I" * len(nums), *nums) + _colors(cols)
+        with self.lock:
+            self._send(UPDATE_MODE, ctrl.index, struct.pack("<I", len(body) + 4) + body)
+
+    def set_leds(self, idx, colors):
+        body = _colors(colors)
+        with self.lock:
+            self._send(UPDATE_LEDS, idx, struct.pack("<I", len(body) + 4) + body)
+
+
+# ---------------------------------------------------------------- server management
+def exe_path():
+    if IS_LINUX:  # the distribution's own package (Arch: openrgb; Debian: the official .deb from openrgb.org)
+        return which("openrgb")
+    for root, _dirs, files in list(os.walk(addon_path("OpenRGB"))) + list(os.walk(HOME)):
+        if "OpenRGB.exe" in files:
+            return os.path.join(root, "OpenRGB.exe")
+    for p in (os.path.join(os.environ.get("ProgramFiles", ""), "OpenRGB", "OpenRGB.exe"),):
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def openrgb_installed():
+    return exe_path() is not None
+
+
+last_running = False  # cached result for the UI thread (a refused localhost connect can take ~2 s on Windows)
+
+
+def openrgb_running_():
+    """Network check - call it on a worker thread only."""
+    global last_running
+    try:
+        socket.create_connection((openrgb_HOST, PORT), timeout=0.3).close()
+        last_running = True
+    except OSError:
+        last_running = False
+    return last_running
+
+
+_proc = None
+
+
+def start(wait=20.0):
+    """Starts OpenRGB as a hidden SDK server (if not already serving). Returns True when it answers."""
+    global _proc
+    if openrgb_running_():
+        return True
+    exe = exe_path()
+    if not exe:
+        return False
+    if IS_LINUX:
+        _proc = subprocess.Popen([exe, "--server", "--server-port", str(PORT), "--noautoconnect"],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    else:
+        si = subprocess.STARTUPINFO(); si.dwFlags |= subprocess.STARTF_USESHOWWINDOW; si.wShowWindow = 0
+        _proc = subprocess.Popen([exe, "--server", "--server-port", str(PORT), "--noautoconnect"],
+                                 cwd=os.path.dirname(exe), startupinfo=si, creationflags=0x08000000)
+    end = time.time() + wait
+    while time.time() < end:
+        if openrgb_running_():
+            return True
+        time.sleep(0.3)
+    return False
+
+
+admin = False  # True after start_admin(): that elevated OpenRGB cannot be stopped from here
+
+
+def start_admin(wait=25.0):
+    """Starts OpenRGB as administrator (one UAC prompt): needed for motherboard and RAM lighting (SMBus).
+    Kheta Tool's own normal OpenRGB is stopped first. Returns True when it answers."""
+    global admin
+    if IS_LINUX:  # no administrator mode: udev rules give the user access to the lights (SMBus: i2c-dev + group)
+        return start(wait)
+    exe = exe_path()
+    if not exe:
+        return False
+    stop()
+    time.sleep(0.8)
+    if openrgb_running_():
+        return True  # someone else's OpenRGB is serving: leave it
+    if not tasks_run(OPENRGB):  # the setup's task starts it as admin without a prompt
+        if _eq_runas(exe, f'--server --server-port {PORT} --noautoconnect --startminimized', wait=False) is None:
+            return False
+    admin = True
+    end = time.time() + wait
+    while time.time() < end:
+        if openrgb_running_():
+            return True
+        time.sleep(0.4)
+    return False
+
+
+def stop():
+    """Stops the server only if Kheta Tool started it."""
+    if _proc and _proc.poll() is None:
+        _proc.terminate()
+
+
+_client = None
+
+
+def client():
+    """Shared connection (reconnects when needed); None if OpenRGB is not serving."""
+    global _client
+    if _client is None:
+        try:
+            _client = Client()
+        except OSError:
+            return None
+    return _client
+
+
+def reset():
+    global _client
+    if _client:
+        _client.close()
+    _client = None
+
+
+def controllers():
+    c = client()
+    if not c:
+        return []
+    try:
+        return c.controllers()
+    except (OSError, ConnectionError, struct.error):
+        reset()
+        return []
+
+
+# ==============================================================================
+# pages2.py
+# ==============================================================================
+# Pages added in 2.1: RGB devices of every brand (OpenRGB), macros, equalizer, device chooser, updates.
+import copy
+
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QFileDialog, QFrame, QGridLayout,
+                               QHBoxLayout, QLabel, QLineEdit, QPushButton, QSlider, QVBoxLayout, QWidget)
+
+
+def _btn(text, kind="ghost", fn=None):
+    b = QPushButton(text); b.setObjectName(kind); b.setCursor(Qt.PointingHandCursor)
+    if fn:
+        b.clicked.connect(lambda *_: fn())
+    return b
+
+
+def _hint(text):
+    lab = QLabel(text); lab.setObjectName("hint"); lab.setWordWrap(True)
+    return lab
+
+
+def _clear(lay):
+    while lay.count():
+        it = lay.takeAt(0)
+        if it.widget():
+            it.widget().deleteLater()
+        elif it.layout():
+            _clear(it.layout())
+
+
+def hex_rgb(h):
+    h = h.lstrip("#")
+    return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+
+
+def rgb_hex(c):
+    return "#%02x%02x%02x" % tuple(c[:3])
+
+
+# --------------------------------------------------------------------------- device chooser
+class DeviceChooser(QFrame):
+    """'Controlled device' selector shown on the Keyboard/Mouse pages when several are connected."""
+
+    def __init__(self, win, kind):
+        super().__init__()
+        self.win, self.kind = win, kind
+        self.setObjectName("row")
+        h = QHBoxLayout(self); h.setContentsMargins(14, 8, 14, 8)
+        h.addWidget(QLabel("Több " + ("billentyűzet" if kind == "keyboard" else "egér") + " van csatlakoztatva. Ezt állítod:"))
+        self.combo = QComboBox(); self.combo.setMinimumWidth(320); h.addWidget(self.combo, 1)
+        self.combo.activated.connect(self._picked)
+        self.hide()
+
+    def set_devices(self, devices, current):
+        cands = [d for d in devices if d.kind == self.kind]
+        self.combo.blockSignals(True); self.combo.clear()
+        for d in cands:
+            self.combo.addItem(f"{d.title}  ({d.key}){'  · teljes támogatás' if d.driver else ''}", d.key)
+            if current is d:
+                self.combo.setCurrentIndex(self.combo.count() - 1)
+        self.combo.blockSignals(False)
+        self.setVisible(len(cands) > 1)
+
+    def _picked(self, i):
+        self.win.choose_device(self.kind, self.combo.itemData(i))
+
+
+# --------------------------------------------------------------------------- RGB (OpenRGB)
+class _pages2_Bridge(QObject):
+    progress = Signal(float)
+
+
+class LedEditor(QWidget):
+    """Per-key / per-LED painter. Keyboards with a key map are drawn as a grid, other devices as a LED list."""
+
+    def __init__(self, ctrl, colors):
+        super().__init__()
+        self.ctrl = ctrl
+        self.colors = list(colors) if colors and len(colors) == len(ctrl.leds) else ["#000000"] * len(ctrl.leds)
+        self.brush = "#8b5cff"
+        self.buttons = {}
+        lay = QVBoxLayout(self); lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(8)
+        top = QHBoxLayout(); top.addWidget(QLabel("Ecset:"))
+        self.brush_sw = Swatch(self.brush, 28); self.brush_sw.changed.connect(self._set_brush); top.addWidget(self.brush_sw)
+        for c in PRESET_COLORS:
+            s = Swatch(c, 24, pickable=False); s.clicked.connect(lambda _=False, c=c: self._set_brush(c)); top.addWidget(s)
+        top.addStretch(1)
+        top.addWidget(_btn("Mind ilyen", fn=self.fill))
+        lay.addLayout(top)
+        grid = QGridLayout(); grid.setSpacing(3)
+        km = ctrl.keymap
+        if km:
+            for y, row in enumerate(km.matrix):
+                for x, idx in enumerate(row):
+                    if idx < len(ctrl.leds):
+                        grid.addWidget(self._led_button(idx, small=True), y, x)
+        else:
+            for i in range(len(ctrl.leds)):
+                grid.addWidget(self._led_button(i), i // 8, i % 8)
+        lay.addLayout(grid)
+        lay.addWidget(_hint("Kattints a gombokra/LED-ekre az ecset színével festéshez, majd nyomd meg az Alkalmaz gombot."))
+
+    def _led_button(self, idx, small=False):
+        name = self.ctrl.leds[idx].replace("Key: ", "")
+        b = QPushButton(name if len(name) <= (5 if small else 14) else name[:4] + "…")
+        b.setToolTip(self.ctrl.leds[idx]); b.setCursor(Qt.PointingHandCursor)
+        b.setFixedHeight(30 if small else 32)
+        if small:
+            b.setMinimumWidth(34)
+        b.clicked.connect(lambda _=False, i=idx: self.paint(i))
+        self.buttons[idx] = b; self._style(idx)
+        return b
+
+    def _style(self, idx):
+        c = self.colors[idx]
+        r, g, b = hex_rgb(c)
+        fg = "#000" if (r * 299 + g * 587 + b * 114) / 1000 > 140 else "#fff"
+        self.buttons[idx].setStyleSheet(f"background:{c}; color:{fg}; border:1px solid #2a2739; border-radius:6px;"
+                                        "font-size:10px; padding:2px;")
+
+    def _set_brush(self, c):
+        self.brush = c; self.brush_sw.set_color(c)
+
+    def paint(self, idx):
+        self.colors[idx] = self.brush; self._style(idx)
+
+    def fill(self):
+        for i in range(len(self.colors)):
+            self.colors[i] = self.brush; self._style(i)
+
+
+class RgbDeviceCard(QFrame):
+    def __init__(self, page, ctrl, saved):
+        super().__init__()
+        self.page, self.ctrl = page, ctrl
+        self.setObjectName("card")
+        lay = QVBoxLayout(self); lay.setContentsMargins(20, 16, 20, 18); lay.setSpacing(10)
+        head = QHBoxLayout()
+        t = QLabel(page.title_of(ctrl)); t.setStyleSheet("font-size:15px; font-weight:700;"); head.addWidget(t)
+        typ = {"keyboard": "Billentyűzet", "mouse": "Egér", "headset": "Fejhallgató", "mousemat": "Egérpad",
+               "headset_stand": "Fejhallgató-tartó", "ledstrip": "LED-szalag", "speaker": "Hangszóró",
+               "motherboard": "Alaplap", "dram": "Memória", "gpu": "Videókártya", "cooler": "Hűtő", "case": "Gépház",
+               "microphone": "Mikrofon", "keypad": "Billentyűzet (kicsi)", "gamepad": "Kontroller"}.get(ctrl.type, "Eszköz")
+        extra = [typ, f"{len(ctrl.leds)} LED"] + (["billentyűnként színezhető"] if ctrl.keymap else [])
+        sub = QLabel(" · ".join(extra)); sub.setObjectName("hint"); head.addWidget(sub); head.addStretch(1)
+        lay.addLayout(head)
+
+        row = QHBoxLayout(); row.addWidget(QLabel("Mód"))
+        self.mode = QComboBox()
+        for i, m in enumerate(ctrl.modes):
+            self.mode.addItem(m.name, i)
+        self.mode.setCurrentIndex(max(0, saved.get("mode", ctrl.active_mode)))
+        row.addWidget(self.mode, 1); row.addSpacing(16); row.addWidget(QLabel("Szín"))
+        self.color = Swatch(saved.get("color", "#8b5cff"), 30); row.addWidget(self.color)
+        for c in PRESET_COLORS[:7]:
+            s = Swatch(c, 24, pickable=False); s.clicked.connect(lambda _=False, c=c: self.color.set_color(c)); row.addWidget(s)
+        lay.addLayout(row)
+
+        self.editor = None
+        if ctrl.per_led:
+            self.per = QCheckBox("Billentyűnkénti / LED-enkénti színezés")
+            self.per.setChecked(bool(saved.get("leds")) or bool(ctrl.keymap and saved.get("per", False)))
+            self.per.toggled.connect(self._toggle_editor); lay.addWidget(self.per)
+            self.editor_box = QVBoxLayout(); lay.addLayout(self.editor_box)
+            self._saved_leds = saved.get("leds")
+            self._toggle_editor(self.per.isChecked())
+        btns = QHBoxLayout()
+        self.in_combos = QCheckBox("A kombók és a Szinkron is állítsák"); self.in_combos.setChecked(saved.get("in_combos", True))
+        self.in_combos.toggled.connect(self._combos); btns.addWidget(self.in_combos); btns.addStretch(1)
+        btns.addWidget(_btn("Alkalmaz", "primary", self.apply)); lay.addLayout(btns)
+
+    def _toggle_editor(self, on):
+        if on and not self.editor:
+            self.editor = LedEditor(self.ctrl, self._saved_leds); self.editor_box.addWidget(self.editor)
+        if self.editor:
+            self.editor.setVisible(on)
+        self.mode.setEnabled(not on)
+
+    def _combos(self, on):
+        key = self.page.key_of(self.ctrl)
+        self.page.win.cfg["openrgb"].setdefault("devices", {}).setdefault(key, self.config())["in_combos"] = on
+        settings_save(self.page.win.cfg)
+
+    def config(self):
+        c = {"mode": self.mode.currentIndex(), "color": self.color.color, "in_combos": self.in_combos.isChecked()}
+        if self.editor and self.editor.isVisible():
+            c["leds"] = list(self.editor.colors); c["per"] = True
+        return c
+
+    on_apply = None  # optional callback(config), e.g. the Headset page updates its picture
+
+    def apply(self):
+        c = self.config()
+        self.page.apply_device(self.ctrl, c, save=True)
+        if self.on_apply:
+            self.on_apply(c)
+
+
+class HeadsetLight(QWidget):
+    """'Headset light' block on the Headset page. The scan decides: if the connected headset's lighting can be
+    controlled (found through OpenRGB), its colour/effect controls appear here; otherwise the page says so."""
+
+    def __init__(self, win, hs_page):
+        super().__init__()
+        self.win, self.hs_page = win, hs_page
+        self.lay = QVBoxLayout(self); self.lay.setContentsMargins(0, 0, 0, 0)
+        self.ctrl_key = None
+        self.set_controller(None)
+
+    def set_controller(self, ctrl):
+        key = self.win.rgb.key_of(ctrl) if ctrl else None
+        state = (key, last_running)
+        if state == self.ctrl_key and self.lay.count():
+            return
+        self.ctrl_key = state
+        _clear(self.lay)
+        if ctrl:
+            saved = self.win.cfg["openrgb"].get("devices", {}).get(key, {})
+            c = RgbDeviceCard(self.win.rgb, ctrl, saved)
+            c.findChild(QLabel).setText(f"Fejhallgató fénye · {self.win.rgb.title_of(ctrl)}")
+            c.on_apply = lambda cfg: self.hs_page.show_light(cfg.get("color"))
+            self.lay.addWidget(c)
+            if saved.get("color"):
+                self.hs_page.show_light(saved["color"])
+            return
+        f, l = card("Fejhallgató fénye")
+        if last_running:
+            l.addWidget(_hint("A szkennelés alapján a fejhallgatód fénye nem vezérelhető (sem a Kheta Tool, sem az "
+                              "OpenRGB nem ismeri a vezérlését). A bal oldali kép színét kézzel állíthatod be, hogy "
+                              "hasonlítson a valódira."))
+        else:
+            l.addWidget(_hint("A fejhallgatók fényét az OpenRGB-n keresztül ismeri fel a Kheta Tool. Kapcsold be, és a "
+                              "szkennelés eldönti, hogy a tiéd vezérelhető-e – ha igen, itt állíthatod a színét."))
+            r = QHBoxLayout(); r.addWidget(_btn("Felismerés bekapcsolása (RGB eszközök)", fn=lambda: self.win.go_page(self.win.rgb)))
+            r.addStretch(1); l.addLayout(r)
+        self.lay.addWidget(f)
+
+
+class OrgbLight(QWidget):
+    """Lighting controls of a keyboard / mouse that Kheta Tool has no own driver for but OpenRGB can control:
+    shown right on that device's page, so it gets full lighting support there."""
+
+    def __init__(self, win):
+        super().__init__()
+        self.win = win
+        self.lay = QVBoxLayout(self); self.lay.setContentsMargins(0, 0, 0, 0)
+        self.state = None
+
+    def set_controller(self, ctrl):
+        key = self.win.rgb.key_of(ctrl) if ctrl else None
+        if key == self.state:
+            return
+        self.state = key
+        _clear(self.lay)
+        if ctrl:
+            c = RgbDeviceCard(self.win.rgb, ctrl, self.win.cfg["openrgb"].get("devices", {}).get(key, {}))
+            c.findChild(QLabel).setText(f"Világítás · {self.win.rgb.title_of(ctrl)} (OpenRGB)")
+            self.lay.addWidget(c)
+        self.setVisible(bool(ctrl))
+
+
+class RgbPage(Page):
+    def __init__(self, win):
+        super().__init__(win, "rgb", "RGB eszközök", "Minden márka világítása az OpenRGB-n keresztül")
+        self.controllers = []
+        self.bridge = _pages2_Bridge(); self.bridge.progress.connect(self._progress)
+        c, l = card("OpenRGB kapcsolat")
+        self.info = _hint(""); l.addWidget(self.info)
+        r = QHBoxLayout(); self.action = _btn("", "primary", self._action); r.addWidget(self.action)
+        self.refresh_btn = _btn("⟳  Újraolvasás", fn=self.refresh); r.addWidget(self.refresh_btn)
+        r.addStretch(1)
+        self.auto = QCheckBox("Bekapcsolás a Kheta Toollal együtt")
+        self.auto.setChecked(win.cfg["openrgb"].get("enabled", False)); self.auto.toggled.connect(self._auto)
+        r.addWidget(self.auto); l.addLayout(r)
+        m = QHBoxLayout(); m.addWidget(QLabel("Kézi kapcsolat (cím:port)"))
+        self.addr = QLineEdit(win.cfg["openrgb"].get("address", f"{openrgb_HOST}:{PORT}")); self.addr.setMaximumWidth(220)
+        m.addWidget(self.addr); m.addWidget(_btn("Kapcsolódás", fn=self._manual_connect)); m.addStretch(1)
+        l.addLayout(m)
+        l.addWidget(_hint("Az OpenRGB ingyenes, nyílt forrású program (openrgb.org, GPL-2.0), több mint 500 eszköz "
+                          "világítását ismeri (Logitech, Razer, Corsair, SteelSeries, HyperX, Redragon, ASUS, MSI…). "
+                          "A Kheta Tool a háttérben, ablak nélkül futtatja. Ha egy eszközöd itt sem jelenik meg, annak "
+                          "a vezérlését még senki nem fejtette vissza. Ha az OpenRGB-t magad futtatod (SDK szerver "
+                          "bekapcsolva), a kézi kapcsolattal is csatlakozhatsz."))
+        self.outer.addWidget(c)
+        self.list = QVBoxLayout(); self.list.setSpacing(16); self.outer.addLayout(self.list)
+        self.outer.addStretch(1)
+        self._update_state()
+
+    # -- helpers
+    def title_of(self, c):
+        return c.name or c.vendor or c.description or "RGB eszköz"
+
+    def key_of(self, c):
+        return f"{self.title_of(c)}|{c.serial or c.location}"
+
+    def own(self, c):
+        """Devices Kheta Tool already drives itself are left out (no double control)."""
+        vp = c.vidpid
+        return bool(vp and any((d.vid, d.pid) == vp and d.driver for d in self.win.devices))
+
+    def _update_state(self, text=None):
+        inst, run = openrgb_installed(), last_running
+        if run:
+            self.action.setText("Kapcsolódva ✓"); self.action.setEnabled(False)
+        elif inst:
+            self.action.setText("OpenRGB bekapcsolása"); self.action.setEnabled(True)
+        else:
+            self.action.setText("OpenRGB nincs telepítve" if IS_WIN else "OpenRGB telepítési útmutató")
+            self.action.setEnabled(not IS_WIN)
+        self.refresh_btn.setVisible(run)
+        if text:
+            self.info.setText(text)
+        elif not inst and IS_LINUX:
+            self.info.setText("Az OpenRGB nincs telepítve. Arch: sudo pacman -S openrgb. Debian / Ubuntu / Mint: a "
+                              "https://openrgb.org oldalról a hozzád való .deb csomag (sudo apt install ./fájl.deb). "
+                              "Telepítés után jelentkezz ki és be (udev-szabályok), majd nyomd meg újra ezt a gombot.")
+        elif not inst:
+            self.info.setText("Az OpenRGB nincs telepítve – a telepítő tölti le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.")
+        elif not run:
+            self.info.setText("Az OpenRGB le van töltve, de nem fut.")
+        self.set_present("full" if run and self.controllers else "basic" if run else None)
+
+    def _auto(self, on):
+        self.win.cfg["openrgb"]["enabled"] = on; settings_save(self.win.cfg)
+
+    def _progress(self, f):
+        self.action.setText(f"Letöltés… {int(f * 100)}%")
+
+    def _action(self):
+        if IS_LINUX and not openrgb_installed():
+            from PySide6.QtCore import QUrl
+            from PySide6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl("https://openrgb.org/"))
+            return
+        if not openrgb_installed():
+            self.win.status("Az OpenRGB nincs telepítve: futtasd újra a telepítőt, és engedélyezd a letöltést.", error=True)
+            return
+        self.action.setEnabled(False)
+
+        def job():
+            if not start():
+                raise RuntimeError("Az OpenRGB nem indult el.")
+            return True
+        self.win.run(job, done=lambda _: self._started(), ok="OpenRGB bekapcsolva.")
+        QTimer.singleShot(200, lambda: self.action.setText("Indítás…"))
+
+    def _started(self):
+        if not self.auto.isChecked():
+            self.auto.setChecked(True)
+        QTimer.singleShot(1500, self.refresh)  # detection inside OpenRGB takes a moment
+
+    def _manual_connect(self):
+        global PORT, openrgb_HOST
+        try:
+            host, port = self.addr.text().strip().rsplit(":", 1)
+            openrgb_HOST, PORT = host or "127.0.0.1", int(port)
+        except ValueError:
+            self.win.status("A cím formája: 127.0.0.1:6742", error=True); return
+        self.win.cfg["openrgb"]["address"] = f"{openrgb_HOST}:{PORT}"; settings_save(self.win.cfg)
+        reset(); self.refresh()
+
+    # -- device list
+    def refresh(self, quiet=False):
+        def job():
+            return controllers()
+        self.win.run(job, done=self._show, ok=None if quiet else "OpenRGB eszközök beolvasva.")
+
+    def _show(self, ctrls):
+        self.controllers = ctrls or []
+        _clear(self.list)
+        shown = [c for c in self.controllers if not self.own(c)]
+        order = {"keyboard": 0, "mouse": 1, "headset": 2}
+        shown.sort(key=lambda c: (order.get(c.type, 3), self.title_of(c).lower()))
+        saved = self.win.cfg["openrgb"].get("devices", {})
+        for c in shown:
+            self.list.addWidget(RgbDeviceCard(self, c, saved.get(self.key_of(c), {})))
+        n_own = len(self.controllers) - len(shown)
+        txt = f"{len(shown)} RGB eszköz vezérelhető az OpenRGB-n keresztül."
+        if n_own:
+            txt += f" ({n_own} eszközt a Kheta Tool saját vezérlője kezel, azokat a saját oldalukon állítod.)"
+        if not self.controllers:
+            txt = "Az OpenRGB fut, de nem talált általa ismert RGB eszközt ezen a gépen."
+        self._update_state(txt)
+        self.win.rgb_changed(shown)
+
+    def apply_device(self, ctrl, cfg, save=False):
+        if save:
+            self.win.cfg["openrgb"].setdefault("devices", {})[self.key_of(ctrl)] = cfg; settings_save(self.win.cfg)
+        self.win.run(apply_openrgb, ctrl, cfg, ok=f"„{self.title_of(ctrl)}” világítása beállítva.")
+
+    def apply_saved(self):
+        saved = self.win.cfg["openrgb"].get("devices", {})
+        todo = [(c, saved[self.key_of(c)]) for c in self.controllers if not self.own(c) and self.key_of(c) in saved]
+        for c, cfg in todo:
+            self.win.run(apply_openrgb, c, cfg)
+
+
+def apply_openrgb(ctrl, cfg):
+    cl = client()
+    if not cl:
+        raise RuntimeError("Az OpenRGB nem fut.")
+    if cfg.get("leds"):
+        cl.direct(ctrl.index)
+        cl.set_leds(ctrl.index, [hex_rgb(h) for h in cfg["leds"]])
+    else:
+        cl.set_mode(ctrl, cfg.get("mode", 0), color=hex_rgb(cfg.get("color", "#ffffff")))
+        m = ctrl.modes[cfg.get("mode", 0)]
+        if m.name.lower() in ("direct", "static", "custom") and len(ctrl.leds) and not m.raw[1]:
+            cl.set_leds(ctrl.index, [hex_rgb(cfg.get("color", "#ffffff"))] * len(ctrl.leds))
+
+
+# --------------------------------------------------------------------------- macros
+ACTIONS = [("keys", "Billentyűkombináció"), ("text", "Szöveg beírása"), ("sequence", "Felvett billentyűsorozat"),
+           ("media", "Médiavezérlés"), ("run", "Program / weboldal megnyitása"), ("disable", "Gomb letiltása")]
+ACTION_HU = dict(ACTIONS)
+
+
+def action_text(a):
+    t, v = a.get("type"), a.get("value")
+    if t == "keys":
+        return f"Kombináció: {v}"
+    if t == "text":
+        return f"Szöveg: „{(v or '')[:24]}{'…' if v and len(v) > 24 else ''}”"
+    if t == "sequence":
+        return f"Sorozat ({len([e for e in v or [] if e[1] == 'down'])} leütés)"
+    if t == "media":
+        return macros_MEDIA_HU.get(v, v)
+    if t == "run":
+        return f"Megnyitás: {v}"
+    return "Letiltva"
+
+
+class _Capture(QObject):
+    got = Signal(dict)
+
+
+class MacroDialog(QDialog):
+    def __init__(self, parent, macro=None):
+        super().__init__(parent)
+        self.setWindowTitle("Makró")
+        self.setMinimumWidth(560)
+        self.m = copy.deepcopy(macro) if macro else {"name": "", "enabled": True, "trigger": None,
+                                                    "action": {"type": "keys", "value": ""}, "block": True}
+        self.cap = _Capture(); self.cap.got.connect(self._got)
+        lay = QVBoxLayout(self); lay.setContentsMargins(22, 20, 22, 18); lay.setSpacing(12)
+        t = QLabel("Makró / gombkiosztás"); t.setStyleSheet("font-size:18px; font-weight:700;"); lay.addWidget(t)
+        g = QGridLayout(); g.setHorizontalSpacing(12); g.setVerticalSpacing(10)
+        self.name = QLineEdit(self.m.get("name", "")); self.name.setPlaceholderText("pl. Discord némítás")
+        g.addWidget(QLabel("Név"), 0, 0); g.addWidget(self.name, 0, 1)
+        tr = QHBoxLayout()
+        self.trig = QLabel(macros_trigger_text(self.m.get("trigger"))); self.trig.setStyleSheet("font-weight:600;")
+        self.trig_btn = _btn("Gomb felvétele…", fn=self._capture)
+        tr.addWidget(self.trig, 1); tr.addWidget(self.trig_btn)
+        g.addWidget(QLabel("Indító gomb"), 1, 0); g.addLayout(tr, 1, 1)
+        self.kind = QComboBox()
+        for k, label in ACTIONS:
+            self.kind.addItem(label, k)
+        self.kind.setCurrentIndex([k for k, _ in ACTIONS].index(self.m["action"]["type"]))
+        g.addWidget(QLabel("Művelet"), 2, 0); g.addWidget(self.kind, 2, 1)
+        self.val_row = QHBoxLayout()
+        self.value = QLineEdit(); self.media = QComboBox()
+        for k, label in macros_MEDIA_HU.items():
+            self.media.addItem(label, k)
+        self.rec_btn = _btn("● Felvétel", fn=self._record); self.browse = _btn("Tallózás…", fn=self._browse)
+        self.rec_info = QLabel("")
+        for w in (self.value, self.media, self.rec_info, self.rec_btn, self.browse):
+            self.val_row.addWidget(w)
+        g.addWidget(QLabel("Érték"), 3, 0); g.addLayout(self.val_row, 3, 1)
+        lay.addLayout(g)
+        self.block = QCheckBox("Az eredeti gomb funkciója ne működjön (átállítás)")
+        self.block.setChecked(self.m.get("block", True)); lay.addWidget(self.block)
+        self.help = _hint(""); lay.addWidget(self.help)
+        self.err = QLabel(""); self.err.setStyleSheet("color:#ff7b93;"); lay.addWidget(self.err)
+        b = QHBoxLayout(); b.addStretch(1); b.addWidget(_btn("Mégse", fn=self.reject)); b.addWidget(_btn("Mentés", "primary", self._ok))
+        lay.addLayout(b)
+        a = self.m["action"]
+        if a["type"] in ("keys", "text", "run"):
+            self.value.setText(a.get("value") or "")
+        elif a["type"] == "media":
+            self.media.setCurrentIndex(max(0, self.media.findData(a.get("value"))))
+        self._seq = a.get("value") if a["type"] == "sequence" else []
+        self.kind.currentIndexChanged.connect(self._kind_changed); self._kind_changed()
+
+    def _kind_changed(self, *_):
+        k = self.kind.currentData()
+        self.value.setVisible(k in ("keys", "text", "run")); self.media.setVisible(k == "media")
+        self.rec_btn.setVisible(k == "sequence"); self.rec_info.setVisible(k == "sequence")
+        self.browse.setVisible(k == "run")
+        self.value.setPlaceholderText({"keys": "pl. ctrl+shift+m  vagy  alt+f4  vagy  f13",
+                                       "text": "a beírandó szöveg", "run": "pl. C:\\Games\\game.exe vagy https://…" if IS_WIN
+                                       else "pl. /usr/bin/steam vagy https://…"}.get(k, ""))
+        self.rec_info.setText(f"{len([e for e in self._seq if e[1] == 'down'])} leütés felvéve" if self._seq else "nincs felvétel")
+        self.help.setText({
+            "keys": "Gombnevek: ctrl, shift, alt, win, enter, esc, tab, space, f1–f24, nyilak (up/down/left/right), "
+                    "betűk és számok. Pl. a Discord némítás gyorsgombjához.",
+            "sequence": "Nyomd meg a Felvétel gombot, gépeld be a sorozatot (az időzítést is rögzíti), majd Stop.",
+            "disable": "A gomb semmit nem csinál, amíg a Kheta Tool fut (pl. a Windows / Super gomb letiltása játékhoz).",
+        }.get(k, "") + " A makrók minden márkájú billentyűzettel és egérrel működnek, amíg a Kheta Tool fut "
+                       "(a tálcán is). Egyes játékok csalásvédelme tilthatja a makrókat.")
+
+    def _capture(self):
+        self.trig.setText("Nyomd meg a gombot (billentyű, középső vagy oldalsó egérgomb)…")
+        macros_engine.start_capture(self.cap.got.emit)
+
+    def _got(self, t):
+        self.m["trigger"] = t; self.trig.setText(macros_trigger_text(t))
+        self.parent().win.sync_macros()
+
+    def _record(self):
+        if macros_engine.recorder is None:
+            macros_engine.start_recording(); self.rec_btn.setText("■ Stop"); self.rec_info.setText("felvétel…")
+        else:
+            seq = macros_engine.stop_recording()
+            while IS_WIN and seq and seq[-1][0] == 0x01:
+                seq.pop()
+            self._seq = seq; self.rec_btn.setText("● Felvétel"); self._kind_changed()
+            self.parent().win.sync_macros()
+
+    def _browse(self):
+        p, _ = QFileDialog.getOpenFileName(self, "Program kiválasztása", "", "Programok (*.exe *.lnk *.bat);;Minden fájl (*)"
+                                              if IS_WIN else "Minden fájl (*)")
+        if p:
+            self.value.setText(p)
+
+    def _ok(self):
+        k = self.kind.currentData()
+        if not self.m.get("trigger"):
+            self.err.setText("Vedd fel az indító gombot."); return
+        if k == "keys":
+            try:
+                macros_parse_combo(self.value.text())
+            except ValueError as e:
+                self.err.setText(f"Ismeretlen gomb a kombinációban: {e}"); return
+            val = self.value.text().strip().lower()
+        elif k in ("text", "run"):
+            val = self.value.text()
+            if not val:
+                self.err.setText("Add meg az értéket."); return
+        elif k == "media":
+            val = self.media.currentData()
+        elif k == "sequence":
+            if not self._seq:
+                self.err.setText("Vegyél fel egy sorozatot."); return
+            val = self._seq
+        else:
+            val = None
+        self.m.update(name=self.name.text().strip() or macros_trigger_text(self.m["trigger"]),
+                      action={"type": k, "value": val}, block=self.block.isChecked())
+        self.accept()
+
+    def reject(self):
+        macros_engine.capture = None
+        if macros_engine.recorder is not None:
+            macros_engine.stop_recording()
+        super().reject()
+
+
+class _MacroAccessMixin:
+    """Linux only: the macros need access to the input devices (opt-in udev rule)."""
+
+    def _access_state(self):
+        why = macros_unavailable_reason()
+        self.access.setVisible(bool(why))
+        if why:
+            self.access_txt.setText(why + " Egy kattintással megadhatod: a Kheta Tool beír egy udev-szabályt, ami a "
+                                    "bejelentkezett felhasználónak hozzáférést ad a billentyűzet- és egéresemények "
+                                    "olvasásához (és egy virtuális billentyűzet írásához). Bármikor visszavonható: "
+                                    "kheta-tool --remove-input.")
+
+    def _grant(self):
+        self.access_btn.setEnabled(False)
+
+        def done(_):
+            self.access_btn.setEnabled(True)
+            self.access_txt.setText("A hozzáférés be van állítva. Jelentkezz ki és be újra (vagy indítsd újra a gépet), "
+                                    "utána a makrók és a képernyő-kijelző gyorsbillentyűje működik.")
+            self.access_btn.hide()
+        self.win.run(enable, done=done, ok="A makró-hozzáférés beállítva – jelentkezz ki és be.")
+        QTimer.singleShot(6000, lambda: self.access_btn.setEnabled(True))
+
+
+class MacroPage(_MacroAccessMixin, Page):
+    def __init__(self, win):
+        super().__init__(win, "macro", "Makrók", "Gombkiosztás és makrók – bármilyen billentyűzethez és egérhez")
+        c, l = card("Makrók")
+        top = QHBoxLayout()
+        self.on = QCheckBox("Makrók bekapcsolva"); self.on.setChecked(win.cfg.get("macros_on", True))
+        self.on.toggled.connect(self._on); top.addWidget(self.on); top.addStretch(1)
+        top.addWidget(_btn("＋  Új makró", "primary", self.add)); l.addLayout(top)
+        if IS_LINUX:
+            self.access = QFrame(); al = QVBoxLayout(self.access); al.setContentsMargins(0, 0, 0, 0)
+            self.access_txt = _hint(""); al.addWidget(self.access_txt)
+            self.access_btn = _btn("Makró-hozzáférés engedélyezése (jelszót kér)", "primary", self._grant)
+            ar = QHBoxLayout(); ar.addWidget(self.access_btn); ar.addStretch(1); al.addLayout(ar)
+            l.addWidget(self.access); self._access_state()
+        self.list = QVBoxLayout(); self.list.setSpacing(8); l.addLayout(self.list)
+        l.addWidget(_hint("Bármely billentyűhöz, a középső és az oldalsó egérgombokhoz rendelhetsz billentyűkombinációt, "
+                          "szöveget, felvett sorozatot, médiavezérlést, program indítását, vagy letilthatod a gombot. "
+                          "Módosítóval (Ctrl/Shift/Alt) együtt külön makró adható. Ha a makrók be vannak kapcsolva, az "
+                          "ablak bezárásakor a Kheta Tool a tálcán (az óra mellett) fut tovább."))
+        self.outer.addWidget(c)
+        q, ql = card("Gyors ötletek")
+        qr = QGridLayout(); qr.setSpacing(8)
+        ideas = [("Oldalgomb (előre) → Másolás", {"dev": "mouse", "code": "x2", "mods": []}, "keys", "ctrl+c"),
+                 ("Oldalgomb (hátra) → Beillesztés", {"dev": "mouse", "code": "x1", "mods": []}, "keys", "ctrl+v"),
+                 ("Középső gomb → Lejátszás/szünet", {"dev": "mouse", "code": "middle", "mods": []}, "media", "playpause"),
+                 (("Windows" if IS_WIN else "Super") + " gomb letiltása (játék)",
+                  {"dev": "key", "code": 0x5B if IS_WIN else 125, "mods": []}, "disable", None)]
+        for i, (label, trig, typ, val) in enumerate(ideas):
+            b = _btn(label, "chip")
+            b.clicked.connect(lambda _=False, a=(label, trig, typ, val): self._idea(*a)); qr.addWidget(b, i // 2, i % 2)
+        ql.addLayout(qr)
+        self.outer.addWidget(q); self.outer.addStretch(1)
+        self.render()
+
+    def _on(self, v):
+        self.win.cfg["macros_on"] = v; settings_save(self.win.cfg); self.win.sync_macros()
+
+    def _idea(self, label, trig, typ, val):
+        self.win.cfg["macros"].append({"name": label.split(" → ")[-1] if "→" in label else label, "enabled": True,
+                                       "trigger": trig, "action": {"type": typ, "value": val}, "block": True})
+        self._saved(f"„{label}” hozzáadva.")
+
+    def _saved(self, msg=None):
+        settings_save(self.win.cfg); self.render(); self.win.sync_macros()
+        if msg:
+            self.win.status(msg)
+
+    def add(self):
+        d = MacroDialog(self)
+        if d.exec() == QDialog.Accepted:
+            self.win.cfg["macros"].append(d.m); self._saved("Makró mentve.")
+        self.win.sync_macros()
+
+    def edit(self, i):
+        d = MacroDialog(self, self.win.cfg["macros"][i])
+        if d.exec() == QDialog.Accepted:
+            self.win.cfg["macros"][i] = d.m; self._saved("Makró mentve.")
+        self.win.sync_macros()
+
+    def delete(self, i):
+        self.win.cfg["macros"].pop(i); self._saved("Makró törölve.")
+
+    def toggle(self, i, on):
+        self.win.cfg["macros"][i]["enabled"] = on; self._saved()
+
+    def render(self):
+        _clear(self.list)
+        ms = self.win.cfg["macros"]
+        if not ms:
+            self.list.addWidget(_hint("Még nincs makró. Kattints az „Új makró” gombra, vagy válassz egy ötletet lent."))
+        for i, m in enumerate(ms):
+            f = QFrame(); f.setObjectName("row"); h = QHBoxLayout(f); h.setContentsMargins(14, 8, 14, 8)
+            cb = QCheckBox(); cb.setChecked(m.get("enabled", True)); cb.toggled.connect(lambda v, i=i: self.toggle(i, v))
+            h.addWidget(cb)
+            t = QVBoxLayout(); t.setSpacing(1)
+            n = QLabel(m.get("name", "")); n.setStyleSheet("font-weight:600;")
+            s = QLabel(f"{macros_trigger_text(m.get('trigger'))}  →  {action_text(m['action'])}"); s.setObjectName("hint")
+            t.addWidget(n); t.addWidget(s); h.addLayout(t, 1)
+            h.addWidget(_btn("Szerkesztés", fn=lambda i=i: self.edit(i)))
+            h.addWidget(_btn("Törlés", fn=lambda i=i: self.delete(i)))
+            self.list.addWidget(f)
+        self.set_present("full" if self.on.isChecked() and any(m.get("enabled") for m in ms) else "basic")
+        self.pill.setText("● Aktív" if self.on.isChecked() and any(m.get("enabled") for m in ms) else "○ Nincs aktív makró")
+
+
+# --------------------------------------------------------------------------- equalizer
+class EqCard(QFrame):
+    def __init__(self, win):
+        super().__init__()
+        self.win = win
+        self.cfg = win.cfg["eq"]
+        self.setObjectName("card")
+        lay = QVBoxLayout(self); lay.setContentsMargins(20, 16, 20, 18); lay.setSpacing(12)
+        t = QLabel("HANGSZÍNSZABÁLYZÓ (EQ)"); t.setObjectName("cardTitle"); lay.addWidget(t)
+        self.state = _hint(""); lay.addWidget(self.state)
+        r = QHBoxLayout(); self.action = _btn("", "primary", self._action); r.addWidget(self.action)
+        self.selector = _btn("Eszközök kiválasztása (Equalizer APO)" if IS_WIN else "Hangbeállítások megnyitása",
+                             fn=eq_open_configurator); r.addWidget(self.selector)
+        r.addStretch(1); lay.addLayout(r)
+
+        self.body = QWidget(); bl = QVBoxLayout(self.body); bl.setContentsMargins(0, 0, 0, 0); bl.setSpacing(10)
+        top = QHBoxLayout()
+        self.enabled = QCheckBox("EQ bekapcsolva"); self.enabled.setChecked(self.cfg.get("enabled", False))
+        self.enabled.toggled.connect(self._changed); top.addWidget(self.enabled)
+        self.only = QCheckBox("Csak a kiválasztott kimeneten"); self.only.setChecked(self.cfg.get("device_only", True))
+        self.only.toggled.connect(self._changed); top.addWidget(self.only); top.addStretch(1)
+        bl.addLayout(top)
+        pr = QHBoxLayout(); pr.setSpacing(8)
+        self.presets = QButtonGroup(self); self.presets.setExclusive(True)
+        for i, name in enumerate(eq_PRESETS):
+            b = QPushButton(name); b.setObjectName("chip"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
+            b.setChecked(name == self.cfg.get("preset")); self.presets.addButton(b, i); pr.addWidget(b)
+        self.presets.idClicked.connect(self._preset); pr.addStretch(1); bl.addLayout(pr)
+        g = QGridLayout(); g.setHorizontalSpacing(2)
+        self.sliders, self.vals = [], []
+        for i, f in enumerate(eq_BANDS):
+            s = QSlider(Qt.Vertical); s.setRange(-12, 12); s.setValue(int(self.cfg["gains"][i])); s.setMinimumHeight(140)
+            v = QLabel(f"{s.value():+d}"); v.setAlignment(Qt.AlignCenter); v.setObjectName("hint")
+            lab = QLabel(f"{f // 1000}k" if f >= 1000 else str(f)); lab.setAlignment(Qt.AlignCenter); lab.setObjectName("hint")
+            s.valueChanged.connect(lambda val, v=v: (v.setText(f"{val:+d}"), self._manual()))
+            g.addWidget(v, 0, i); g.addWidget(s, 1, i, Qt.AlignHCenter); g.addWidget(lab, 2, i)
+            self.sliders.append(s)
+        bl.addLayout(g)
+        bl.addWidget(_hint("dB értékek, Hz-ben. A változás azonnal hallható. A torzítás ellen a Kheta Tool "
+                           "automatikusan csökkenti az alapszintet, ha valamit felhúzol."))
+        lay.addWidget(self.body)
+        self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.setInterval(150)
+        self._timer.timeout.connect(self.write)
+        self._busy = False
+        self.update_state()
+        if IS_LINUX and self.cfg.get("enabled"):  # a restarted sound server starts flat: apply the saved sound
+            QTimer.singleShot(2500, self.write)
+
+    def update_state(self):
+        inst, ok = eq_installed(), eq_linked()
+        self.body.setVisible(ok); self.selector.setVisible(inst)
+        if IS_LINUX:
+            if not inst:
+                self.state.setText(eq_TEXT_NOT_INSTALLED); self.action.hide()
+            elif not ok:
+                self.state.setText(eq_TEXT_NOT_LINKED); self.action.setText("Összekapcsolás"); self.action.show()
+            else:
+                self.state.setText(eq_TEXT_LINKED); self.action.hide()
+            return
+        if not inst:
+            self.state.setText("A Windowsnak nincs beépített hangszínszabályzója. Az ingyenes, nyílt forrású "
+                               "Equalizer APO-val bármilyen fejhallgatóhoz és hangszóróhoz lesz 10 sávos EQ. "
+                               "A Kheta Tool telepítője magától telepíti; jelöld be a fejhallgatódat, a hangszolgáltatást pedig újraindítja (gép-újraindítás nem kell).")
+            self.action.setText("Equalizer APO nincs telepítve"); self.action.setEnabled(False); self.action.show()
+        elif not ok:
+            self.state.setText("Az Equalizer APO telepítve van. Egyszeri összekapcsolás kell (a Windows "
+                               "rendszergazdai jóváhagyást kér), utána a Kheta Tool állítja az EQ-t.")
+            self.action.setText("Összekapcsolás"); self.action.show()
+        else:
+            self.state.setText("Az EQ az Equalizer APO-n keresztül működik. Ha nem hallod a változást, az "
+                               "„Eszközök kiválasztása” gombbal ellenőrizd, hogy a fejhallgatód be van-e jelölve "
+                               "(a változás azonnal él, ha nem, kapcsold ki-be a hangeszközt).")
+            self.action.hide()
+
+    def _action(self):
+        self.action.setEnabled(False)
+        if not eq_installed():
+            self.win.status("Az Equalizer APO nincs telepítve: futtasd újra a telepítőt.", error=True)
+        else:
+            self.win.run(eq_link, done=lambda _: (self._after(), self.write()), ok="EQ összekapcsolva.")
+        QTimer.singleShot(4000, lambda: self.action.setEnabled(True))
+
+    def _after(self):
+        self.action.setEnabled(True); self.update_state()
+
+    def _preset(self, i):
+        name = list(eq_PRESETS)[i]
+        self.presets.button(i).setChecked(True)
+        self._busy = True
+        for s, g in zip(self.sliders, eq_PRESETS[name]):
+            s.setValue(g)
+        self._busy = False
+        self.cfg["preset"] = name
+        if not self.enabled.isChecked():
+            self.enabled.setChecked(True)
+        self._changed()
+
+    def _manual(self):
+        if self._busy:
+            return
+        b = self.presets.checkedButton()
+        if b:
+            self.presets.setExclusive(False); b.setChecked(False); self.presets.setExclusive(True)
+        self.cfg["preset"] = None
+        self._changed()
+
+    def _changed(self, *_):
+        self.cfg.update(enabled=self.enabled.isChecked(), device_only=self.only.isChecked(),
+                        gains=[s.value() for s in self.sliders])
+        settings_save(self.win.cfg)
+        self._timer.start()
+
+    def write(self):
+        if not eq_linked():
+            return
+        dev = None
+        if self.cfg.get("device_only"):
+            try:
+                dev = audio_short(headset_mod().names().get("out"))
+            except Exception:  # noqa: BLE001
+                dev = None
+        try:
+            eq_write(self.cfg["gains"], self.cfg.get("enabled"), dev)
+        except OSError as e:
+            self.win.status(f"Nem sikerült az EQ-t írni: {e}", error=True)
+
+
+# ==============================================================================
+# logcard.py
+# ==============================================================================
+# The "Adatnapló" card of the System page: switches the text-file data log on, chooses what is logged, how often,
+# and the limits above which a value is flagged critical (see datalog.py). Same on Windows and Linux.
+import os
+
+from PySide6.QtCore import QTimer, QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel, QSpinBox,
+                               QVBoxLayout)
+
+
+class LogCard(QFrame):
+    def __init__(self, page):
+        super().__init__()
+        self.page, self.win = page, page.win
+        self.cfg = cfg_of(self.win.cfg)
+        self.log = DataLog(self.cfg)
+        self.setObjectName("card")
+        lay = QVBoxLayout(self); lay.setContentsMargins(20, 16, 20, 18); lay.setSpacing(12)
+        t = QLabel("ADATNAPLÓ (SZÖVEGFÁJLBA)"); t.setObjectName("cardTitle"); lay.addWidget(t)
+        lay.addWidget(_hint("Folyamatosan fájlba írja a kiválasztott értékeket (fogyasztás, terhelés, hőmérsékletek, "
+                            "ventilátorok…), soronként egy mintát. A kritikus értéket külön kiemeli a fájlban "
+                            "(„!!! KRITIKUS”), és üzenetet is küld. Naponta új fájl készül; a régieket törli."))
+        r = QHBoxLayout(); r.setSpacing(10)
+        self.on = QCheckBox("Naplózás bekapcsolva"); self.on.setChecked(bool(self.cfg["enabled"]))
+        self.on.toggled.connect(lambda v: self._set("enabled", v)); r.addWidget(self.on)
+        r.addWidget(QLabel("Mintavétel:"))
+        self.iv = QComboBox()
+        for k, v in datalog_INTERVALS.items():
+            self.iv.addItem(v, k)
+        self.iv.setCurrentIndex(max(0, self.iv.findData(self.cfg["interval"])))
+        self.iv.currentIndexChanged.connect(lambda _i: self._set("interval", self.iv.currentData())); r.addWidget(self.iv)
+        r.addWidget(QLabel("Megőrzés:"))
+        self.keep = QSpinBox(); self.keep.setRange(1, 365); self.keep.setSuffix(" nap"); self.keep.setToolTip("Ennél régebbi napi fájlokat törli (csak azokat)."); self.keep.setValue(int(self.cfg["keep_days"]))
+        self.keep.valueChanged.connect(lambda v: self._set("keep_days", v)); r.addWidget(self.keep)
+        r.addStretch(1); lay.addLayout(r)
+
+        self.where = _hint(""); lay.addWidget(self.where)
+        r = QHBoxLayout(); r.setSpacing(8)
+        r.addWidget(_btn("Napló megnyitása (mai)", "primary", self.open_file))
+        r.addWidget(_btn("Mappa megnyitása", fn=self.open_folder))
+        r.addWidget(_btn("Mappa módosítása…", fn=self.pick_folder))
+        r.addStretch(1); lay.addLayout(r)
+
+        sub = QLabel("Kritikus határok (ennél nagyobb értéknél kiemeli)"); sub.setStyleSheet("font-weight: 600; margin-top: 6px;")
+        lay.addWidget(sub)
+        g = QGridLayout(); g.setHorizontalSpacing(10); g.setVerticalSpacing(6)
+        self.limit_boxes = {}
+        for i, (k, (name, unit)) in enumerate(LIMIT_NAMES.items()):
+            lab = QLabel(name); lab.setObjectName("hint")
+            sb = QSpinBox(); sb.setRange(0, 5000 if unit == "W" else 150); sb.setSuffix(f" {unit}")
+            sb.setValue(int(self.cfg["limits"].get(k, 0))); sb.valueChanged.connect(lambda v, k=k: self._limit(k, v))
+            g.addWidget(lab, i, 0); g.addWidget(sb, i, 1); g.setColumnStretch(0, 1)
+            self.limit_boxes[k] = sb
+        lay.addLayout(g)
+        lay.addWidget(_hint("A processzor és a memória terhelése akkor számít kritikusnak, ha 3 mintán át a határ fölött "
+                            "marad (egy rövid kiugrás nem). A hőmérséklet azonnal kritikus. A határt figyeli akkor is, ha "
+                            "az adott érték nincs kijelölve a naplóba."))
+
+        sub = QLabel("Mi kerüljön a naplóba"); sub.setStyleSheet("font-weight: 600; margin-top: 6px;"); lay.addWidget(sub)
+        r = QHBoxLayout(); r.setSpacing(8)
+        self.all = QCheckBox("Minden mért érték"); self.all.setChecked(bool(self.cfg["all"]))
+        self.all.toggled.connect(lambda v: (self._set("all", v), self._items_enabled())); r.addWidget(self.all)
+        r.addWidget(_btn("Alap", fn=lambda: self._preset(datalog_DEFAULTS["items"])))
+        r.addWidget(_btn("Egyik sem", fn=lambda: self._preset([])))
+        r.addStretch(1); lay.addLayout(r)
+        self.grid = QGridLayout(); self.grid.setHorizontalSpacing(14); self.grid.setVerticalSpacing(4); lay.addLayout(self.grid)
+        self._ids = None; self.boxes = {}
+        self.empty = _hint("Az értékek az első mérés után jelennek meg (nyisd meg a Rendszer oldalt, vagy várj egy kicsit).")
+        lay.addWidget(self.empty)
+        self._refresh_where()
+
+    # -- settings
+    def _save(self):
+        self.win.cfg["datalog"] = {k: (dict(v) if isinstance(v, dict) else list(v) if isinstance(v, list) else v)
+                                   for k, v in self.cfg.items()}
+        settings_save(self.win.cfg)
+        self.log.configure(self.cfg)
+
+    def _set(self, key, value):
+        if self.cfg.get(key) == value:
+            return
+        self.cfg[key] = value; self._save(); self._refresh_where()
+        if key in ("enabled", "interval"):
+            self.win.sync_macros()          # keeps running in the tray while the log is on
+            self.page._timer_update()
+            if key == "enabled" and value:
+                self.page.tick()
+
+    def _limit(self, key, value):
+        self.cfg["limits"][key] = value; self._save()
+
+    def _preset(self, items):
+        self.cfg["items"] = list(items); self._save()
+        for k, b in self.boxes.items():
+            b.blockSignals(True); b.setChecked(k in items); b.blockSignals(False)
+
+    def _toggle(self, mid, on):
+        items = [i for i in self.cfg["items"] if i != mid]
+        if on:
+            items.append(mid)
+        self.cfg["items"] = items; self._save()
+
+    def _items_enabled(self):
+        for b in self.boxes.values():
+            b.setEnabled(not self.all.isChecked())
+
+    # -- list of values (rebuilt when the set of measured values changes)
+    def update_values(self, metrics, names):
+        ids = tuple(sorted(metrics))
+        if ids == self._ids:
+            return
+        self._ids = ids
+        _clear(self.grid); self.boxes = {}
+        self.empty.setVisible(not ids)
+        cols = 2
+        for i, mid in enumerate(sorted(ids, key=lambda m: (m.split(":")[0] in ("t", "f", "v"), names.get(m, m).lower()))):
+            full = names.get(mid) or metrics[mid][0]
+            cb = QCheckBox(full if len(full) <= 30 else full[:29] + "…"); cb.setToolTip(full)   # a check box cannot wrap
+            cb.setChecked(mid in self.cfg["items"])
+            cb.toggled.connect(lambda on, mid=mid: self._toggle(mid, on))
+            self.grid.addWidget(cb, i // cols, i % cols); self.boxes[mid] = cb
+        self._items_enabled()
+
+    # -- files
+    def _refresh_where(self):
+        p = self.log.path or os.path.join(self.log.folder(), "kheta-" + __import__("time").strftime("%Y-%m-%d") + ".txt")
+        err = f"  ⚠ Nem írható: {self.log.error}" if self.log.error else ""
+        soft = p.replace("\\", "\\\u200b").replace("/", "/\u200b")   # lets a long path wrap at its separators
+        self.where.setText(f"Fájl: {soft}{err}")
+
+    def open_file(self):
+        p = self.log.path or self.log._file(__import__("time").time())
+        if os.path.exists(p):
+            QDesktopServices.openUrl(QUrl.fromLocalFile(p))
+        else:
+            self.win.status("Még nincs mai napló: kapcsold be a naplózást, és várj egy mintavételt.")
+
+    def open_folder(self):
+        os.makedirs(self.log.folder(), exist_ok=True)
+        QDesktopServices.openUrl(QUrl.fromLocalFile(self.log.folder()))
+
+    def pick_folder(self):
+        d = QFileDialog.getExistingDirectory(self, "Napló mappája", self.log.folder())
+        if d:
+            self._set("dir", d)
+
+    # -- called by the System page after every measurement
+    def enabled(self):
+        return bool(self.cfg["enabled"])
+
+    def interval_s(self):
+        return max(1, int(self.cfg["interval"]))
+
+    def tick(self, metrics, names):
+        self.update_values(metrics, names)
+        if not self.enabled():
+            return
+        started = self.log.sample(metrics, names)
+        if self.log.error:
+            self._refresh_where()
+        elif started is not None:
+            self._refresh_where()
+        if started:
+            text = "; ".join(t for _m, t in started)
+            self.win.status("KRITIKUS: " + text, error=True)
+            tray = getattr(self.win, "tray", None)
+            if tray is not None and tray.isVisible():
+                tray.showMessage("Kheta Tool – kritikus érték", text)
+
+
+# ==============================================================================
+# monitor.py
+# ==============================================================================
+# Added in 2.4: power meter (per part and in total) and the on-screen display (overlay) shown above games.
+#
+# Power: what a sensor measures is used as it is (CPU package via LibreHardwareMonitor, video card via nvidia-smi or
+# LibreHardwareMonitor); parts without a sensor (memory, drives, fans, motherboard) get a typical value and are marked
+# "becsült". The wall reading divides the total by the power supply's efficiency (set by the user, 87 % default).
+import ctypes
+import time
+
+from PySide6.QtCore import QObject, QRectF, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QFontMetricsF, QGuiApplication, QPainter
+from PySide6.QtWidgets import QWidget
+
+
+# ------------------------------------------------------------------ power model
+RAM_W = {"DDR5": 4.0, "DDR4": 3.0, "DDR3": 3.5}  # typical per module under normal use
+FAN_W, PUMP_W = 1.5, 3.5
+BOARD_W_DESKTOP, BOARD_W_LAPTOP = 20.0, 6.0  # chipset, VRM losses, USB, onboard audio / network
+
+
+def _disk_w(d):
+    media, bus = (d.get("media") or "").upper(), (d.get("bus") or "").upper()
+    if "HDD" in media:
+        return 5.0
+    if "NVME" in bus:
+        return 3.0
+    if "SSD" in media:
+        return 2.0
+    return 3.0
+
+
+def power_parts(x, sens, static):
+    """[{id, name, watts or None, measured, detail}] - every part of the PC that uses power."""
+    sens = sens or []
+    parts = []
+
+    def lhm(kind, *words):
+        for w in words:
+            v = next((s["value"] for s in sens if s["kind"] == kind and s["type"].lower().startswith("power")
+                      and w in s["name"].lower() and s["value"] is not None), None)
+            if v is not None:
+                return v
+        return None
+
+    cpu = lhm("cpu", "package", "cpu ppt", "total")
+    parts.append({"id": "pw_cpu", "name": "Processzor", "watts": cpu, "measured": cpu is not None,
+                  "detail": "szenzor (CPU Package)" if cpu is not None else "a részletes szenzorok kellenek hozzá"})
+    gpus = (x or {}).get("gpus") or []
+    if gpus:
+        for i, g in enumerate(gpus):
+            parts.append({"id": "pw_gpu" if i == 0 else f"pw_gpu{i}", "name": "Videókártya" + (f" {i + 1}" if i else ""),
+                          "watts": g.get("power"), "measured": g.get("power") is not None,
+                          "detail": f"szenzor ({g['name']})"})
+    else:
+        gp = lhm("gpu", "package", "total", "board", "power")
+        real = ((static or {}).get("gpu_real") or [{}])
+        parts.append({"id": "pw_gpu", "name": "Videókártya", "watts": gp, "measured": gp is not None,
+                      "detail": f"szenzor ({real[0].get('name', '')})".replace(" ()", "") if gp is not None
+                      else "a részletes szenzorok kellenek hozzá"})
+    ram = (static or {}).get("ram") or []
+    if ram:
+        w = sum(RAM_W.get((m.get("type") or "").upper(), 3.0) for m in ram)
+        parts.append({"id": "pw_ram", "name": "Memória", "watts": w, "measured": False,
+                      "detail": f"becsült · {len(ram)} modul"})
+    disks = (static or {}).get("disks") or []
+    if disks:
+        parts.append({"id": "pw_disk", "name": "Tárolók", "watts": sum(_disk_w(d) for d in disks), "measured": False,
+                      "detail": "becsült · " + ", ".join(f"{d.get('media') or 'lemez'}" for d in disks)})
+    fans = [s for s in sens if s["type"].lower().startswith("fan") and s["kind"] != "gpu" and (s["value"] or 0) > 0]
+    if sens:
+        w = sum(PUMP_W if "pump" in s["name"].lower() else FAN_W for s in fans)
+        parts.append({"id": "pw_fan", "name": "Ventilátorok, szivattyú", "watts": w, "measured": False,
+                      "detail": f"becsült · {len(fans)} forog"})
+    laptop = bool((x or {}).get("battery"))
+    parts.append({"id": "pw_board", "name": "Alaplap, chipset, USB", "watts": BOARD_W_LAPTOP if laptop else BOARD_W_DESKTOP,
+                  "measured": False, "detail": "becsült"})
+    return parts
+
+
+def power_total(parts, eff=87):
+    """(dc watts, wall watts, complete) - complete is False when the CPU or the video card has no reading."""
+    dc = sum(p["watts"] for p in parts if p["watts"] is not None)
+    complete = all(p["watts"] is not None for p in parts)
+    return dc, dc / max(0.5, min(1.0, (eff or 87) / 100)), complete
+
+
+# ------------------------------------------------------------------ overlay
+OVERLAY_DEFAULTS = {"enabled": False, "items": ["cpu", "cpu_temp", "gpu", "gpu_temp", "ram", "pw_wall"],
+                    "corner": "tr", "screen": 0, "size": 1, "opacity": 60, "labels": True, "colors": True,
+                    "row": False, "interval": 2, "hotkey": "Ctrl+Shift+O", "margin": 12}
+CORNERS = {"tr": "Jobb felül", "tl": "Bal felül", "br": "Jobb alul", "bl": "Bal alul"}
+SIZES = {0: ("Kicsi", 8.5), 1: ("Közepes", 10.5), 2: ("Nagy", 13.0), 3: ("Nagyon nagy", 16.0)}
+monitor_INTERVALS = {1: "1 mp", 2: "2 mp", 5: "5 mp"}
+
+MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_NOREPEAT = 0x1, 0x2, 0x4, 0x4000
+HOTKEYS = {"Ctrl+Shift+O": (MOD_CONTROL | MOD_SHIFT, ord("O")), "Ctrl+Alt+O": (MOD_CONTROL | MOD_ALT, ord("O")),
+           "Ctrl+Shift+F10": (MOD_CONTROL | MOD_SHIFT, 0x79), "Alt+F12": (MOD_ALT, 0x7B),
+           "Ctrl+Shift+H": (MOD_CONTROL | MOD_SHIFT, ord("H")), "Nincs": None}
+HOTKEY_ID = 0xB0A1
+
+
+def ocfg(cfg):
+    o = dict(OVERLAY_DEFAULTS); o.update(cfg.get("overlay") or {})
+    return o
+
+
+class _monitor_Bridge(QObject):
+    fired = Signal()  # emitted from the input thread, delivered in the Qt thread
+
+
+_bridge = None
+hotkey_error = None  # Linux: why the global key cannot work (Hungarian text), else None
+
+
+def hotkey_signal():
+    """Linux: Qt signal fired when the global on/off key is pressed (on Windows the key arrives as WM_HOTKEY)."""
+    global _bridge
+    if _bridge is None:
+        _bridge = _monitor_Bridge()
+    return _bridge.fired
+
+
+def _linux_hotkey(name):
+    """'Ctrl+Shift+O' -> ({'ctrl','shift'}, evdev code); None for 'Nincs'."""
+    from evdev import ecodes as ec
+    if not HOTKEYS.get(name):
+        return None
+    *mods, key = name.split("+")
+    key = key.strip()
+    code = getattr(ec, f"KEY_{key.upper()}")
+    return {m.strip().lower() for m in mods}, code
+
+
+def register_hotkey(hwnd, name):
+    """Registers the overlay on/off key for our window (WM_HOTKEY arrives in MainWindow.nativeEvent; on Linux the
+    evdev input engine reads it, which works on X11 and Wayland alike). Returns False when it cannot work."""
+    global hotkey_error
+    if IS_LINUX:
+        hotkey_error = None
+        try:
+            hk = _linux_hotkey(name)
+        except (ImportError, AttributeError):
+            hk = None
+        eng = macros_engine
+        if hk is None:
+            eng.set_hotkey(None)
+            return True
+        why = macros_unavailable_reason()
+        if why:
+            hotkey_error = why
+            return False
+        sig = hotkey_signal()
+        eng.set_hotkey((hk[0], hk[1], sig.emit))
+        return True
+    u = ctypes.windll.user32
+    u.UnregisterHotKey(ctypes.c_void_p(hwnd), HOTKEY_ID)
+    hk = HOTKEYS.get(name)
+    if not hk:
+        return True
+    return bool(u.RegisterHotKey(ctypes.c_void_p(hwnd), HOTKEY_ID, hk[0] | MOD_NOREPEAT, hk[1]))
+
+
+class Overlay(QWidget):
+    """Small always-on-top, click-through window in a corner of the screen."""
+
+    def __init__(self):
+        super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.WindowTransparentForInput
+                         | Qt.NoDropShadowWindowHint | Qt.WindowDoesNotAcceptFocus)
+        self.setAttribute(Qt.WA_TranslucentBackground); self.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.setWindowTitle("Kheta Tool – képernyő-kijelző")
+        self.o = dict(OVERLAY_DEFAULTS)
+        self.rows = []  # [(label, value, colour)]
+        self._last_top = 0.0
+
+    def configure(self, o):
+        self.o = dict(o); self._relayout()
+
+    def set_rows(self, rows):
+        self.rows = rows; self._relayout(); self.update()
+        if time.time() - self._last_top > 3:  # games that grab "topmost" themselves: take it back now and then
+            self._last_top = time.time(); self._topmost()
+
+    def _font(self, bold=False):
+        f = QFont(UI_FONT); f.setPointSizeF(SIZES.get(self.o.get("size", 1), SIZES[1])[1]); f.setBold(bold)
+        return f
+
+    def _cells(self):
+        lab = self.o.get("labels", True)
+        return [((label + "  ") if lab else "", value, color) for label, value, color in self.rows] or [("", "—", "#ffffff")]
+
+    def _relayout(self):
+        fl, fv = QFontMetricsF(self._font()), QFontMetricsF(self._font(True))
+        pad, gap = fv.height() * 0.55, fv.height() * 0.9
+        cells = self._cells()
+        if self.o.get("row"):
+            w = sum(fl.horizontalAdvance(a) + fv.horizontalAdvance(b) for a, b, _c in cells) + gap * (len(cells) - 1)
+            h = fv.height()
+        else:
+            lw = max(fl.horizontalAdvance(a) for a, _b, _c in cells)
+            vw = max(fv.horizontalAdvance(b) for _a, b, _c in cells)
+            w, h = lw + vw, fv.height() * len(cells)
+        self._label_w = 0 if self.o.get("row") else max(fl.horizontalAdvance(a) for a, _b, _c in cells)
+        W, H = int(w + pad * 2 + 1), int(h + pad * 1.4 + 1)
+        screens = QGuiApplication.screens()
+        scr = screens[self.o.get("screen", 0)] if 0 <= self.o.get("screen", 0) < len(screens) else QGuiApplication.primaryScreen()
+        g, m, c = scr.geometry(), int(self.o.get("margin", 12)), self.o.get("corner", "tr")
+        x = g.x() + m if c in ("tl", "bl") else g.x() + g.width() - W - m
+        y = g.y() + m if c in ("tl", "tr") else g.y() + g.height() - H - m
+        self.setGeometry(x, y, W, H)
+
+    def _topmost(self):
+        if not IS_WIN:  # X11: WindowStaysOnTopHint is honoured by the window manager; Wayland: compositor decides
+            return
+        try:
+            ctypes.windll.user32.SetWindowPos(ctypes.c_void_p(int(self.winId())), ctypes.c_void_p(-1), 0, 0, 0, 0,
+                                              0x0001 | 0x0002 | 0x0010)  # HWND_TOPMOST, NOSIZE|NOMOVE|NOACTIVATE
+        except (OSError, AttributeError):
+            pass
+
+    def showEvent(self, e):
+        super().showEvent(e); QTimer.singleShot(0, self._topmost)
+
+    def paintEvent(self, _):
+        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing); p.setRenderHint(QPainter.TextAntialiasing)
+        a = int(255 * max(0, min(100, self.o.get("opacity", 60))) / 100)
+        if a:
+            p.setPen(Qt.NoPen); p.setBrush(QColor(12, 10, 20, a))
+            p.drawRoundedRect(QRectF(0, 0, self.width(), self.height()), 8, 8)
+        fl, fv = self._font(), self._font(True)
+        mv = QFontMetricsF(fv); fm = QFontMetricsF(fl)
+        pad, gap, lh = mv.height() * 0.55, mv.height() * 0.9, mv.height()
+        colors = self.o.get("colors", True)
+        x, y = pad, pad * 0.7
+        for label, value, color in self._cells():
+            if self.o.get("row"):
+                p.setFont(fl); p.setPen(QColor(0, 0, 0, 170)); p.drawText(QRectF(x + 1, y + 1, 2000, lh), Qt.AlignVCenter, label)
+                p.setPen(QColor("#b9b5d0")); p.drawText(QRectF(x, y, 2000, lh), Qt.AlignVCenter, label)
+                x += fm.horizontalAdvance(label)
+                p.setFont(fv); p.setPen(QColor(0, 0, 0, 170)); p.drawText(QRectF(x + 1, y + 1, 2000, lh), Qt.AlignVCenter, value)
+                p.setPen(QColor(color if colors else "#ffffff")); p.drawText(QRectF(x, y, 2000, lh), Qt.AlignVCenter, value)
+                x += mv.horizontalAdvance(value) + gap
+            else:
+                p.setFont(fl); p.setPen(QColor(0, 0, 0, 170)); p.drawText(QRectF(pad + 1, y + 1, 2000, lh), Qt.AlignVCenter, label)
+                p.setPen(QColor("#b9b5d0")); p.drawText(QRectF(pad, y, 2000, lh), Qt.AlignVCenter, label)
+                p.setFont(fv); vx = pad + self._label_w
+                p.setPen(QColor(0, 0, 0, 170)); p.drawText(QRectF(vx + 1, y + 1, 2000, lh), Qt.AlignVCenter, value)
+                p.setPen(QColor(color if colors else "#ffffff")); p.drawText(QRectF(vx, y, 2000, lh), Qt.AlignVCenter, value)
+                y += lh
+        p.end()
+
+
+# ==============================================================================
+# devices/nettest.py
+# ==============================================================================
+# Internet speed test and network facts (same code on Windows and Linux, standard library + psutil only).
+#
+# Measures against Cloudflare's public speed-test servers (speed.cloudflare.com): ping / jitter / packet loss, download,
+# upload and the ping while the line is loaded ("bufferbloat"). Only what the test itself needs is sent: random bytes
+# for the upload, nothing about the user. Also collects the local network picture (adapter, Wi-Fi, gateway, DNS, public
+# address, provider) from the operating system.
+import http.client
+import json
+import os
+import re
+import socket
+import ssl
+import statistics
+import subprocess
+import threading
+import time
+
+import psutil
+
+nettest_HOST = "speed.cloudflare.com"
+_CTX = ssl.create_default_context()
+_nettest_NOWIN = 0x08000000 if os.name == "nt" else 0
+
+
+class Cancelled(Exception):
+    pass
+
+
+def _conn(timeout=8):
+    return http.client.HTTPSConnection(nettest_HOST, timeout=timeout, context=_CTX)
+
+
+# --------------------------------------------------------------------------- latency
+def _rtt(conn):
+    t = time.perf_counter()
+    conn.request("GET", "/__down?bytes=0", headers={"Connection": "keep-alive"})
+    conn.getresponse().read()
+    return (time.perf_counter() - t) * 1000
+
+
+def nettest_ping(count=20, stop=lambda: False, progress=None):
+    """-> dict(min, avg, jitter, loss) in ms / percent. Uses one kept-alive connection (no TLS cost in the numbers)."""
+    c, samples, lost = None, [], 0
+    for i in range(count):
+        if stop():
+            raise Cancelled()
+        try:
+            if c is None:
+                c = _conn(4)
+                _rtt(c)               # the first request carries the TCP + TLS set-up: not counted
+            samples.append(_rtt(c))
+        except (OSError, http.client.HTTPException):
+            lost += 1; c = None
+        if progress:
+            progress(i + 1, count)
+        time.sleep(0.05)
+    if not samples:
+        raise OSError("Nincs internetkapcsolat (a mérőszerver nem érhető el).")
+    jit = statistics.mean(abs(a - b) for a, b in zip(samples, samples[1:])) if len(samples) > 1 else 0.0
+    return {"min": min(samples), "avg": statistics.mean(samples), "jitter": jit, "loss": 100.0 * lost / count}
+
+
+class _Meter:
+    """Counts bytes from several threads; speed() looks at the steady part of the test (the ramp-up is ignored)."""
+
+    def __init__(self):
+        self.lock, self.total, self.t0, self.points = threading.Lock(), 0, time.perf_counter(), []
+
+    def add(self, n):
+        with self.lock:
+            self.total += n
+
+    def sample(self):
+        t = time.perf_counter() - self.t0
+        with self.lock:
+            self.points.append((t, self.total))
+        return t
+
+    def mbit(self, window=1.0):
+        """Mbit/s over the last `window` seconds."""
+        if len(self.points) < 2:
+            return 0.0
+        t1, b1 = self.points[-1]
+        for t0, b0 in reversed(self.points):
+            if t1 - t0 >= window:
+                break
+        return (b1 - b0) * 8 / 1e6 / max(1e-6, t1 - t0)
+
+    def final(self):
+        """Mbit/s of the steady state: everything after the first 25 % of the time (min. 1 s)."""
+        if len(self.points) < 3:
+            return self.mbit(10)
+        t_end = self.points[-1][0]
+        cut = max(1.0, t_end * 0.25)
+        pts = [p for p in self.points if p[0] >= cut] or self.points
+        (t0, b0), (t1, b1) = pts[0], pts[-1]
+        return (b1 - b0) * 8 / 1e6 / max(1e-6, t1 - t0)
+
+
+def _run(workers, seconds, stop, on_sample, meter, loaded_ping=None):
+    deadline = time.perf_counter() + seconds
+    done = threading.Event()
+    threads = [threading.Thread(target=w, args=(done, meter), daemon=True) for w in workers]
+    for t in threads:
+        t.start()
+    loaded = []
+    lp = None
+    if loaded_ping:
+        def pinger():
+            c = None
+            while not done.is_set():
+                try:
+                    c = c or _conn(4)
+                    loaded.append(_rtt(c))
+                except (OSError, http.client.HTTPException):
+                    c = None
+                time.sleep(0.25)
+        lp = threading.Thread(target=pinger, daemon=True); lp.start()
+    try:
+        while time.perf_counter() < deadline:
+            if stop():
+                raise Cancelled()
+            time.sleep(0.2)
+            t = meter.sample()
+            if on_sample:
+                on_sample(t, meter.mbit(1.0))
+    finally:
+        done.set()
+    return loaded
+
+
+def nettest_download(seconds=10, streams=4, stop=lambda: False, on_sample=None, loaded_ping=True):
+    """-> (Mbit/s, bytes, loaded-ping samples)."""
+    meter = _Meter()
+
+    def worker(done, m):
+        while not done.is_set():
+            try:
+                c = _conn(10)
+                c.request("GET", "/__down?bytes=50000000")
+                r = c.getresponse()
+                while not done.is_set():
+                    chunk = r.read(65536)
+                    if not chunk:
+                        break
+                    m.add(len(chunk))
+                c.close()
+            except (OSError, http.client.HTTPException):
+                time.sleep(0.3)
+    loaded = _run([worker] * streams, seconds, stop, on_sample, meter, loaded_ping)
+    return meter.final(), meter.total, loaded
+
+
+def upload(seconds=8, streams=3, stop=lambda: False, on_sample=None, loaded_ping=True):
+    """-> (Mbit/s, bytes, loaded-ping samples)."""
+    meter = _Meter()
+    block = os.urandom(65536)
+
+    def worker(done, m):
+        while not done.is_set():
+            try:
+                c = _conn(10)
+                size = 25_000_000
+                c.putrequest("POST", "/__up"); c.putheader("Content-Length", str(size))
+                c.putheader("Content-Type", "application/octet-stream"); c.endheaders()
+                sent = 0
+                while sent < size and not done.is_set():
+                    c.send(block); sent += len(block); m.add(len(block))
+                if sent >= size:
+                    c.getresponse().read()
+                c.close()
+            except (OSError, http.client.HTTPException):
+                time.sleep(0.3)
+    loaded = _run([worker] * streams, seconds, stop, on_sample, meter, loaded_ping)
+    return meter.final(), meter.total, loaded
+
+
+def bufferbloat(idle_ms, loaded):
+    """Grade A-F from how much the ping grows while the line is busy (None when there was no sample)."""
+    if not loaded:
+        return None, 0.0
+    extra = max(0.0, statistics.median(loaded) - idle_ms)
+    for grade, limit in (("A", 15), ("B", 40), ("C", 90), ("D", 200)):
+        if extra < limit:
+            return grade, extra
+    return "F", extra
+
+
+# --------------------------------------------------------------------------- who / where
+def _get_json(path, timeout=6):
+    c = _conn(timeout)
+    try:   # the same headers Cloudflare's own speed-test page sends (without them /meta answers with nothing)
+        c.request("GET", path, headers={"Referer": "https://speed.cloudflare.com/", "Origin": "https://speed.cloudflare.com"})
+        return json.loads(c.getresponse().read().decode("utf-8", "replace"))
+    finally:
+        c.close()
+
+
+def internet_info():
+    """Public address, provider and test server as seen by Cloudflare. {} when offline."""
+    try:
+        m = _get_json("/meta")
+    except (OSError, ValueError, http.client.HTTPException):
+        return {}
+    return {"ip": m.get("clientIp", ""), "provider": m.get("asOrganization", ""), "asn": m.get("asn", ""),
+            "city": m.get("city", ""), "region": m.get("region", ""), "country": m.get("country", ""),
+            "server": f"{m.get('colo', {}).get('city', '')} ({m.get('colo', {}).get('iata', '')})"
+                      if isinstance(m.get("colo"), dict) else str(m.get("colo", ""))}
+
+
+def ipv6_available():
+    try:
+        s = socket.socket(socket.AF_INET6, socket.SOCK_DGRAM)
+        s.settimeout(2)
+        s.connect(("2606:4700:4700::1111", 53))
+        ok = not s.getsockname()[0].startswith("fe80")
+        s.close()
+        return ok
+    except OSError:
+        return False
+
+
+def dns_time(names=("www.google.com", "www.cloudflare.com", "www.wikipedia.org")):
+    """Average time of a DNS lookup in ms (cached answers are possible, so it is an estimate)."""
+    out = []
+    for n in names:
+        t = time.perf_counter()
+        try:
+            socket.getaddrinfo(n, 443)
+            out.append((time.perf_counter() - t) * 1000)
+        except OSError:
+            pass
+    return statistics.mean(out) if out else None
+
+
+# --------------------------------------------------------------------------- local network (Windows + Linux)
+def _nettest_out(cmd, timeout=6):
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, creationflags=_nettest_NOWIN,
+                              errors="replace").stdout or ""
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def _default_route():
+    """-> (interface name or '', gateway ip or '')."""
+    if os.name == "nt":
+        out = _nettest_out(["route", "print", "-4", "0.0.0.0"])
+        best = None
+        for m in re.finditer(r"^\s*0\.0\.0\.0\s+0\.0\.0\.0\s+(\d+\.\d+\.\d+\.\d+)\s+(\d+\.\d+\.\d+\.\d+)\s+(\d+)", out, re.M):
+            gw, local, metric = m.group(1), m.group(2), int(m.group(3))
+            if best is None or metric < best[2]:
+                best = (gw, local, metric)
+        if best:
+            for name, addrs in psutil.net_if_addrs().items():
+                if any(a.family == socket.AF_INET and a.address == best[1] for a in addrs):
+                    return name, best[0]
+            return "", best[0]
+        return "", ""
+    out = _nettest_out(["ip", "route", "show", "default"])
+    m = re.search(r"default via (\S+) dev (\S+)", out)
+    return (m.group(2), m.group(1)) if m else ("", "")
+
+
+def _wifi(iface):
+    """Wi-Fi details of the active connection, {} when it is not Wi-Fi."""
+    info = {}
+    if os.name == "nt":
+        out = _nettest_out(["netsh", "wlan", "show", "interfaces"])
+        def f(*keys):
+            for k in keys:
+                m = re.search(rf"^\s*{k}\s*:\s*(.+)$", out, re.M | re.I)
+                if m:
+                    return m.group(1).strip()
+            return ""
+        if f("State", "Állapot").lower() in ("connected", "csatlakoztatva", "csatlakozva"):
+            info = {"ssid": f("SSID"), "signal": f("Signal", "Jel"), "band": f("Band", "Sáv"),
+                    "standard": f("Radio type", "Rádió típusa", "Rádiótípus"), "channel": f("Channel", "Csatorna"),
+                    "rx": f("Receive rate \\(Mbps\\)", "Fogadási sebesség \\(Mbit/s\\)"),
+                    "tx": f("Transmit rate \\(Mbps\\)", "Átviteli sebesség \\(Mbit/s\\)")}
+    else:
+        out = _nettest_out(["nmcli", "-t", "-f", "ACTIVE,SSID,SIGNAL,RATE,CHAN,FREQ", "dev", "wifi"])
+        for line in out.splitlines():
+            p = line.replace("\\:", "\0").split(":")
+            if p and p[0] == "yes" and len(p) >= 4:
+                info = {"ssid": p[1].replace("\0", ":"), "signal": p[2] + "%", "rx": p[3], "channel": p[4] if len(p) > 4 else "",
+                        "band": p[5] if len(p) > 5 else ""}
+                break
+    return {k: v for k, v in info.items() if v}
+
+
+def _dns_servers():
+    if os.name == "nt":
+        out = _nettest_out(["powershell", "-NoProfile", "-Command",
+                    "(Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object {$_.ServerAddresses} | "
+                    "Select-Object -ExpandProperty ServerAddresses) -join ','"], 10)
+        return [s for s in dict.fromkeys(out.strip().split(",")) if s]
+    try:
+        return [l.split()[1] for l in open("/etc/resolv.conf", encoding="utf-8", errors="replace")
+                if l.startswith("nameserver") and len(l.split()) > 1]
+    except OSError:
+        return []
+
+
+def local_info():
+    """The local picture: adapter, connection type, link speed, addresses, gateway, DNS, Wi-Fi."""
+    iface, gw = _default_route()
+    d = {"adapter": iface, "gateway": gw, "kind": "", "speed": 0, "ip": "", "mac": "", "wifi": {}, "dns": []}
+    stats, addrs = psutil.net_if_stats(), psutil.net_if_addrs()
+    if iface in stats:
+        d["speed"] = stats[iface].speed
+    for a in addrs.get(iface, []):
+        if a.family == socket.AF_INET:
+            d["ip"] = a.address
+        elif a.family == psutil.AF_LINK:
+            d["mac"] = a.address.replace("-", ":").upper()
+    d["wifi"] = _wifi(iface)
+    low = iface.lower()
+    d["kind"] = ("Wi-Fi" if d["wifi"] or any(k in low for k in ("wi-fi", "wifi", "wlan", "wireless", "wlp")) else
+                 "Mobil / VPN" if any(k in low for k in ("ppp", "wwan", "tun", "tap", "vpn", "wg")) else
+                 "Vezetékes (Ethernet)" if iface else "Ismeretlen")
+    d["dns"] = _dns_servers()
+    return d
+
+
+def gateway_ping(gw, count=5):
+    """Average ping of the router in ms (TCP connect to port 80/443/53, no admin rights or ping command needed);
+    None if it does not answer on any of them."""
+    if not gw:
+        return None
+    for port in (80, 443, 53, 8080):
+        res = []
+        for _ in range(count):
+            t = time.perf_counter()
+            try:
+                socket.create_connection((gw, port), timeout=1.0).close()
+            except ConnectionRefusedError:
+                pass                      # a refusal also shows how fast the router answers
+            except OSError:
+                break
+            res.append((time.perf_counter() - t) * 1000)
+        if len(res) == count:
+            return statistics.mean(res)
+    return None
+
+
+def traffic_now():
+    c = psutil.net_io_counters()
+    return c.bytes_recv, c.bytes_sent
+
+
+# ==============================================================================
+# netutil.py
+# ==============================================================================
+# Small HTTPS helpers (download with SHA-256 check) shared by the updater and the add-on installers.
+import hashlib
+import json
+import os
+import urllib.request
+
+UA = {"User-Agent": "Kheta-Tool"}
+
+
+class DownloadError(RuntimeError):
+    pass
+
+
+def get_json(url, timeout=15):
+    req = urllib.request.Request(url, headers={**UA, "Accept": "application/vnd.github+json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def fetch(url, dest, sha256=None, progress=None, timeout=30):
+    """Downloads url to dest. With sha256 the file is checked and deleted if it does not match."""
+    req = urllib.request.Request(url, headers=UA)
+    h = hashlib.sha256()
+    part = dest + ".part"
+    with urllib.request.urlopen(req, timeout=timeout) as r, open(part, "wb") as f:
+        total = int(r.headers.get("Content-Length") or 0); done = 0
+        while True:
+            chunk = r.read(65536)
+            if not chunk:
+                break
+            f.write(chunk); h.update(chunk); done += len(chunk)
+            if progress and total:
+                progress(done / total)
+    if sha256 and h.hexdigest().lower() != sha256.lower():
+        os.remove(part)
+        raise DownloadError("A letöltött fájl ellenőrzőkódja nem egyezik, ezért töröltem.")
+    os.replace(part, dest)
+    return dest
+
+
+# ==============================================================================
+# devices/pcrgb.py
+# ==============================================================================
+# PC case RGB (motherboard headers, fans, RAM, GPU, case controllers): what is in this PC and what drives it.
+#
+# The lighting itself goes through OpenRGB (it knows ASUS Aura, MSI Mystic Light, Gigabyte RGB Fusion, ASRock
+# Polychrome, Corsair, NZXT, Lian Li, Thermaltake, G.Skill/Kingston/Corsair RAM, GPUs ...). Motherboard and RAM
+# lighting sits on the SMBus, which needs the PawnIO driver and OpenRGB running as administrator.
+# This module finds: the motherboard, the RGB software/drivers installed or running (they can fight over the
+# devices - close them while Kheta Tool/OpenRGB controls the lighting) and whether PawnIO is installed.
+import glob
+import os
+import subprocess
+
+
+if IS_WIN:
+    import winreg
+
+# name shown -> (process names, words in installed program names)
+SOFTWARE = {
+    "ASUS Armoury Crate / Aura": (("armourycrate.service", "lightingservice", "armourysocketserver", "aacambientlighting"),
+                                  ("armoury crate", "aura")),
+    "MSI Center / Mystic Light": (("msi.centralserver", "msi_central_service", "mysticlight", "ledkeeper2"),
+                                  ("msi center", "mystic light", "dragon center")),
+    "Gigabyte RGB Fusion / Control Center": (("rgbfusion", "gcc"), ("rgb fusion", "gigabyte control center")),
+    "ASRock Polychrome": (("polychromesync", "asrpolychromergb"), ("polychrome",)),
+    "Corsair iCUE": (("icue", "corsair.service"), ("icue",)),
+    "NZXT CAM": (("nzxt cam",), ("nzxt cam",)),
+    "Razer Synapse / Chroma": (("razer synapse", "rzsdkservice", "razer central"), ("razer synapse",)),
+    "Logitech G HUB": (("lghub", "lghub_agent"), ("g hub",)),
+    "SteelSeries GG": (("steelseriesgg", "steelseriesengine"), ("steelseries gg",)),
+    "SignalRGB": (("signalrgb",), ("signalrgb",)),
+    "Lian Li L-Connect": (("l-connect", "l-connect 3"), ("l-connect",)),
+    "Thermaltake TT RGB Plus": (("tt rgb plus",), ("tt rgb plus",)),
+}
+RGB_BOARD_MAKERS = {"asus": "ASUS Aura", "asustek": "ASUS Aura", "micro-star": "MSI Mystic Light", "msi": "MSI Mystic Light",
+                    "gigabyte": "Gigabyte RGB Fusion", "asrock": "ASRock Polychrome", "nzxt": "NZXT", "biostar": "Biostar"}
+
+
+# Linux: programs that drive the same lights (they fight with OpenRGB over the devices) - process names
+LINUX_SOFTWARE = {
+    "ckb-next (Corsair)": ("ckb-next", "ckb-next-daemon"),
+    "OpenRazer / Polychromatic (Razer)": ("openrazer-daemon", "polychromatic"),
+    "Solaar (Logitech)": ("solaar",),
+    "liquidctl": ("liquidctl",),
+    "g810-led / g910-led (Logitech)": ("g810-led", "g910-led", "g915-led"),
+    "SignalRGB": ("signalrgb",),
+    "CoreCtrl": ("corectrl",),
+}
+
+
+def motherboard():
+    if IS_LINUX:
+        d = "/sys/class/dmi/id/"
+
+        def r(n):
+            try:
+                with open(d + n, encoding="utf-8", errors="replace") as f:
+                    return f.read().strip()
+            except OSError:
+                return ""
+        maker, model = r("board_vendor"), r("board_name")
+        if not maker:
+            return None, None, None
+        return maker, model, next((v for key, v in RGB_BOARD_MAKERS.items() if key in maker.lower()), None)
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\BIOS") as k:
+            maker = winreg.QueryValueEx(k, "BaseBoardManufacturer")[0].strip()
+            model = winreg.QueryValueEx(k, "BaseBoardProduct")[0].strip()
+    except OSError:
+        return None, None, None
+    rgb = next((v for key, v in RGB_BOARD_MAKERS.items() if key in maker.lower()), None)
+    return maker, model, rgb
+
+
+def _processes():
+    if IS_LINUX:
+        import psutil
+        out = set()
+        for p in psutil.process_iter(["name"]):
+            n = (p.info.get("name") or "").lower()
+            if n:
+                out.add(n)
+        return out
+    try:
+        out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, timeout=8,
+                             creationflags=0x08000000).stdout
+    except (OSError, subprocess.SubprocessError):
+        return set()
+    return {line.split('","')[0].strip('"').lower().removesuffix(".exe") for line in out.splitlines() if line}
+
+
+def _installed_names():
+    if IS_LINUX:  # installed packages of the two supported families, as lower-case names
+        fam = distro_family()
+        rc, out = plat_run(["pacman", "-Qq"] if fam == "arch" else ["dpkg-query", "-W", "-f=${Package}\\n"], timeout=15)
+        return [l.strip().lower() for l in out.splitlines()] if rc == 0 else []
+    names = []
+    for root, path in ((winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
+                       (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
+                       (winreg.HKEY_CURRENT_USER, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall")):
+        try:
+            with winreg.OpenKey(root, path) as k:
+                for i in range(winreg.QueryInfoKey(k)[0]):
+                    try:
+                        with winreg.OpenKey(k, winreg.EnumKey(k, i)) as sub:
+                            names.append(winreg.QueryValueEx(sub, "DisplayName")[0].lower())
+                    except OSError:
+                        pass
+        except OSError:
+            pass
+    return names
+
+
+def rgb_software():
+    """[(name, running, installed)] for the known RGB programs found on this PC."""
+    procs = _processes()
+    inst = _installed_names()
+    found = []
+    if IS_LINUX:
+        for name, pnames in LINUX_SOFTWARE.items():
+            running = any(p in procs for p in pnames)
+            installed = any(p == n for p in pnames for n in inst)
+            if running or installed:
+                found.append((name, running, installed))
+        return found
+    for name, (pnames, words) in SOFTWARE.items():
+        running = any(p in procs for p in pnames)
+        installed = any(w in n for w in words for n in inst)
+        if running or installed:
+            found.append((name, running, installed))
+    return found
+
+
+def pawnio_installed():
+    """Windows: PawnIO, the signed driver OpenRGB 1.x uses for motherboard / RAM (SMBus) lighting.
+    Linux: the same job is done by the i2c-dev kernel module - True when /dev/i2c-* exists and is usable."""
+    if IS_LINUX:
+        devs = glob.glob("/dev/i2c-*")
+        return bool(devs) and any(os.access(d, os.R_OK | os.W_OK) for d in devs)
+    for path in (r"SYSTEM\CurrentControlSet\Services\PawnIO", r"SOFTWARE\PawnIO"):
+        try:
+            winreg.CloseKey(winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path))
+            return True
+        except OSError:
+            pass
+    return False
+
+
+PAWNIO_PAGE = "https://pawnio.eu/" if IS_WIN else "https://openrgb.org/udev.html"
+
+
+def summary():
+    maker, model, rgb = motherboard()
+    return {"board": f"{maker} {model}".strip() if maker else None, "board_rgb": rgb,
+            "software": rgb_software(), "pawnio": pawnio_installed()}
+
+
+# ==============================================================================
+# devices/strips.py
+# ==============================================================================
+# LED strips and smart lights over WiFi and Bluetooth (the ones normally driven by a phone app).
+#
+# Discovery (all local, no cloud account):
+#   WiFi  WLED (mDNS _wled._tcp), Magic Home / Zengge (UDP 48899), Govee (LAN API, UDP 4001/4002 - "LAN control"
+#         must be on in the Govee app), Yeelight (SSDP 1982 - "LAN control" on in the Yeelight app)
+#   BT    ELK-BLEDOM / duoCo / Lotus Lantern (service FFF0), Triones / Happy Lighting / LEDBLE (FFD5/FFD9)
+# Devices that are found but not recognised can be added by hand with one of these protocols.
+import asyncio
+import json
+import socket
+import struct
+import threading
+import time
+import urllib.request
+from dataclasses import asdict, dataclass
+
+PROTOCOLS = {
+    "wled": "WLED (WiFi)",
+    "magichome": "Magic Home / Zengge (WiFi)",
+    "govee": "Govee LAN (WiFi)",
+    "yeelight": "Yeelight (WiFi)",
+    "ble_elk": "ELK-BLEDOM / duoCo / Lotus Lantern (Bluetooth)",
+    "ble_triones": "Triones / Happy Lighting (Bluetooth)",
+    "ble_magic": "Magic Home BLE / FFE5-FFE9 (Bluetooth)",
+}
+BLE_NAMES = {"ble_elk": ("ELK-", "BLEDOM", "MELK", "ELK_", "DUOCO", "LEDNETWF"),
+             "ble_triones": ("TRIONES", "LEDBLE", "QHM-", "HAPPY", "DREAM")}
+ELK_CHAR = "0000fff3-0000-1000-8000-00805f9b34fb"
+TRIONES_CHAR = "0000ffd9-0000-1000-8000-00805f9b34fb"
+MAGIC_CHAR = "0000ffe9-0000-1000-8000-00805f9b34fb"
+BLE_CHARS = {"ble_elk": ELK_CHAR, "ble_triones": TRIONES_CHAR, "ble_magic": MAGIC_CHAR}
+
+
+@dataclass
+class Strip:
+    proto: str          # key of PROTOCOLS, or None = found but unknown (needs manual protocol)
+    address: str        # IP address or Bluetooth address
+    name: str
+    model: str = ""
+    info: str = ""      # e.g. signal strength / MAC of a device found by the "everything nearby" scans
+
+    @property
+    def id(self):
+        return f"{self.proto}:{self.address}"
+
+    @property
+    def kind(self):
+        return "Bluetooth" if (self.proto or "").startswith("ble") or ":" in self.address else "WiFi"
+
+    def to_dict(self):
+        return asdict(self)
+
+
+# --------------------------------------------------------------------------- WiFi discovery
+def _udp(timeout):
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM, socket.IPPROTO_UDP)
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST, 1)
+    s.settimeout(timeout)
+    return s
+
+
+def _collect(s, until, fn):
+    while time.time() < until:
+        try:
+            data, (ip, _port) = s.recvfrom(4096)
+        except socket.timeout:
+            continue
+        except OSError:
+            break
+        try:
+            fn(data, ip)
+        except Exception:  # noqa: BLE001 - ignore malformed answers
+            pass
+
+
+def _magichome(found, t):
+    s = _udp(0.5)
+    try:
+        s.sendto(b"HF-A11ASSISTHREAD", ("255.255.255.255", 48899))
+
+        def got(data, ip):
+            parts = data.decode(errors="replace").split(",")
+            if len(parts) >= 3:
+                found.append(Strip("magichome", parts[0], f"Magic Home {parts[2]}", parts[2]))
+        _collect(s, time.time() + t, got)
+    finally:
+        s.close()
+
+
+def _govee(found, t):
+    rx = _udp(0.5)
+    try:
+        rx.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        rx.bind(("", 4002))
+    except OSError:
+        rx.close(); return
+    tx = _udp(0.5)
+    try:
+        msg = json.dumps({"msg": {"cmd": "scan", "data": {"account_topic": "reserve"}}}).encode()
+        tx.sendto(msg, ("239.255.255.250", 4001))
+
+        def got(data, ip):
+            d = json.loads(data)["msg"]["data"]
+            found.append(Strip("govee", d.get("ip", ip), f"Govee {d.get('sku', '')}".strip(), d.get("sku", "")))
+        _collect(rx, time.time() + t, got)
+    finally:
+        tx.close(); rx.close()
+
+
+def _yeelight(found, t):
+    s = _udp(0.5)
+    try:
+        s.sendto(b'M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1982\r\nMAN: "ssdp:discover"\r\nST: wifi_bulb\r\n',
+                 ("239.255.255.250", 1982))
+
+        def got(data, ip):
+            h = {k.strip().lower(): v.strip() for k, _, v in
+                 (line.partition(":") for line in data.decode(errors="replace").split("\r\n"))}
+            if "yeelight" in h.get("location", ""):
+                found.append(Strip("yeelight", ip, h.get("name") or f"Yeelight {h.get('model', '')}".strip(),
+                                   h.get("model", "")))
+        _collect(s, time.time() + t, got)
+    finally:
+        s.close()
+
+
+def _mdns_query(name):
+    q = struct.pack(">HHHHHH", 0, 0, 1, 0, 0, 0)
+    for part in name.split("."):
+        q += bytes([len(part)]) + part.encode()
+    return q + b"\0" + struct.pack(">HH", 12, 0x8001)  # PTR, class IN with "unicast response" bit
+
+
+def _wled(found, t):
+    s = _udp(0.5)
+    ips = set()
+    try:
+        s.sendto(_mdns_query("_wled._tcp.local"), ("224.0.0.251", 5353))
+        _collect(s, time.time() + t, lambda data, ip: ips.add(ip) if b"_wled" in data else None)
+    finally:
+        s.close()
+    for ip in ips:
+        name = "WLED"
+        try:
+            with urllib.request.urlopen(f"http://{ip}/json/info", timeout=2) as r:
+                name = json.loads(r.read()).get("name") or name
+        except OSError:
+            pass
+        found.append(Strip("wled", ip, name, "WLED"))
+
+
+def discover_wifi(t=2.5):
+    found = []
+    threads = [threading.Thread(target=f, args=(found, t), daemon=True) for f in (_magichome, _govee, _yeelight, _wled)]
+    for th in threads:
+        th.start()
+    for th in threads:
+        th.join(t + 4)
+    uniq = {}
+    for s in found:
+        uniq.setdefault(s.id, s)
+    return list(uniq.values())
+
+
+# --------------------------------------------------------------------------- Bluetooth discovery
+def ble_available():
+    """Bluetooth module present? Checked without importing it (the WinRT import costs ~40 ms at start)."""
+    import importlib.util
+    try:
+        return importlib.util.find_spec("bleak") is not None
+    except (ImportError, ValueError):
+        return False
+
+
+def discover_ble(t=6.0):
+    """Returns (recognised strips, other named Bluetooth devices that could be added by hand)."""
+    from bleak import BleakScanner
+
+    async def scan():
+        return await BleakScanner.discover(timeout=t, return_adv=True)
+    try:
+        res = asyncio.run(scan())
+    except Exception as e:  # noqa: BLE001 - BleakError, OSError, WinRT errors: Bluetooth off or missing
+        raise RuntimeError("A Bluetooth nem érhető el: kapcsold be a rendszer Bluetooth-beállításaiban "
+                           "(vagy ennek a gépnek nincs Bluetooth-adaptere).") from e
+    strips, other = [], []
+    for addr, (dev, adv) in res.items():
+        name = (adv.local_name or dev.name or "").strip()
+        rssi = getattr(adv, "rssi", None)
+        info = f"jel: {rssi} dBm" if rssi is not None else ""
+        uuids = " ".join(adv.service_uuids or []).lower()
+        up = name.upper()
+        proto = None
+        if "0000fff0" in uuids or any(up.startswith(p) for p in BLE_NAMES["ble_elk"]):
+            proto = "ble_elk"
+        elif "0000ffd5" in uuids or "0000ffd0" in uuids or any(up.startswith(p) for p in BLE_NAMES["ble_triones"]):
+            proto = "ble_triones"
+        if proto:
+            strips.append(Strip(proto, addr, name or "Bluetooth LED", "", info))
+        else:  # everything else nearby is listed too (also nameless ones): it can still be tried by hand
+            other.append(Strip(None, addr, name or "Névtelen Bluetooth-eszköz", "", info))
+    return strips, sorted(other, key=lambda s: (s.name.startswith("Névtelen"), s.name.lower()))
+
+
+def probe_ble(address):
+    """Connects and looks at the GATT services to guess the protocol. Returns (proto or None, text for the user)."""
+    from bleak import BleakClient
+
+    async def go():
+        async with BleakClient(address, timeout=12) as c:
+            chars = {ch.uuid.lower() for sv in c.services for ch in sv.characteristics}
+            return chars, sorted({sv.uuid.lower()[4:8] for sv in c.services})
+    try:
+        chars, svcs = asyncio.run(go())
+    except Exception as e:  # noqa: BLE001
+        return None, f"Nem sikerült csatlakozni ({e}). Ha a telefonos app épp csatlakozik hozzá, azt zárd be."
+    for proto, ch in BLE_CHARS.items():
+        if ch in chars:
+            return proto, ""
+    return None, "Nem ismerem fel a vezérlését (szolgáltatások: " + (", ".join(svcs) or "nincs") + \
+                 "). Válassz protokollt kézzel – kipróbálhatod egyiket a másik után."
+
+
+def probe_wifi(host):
+    """Guesses the protocol of a WiFi device by asking its usual ports. Returns proto or None."""
+    host = host.split(":")[0]
+
+    def tcp(port, t=1.0):
+        try:
+            socket.create_connection((host, port), timeout=t).close()
+            return True
+        except OSError:
+            return False
+    try:
+        with urllib.request.urlopen(f"http://{host}/json/info", timeout=1.5) as r:
+            if "ver" in json.loads(r.read()):
+                return "wled"
+    except Exception:  # noqa: BLE001
+        pass
+    if tcp(55443):
+        return "yeelight"
+    if tcp(5577):
+        return "magichome"
+    return None
+
+
+# --------------------------------------------------------------------------- every device of the LAN (no filtering)
+def _arp_table():
+    import re
+    import subprocess
+    import sys
+    out = ""
+    try:
+        if sys.platform.startswith("win"):
+            out = subprocess.run(["arp", "-a"], capture_output=True, text=True, timeout=6,
+                                 creationflags=0x08000000).stdout
+        else:
+            out = subprocess.run(["ip", "neigh"], capture_output=True, text=True, timeout=6).stdout
+            if not out.strip():
+                out = open("/proc/net/arp", encoding="utf-8", errors="replace").read()
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    res = {}
+    for m in re.finditer(r"(\d+\.\d+\.\d+\.\d+)\D+?((?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2})", out):
+        ip, mac = m.group(1), m.group(2).replace("-", ":").upper()
+        if mac not in ("FF:FF:FF:FF:FF:FF", "00:00:00:00:00:00") and not ip.startswith(("224.", "239.", "255.")) \
+                and not ip.endswith(".255"):
+            res[ip] = mac
+    return res
+
+
+def discover_lan(timeout=1.0):
+    """Every device that answers on the local network (ping-sweep of the own /24 + ARP table), not only strips.
+    Returns [Strip(proto None, ip, name, info)] with the host name and MAC when known."""
+    import ipaddress
+    from concurrent.futures import ThreadPoolExecutor
+    import psutil
+    hosts = []
+    for addrs in psutil.net_if_addrs().values():
+        for a in addrs:
+            if a.family == socket.AF_INET and a.address and not a.address.startswith(("127.", "169.254.")) and a.netmask:
+                net = ipaddress.ip_network(f"{a.address}/{a.netmask}", strict=False)
+                if net.prefixlen < 24:
+                    net = ipaddress.ip_network(f"{a.address}/24", strict=False)
+                hosts += [str(h) for h in net.hosts() if str(h) != a.address]
+
+    def poke(ip):
+        try:                      # any attempt makes the host answer ARP, which is all that is needed
+            socket.create_connection((ip, 80), timeout=timeout * 0.35).close()
+        except OSError:
+            pass
+    with ThreadPoolExecutor(128) as ex:
+        list(ex.map(poke, hosts[:1024]))
+    table = _arp_table()
+
+    def name_of(ip):
+        try:
+            socket.setdefaulttimeout(1.0)
+            return socket.gethostbyaddr(ip)[0].split(".")[0]
+        except OSError:
+            return ""
+    with ThreadPoolExecutor(32) as ex:
+        names = dict(zip(table, ex.map(name_of, table)))
+    out = [Strip(None, ip, names.get(ip) or f"Eszköz {ip}", "", f"MAC: {mac}") for ip, mac in table.items()]
+    return sorted(out, key=lambda s: tuple(int(x) for x in s.address.split(".")))
+
+
+# --------------------------------------------------------------------------- control
+def _magichome_send(ip, payload):
+    payload = bytes(payload)
+    payload += bytes([sum(payload) & 0xFF])
+    with socket.create_connection((ip, 5577), timeout=3) as c:
+        c.sendall(payload)
+
+
+def _ble_write(address, char, packets):
+    from bleak import BleakClient
+
+    async def go():
+        async with BleakClient(address, timeout=12) as c:
+            for p in packets:
+                await c.write_gatt_char(char, bytes(p), response=False)
+                await asyncio.sleep(0.05)
+    asyncio.run(go())
+
+
+def set_state(strip, color=(255, 255, 255), brightness=100, on=True, effect="static"):
+    """Sets colour (r, g, b), brightness 0-100, power and effect ("static" or "rainbow"; rainbow is built in on
+    WLED and Magic Home, the others show the colour). strip: Strip or dict."""
+    if isinstance(strip, dict):
+        strip = Strip(**strip)
+    r, g, b = color
+    bri = max(0, min(100, int(brightness)))
+    p, a = strip.proto, strip.address
+    if p == "wled":
+        seg = {"col": [[r, g, b]], "fx": 9 if effect == "rainbow" else 0}
+        body = json.dumps({"on": on, "bri": round(bri * 2.55), "seg": [seg]}).encode()
+        req = urllib.request.Request(f"http://{a}/json/state", data=body, headers={"Content-Type": "application/json"})
+        urllib.request.urlopen(req, timeout=4).close()
+    elif p == "magichome":
+        if not on:
+            _magichome_send(a, [0x71, 0x24, 0x0F]); return
+        k = bri / 100
+        _magichome_send(a, [0x71, 0x23, 0x0F])
+        time.sleep(0.05)
+        if effect == "rainbow":  # built-in pattern 0x25: seven-colour cross fade
+            _magichome_send(a, [0x61, 0x25, 0x10, 0x0F]); return
+        _magichome_send(a, [0x31, round(r * k), round(g * k), round(b * k), 0x00, 0xF0, 0x0F])
+    elif p == "govee":
+        s = _udp(1)
+        try:
+            for cmd in ([{"cmd": "turn", "data": {"value": 1 if on else 0}}] +
+                        ([{"cmd": "brightness", "data": {"value": max(1, bri)}},
+                          {"cmd": "colorwc", "data": {"color": {"r": r, "g": g, "b": b}, "colorTemInKelvin": 0}}]
+                         if on else [])):
+                s.sendto(json.dumps({"msg": cmd}).encode(), (a, 4003)); time.sleep(0.05)
+        finally:
+            s.close()
+    elif p == "yeelight":
+        cmds = [{"id": 1, "method": "set_power", "params": ["on" if on else "off", "smooth", 300]}]
+        if on:
+            cmds += [{"id": 2, "method": "set_rgb", "params": [(r << 16) | (g << 8) | b, "smooth", 300]},
+                     {"id": 3, "method": "set_bright", "params": [max(1, bri), "smooth", 300]}]
+        with socket.create_connection((a, 55443), timeout=3) as c:
+            for cmd in cmds:
+                c.sendall((json.dumps(cmd) + "\r\n").encode()); time.sleep(0.05)
+    elif p == "ble_elk":
+        pk = [[0x7E, 0x00, 0x04, 0xF0 if on else 0x00, 0x00, 0x01 if on else 0x00, 0xFF, 0x00, 0xEF]]
+        if on:
+            pk += [[0x7E, 0x00, 0x05, 0x03, r, g, b, 0x00, 0xEF], [0x7E, 0x00, 0x01, bri, 0x00, 0x00, 0x00, 0x00, 0xEF]]
+        _ble_write(a, ELK_CHAR, pk)
+    elif p in ("ble_triones", "ble_magic"):
+        k = bri / 100
+        pk = [[0xCC, 0x23 if on else 0x24, 0x33]]
+        if on:
+            pk.append([0x56, round(r * k), round(g * k), round(b * k), 0x00, 0xF0, 0xAA])
+        _ble_write(a, BLE_CHARS[p], pk)
+    else:
+        raise RuntimeError("Ismeretlen protokoll – add hozzá kézzel egy protokollal.")
+
+
+def strips_ping(strip):
+    """Quick reachability check for WiFi strips (Bluetooth ones are checked when used)."""
+    if isinstance(strip, dict):
+        strip = Strip(**strip)
+    port = {"wled": 80, "magichome": 5577, "yeelight": 55443}.get(strip.proto)
+    if not port:
+        return True
+    host = strip.address
+    if host.count(":") == 1:  # "ip:port" given by hand
+        host, port = host.split(":")[0], int(host.split(":")[1])
+    try:
+        socket.create_connection((host, port), timeout=1.5).close()
+        return True
+    except OSError:
+        return False
+
+
+# ==============================================================================
+# pages3.py
+# ==============================================================================
+# Pages added in 2.2: WiFi / Bluetooth LED strips, PC case RGB, and combos reaching every device.
+from PySide6.QtCore import Qt, QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QSlider, QVBoxLayout
+
+
+# --------------------------------------------------------------------------- combos -> every device
+def combo_look(c):
+    """(effect, colour) of a combo for devices that only know simple effects: static / breathing / rainbow / off."""
+    m, k = c.get("mouse", {}), c.get("keyboard", {})
+    mode = m.get("mode", "static")
+    if mode == "off" or (k.get("brightness", 1) == 0 and mode == "off"):
+        return "off", "#000000"
+    if mode in ("static", "breathing"):
+        return mode, m.get("color") or k.get("rgb", "#ffffff")
+    return "rainbow", k.get("rgb", "#ffffff")
+
+
+MODE_NAMES = {"static": ("static", "direct", "custom", "fixed"),
+              "breathing": ("breathing", "pulse", "breath"),
+              "rainbow": ("rainbow wave", "spectrum cycle", "rainbow", "color cycle", "colour cycle", "cycle", "wave"),
+              "off": ("off",)}
+
+
+def openrgb_mode_for(ctrl, effect):
+    names = [m.name.lower() for m in ctrl.modes]
+    for want in MODE_NAMES[effect]:
+        for i, n in enumerate(names):
+            if n == want or (len(want) > 4 and want in n):
+                return i
+    return None
+
+
+def combo_targets(win):
+    """Devices a combo also sets, besides the keyboard and the mouse: OpenRGB devices and LED strips with
+    'Kombók is állítsák' on (default on)."""
+    saved = win.cfg["openrgb"].get("devices", {})
+    o = [c for c in win.rgb_shown if saved.get(win.rgb.key_of(c), {}).get("in_combos", True)]
+    s = [x for x in win.cfg.get("strips", []) if x.get("in_combos", True)]
+    return o, s
+
+
+def apply_combo_everywhere(win, c):
+    """Called by MainWindow.apply_combo: the combo's look on every OpenRGB device and LED strip that takes part."""
+    effect, color = combo_look(c)
+    o, s = combo_targets(win)
+    for ctrl in o:
+        idx = openrgb_mode_for(ctrl, effect)
+        if idx is None and effect == "off":
+            cfg = {"mode": openrgb_mode_for(ctrl, "static") or 0, "color": "#000000"}
+        elif idx is None:
+            cfg = {"mode": openrgb_mode_for(ctrl, "static") or 0, "color": color}
+        else:
+            cfg = {"mode": idx, "color": color}
+        key = win.rgb.key_of(ctrl)
+        old = win.cfg["openrgb"].setdefault("devices", {}).get(key, {})
+        win.cfg["openrgb"]["devices"][key] = {**cfg, "in_combos": old.get("in_combos", True)}
+        win.run(apply_openrgb, ctrl, cfg, coalesce=f"orgb:{key}")
+    for x in s:
+        x["on"] = effect != "off"
+        if effect != "off":
+            x["color"] = color
+        x["effect"] = "rainbow" if effect == "rainbow" else "static"
+        win.run(apply_strip, x, coalesce=f"strip:{x['dev']['address']}")
+    settings_save(win.cfg)
+    win.strips.render()
+    return len(o) + len(s)
+
+
+def apply_strip(x):
+    set_state(x["dev"], hex_rgb(x.get("color", "#ffffff")), x.get("brightness", 100), x.get("on", True),
+                     x.get("effect", "static"))
+
+
+# --------------------------------------------------------------------------- LED strips page
+class StripCard(QFrame):
+    def __init__(self, page, x):
+        super().__init__()
+        self.page, self.x = page, x
+        self.setObjectName("card")
+        lay = QVBoxLayout(self); lay.setContentsMargins(20, 16, 20, 18); lay.setSpacing(10)
+        d = Strip(**x["dev"])
+        head = QHBoxLayout()
+        t = QLabel(d.name); t.setStyleSheet("font-size:15px; font-weight:700;"); head.addWidget(t)
+        sub = QLabel(f"{d.kind} · {PROTOCOLS.get(d.proto, d.proto)} · {d.address}"); sub.setObjectName("hint")
+        head.addWidget(sub); head.addStretch(1)
+        self.on = QCheckBox("Bekapcsolva"); self.on.setChecked(x.get("on", True)); head.addWidget(self.on)
+        lay.addLayout(head)
+
+        row = QHBoxLayout(); row.addWidget(QLabel("Szín"))
+        self.color = Swatch(x.get("color", "#8b5cff"), 30); row.addWidget(self.color)
+        for c in PRESET_COLORS:
+            s = Swatch(c, 24, pickable=False); s.clicked.connect(lambda _=False, c=c: self._pick(c)); row.addWidget(s)
+        row.addSpacing(16); row.addWidget(QLabel("Fényerő"))
+        self.bri = QSlider(Qt.Horizontal); self.bri.setRange(1, 100); self.bri.setValue(x.get("brightness", 100))
+        row.addWidget(self.bri, 1)
+        self.effect = QComboBox(); self.effect.addItem("Állandó szín", "static"); self.effect.addItem("Szivárvány", "rainbow")
+        self.effect.setCurrentIndex(1 if x.get("effect") == "rainbow" else 0)
+        if d.proto not in ("wled", "magichome"):
+            self.effect.setEnabled(False); self.effect.setToolTip("Ennél a típusnál csak állandó szín állítható.")
+        row.addWidget(self.effect)
+        lay.addLayout(row)
+
+        b = QHBoxLayout()
+        self.combo = QCheckBox("A kombók és a Szinkron is állítsák"); self.combo.setChecked(x.get("in_combos", True))
+        self.combo.toggled.connect(self._combo); b.addWidget(self.combo); b.addStretch(1)
+        b.addWidget(_btn("Eltávolítás", fn=lambda: page.remove(x)))
+        b.addWidget(_btn("Alkalmaz", "primary", self.apply)); lay.addLayout(b)
+        self.color.changed.connect(lambda *_: self.apply())
+
+    def _pick(self, c):
+        self.color.set_color(c); self.apply()
+
+    def _combo(self, on):
+        self.x["in_combos"] = on; settings_save(self.page.win.cfg)
+
+    def apply(self):
+        self.x.update(on=self.on.isChecked(), color=self.color.color, brightness=self.bri.value(),
+                      effect=self.effect.currentData())
+        settings_save(self.page.win.cfg)
+        self.page.win.run(apply_strip, self.x, coalesce=f"strip:{self.x['dev']['address']}",
+                          ok=f"„{self.x['dev']['name']}” beállítva.")
+
+
+class StripPage(Page):
+    def __init__(self, win):
+        super().__init__(win, "strip", "LED-szalagok", "WiFi-s és Bluetooth-os szalagok, lámpák – telefonos app nélkül")
+        self.found, self.other = [], []
+        c, l = card("Keresés")
+        l.addWidget(_hint("A Kheta Tool a helyi hálózaton és Bluetooth-on keresi a szalagokat, nem kell hozzá fiók. "
+                          "Ismeri: WLED, Magic Home / Zengge, Govee (az appban kapcsold be a „LAN Control”-t), Yeelight "
+                          "(„LAN vezérlés”), ELK-BLEDOM / duoCo / Lotus Lantern és Triones / Happy Lighting Bluetooth-os "
+                          "szalagok. Bluetooth-nál a telefonos app ne legyen épp csatlakozva a szalaghoz."))
+        r = QHBoxLayout()
+        self.wifi_btn = _btn("WiFi-s szalagok keresése", "primary", self.scan_wifi); r.addWidget(self.wifi_btn)
+        self.ble_btn = _btn("Bluetooth-os szalagok keresése", "primary", self.scan_ble); r.addWidget(self.ble_btn)
+        if not ble_available():
+            self.ble_btn.setEnabled(False); self.ble_btn.setToolTip("A Bluetooth-modul hiányzik ebből a változatból.")
+        r.addStretch(1); l.addLayout(r)
+        self.results = QVBoxLayout(); self.results.setSpacing(6); l.addLayout(self.results)
+        self.outer.addWidget(c)
+
+        ca, la = card("Minden közeli eszköz (szűrés nélkül)")
+        la.addWidget(_hint("A fenti keresés csak a felismert szalagokat mutatja. Itt minden Bluetooth-eszköz és minden "
+                           "eszköz látszik a WiFi-hálózaton (a tévék, telefonok is) – ha a szalagod olyan telefonos appot "
+                           "kér, amit nem ismerünk, itt kiválaszthatod, és kipróbálhatod vele a vezérlést."))
+        ra = QHBoxLayout()
+        self.allb_btn = _btn("Minden Bluetooth", fn=self.scan_all_ble); ra.addWidget(self.allb_btn)
+        self.allw_btn = _btn("Minden WiFi-eszköz", fn=self.scan_all_lan); ra.addWidget(self.allw_btn)
+        if not ble_available():
+            self.allb_btn.setEnabled(False)
+        ra.addWidget(QLabel("Hozzáadás ezzel:"))
+        self.all_proto = QComboBox(); self.all_proto.addItem("Automatikus felismerés", None)
+        for k, v in PROTOCOLS.items():
+            self.all_proto.addItem(v, k)
+        ra.addWidget(self.all_proto); ra.addStretch(1); la.addLayout(ra)
+        self.all_results = QVBoxLayout(); self.all_results.setSpacing(4); la.addLayout(self.all_results)
+        self.outer.addWidget(ca)
+
+        c2, l2 = card("Kézi hozzáadás")
+        l2.addWidget(_hint("Ha a keresés nem találja (pl. másik hálózatrészen van), add meg a címét: WiFi-nél az IP-címét "
+                           "(a routerben vagy az appban látod), Bluetooth-nál a címét (pl. BE:58:00:12:34:56)."))
+        r2 = QHBoxLayout()
+        self.m_name = QLineEdit(); self.m_name.setPlaceholderText("Név (pl. Asztal alatti szalag)")
+        self.m_proto = QComboBox()
+        for k, v in PROTOCOLS.items():
+            self.m_proto.addItem(v, k)
+        self.m_addr = QLineEdit(); self.m_addr.setPlaceholderText("IP-cím vagy Bluetooth-cím"); self.m_addr.setFixedWidth(210)
+        r2.addWidget(self.m_name, 1); r2.addWidget(self.m_proto); r2.addWidget(self.m_addr)
+        r2.addWidget(_btn("Hozzáadás", "primary", self._manual)); l2.addLayout(r2)
+        self.outer.addWidget(c2)
+
+        self.list = QVBoxLayout(); self.list.setSpacing(16); self.outer.addLayout(self.list)
+        self.outer.addStretch(1)
+        self.render()
+
+    # -- scanning
+    def scan_wifi(self):
+        self.wifi_btn.setEnabled(False); self.wifi_btn.setText("Keresés…")
+
+        def done(found):
+            self.wifi_btn.setEnabled(True); self.wifi_btn.setText("WiFi-s szalagok keresése")
+            self.found = [f for f in self.found if f.kind != "WiFi"] + found
+            self._show_results("WiFi", found)
+        self.win.run(discover_wifi, done=done)
+
+    def scan_ble(self):
+        self.ble_btn.setEnabled(False); self.ble_btn.setText("Keresés… (6 mp)")
+
+        def done(res):
+            self.ble_btn.setEnabled(True); self.ble_btn.setText("Bluetooth-os szalagok keresése")
+            found, self.other = res
+            self.found = [f for f in self.found if f.kind != "Bluetooth"] + found
+            self._show_results("Bluetooth", found)
+            if self.other:
+                self._show_all(found + self.other, "Bluetooth")
+        self.win.run(discover_ble, done=done)
+        self.win.status("Bluetooth-keresés…")
+
+    def scan_all_ble(self):
+        self.allb_btn.setEnabled(False); self.allb_btn.setText("Keresés… (8 mp)")
+
+        def done(res):
+            self.allb_btn.setEnabled(True); self.allb_btn.setText("Minden Bluetooth")
+            found, self.other = res
+            self._show_all(found + self.other, "Bluetooth")
+        self.win.run(discover_ble, 8.0, done=done)
+
+    def scan_all_lan(self):
+        self.allw_btn.setEnabled(False); self.allw_btn.setText("Keresés…")
+
+        def done(res):
+            self.allw_btn.setEnabled(True); self.allw_btn.setText("Minden WiFi-eszköz")
+            self._show_all(res, "WiFi")
+        self.win.run(discover_lan, done=done)
+
+    def _show_all(self, devs, kind):
+        _clear(self.all_results)
+        if not devs:
+            self.all_results.addWidget(_hint(f"Nem találtam {kind}-eszközt. " + (
+                "Be van kapcsolva a Bluetooth?" if kind == "Bluetooth" else "Csatlakozik a gép a hálózathoz?")))
+            return
+        self.all_results.addWidget(_hint(f"{len(devs)} {kind}-eszköz található:"))
+        for d in devs[:80]:
+            r = QHBoxLayout()
+            tag = f"  <span style='color:#3dd6ff'>LED-szalag: {PROTOCOLS.get(d.proto, '')}</span>" if d.proto else ""
+            lab = QLabel(f"<b>{d.name}</b>  <span style='color:#8f8aa8'>{d.address} · {d.info}</span>{tag}")
+            r.addWidget(lab, 1)
+            r.addWidget(_btn("Hozzáadás", "primary" if d.proto else "ghost", lambda d=d: self._add_any(d)))
+            self.all_results.addLayout(r)
+
+    def _add_any(self, d):
+        """Adds a device from the full list: with the chosen protocol, or guesses it (automatic)."""
+        proto = d.proto or self.all_proto.currentData()
+        if proto:
+            self.add(Strip(proto, d.address, d.name)); return
+        self.win.status(f"„{d.name}” vezérlésének felismerése…")
+        wifi = d.kind == "WiFi"
+
+        def done(res):
+            p, note = (res, "") if wifi else res
+            if p:
+                self.add(Strip(p, d.address, d.name))
+            else:
+                self.win.status(note or "Nem ismerem fel a vezérlését – válassz protokollt a „Hozzáadás ezzel” listában.",
+                                error=True)
+        self.win.run(probe_wifi if wifi else probe_ble, d.address, done=done)
+
+    def _show_results(self, kind, found):
+        _clear(self.results)
+        known = {x["dev"]["address"] for x in self.win.cfg.get("strips", [])}
+        new = [f for f in self.found if f.address not in known]
+        if not self.found:
+            self.results.addWidget(_hint(f"Nem találtam {kind}-os szalagot. Be van kapcsolva, és ugyanazon a hálózaton / "
+                                         "közelben van? Ha a típusát nem ismeri a Kheta Tool, add hozzá kézzel."))
+        for f in new:
+            self.results.addLayout(self._row(f))
+        if self.found and not new:
+            self.results.addWidget(_hint("A talált szalagok már mind hozzá vannak adva."))
+        if self.other and kind == "Bluetooth":
+            self.results.addWidget(_hint(f"Mellette még {len(self.other)} másik Bluetooth-eszköz van a közelben – "
+                                         "azokat lent, a „Minden közeli eszköz” kártyán látod, és kézzel is hozzáadhatod."))
+        n = len(new)
+        self.win.status(f"{n} új szalag található – kattints a „Csatlakozás”-ra." if n else f"{kind}-keresés kész.")
+
+    def _row(self, f):
+        r = QHBoxLayout()
+        lab = QLabel(f"<b>{f.name}</b>  <span style='color:#8f8aa8'>{f.kind} · {PROTOCOLS[f.proto]} · {f.address}</span>")
+        r.addWidget(lab, 1); r.addWidget(_btn("Csatlakozás", "primary", lambda f=f: self.add(f)))
+        return r
+
+    def _manual(self):
+        addr, name = self.m_addr.text().strip(), self.m_name.text().strip()
+        if not addr:
+            self.win.status("Add meg a szalag címét.", error=True); return
+        proto = self.m_proto.currentData()
+        self.add(Strip(proto, addr, name or PROTOCOLS[proto].split(" (")[0]))
+        self.m_addr.clear(); self.m_name.clear()
+
+    # -- saved strips
+    def add(self, d):
+        """Adds the strip and connects to it right away: it lights up in the accent colour when it worked."""
+        lst = self.win.cfg.setdefault("strips", [])
+        lst[:] = [x for x in lst if x["dev"]["address"] != d.address]
+        x = {"dev": d.to_dict(), "color": "#8b5cff", "brightness": 100, "on": True, "in_combos": True, "effect": "static"}
+        lst.append(x); settings_save(self.win.cfg)
+        self.render()
+        if self.found:
+            self._show_results(d.kind, [])
+        self.win.status(f"Csatlakozás: {d.name}…")
+        self.win.run(apply_strip, x, ok=f"„{d.name}” csatlakoztatva – lilán kell világítania.")
+
+    def remove(self, x):
+        self.win.cfg["strips"].remove(x); settings_save(self.win.cfg); self.render()
+
+    def render(self):
+        _clear(self.list)
+        lst = self.win.cfg.get("strips", [])
+        for x in lst:
+            self.list.addWidget(StripCard(self, x))
+        self.set_present("full" if lst else None)
+
+    def apply_saved(self):
+        for x in self.win.cfg.get("strips", []):
+            self.win.run(apply_strip, x, coalesce=f"strip:{x['dev']['address']}")
+
+
+# --------------------------------------------------------------------------- PC case RGB (on the RGB page)
+class CaseCard(QFrame):
+    """What lights this PC's case: motherboard, RGB programs/drivers found, PawnIO, OpenRGB as administrator."""
+
+    def __init__(self, win):
+        super().__init__()
+        self.win = win
+        self.setObjectName("card")
+        self.lay = QVBoxLayout(self); self.lay.setContentsMargins(20, 16, 20, 18); self.lay.setSpacing(10)
+        t = QLabel("GÉPHÁZ RGB (ALAPLAP, VENTILÁTOROK, MEMÓRIA, VIDEÓKÁRTYA)"); t.setObjectName("cardTitle")
+        self.lay.addWidget(t)
+        self.body = QVBoxLayout(); self.body.setSpacing(8); self.lay.addLayout(self.body)
+        self.body.addWidget(_hint("Felismerés…"))
+        from PySide6.QtCore import QTimer
+        QTimer.singleShot(300, self.scan)  # after the main window is complete
+
+    def scan(self):
+        self.win.run(summary, done=self.show_summary)
+
+    def show_summary(self, s):
+        _clear(self.body)
+        if s["board"]:
+            rgb = f" – gyártói fényrendszer: {s['board_rgb']}" if s["board_rgb"] else ""
+            self.body.addWidget(QLabel(f"<b>Alaplap:</b> {s['board']}{rgb}"))
+        sw = s["software"]
+        if sw:
+            for name, running, _inst in sw:
+                st = "<span style='color:#ffd36b'>fut</span>" if running else "telepítve"
+                self.body.addWidget(QLabel(f"<b>Felismert RGB-program:</b> {name} ({st})"))
+            if any(r for _n, r, _i in sw):
+                self.body.addWidget(_hint("A futó gyári RGB-programok átállíthatják a színeket, amit a Kheta Tool beállít. "
+                                          "Ha a Kheta Toollal vezérled a gépházat, zárd be őket (vagy kapcsold ki bennük a "
+                                          "világítás vezérlését)."))
+        else:
+            self.body.addWidget(_hint("Gyári RGB-programot (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…) nem találtam."))
+        if IS_LINUX:
+            ok = "<span style='color:#5ff0a8'>elérhető</span>" if s["pawnio"] else "<span style='color:#ff7b93'>nem elérhető</span>"
+            self.body.addWidget(QLabel(f"<b>I²C busz</b> (alaplap / memória fényéhez): {ok}"))
+            self.body.addWidget(_hint("A ventilátor-, szalag- és videókártya-vezérlőket az OpenRGB magától látja – fent, az "
+                                      "eszközlistában jelennek meg. Az alaplapon és a memórián lévő fényhez a Linux i2c-dev "
+                                      "modulja és az openrgb udev-szabályai kellenek (a Kheta Tool csomag ezeket "
+                                      "beállítja; utána jelentkezz ki és be, majd nyomj Újrafelismerést)."))
+            r = QHBoxLayout(); r.addWidget(_btn("⟳  Újrafelismerés", fn=self.scan)); r.addStretch(1)
+            self.admin_btn = _btn("", "primary", lambda: None); self.admin_btn.hide()
+            self.body.addLayout(r)
+            return
+        pw = "<span style='color:#5ff0a8'>telepítve</span>" if s["pawnio"] else "<span style='color:#ff7b93'>nincs telepítve</span>"
+        self.body.addWidget(QLabel(f"<b>PawnIO driver</b> (alaplap / memória fényéhez): {pw}"))
+        self.body.addWidget(_hint("A ventilátor-, szalag- és videókártya-vezérlőket (Corsair, NZXT, Lian Li, Thermaltake, "
+                                  "ASUS/MSI/Gigabyte USB-s vezérlők) az OpenRGB magától látja – fent, az eszközlistában "
+                                  "jelennek meg. Az alaplapon és a memórián lévő fényhez az OpenRGB-nek rendszergazdaként "
+                                  "kell futnia, és kell hozzá a PawnIO driver."))
+        r = QHBoxLayout()
+        if not s["pawnio"]:
+            r.addWidget(_btn("PawnIO driver oldalának megnyitása",
+                             fn=lambda: QDesktopServices.openUrl(QUrl(PAWNIO_PAGE))))
+        self.admin_btn = _btn("OpenRGB indítása rendszergazdaként", "primary", self.start_admin)
+        self.admin_btn.setEnabled(not admin)
+        if admin:
+            self.admin_btn.setText("Rendszergazdaként fut ✓")
+        r.addWidget(self.admin_btn); r.addWidget(_btn("⟳  Újrafelismerés", fn=self.scan)); r.addStretch(1)
+        self.body.addLayout(r)
+
+    def start_admin(self):
+        self.admin_btn.setEnabled(False); self.admin_btn.setText("Indítás… (Windows-jóváhagyás)")
+
+        def done(ok):
+            self.admin_btn.setText("Rendszergazdaként fut ✓" if ok else "OpenRGB indítása rendszergazdaként")
+            self.admin_btn.setEnabled(not ok)
+            self.win.rgb._update_state()
+            if ok:
+                from PySide6.QtCore import QTimer
+                QTimer.singleShot(2500, self.win.rgb.refresh)
+        def job():
+            if not openrgb_installed():
+                raise RuntimeError("Az OpenRGB nincs telepítve: futtasd újra a telepítőt.")
+            return start_admin()
+        self.win.run(job, done=done, ok="OpenRGB rendszergazdaként fut – a gépház eszközei beolvasva.")
+
+
+# ==============================================================================
+# devices/sysinfo_linux.py
+# ==============================================================================
+# PC information on Linux: hardware facts, GPU load, and every sensor the kernel exposes (hwmon, RAPL).
+#
+# No extra program is needed (Windows needs LibreHardwareMonitor for the same): temperatures, fans, voltages and power
+# come straight from /sys/class/hwmon, /sys/class/powercap and /sys/class/drm. Everything here works without root,
+# except what the kernel itself restricts (CPU energy counters are readable by root only - see rapl_enable()).
+# The functions replace the Windows ones of the same name in sysinfo.py and return the same structures.
+import glob
+import json
+import os
+import platform
+import re
+import socket
+import time
+
+
+SYS = "/sys"
+
+
+def _sysinfo_linux_read(path, default=""):
+    try:
+        with open(path, "r", encoding="utf-8", errors="replace") as f:
+            return f.read().strip()
+    except OSError:
+        return default
+
+
+def _sysinfo_linux_num(path):
+    v = _sysinfo_linux_read(path)
+    try:
+        return float(v)
+    except ValueError:
+        return None
+
+
+# --------------------------------------------------------------------------- static information
+_CPU = []
+
+
+def _cpu_model():
+    if not _CPU:
+        _CPU.append(_cpus()[0]["name"])
+    return _CPU[0]
+
+
+def _cpus():
+    model = ""
+    for line in _sysinfo_linux_read("/proc/cpuinfo").splitlines():
+        if line.startswith("model name") and not model:
+            model = line.split(":", 1)[1].strip()
+    if not model:  # ARM boards: lscpu knows the name
+        rc, out = plat_run(["lscpu"], timeout=4)
+        m = re.search(r"Model name:\s*(.+)", out or "")
+        model = m.group(1).strip() if m else platform.processor() or "CPU"
+    import psutil
+    cores = psutil.cpu_count(logical=False) or psutil.cpu_count() or 1
+    base = _sysinfo_linux_num(f"{SYS}/devices/system/cpu/cpu0/cpufreq/base_frequency") or _sysinfo_linux_num(f"{SYS}/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq")
+    caches = {}
+    for d in glob.glob(f"{SYS}/devices/system/cpu/cpu0/cache/index*"):
+        lvl, typ = _sysinfo_linux_read(d + "/level"), _sysinfo_linux_read(d + "/type")
+        size = _sysinfo_linux_read(d + "/size")
+        m = re.match(r"(\d+)([KM])", size)
+        if m and typ in ("Unified", "Data"):
+            kb = int(m.group(1)) * (1024 if m.group(2) == "M" else 1)
+            caches[lvl] = kb
+    maker = "GenuineIntel" if "Intel" in model else "AuthenticAMD" if "AMD" in model else ""
+    return [{"name": model, "maker": maker, "cores": cores, "threads": psutil.cpu_count() or cores,
+             "base": (base / 1000) if base else None, "socket": "", "l2": (caches.get("2", 0) * cores) or None,
+             "l3": caches.get("3")}]
+
+
+def _dmi(name):
+    return _sysinfo_linux_read(f"{SYS}/class/dmi/id/{name}")
+
+
+def _board():
+    date = _dmi("bios_date")
+    m = re.match(r"(\d\d)/(\d\d)/(\d{4})", date)
+    if m:
+        date = f"{m.group(3)}-{m.group(1)}-{m.group(2)}"
+    return {"maker": _dmi("board_vendor"), "model": _dmi("board_name"), "version": _dmi("board_version"),
+            "bios": _dmi("bios_version"), "bios_maker": _dmi("bios_vendor"), "bios_date": date,
+            "pc_maker": _dmi("sys_vendor"), "pc_model": _dmi("product_name")}
+
+
+def _ram():
+    """Memory modules: only `dmidecode` knows them, and it needs root - without it the list stays empty and the page
+    shows the total from the live data."""
+    rc, out = plat_run(["dmidecode", "-t", "memory"], timeout=6)
+    if rc != 0:
+        return [], None
+    mods, cur, slots = [], None, 0
+    for line in out.splitlines():
+        s = line.strip()
+        if s.startswith("Number Of Devices:"):
+            try:
+                slots += int(s.split(":")[1])
+            except ValueError:
+                pass
+        if s == "Memory Device":
+            cur = {}
+            mods.append(cur)
+        elif cur is not None and ":" in s:
+            k, v = [x.strip() for x in s.split(":", 1)]
+            cur[k] = v
+    res = []
+    for m in mods:
+        size = m.get("Size", "")
+        mm = re.match(r"(\d+)\s*(MB|GB)", size)
+        if not mm:
+            continue
+        cap = int(mm.group(1)) * (1024 ** 3 if mm.group(2) == "GB" else 1024 ** 2)
+        sp = re.match(r"(\d+)", m.get("Configured Memory Speed", "") or m.get("Speed", ""))
+        res.append({"slot": m.get("Locator", ""), "size": cap, "speed": int(sp.group(1)) if sp else None,
+                    "max_speed": None, "maker": m.get("Manufacturer", ""), "part": m.get("Part Number", ""),
+                    "type": m.get("Type", "")})
+    return res, slots or None
+
+
+def _lspci():
+    """[(slot, class, name)] of display controllers."""
+    rc, out = plat_run(["lspci", "-mm"], timeout=6)
+    res = []
+    for line in out.splitlines() if rc == 0 else []:
+        parts = re.findall(r'"([^"]*)"', line)
+        if len(parts) >= 3 and re.search(r"VGA|3D|Display", parts[0]):
+            res.append((line.split()[0], parts[0], f"{parts[1]} {parts[2]}".replace("Corporation ", "").replace("Advanced Micro Devices, Inc. ", "AMD ")))
+    return res
+
+
+def _cards():
+    """[{card, path, vendor, device_dir}] of DRM render cards (cardN, not connectors)."""
+    out = []
+    for p in sorted(glob.glob(f"{SYS}/class/drm/card[0-9]*")):
+        if "-" in os.path.basename(p):
+            continue
+        dev = os.path.realpath(p + "/device")
+        out.append({"card": os.path.basename(p), "path": p, "dev": dev, "vendor": _sysinfo_linux_read(dev + "/vendor"),
+                    "slot": os.path.basename(dev)})
+    return out
+
+
+def _gpus():
+    pci = {s.split(":", 1)[-1] if s.count(":") > 1 else s: n for s, _c, n in _lspci()}
+    res = []
+    cards = _cards()
+    for c in cards:
+        slot = c["slot"].split(":", 1)[-1]
+        name = pci.get(slot) or pci.get(c["slot"]) or ""
+        if not name:
+            continue
+        drv = os.path.basename(os.path.realpath(c["dev"] + "/driver")) if os.path.exists(c["dev"] + "/driver") else ""
+        g = {"name": name, "driver": drv, "driver_date": "", "w": None, "h": None, "hz": None, "card": c["card"]}
+        # the display modes of the connectors that belong to this card
+        for con in sorted(glob.glob(f"{SYS}/class/drm/{c['card']}-*")):
+            if _sysinfo_linux_read(con + "/status") == "connected":
+                mode = (_sysinfo_linux_read(con + "/modes").splitlines() or [""])[0]
+                m = re.match(r"(\d+)x(\d+)", mode)
+                if m:
+                    g["w"], g["h"] = int(m.group(1)), int(m.group(2))
+                    break
+        res.append(g)
+    if not res:  # no DRM info (container, WSL): lspci only
+        res = [{"name": n, "driver": "", "driver_date": "", "w": None, "h": None, "hz": None} for _s, _c, n in _lspci()]
+    return res
+
+
+def _edid_name(raw):
+    if len(raw) < 128:
+        return ""
+    for off in (54, 72, 90, 108):
+        blk = raw[off:off + 18]
+        if blk[:3] == b"\x00\x00\x00" and blk[3] == 0xFC:
+            return blk[5:18].split(b"\n")[0].decode("ascii", "replace").strip()
+    return ""
+
+
+def _monitors():
+    res = []
+    for con in sorted(glob.glob(f"{SYS}/class/drm/card*-*")):
+        if _sysinfo_linux_read(con + "/status") != "connected":
+            continue
+        try:
+            with open(con + "/edid", "rb") as f:
+                raw = f.read()
+        except OSError:
+            raw = b""
+        name = _edid_name(raw)
+        res.append({"name": name or os.path.basename(con).split("-", 1)[1], "maker": ""})
+    return res
+
+
+def _disks():
+    rc, out = plat_run(["lsblk", "-J", "-d", "-b", "-o", "NAME,MODEL,SIZE,ROTA,TRAN,TYPE"], timeout=6)
+    res = []
+    if rc != 0:
+        return res
+    try:
+        devs = json.loads(out).get("blockdevices", [])
+    except ValueError:
+        return res
+    for d in devs:
+        if d.get("type") != "disk" or str(d.get("name", "")).startswith(("loop", "ram", "zram", "sr")):
+            continue
+        tran = (d.get("tran") or "").lower()
+        bus = {"nvme": "NVMe", "sata": "SATA", "usb": "USB", "sas": "SAS", "ata": "ATA"}.get(tran, tran.upper())
+        if not bus and str(d.get("name", "")).startswith("nvme"):
+            bus = "NVMe"
+        rota = str(d.get("rota")).lower() in ("1", "true")
+        res.append({"id": d.get("name"), "name": (d.get("model") or d.get("name") or "").strip(), "media": "HDD" if rota else "SSD",
+                    "bus": bus, "size": int(d.get("size") or 0), "health": "", "fw": ""})
+    return res
+
+
+def _os():
+    pretty = distro()[1]
+    ver = ""
+    for line in _sysinfo_linux_read("/etc/os-release").splitlines():
+        if line.startswith("VERSION_ID="):
+            ver = line.split("=", 1)[1].strip('"')
+    inst = ""
+    rc, out = plat_run(["stat", "-c", "%W", "/"], timeout=3)
+    if rc == 0 and out.strip().isdigit() and int(out.strip()) > 0:
+        inst = time.strftime("%Y-%m-%d", time.localtime(int(out.strip())))
+    return {"name": pretty, "version": platform.release(), "build": ver, "arch": platform.machine(), "installed": inst,
+            "computer": socket.gethostname(), "kernel": platform.release()}
+
+
+def sysinfo_linux_static_info():
+    """Hardware facts that do not change while running (call on a worker thread)."""
+    import psutil
+    ram, slots = _ram()
+    d = {"cpu": _cpus(), "board": _board(), "ram": ram, "ram_slots": slots, "gpu": _gpus(), "disks": _disks(),
+         "monitors": _monitors(), "os": _os()}
+    vram = sysinfo_linux_gpu_vram()
+    for g in d["gpu"]:
+        g["vram"] = vram.get(g.get("name"))
+    d["gpu_real"] = list(d["gpu"])
+    d["boot"] = psutil.boot_time()
+    return d
+
+
+# --------------------------------------------------------------------------- GPU (sysfs: amdgpu, i915/xe)
+def sysinfo_linux_gpu_vram():
+    """{adapter name: dedicated video memory in bytes} - amdgpu exposes it; NVIDIA comes from nvidia-smi."""
+    pci = {s: n for s, _c, n in _lspci()}
+    res = {}
+    for c in _cards():
+        total = _sysinfo_linux_num(c["dev"] + "/mem_info_vram_total")
+        slot = c["slot"].split(":", 1)[-1]
+        name = next((n for s, n in pci.items() if s.endswith(slot) or slot.endswith(s)), None)
+        if total and name:
+            res[name] = int(total)
+    return res
+
+
+def sysinfo_linux_gpu_counters():
+    """Load % and video memory per GPU that exposes it through sysfs (amdgpu). Same shape as the Windows counters."""
+    out = []
+    for c in _cards():
+        busy = _sysinfo_linux_num(c["dev"] + "/gpu_busy_percent")
+        used = _sysinfo_linux_num(c["dev"] + "/mem_info_vram_used")
+        if busy is None and used is None:
+            continue
+        out.append({"luid": c["card"], "load": busy or 0.0, "mem_used": used or 0.0})
+    return sorted(out, key=lambda g: -g["mem_used"])
+
+
+def sysinfo_linux_cpu_clock(_base_mhz):
+    """Real current clock: the kernel already reports it (no performance counters needed)."""
+    import psutil
+    f = psutil.cpu_freq()
+    return f.current if f else None
+
+
+# --------------------------------------------------------------------------- sensors (hwmon + RAPL)
+_seen = {}  # sensor id -> [min, max] observed while running (hwmon has no min/max history)
+
+
+def _chip_kind(chip):
+    c = chip.lower()
+    if c in ("coretemp", "k10temp", "zenpower", "cpu_thermal", "k8temp", "intel_rapl") or c.startswith("cpu"):
+        return "cpu"
+    if c in ("amdgpu", "radeon", "nouveau", "i915", "xe"):
+        return "gpu"
+    if c in ("nvme", "drivetemp"):
+        return "disk"
+    if c.startswith(("spd", "jc42", "ee1004")):
+        return "ram"
+    return "board"
+
+
+def _hw_name(chip, kind, hwdir, cpu_model):
+    if kind == "cpu":
+        return cpu_model
+    dev = os.path.realpath(hwdir + "/device")
+    if kind == "disk":
+        if chip == "nvme":
+            m = _sysinfo_linux_read(dev + "/model")
+            if m:
+                return m
+        for b in glob.glob(dev + "/nvme/nvme*") + glob.glob(dev + "/block/*"):
+            m = _sysinfo_linux_read(b + "/model") or _sysinfo_linux_read(b + "/device/model")
+            if m:
+                return m
+        return chip
+    if kind == "gpu":
+        slot = os.path.basename(dev).split(":", 1)[-1]
+        for s, _c, n in _lspci():
+            if s.endswith(slot):
+                return n
+    return {"acpitz": "ACPI", "amdgpu": "AMD GPU"}.get(chip, chip)
+
+
+def _sensor(hw, kind, typ, name, value, unit, text, key, lo=None, hi=None):
+    mm = _seen.setdefault(key, [value, value])
+    mm[0], mm[1] = min(mm[0], value), max(mm[1], value)
+    return {"hw": hw, "kind": kind, "type": typ, "name": name, "value": value, "min": lo if lo is not None else mm[0],
+            "max": hi if hi is not None else mm[1], "unit": unit, "text": text}
+
+
+_RAPL_LAST = {}
+
+
+def _rapl_power():
+    """CPU package power (W) from the Intel / AMD RAPL energy counter; None when unreadable (root only)."""
+    for d in sorted(glob.glob(f"{SYS}/class/powercap/*-rapl:[0-9]")):
+        if _sysinfo_linux_read(d + "/name").startswith("package"):
+            try:
+                with open(d + "/energy_uj", "r") as f:
+                    e = int(f.read())
+            except (OSError, ValueError):
+                return None
+            now = time.monotonic()
+            prev = _RAPL_LAST.get(d)
+            _RAPL_LAST[d] = (now, e)
+            if prev and now > prev[0] and e >= prev[1]:
+                return (e - prev[1]) / 1e6 / (now - prev[0])
+            return None
+    return None
+
+
+def rapl_available():
+    """(exists, readable) - the counter exists on most Intel and recent AMD CPUs, but only root may read it."""
+    files = glob.glob(f"{SYS}/class/powercap/*-rapl:[0-9]/energy_uj")
+    return bool(files), bool(files) and all(os.access(f, os.R_OK) for f in files)
+
+
+def rapl_enable():
+    """Lets the current user read the CPU energy counters (asks for the password through polkit; lasts until the next
+    restart). The kernel restricts them to root because they can leak side-channel information, so this is opt-in."""
+    files = glob.glob(f"{SYS}/class/powercap/*-rapl:*/energy_uj")
+    if not files:
+        raise RuntimeError("Ez a processzor nem ad energiaszámlálót (RAPL).")
+    user = os.environ.get("USER") or os.environ.get("LOGNAME") or str(os.getuid())
+    script = "setfacl -m u:{0}:r {1}".format(user, " ".join(f"'{f}'" for f in files))
+    rc, _ = plat_run(["pkexec", "sh", "-c", script], timeout=120)
+    if rc != 0:
+        raise RuntimeError("A jogosultság megadása nem sikerült (megszakítottad, vagy hiányzik a pkexec / setfacl).")
+    return rapl_available()[1]
+
+
+def sysinfo_linux_sensors():
+    """[{hw, kind, type, name, value, min, max, unit, text}] - same as the LibreHardwareMonitor reader on Windows."""
+    out = []
+    cpu_model = _cpu_model()
+    for hw in sorted(glob.glob(f"{SYS}/class/hwmon/hwmon*")):
+        chip = _sysinfo_linux_read(hw + "/name")
+        if not chip or chip in ("acpi_fan", "ucsi_source_psy_USBC000:001"):
+            continue
+        kind = _chip_kind(chip)
+        label = _hw_name(chip, kind, hw, cpu_model)
+        base = os.path.basename(hw)
+        for f in sorted(glob.glob(hw + "/temp*_input")):
+            n = re.search(r"temp(\d+)_input", f).group(1)
+            v = _sysinfo_linux_num(f)
+            if v is None or v <= 0 or v > 250000:
+                continue
+            v /= 1000.0
+            nm = _sysinfo_linux_read(f"{hw}/temp{n}_label") or ("Temperature" if n == "1" else f"Temperature #{n}")
+            out.append(_sensor(label, kind, "Temperature", nm, v, "°C", f"{v:.1f} °C", f"{base}/t{n}"))
+        for f in sorted(glob.glob(hw + "/fan*_input")):
+            n = re.search(r"fan(\d+)_input", f).group(1)
+            v = _sysinfo_linux_num(f)
+            if v is None:
+                continue
+            nm = _sysinfo_linux_read(f"{hw}/fan{n}_label") or f"Fan #{n}"
+            out.append(_sensor(label, "board" if kind != "gpu" else "gpu", "Fan", nm, v, "RPM", f"{v:.0f} RPM", f"{base}/f{n}"))
+        for f in sorted(glob.glob(hw + "/in*_input")):
+            n = re.search(r"in(\d+)_input", f).group(1)
+            v = _sysinfo_linux_num(f)
+            if v is None or kind == "disk":
+                continue
+            v /= 1000.0
+            nm = _sysinfo_linux_read(f"{hw}/in{n}_label") or f"Voltage #{n}"
+            out.append(_sensor(label, kind, "Voltage", nm, v, "V", f"{v:.3f} V", f"{base}/v{n}"))
+        for pat in ("power*_average", "power*_input"):
+            done = set()
+            for f in sorted(glob.glob(f"{hw}/{pat}")):
+                n = re.search(r"power(\d+)_", f).group(1)
+                v = _sysinfo_linux_num(f)
+                if v is None or n in done:
+                    continue
+                done.add(n)
+                v /= 1e6
+                nm = _sysinfo_linux_read(f"{hw}/power{n}_label") or ("GPU Package" if kind == "gpu" else f"Power #{n}")
+                out.append(_sensor(label, kind, "Power", nm, v, "W", f"{v:.1f} W", f"{base}/p{n}"))
+    cp = _rapl_power()
+    if cp is not None:
+        out.append(_sensor(cpu_model, "cpu", "Power", "CPU Package", cp, "W", f"{cp:.1f} W", "rapl"))
+    return out
+
+
+def sensor_sources():
+    """Hungarian one-paragraph explanation of what the sensors come from and what is missing (for the page)."""
+    exists, readable = rapl_available()
+    txt = ("A hőmérsékleteket, ventilátorokat, feszültségeket és a teljesítményt közvetlenül a Linux kernel (hwmon) adja – "
+           "nincs szükség külön programra. Ha egy érték hiányzik, a kernelmodulja nincs betöltve (pl. az alaplap "
+           "chipjéhez: sudo sensors-detect, lm-sensors csomag).")
+    if exists and not readable:
+        txt += (" A processzor fogyasztását a kernel csak rendszergazdának engedi olvasni; az alábbi gombbal "
+                "megadhatod a jogot magadnak (újraindításig érvényes).")
+    return txt, exists and not readable
+
+
+# ==============================================================================
+# devices/sysinfo.py
+# ==============================================================================
+# Everything about this PC: hardware, live load, temperatures.
+#
+# Sources (no admin rights needed unless noted):
+#   static   one PowerShell/CIM query (CPU, board, BIOS, RAM modules, GPUs, disks, displays, OS)
+#   live     psutil (CPU per core, clocks, RAM, disks, network), nvidia-smi (NVIDIA GPU temperature, load, fan, power)
+#   sensors  LibreHardwareMonitor (MPL-2.0, optional, downloaded on request, runs as administrator with the PawnIO
+#            driver): CPU / motherboard / RAM / disk temperatures, fan speeds, voltages. Its built-in web server is
+#            bound to 127.0.0.1 and read as data.json.
+import json
+import os
+import re
+import shutil
+import subprocess
+import time
+import urllib.request
+import zipfile
+
+import psutil
+
+
+psutil.cpu_percent(percpu=True)  # baseline: the first real reading is then already meaningful
+
+sysinfo_NO_WINDOW = 0x08000000 if IS_WIN else 0  # subprocess creationflags (Windows only)
+
+# --------------------------------------------------------------------------- static information
+_PS = r"""
+$ErrorActionPreference = 'SilentlyContinue'
+function Get-C($c, $ns = 'root/cimv2') { @(Get-CimInstance -Namespace $ns -ClassName $c) }
+$o = [ordered]@{}
+$o.cpu = Get-C Win32_Processor | ForEach-Object { [ordered]@{ name = $_.Name.Trim(); maker = $_.Manufacturer;
+  cores = $_.NumberOfCores; threads = $_.NumberOfLogicalProcessors; base = $_.MaxClockSpeed; socket = $_.SocketDesignation;
+  l2 = $_.L2CacheSize; l3 = $_.L3CacheSize } }
+$b = (Get-C Win32_BaseBoard)[0]; $bi = (Get-C Win32_BIOS)[0]; $cs = (Get-C Win32_ComputerSystem)[0]
+$o.board = [ordered]@{ maker = $b.Manufacturer; model = $b.Product; version = $b.Version;
+  bios = $bi.SMBIOSBIOSVersion; bios_maker = $bi.Manufacturer;
+  bios_date = $(if ($bi.ReleaseDate) { $bi.ReleaseDate.ToString('yyyy-MM-dd') } else { '' });
+  pc_maker = $cs.Manufacturer; pc_model = $cs.Model }
+$o.ram = Get-C Win32_PhysicalMemory | ForEach-Object { [ordered]@{ slot = $_.DeviceLocator; size = [int64]$_.Capacity;
+  speed = $_.ConfiguredClockSpeed; max_speed = $_.Speed; maker = $_.Manufacturer; part = ($_.PartNumber -as [string]).Trim();
+  type = $_.SMBIOSMemoryType } }
+$o.ram_slots = ((Get-C Win32_PhysicalMemoryArray) | Measure-Object -Property MemoryDevices -Sum).Sum
+$o.gpu = Get-C Win32_VideoController | ForEach-Object { [ordered]@{ name = $_.Name; driver = $_.DriverVersion;
+  driver_date = $(if ($_.DriverDate) { $_.DriverDate.ToString('yyyy-MM-dd') } else { '' });
+  w = $_.CurrentHorizontalResolution; h = $_.CurrentVerticalResolution; hz = $_.CurrentRefreshRate } }
+$o.disks = Get-C MSFT_PhysicalDisk 'root/Microsoft/Windows/Storage' | ForEach-Object { [ordered]@{ id = $_.DeviceId;
+  name = $_.FriendlyName; media = $_.MediaType; bus = $_.BusType; size = [int64]$_.Size; health = $_.HealthStatus;
+  fw = $_.FirmwareVersion } }
+$o.monitors = Get-C WmiMonitorID 'root/wmi' | ForEach-Object { [ordered]@{
+  name = (($_.UserFriendlyName | Where-Object { $_ -ne 0 } | ForEach-Object { [char]$_ }) -join '');
+  maker = (($_.ManufacturerName | Where-Object { $_ -ne 0 } | ForEach-Object { [char]$_ }) -join '') } }
+$os = (Get-C Win32_OperatingSystem)[0]
+$o.os = [ordered]@{ name = $os.Caption; version = $os.Version; build = $os.BuildNumber; arch = $os.OSArchitecture;
+  installed = $(if ($os.InstallDate) { $os.InstallDate.ToString('yyyy-MM-dd') } else { '' }); computer = $os.CSName }
+$o | ConvertTo-Json -Depth 4 -Compress
+"""
+
+sysinfo_MEDIA = {3: "HDD", 4: "SSD", 5: "SCM", "HDD": "HDD", "SSD": "SSD"}
+BUS = {17: "NVMe", 11: "SATA", 7: "USB", 8: "RAID", 10: "SAS", 3: "ATA", 15: "File", "NVMe": "NVMe", "SATA": "SATA", "USB": "USB"}
+HEALTH = {0: "Egészséges", 1: "Figyelmeztetés", 2: "Hibás", 5: "Ismeretlen", "Healthy": "Egészséges",
+          "Warning": "Figyelmeztetés", "Unhealthy": "Hibás"}
+RAM_TYPE = {20: "DDR", 21: "DDR2", 24: "DDR3", 26: "DDR4", 34: "DDR5", 35: "LPDDR5"}
+
+
+def _list(v):
+    if v is None:
+        return []
+    return v if isinstance(v, list) else [v]
+
+
+def sysinfo_static_info():
+    """Hardware facts that do not change while running (takes ~1-3 s: call on a worker thread)."""
+    try:
+        out = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", _PS], capture_output=True,
+                             timeout=40, creationflags=sysinfo_NO_WINDOW).stdout
+        d = json.loads(out.decode("utf-8", errors="replace") or "{}")
+    except (OSError, subprocess.SubprocessError, ValueError):
+        d = {}
+    for k in ("cpu", "ram", "gpu", "disks", "monitors"):
+        d[k] = _list(d.get(k))
+    for disk in d["disks"]:
+        disk["media"] = sysinfo_MEDIA.get(disk.get("media"), "")
+        disk["bus"] = BUS.get(disk.get("bus"), str(disk.get("bus") or ""))
+        disk["health"] = HEALTH.get(disk.get("health"), str(disk.get("health") or ""))
+    for m in d["ram"]:
+        m["type"] = RAM_TYPE.get(m.get("type"), "")
+    d.setdefault("board", {}); d.setdefault("os", {})
+    vram = sysinfo_gpu_vram()
+    for g in d["gpu"]:
+        g["vram"] = vram.get(g.get("name"))
+    # display adapters that are not real GPUs (remote desktop, virtual displays) are left out of the gauges
+    d["gpu_real"] = [g for g in d["gpu"] if not re.search(r"basic display|remote|virtual|parsec|meta|spacedesk|indirect",
+                                                          g.get("name", ""), re.I)]
+    d["boot"] = psutil.boot_time()
+    return d
+
+
+# --------------------------------------------------------------------------- live values
+_last_io = {}
+
+
+def _rate(key, value):
+    now = time.time()
+    prev = _last_io.get(key)
+    _last_io[key] = (now, value)
+    if not prev or now <= prev[0]:
+        return 0.0
+    return max(0.0, (value - prev[1]) / (now - prev[0]))
+
+
+NVSMI_FIELDS = ("name", "temperature.gpu", "utilization.gpu", "utilization.memory", "memory.used", "memory.total",
+                "fan.speed", "power.draw", "power.limit", "clocks.gr", "clocks.mem", "driver_version", "pstate")
+
+
+def _nvsmi_path():
+    p = shutil.which("nvidia-smi")
+    if p:
+        return p
+    p = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "nvidia-smi.exe")
+    return p if os.path.exists(p) else None
+
+
+def _sysinfo_num(s):
+    try:
+        return float(s)
+    except (TypeError, ValueError):
+        return None
+
+
+def nvidia():
+    """[{...}] one entry per NVIDIA GPU (empty without an NVIDIA driver)."""
+    exe = _nvsmi_path()
+    if not exe:
+        return []
+    try:
+        out = subprocess.run([exe, "--query-gpu=" + ",".join(NVSMI_FIELDS), "--format=csv,noheader,nounits"],
+                             capture_output=True, text=True, timeout=5, creationflags=sysinfo_NO_WINDOW).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    gpus = []
+    for line in out.strip().splitlines():
+        v = [x.strip() for x in line.split(",")]
+        if len(v) != len(NVSMI_FIELDS):
+            continue
+        g = dict(zip(("name", "temp", "load", "mem_load", "mem_used", "mem_total", "fan", "power", "power_limit",
+                      "clock", "mem_clock", "driver", "pstate"), v))
+        for k in ("temp", "load", "mem_load", "mem_used", "mem_total", "fan", "power", "power_limit", "clock", "mem_clock"):
+            g[k] = _sysinfo_num(g[k])  # "[N/A]" -> None
+        gpus.append(g)
+    return gpus
+
+
+class _CpuPerf:
+    """Real current CPU clock: base clock x '% Processor Performance' (Windows performance counter, no admin)."""
+
+    def __init__(self):
+        import ctypes
+        self.ct = ctypes
+        self.pdh = ctypes.WinDLL("pdh")
+        self.q, self.c = ctypes.c_void_p(), ctypes.c_void_p()
+        if self.pdh.PdhOpenQueryW(None, None, ctypes.byref(self.q)) != 0:
+            raise OSError("pdh")
+        if self.pdh.PdhAddEnglishCounterW(self.q, "\\Processor Information(_Total)\\% Processor Performance", None,
+                                          ctypes.byref(self.c)) != 0:
+            raise OSError("pdh counter")
+        self.pdh.PdhCollectQueryData(self.q)
+
+    def percent(self):
+        ct = self.ct
+
+        class V(ct.Structure):
+            _fields_ = [("status", ct.c_ulong), ("pad", ct.c_ulong), ("value", ct.c_double)]
+        self.pdh.PdhCollectQueryData(self.q)
+        v = V()
+        if self.pdh.PdhGetFormattedCounterValue(self.c, 0x00000200, None, ct.byref(v)) != 0:  # PDH_FMT_DOUBLE
+            return None
+        return v.value
+
+
+class _PdhArray:
+    """Wildcard performance counter (e.g. every GPU engine) -> {instance: value}. No admin rights needed."""
+
+    def __init__(self, path):
+        import ctypes
+        self.ct, self.pdh = ctypes, ctypes.WinDLL("pdh")
+        self.q, self.c = ctypes.c_void_p(), ctypes.c_void_p()
+        if self.pdh.PdhOpenQueryW(None, None, ctypes.byref(self.q)) != 0 or \
+                self.pdh.PdhAddEnglishCounterW(self.q, path, None, ctypes.byref(self.c)) != 0:
+            raise OSError("pdh " + path)
+        self.pdh.PdhCollectQueryData(self.q)
+
+    def read(self):
+        ct = self.ct
+
+        class Item(ct.Structure):
+            _fields_ = [("name", ct.c_wchar_p), ("status", ct.c_ulong), ("pad", ct.c_ulong), ("value", ct.c_double)]
+        self.pdh.PdhCollectQueryData(self.q)
+        size, count = ct.c_ulong(0), ct.c_ulong(0)
+        self.pdh.PdhGetFormattedCounterArrayW(self.c, 0x200, ct.byref(size), ct.byref(count), None)
+        if not size.value:
+            return {}
+        buf = (ct.c_byte * size.value)()
+        if self.pdh.PdhGetFormattedCounterArrayW(self.c, 0x200, ct.byref(size), ct.byref(count), buf) != 0:
+            return {}
+        items = ct.cast(buf, ct.POINTER(Item))
+        return {items[i].name: items[i].value for i in range(count.value)}
+
+
+_gpu_pdh = {}
+
+
+def sysinfo_gpu_counters():
+    """Load % and dedicated memory per GPU adapter (LUID) from Windows' own counters - every vendor (NVIDIA, AMD,
+    Intel), like the Task Manager: load = busiest engine type, summed over processes."""
+    try:
+        if not _gpu_pdh:
+            _gpu_pdh["eng"] = _PdhArray("\\GPU Engine(*)\\Utilization Percentage")
+            _gpu_pdh["mem"] = _PdhArray("\\GPU Adapter Memory(*)\\Dedicated Usage")
+        eng, mem = _gpu_pdh["eng"].read(), _gpu_pdh["mem"].read()
+    except OSError:
+        return []
+    per = {}
+    for name, v in eng.items():
+        m = re.search(r"luid_(0x[0-9a-fA-F]+_0x[0-9a-fA-F]+)_phys_\d+_eng_(\d+)_engtype_(.*)$", name)
+        if m:
+            d = per.setdefault(m.group(1), {})
+            d[m.group(2)] = d.get(m.group(2), 0.0) + v
+    out = []
+    for name, v in mem.items():
+        m = re.search(r"luid_(0x[0-9a-fA-F]+_0x[0-9a-fA-F]+)", name)
+        if m:
+            luid = m.group(1)
+            out.append({"luid": luid, "load": min(100.0, max(per.get(luid, {"0": 0.0}).values())), "mem_used": v})
+    return sorted(out, key=lambda g: -g["mem_used"])
+
+
+def sysinfo_gpu_vram():
+    """{adapter name: dedicated memory in bytes} from the display driver's registry entry (the CIM value stops
+    at 4 GB)."""
+    import winreg
+    res = {}
+    base = r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}"
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, base) as k:
+            for i in range(winreg.QueryInfoKey(k)[0]):
+                sub = winreg.EnumKey(k, i)
+                if not sub.isdigit():
+                    continue
+                try:
+                    with winreg.OpenKey(k, sub) as a:
+                        name = winreg.QueryValueEx(a, "DriverDesc")[0]
+                        try:
+                            size = winreg.QueryValueEx(a, "HardwareInformation.qwMemorySize")[0]
+                        except OSError:
+                            size = winreg.QueryValueEx(a, "HardwareInformation.MemorySize")[0]
+                        if isinstance(size, bytes):
+                            size = int.from_bytes(size, "little")
+                        res[name] = int(size)
+                except OSError:
+                    pass
+    except OSError:
+        pass
+    return res
+
+
+_perf = None
+
+
+def sysinfo_cpu_clock(base_mhz):
+    global _perf
+    try:
+        if _perf is None:
+            _perf = _CpuPerf()
+        pct = _perf.percent()
+    except OSError:
+        return None
+    return base_mhz * pct / 100 if pct else None
+
+
+def live():
+    """Current load, clocks, memory, storage and network (fast: call every 1-2 s on a worker thread)."""
+    cores = psutil.cpu_percent(percpu=True)
+    freq = psutil.cpu_freq()
+    vm, sw = psutil.virtual_memory(), psutil.swap_memory()
+    vols = []
+    for p in psutil.disk_partitions(all=False):
+        if "cdrom" in p.opts or not p.fstype:
+            continue
+        if IS_LINUX and (p.fstype in ("squashfs", "overlay", "tmpfs", "devtmpfs", "fuse.portal", "iso9660")
+                              or p.device.startswith("/dev/loop") or p.mountpoint.startswith(("/snap", "/var/lib/docker",
+                                                                                              "/run", "/boot/efi"))):
+            continue  # snap / loop images and pseudo file systems are not "drives" for the user
+        try:
+            u = psutil.disk_usage(p.mountpoint)
+        except OSError:
+            continue
+        vols.append({"mount": p.mountpoint, "fs": p.fstype, "total": u.total, "used": u.used, "free": u.free,
+                     "percent": u.percent})
+    dio = psutil.disk_io_counters()
+    nio = psutil.net_io_counters()
+    nets = []
+    stats = psutil.net_if_stats()
+    for name, addrs in psutil.net_if_addrs().items():
+        st = stats.get(name)
+        if not st or not st.isup or name.lower().startswith(("loopback", "vethernet", "lo", "docker", "veth", "br-",
+                                                             "virbr", "tun", "tap")):
+            continue
+        ip4 = next((a.address for a in addrs if a.family == 2 and not a.address.startswith("169.254")), None)
+        if ip4:
+            nets.append({"name": name, "ip": ip4, "speed": st.speed if st.speed in (10, 100, 1000, 2500, 5000, 10000, 25000, 40000) else None})
+    bat = psutil.sensors_battery() if hasattr(psutil, "sensors_battery") else None
+    return {
+        "cpu": sum(cores) / len(cores) if cores else 0.0, "cores": cores,
+        "freq": (sysinfo_cpu_clock(freq.max) if freq else None) or (freq.current if freq else None),
+        "freq_base": freq.max if freq else None,
+        "ram_used": vm.total - vm.available, "ram_total": vm.total, "ram_percent": vm.percent,
+        "swap_used": sw.used, "swap_total": sw.total,
+        "vols": vols,
+        "disk_read": _rate("dr", dio.read_bytes) if dio else 0, "disk_write": _rate("dw", dio.write_bytes) if dio else 0,
+        "net_down": _rate("nr", nio.bytes_recv), "net_up": _rate("ns", nio.bytes_sent), "nets": nets,
+        "procs": len(psutil.pids()), "uptime": time.time() - psutil.boot_time(),
+        "battery": {"percent": bat.percent, "plugged": bat.power_plugged} if bat else None,
+        "gpus": nvidia(),
+        "gpu_win": sysinfo_gpu_counters(),
+    }
+
+
+# --------------------------------------------------------------------------- LibreHardwareMonitor (sensors)
+LHM_URL = "https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/download/v0.9.6/LibreHardwareMonitor.zip"
+LHM_SHA256 = "086d9f1b5a99e643edc2cfaaac16051685b551e4c5ac0b32a57c58c0e529c001"
+LHM_HOME = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "Kheta Tool", "LibreHardwareMonitor")
+LHM_PORT = 8086  # not the default 8085, so a separately used LibreHardwareMonitor is not disturbed
+LHM_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
+<configuration>
+  <appSettings>
+    <add key="runWebServerMenuItem" value="true" />
+    <add key="listenerIp" value="127.0.0.1" />
+    <add key="listenerPort" value="{port}" />
+    <add key="authWebServerMenuItem" value="false" />
+    <add key="startMinMenuItem" value="true" />
+    <add key="minTrayMenuItem" value="true" />
+    <add key="minCloseMenuItem" value="true" />
+    <add key="celsiusMenuItem" value="true" />
+    <add key="cpuMenuItem" value="true" />
+    <add key="gpuMenuItem" value="true" />
+    <add key="mainboardMenuItem" value="true" />
+    <add key="ramMenuItem" value="true" />
+    <add key="hddMenuItem" value="true" />
+    <add key="fanControllerMenuItem" value="true" />
+    <add key="nicMenuItem" value="false" />
+    <add key="psuMenuItem" value="true" />
+    <add key="batteryMenuItem" value="true" />
+    <add key="powerMonitorMenuItem" value="true" />
+  </appSettings>
+</configuration>
+"""
+
+
+def lhm_exe():
+    for p in (addon_path("LibreHardwareMonitor", "LibreHardwareMonitor.exe"),
+              os.path.join(LHM_HOME, "LibreHardwareMonitor.exe")):
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def lhm_no_prompt():
+    """True when the setup registered the task that starts LibreHardwareMonitor without a Windows prompt."""
+    return exists(SENSORS)
+
+
+def lhm_write_config():
+    """Our settings: web server on 127.0.0.1 only, start minimised to the tray (written before every start)."""
+    path = os.path.join(LHM_HOME, "LibreHardwareMonitor.config")
+    os.makedirs(LHM_HOME, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(LHM_CONFIG.format(port=LHM_PORT))
+
+
+def lhm_running():
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{LHM_PORT}/data.json", timeout=1.5) as r:
+            r.read(16)
+        return True
+    except OSError:
+        return False
+
+
+def lhm_start(wait=40.0):
+    """Starts LibreHardwareMonitor as administrator (UAC prompt; on first start it offers to install PawnIO)."""
+    if lhm_running():
+        return True
+    if not tasks_run(SENSORS):  # no task (setup without admin step): the normal Windows prompt
+        exe = os.path.join(LHM_HOME, "LibreHardwareMonitor.exe")
+        if os.path.exists(exe):
+            lhm_write_config()
+        else:
+            exe = lhm_exe()  # the setup's copy: its config was written by the setup
+        if not exe:
+            return False
+        if _eq_runas(exe, "", wait=False) is None:
+            return False
+    end = time.time() + wait
+    while time.time() < end:
+        if lhm_running():
+            return True
+        time.sleep(0.7)
+    return False
+
+
+_sysinfo_NUM = re.compile(r"-?\d+(?:[.,]\d+)?")
+
+# LibreHardwareMonitor hardware icon -> our group
+HW_KIND = {"cpu": "cpu", "mainboard": "board", "chip": "board", "ram": "ram", "hdd": "disk", "nvidia": "gpu",
+           "ati": "gpu", "amd": "gpu", "intel": "gpu", "nic": "net", "battery": "battery", "bigng": "board", "psu": "board"}
+# LibreHardwareMonitor sensor-group icons (a group of sensors inside a hardware node, never hardware itself)
+_GROUP_ICONS = ("temperature", "fan", "load", "clock", "voltage", "power", "control", "level", "factor", "data",
+                "throughput", "energy", "current", "frequency", "noise", "humidity", "timing")
+
+
+def _value(s):
+    m = _sysinfo_NUM.search(s or "")
+    return float(m.group(0).replace(",", ".")) if m else None
+
+
+# not readings: "Distance to TjMax" is the headroom before throttling, Warning/Critical are the drive's fixed limits
+_NOT_READING = re.compile(r"distance to tjmax|warning temperature|critical temperature|tjmax|thermal limit", re.I)
+
+
+def _real_reading(name, typ, unit, value):
+    if _NOT_READING.search(name or ""):
+        return False
+    if "°C" in (unit or "") or (typ or "").lower().startswith("temp"):
+        return value is not None and value > 0  # 0 °C = the sensor has no reading yet
+    return True
+
+
+def sysinfo_sensors():
+    """[{hw, kind, type, name, value, min, max, unit}] from LibreHardwareMonitor, or None if it is not running."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{LHM_PORT}/data.json", timeout=2) as r:
+            root = json.loads(r.read().decode("utf-8", errors="replace"))
+    except (OSError, ValueError):
+        return None
+    out = []
+
+    def walk(node, hw=None, kind=None, typ=None):
+        img = (node.get("ImageURL") or "").lower()
+        base = os.path.splitext(os.path.basename(img))[0]
+        children = node.get("Children") or []
+        if node.get("SensorId") or (node.get("Type") and not children and node.get("Value") not in (None, "")):
+            val = node.get("Value") or ""
+            unit = re.sub(r"^[-\d.,\s]+", "", val).strip()
+            if not _real_reading(node.get("Text", ""), node.get("Type") or typ or "", unit, _value(val)):
+                return
+            out.append({"hw": hw or "", "kind": kind or "other", "type": node.get("Type") or typ or "",
+                        "name": node.get("Text", ""), "value": _value(val), "min": _value(node.get("Min")),
+                        "max": _value(node.get("Max")), "unit": unit, "text": val})
+            return
+        if base in _GROUP_ICONS and hw is not None:
+            typ = node.get("Text")
+        elif base in HW_KIND:
+            hw, kind = node.get("Text", hw), HW_KIND[base]
+        for ch in children:
+            walk(ch, hw, kind, typ)
+    walk(root)
+    return out
+
+
+# --------------------------------------------------------------------------- formatting helpers
+def human_bytes(n, digits=1):
+    if n is None:
+        return "—"
+    for unit in ("B", "KB", "MB", "GB", "TB"):
+        if abs(n) < 1024 or unit == "TB":
+            return f"{n:.{digits if unit not in ('B', 'KB') else 0}f} {unit}".replace(".", ",")
+        n /= 1024
+
+
+def human_rate(n):
+    return human_bytes(n) + "/s"
+
+
+def human_uptime(sec):
+    sec = int(sec)
+    d, h, m = sec // 86400, sec % 86400 // 3600, sec % 3600 // 60
+    return (f"{d} nap " if d else "") + f"{h} óra {m} perc"
+
+
+# --------------------------------------------------------------------------- Linux: the kernel provides it all
+if not IS_WIN:
+    # hardware facts from /sys, /proc and lsblk; sensors straight from hwmon / RAPL (no LibreHardwareMonitor needed)
+    sysinfo_cpu_clock = sysinfo_linux_cpu_clock
+    sysinfo_gpu_counters = sysinfo_linux_gpu_counters
+    sysinfo_gpu_vram = sysinfo_linux_gpu_vram
+    sysinfo_sensors = sysinfo_linux_sensors
+    sysinfo_static_info = sysinfo_linux_static_info
+
+    def lhm_exe():
+        return None
+
+    def lhm_running():
+        return False
+
+    def lhm_start(wait=0):
+        return False
+
+    def lhm_no_prompt():
+        return False
+
+
+# ==============================================================================
+# pages4.py
+# ==============================================================================
+# Page added in 2.3: 'Rendszer' - everything about this PC (hardware, live load, temperatures, fans).
+# 2.4: power meter, and every live value can be pinned to the on-screen display (overlay).
+import re
+import time
+
+from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QThreadPool, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPen
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout,
+                               QLabel, QSlider, QSpinBox, QToolButton, QVBoxLayout, QWidget)
+
+
+def temp_color(t):
+    if t is None:
+        return "#75728c"
+    return "#5ff0a8" if t < 60 else "#ffd36b" if t < 80 else "#ff7b93"
+
+
+def load_color(p):
+    return "#5ff0a8" if p < 60 else "#ffd36b" if p < 85 else "#ff7b93"
+
+
+def fmt(v, unit="", digits=0):
+    if v is None:
+        return "—"
+    return f"{v:.{digits}f}".replace(".", ",") + (f" {unit}" if unit else "")
+
+
+class Ring(QWidget):
+    """Round gauge: percentage arc, big value in the middle, caption below."""
+
+    def __init__(self, caption, size=128):
+        super().__init__()
+        self.caption, self.pct, self.big, self.small, self.color = caption, 0.0, "—", "", "#5ff0a8"
+        self.setFixedSize(size, size + 6)
+
+    def set(self, pct, big, small="", color=None):
+        self.pct = max(0.0, min(100.0, pct or 0.0)); self.big, self.small = big, small
+        self.color = color or load_color(self.pct)
+        self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
+        s = self.width()
+        r = QRectF(10, 10, s - 20, s - 20)
+        pen = QPen(QColor("#24212f"), 11); pen.setCapStyle(Qt.RoundCap); p.setPen(pen)
+        p.drawArc(r, 225 * 16, -270 * 16)
+        pen.setColor(QColor(self.color)); p.setPen(pen)
+        p.drawArc(r, 225 * 16, int(-270 * 16 * self.pct / 100))
+        p.setPen(QColor("#ffffff")); f = QFont(self.font()); f.setPointSizeF(15); f.setBold(True); p.setFont(f)
+        p.drawText(QRectF(0, s / 2 - 26, s, 30), Qt.AlignCenter, self.big)
+        f.setPointSizeF(8.5); f.setBold(False); p.setFont(f); p.setPen(QColor("#a7a3c2"))
+        p.drawText(QRectF(0, s / 2 + 4, s, 18), Qt.AlignCenter, self.small)
+        f.setPointSizeF(8); f.setBold(True); p.setFont(f); p.setPen(QColor("#cfcfe0"))
+        p.drawText(QRectF(0, s - 30, s, 22), Qt.AlignCenter, self.caption)
+        p.end()
+
+
+class Bar(QWidget):
+    """Thin horizontal bar."""
+
+    def __init__(self, height=8):
+        super().__init__()
+        self.pct, self.color = 0.0, "#5ff0a8"
+        self.setFixedHeight(height); self.setMinimumWidth(60)
+
+    def set(self, pct, color=None):
+        self.pct = max(0.0, min(100.0, pct or 0.0)); self.color = color or load_color(self.pct); self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing); p.setPen(Qt.NoPen)
+        h = self.height(); r = h / 2
+        p.setBrush(QColor("#24212f")); p.drawRoundedRect(QRectF(0, 0, self.width(), h), r, r)
+        if self.pct > 0:
+            p.setBrush(QColor(self.color)); p.drawRoundedRect(QRectF(0, 0, max(h, self.width() * self.pct / 100), h), r, r)
+        p.end()
+
+
+class Pin(QToolButton):
+    """Small screen toggle: show this value on the on-screen display (overlay)."""
+
+    def __init__(self, page, mid, parent=None):
+        super().__init__(parent)
+        self.page, self.mid = page, mid
+        self.setCheckable(True); self.setFixedSize(22, 22); self.setCursor(Qt.PointingHandCursor)
+        self.setToolTip("Megjelenítés a képernyőn (játék közben is)")
+        self.setChecked(mid in page.ov["items"])
+        self.toggled.connect(lambda on: page.pin(mid, on))
+        page.pins.setdefault(mid, []).append(self)
+
+    def paintEvent(self, _):
+        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
+        on, hov = self.isChecked(), self.underMouse()
+        p.setPen(QPen(QColor("#8b5cff" if on or hov else "#3a3650"), 1.2))
+        p.setBrush(QColor("#8b5cff") if on else Qt.NoBrush)
+        p.drawEllipse(QRectF(1, 1, 20, 20))
+        p.setPen(QPen(QColor("#ffffff" if on else "#9a97b0"), 1.3)); p.setBrush(Qt.NoBrush)
+        p.drawRoundedRect(QRectF(6, 6.5, 10, 7), 1.2, 1.2)
+        p.drawLine(QPointF(11, 13.5), QPointF(11, 15.5)); p.drawLine(QPointF(8.5, 15.8), QPointF(13.5, 15.8))
+        p.end()
+
+
+def _kv(grid, row, key, value="", pin=None):
+    k = QLabel(key); k.setObjectName("hint"); v = QLabel(value); v.setTextInteractionFlags(Qt.TextSelectableByMouse)
+    v.setWordWrap(True); v.setProperty("key", key)
+    grid.addWidget(k, row, 0, Qt.AlignTop); grid.addWidget(v, row, 1)
+    if pin is not None:
+        grid.addWidget(pin, row, 2, Qt.AlignTop)
+    return v
+
+
+def _pages4_plain(t):
+    return re.sub(r"<[^>]+>", "", t or "")
+
+
+def _pages4_grid():
+    g = QGridLayout(); g.setHorizontalSpacing(18); g.setVerticalSpacing(6); g.setColumnStretch(1, 1)
+    return g
+
+
+class _pages4_Bridge(QObject):
+    progress = Signal(float)
+
+
+class SystemPage(Page):
+    def __init__(self, win):
+        super().__init__(win, "system", "Rendszer", "Minden a gépedről: hőmérsékletek, terhelés, alkatrészek")
+        self.pill.hide()
+        self.static, self.last, self.sens = None, None, None
+        self._row_cache = {}
+        self.ov = ocfg(win.cfg)
+        self.pins, self.metrics, self.mnames = {}, {}, {}
+        self.overlay = None
+        self.energy_wh, self.energy_s, self.peak_w, self._last_t, self.wall_w = 0.0, 0.0, 0.0, None, None
+        self.pool = QThreadPool(self); self.pool.setMaxThreadCount(1)
+        self._busy = False
+
+        # gauges
+        top = QFrame(); top.setObjectName("card"); tl = QGridLayout(top); tl.setContentsMargins(20, 14, 20, 14)  # wraps on narrow windows
+        self.g_cpu, self.g_gpu, self.g_ram, self.g_disk = Ring("PROCESSZOR"), Ring("VIDEÓKÁRTYA"), Ring("MEMÓRIA"), Ring("C: MEGHAJTÓ")
+        self.g_ctemp, self.g_gtemp = Ring("CPU HŐMÉRSÉKLET"), Ring("GPU HŐMÉRSÉKLET")
+        for gi, (g, mid) in enumerate(((self.g_cpu, "cpu"), (self.g_ctemp, "cpu_temp"), (self.g_gpu, "gpu"),
+                                       (self.g_gtemp, "gpu_temp"), (self.g_ram, "ram"), (self.g_disk, "disk"))):
+            tl.addWidget(g, 0, gi, Qt.AlignCenter); tl.setColumnStretch(gi, 1)
+            Pin(self, mid, g).move(g.width() - 24, 0)
+        self.outer.addWidget(top)
+
+        # power meter
+        c, l = card("Fogyasztásmérő")
+        h = QHBoxLayout(); h.setSpacing(28)
+        self.pw_wall_lbl, self.pw_dc_lbl, self.pw_peak_lbl = QLabel("—"), QLabel("—"), QLabel("—")
+        for lab, cap, mid in ((self.pw_wall_lbl, "A konnektorból (egész gép)", "pw_wall"),
+                              (self.pw_dc_lbl, "Alkatrészek összesen", "pw_dc"), (self.pw_peak_lbl, "Csúcs (mérés óta)", None)):
+            box = QVBoxLayout(); box.setSpacing(0)
+            top_row = QHBoxLayout(); cl = QLabel(cap); cl.setObjectName("hint"); top_row.addWidget(cl)
+            if mid:
+                top_row.addWidget(Pin(self, mid))
+            top_row.addStretch(1); box.addLayout(top_row)
+            lab.setStyleSheet("font-size: 22px; font-weight: 700; color: #ffd36b;"); box.addWidget(lab); h.addLayout(box)
+        h.addStretch(1); l.addLayout(h)
+        self.pw_box = QVBoxLayout(); self.pw_box.setSpacing(4); l.addLayout(self.pw_box)
+        r = QHBoxLayout(); r.setSpacing(10)
+        self.pw_energy = QLabel("—"); r.addWidget(self.pw_energy); r.addWidget(Pin(self, "pw_energy")); r.addStretch(1)
+        pc = win.cfg.get("power") or {}
+        r.addWidget(QLabel("Áram ára:"))
+        self.price = QDoubleSpinBox(); self.price.setRange(0, 500); self.price.setDecimals(1); self.price.setSuffix(" Ft/kWh")
+        self.price.setValue(float(pc.get("price", 36.0))); self.price.valueChanged.connect(self._power_cfg); r.addWidget(self.price)
+        r.addWidget(QLabel("Tápegység hatásfoka:"))
+        self.eff = QSpinBox(); self.eff.setRange(50, 99); self.eff.setSuffix(" %"); self.eff.setValue(int(pc.get("eff", 87)))
+        self.eff.valueChanged.connect(self._power_cfg); r.addWidget(self.eff)
+        b = _btn("Nullázás", fn=self._reset_energy); r.addWidget(b)
+        l.addLayout(r)
+        l.addWidget(_hint("A „szenzor” értékeket a gép méri, a „becsült” értékek az adott alkatrész szokásos fogyasztása. "
+                          "A konnektorból felvett teljesítmény = alkatrészek ÷ tápegység-hatásfok (80 Plus Bronze ≈ 85 %, "
+                          "Gold ≈ 90 %). A monitor fogyasztása nincs benne. Az energia és a költség addig számolódik, "
+                          "amíg a Kheta Tool mér (ez az oldal nyitva van, vagy be van kapcsolva a képernyő-kijelző)."))
+        self.outer.addWidget(c)
+
+        # on-screen display
+        self._build_overlay_card()
+        self.logcard = LogCard(self); self.outer.addWidget(self.logcard)
+
+        # temperatures + fans
+        c, l = card("Hőmérsékletek")
+        self.temp_box = QVBoxLayout(); self.temp_box.setSpacing(4); l.addLayout(self.temp_box)
+        self.temp_more_w = QWidget(); self.temp_more = QVBoxLayout(self.temp_more_w)
+        self.temp_more.setContentsMargins(0, 0, 0, 0); self.temp_more.setSpacing(4); self.temp_more_w.setVisible(False)
+        self.temp_more_btn = _btn("", fn=self._toggle_temp_more); self._temp_more_n = 0
+        l.addWidget(self.temp_more_btn); l.addWidget(self.temp_more_w)
+        self.lhm_info = _hint(""); l.addWidget(self.lhm_info)
+        r = QHBoxLayout(); self.lhm_btn = _btn("", "primary", self._lhm_action); r.addWidget(self.lhm_btn)
+        self.lhm_auto = QCheckBox("Bekapcsolás a Kheta Toollal együtt")
+        self.lhm_auto.setChecked(bool(win.cfg.get("sensors_auto", False)))
+        self.lhm_auto.toggled.connect(self._lhm_auto); r.addWidget(self.lhm_auto); r.addStretch(1)
+        l.addLayout(r)
+        c2, l2 = card("Ventilátorok és feszültségek")
+        self.fan_box = QVBoxLayout(); self.fan_box.setSpacing(4); l2.addLayout(self.fan_box)
+        self.fan_more_w = QWidget(); self.fan_more = QVBoxLayout(self.fan_more_w)
+        self.fan_more.setContentsMargins(0, 0, 0, 0); self.fan_more.setSpacing(4); self.fan_more_w.setVisible(False)
+        self.fan_more_btn = _btn("", fn=self._toggle_fan_more); self._fan_more_n = 0
+        l2.addWidget(self.fan_more_btn); l2.addWidget(self.fan_more_w)
+        self.outer.addWidget(c); self.outer.addWidget(c2)
+
+        # hardware cards (filled when the static info arrives)
+        self.cards = QGridLayout(); self.cards.setSpacing(16); self.cards.setColumnStretch(0, 1); self.cards.setColumnStretch(1, 1)
+        self.outer.addLayout(self.cards)
+        self.v = {}
+        self._build_cards()
+
+        b = QHBoxLayout(); b.addStretch(1)
+        b.addWidget(_btn("Jelentés másolása a vágólapra", fn=self.copy_report))
+        b.addWidget(_btn("⟳  Alkatrészek újraolvasása", fn=self.load_static)); self.outer.addLayout(b)
+        self.outer.addStretch(1)
+
+        self.timer = QTimer(self); self.timer.setInterval(2000); self.timer.timeout.connect(self.tick)
+        self._update_lhm_state()
+        QTimer.singleShot(1500, self.load_static)
+        if self.lhm_auto.isChecked() and lhm_exe():
+            QTimer.singleShot(2500, self._lhm_start)
+        elif not win.cfg.get("sensors_off") and lhm_exe():
+            # installed by the setup with its no-prompt task: detailed sensors start by themselves (until turned off)
+            QTimer.singleShot(2500, lambda: self._job(lhm_no_prompt, self._auto_sensors))
+        QTimer.singleShot(0, self._register_hotkey)
+        if self.ov.get("enabled") or self.logcard.enabled():
+            QTimer.singleShot(1200, self._start_overlay)   # starts the measuring (overlay and / or data log)
+
+    # -- background jobs (own thread: never waits for device jobs)
+    def _job(self, fn, done, *a):
+        j = Job(fn, *a); j.signals.done.connect(done)
+        j.signals.failed.connect(lambda m: (self.win.status(f"Rendszer: {m}", error=True), self._free()))
+        self.pool.start(j)
+
+    def _free(self):
+        self._busy = False
+
+    def showEvent(self, e):
+        super().showEvent(e); self._timer_update(); self.tick()
+
+    def hideEvent(self, e):
+        super().hideEvent(e); self._timer_update()
+
+    def _timer_update(self):
+        """Measures while this page is open, or all the time while the on-screen display is on."""
+        from math import gcd
+        vis, ov = self.isVisible(), bool(self.ov.get("enabled"))
+        lg = getattr(self, "logcard", None) is not None and self.logcard.enabled()
+        if not vis and not ov and not lg:
+            self.timer.stop(); self._last_t = None
+            return
+        secs = ([2] if vis else []) + ([int(self.ov.get("interval", 2))] if ov else []) + \
+               ([self.logcard.interval_s()] if lg else [])
+        iv = 0
+        for s in secs:
+            iv = gcd(iv, s)               # one tick that lines up with every consumer (e.g. 2 s and 5 s -> 1 s)
+        self.timer.setInterval(max(1, iv) * 1000)
+        if not self.timer.isActive():
+            self.timer.start()
+
+    def load_static(self):
+        self._job(sysinfo_static_info, self._got_static)
+
+    def _got_static(self, d):
+        self.static = d
+        self._fill_static()
+        if self.last:
+            self._fill_live()
+
+    def tick(self):
+        if self._busy:
+            return
+        self._busy = True
+
+        def job():
+            return live(), sysinfo_sensors()
+        self._job(job, self._got_live)
+
+    def _got_live(self, res):
+        self._busy = False
+        self.last, self.sens = res
+        if IS_WIN and bool(self.sens) != self.lhm_btn.text().startswith("Fut"):  # started or stopped outside Kheta Tool too
+            self._update_lhm_state()
+        self._fill_live()
+
+    # -- values for the on-screen display
+    KV_PINS = {"cpu_clock": "CPU órajel", "gpu_vram": "VRAM", "gpu_clock": "GPU órajel", "gpu_fan": "GPU ventilátor",
+               "ram_swap": "Lapozófájl", "disk_io": "Lemez", "net_rate": "Hálózat", "uptime": "Bekapcsolva",
+               "procs": "Folyamatok", "battery": "Akku"}
+
+    def _kvpin(self, k):
+        return Pin(self, k) if k in self.KV_PINS else None
+
+    def _m(self, mid, short, text, color="#ffffff", name=None):
+        self.metrics[mid] = (short, text, color)
+        self.mnames[mid] = name or short
+
+    def pin(self, mid, on):
+        items = [i for i in self.ov["items"] if i != mid]
+        if on:
+            items.append(mid)
+        self.ov["items"] = items
+        self._sync_pins(mid, on)
+        self._save_ov()
+        self._render_ov_list()
+        if on and not self.ov.get("enabled"):
+            self.ov_on.setChecked(True)  # pinning something means: show it
+            hk = self.ov.get("hotkey")
+            self.win.status("Képernyő-kijelző bekapcsolva" + (f" – ki/be: {hk}" if hk and hk != "Nincs" else "") + ".")
+        else:
+            self._push_overlay()
+
+    def _sync_pins(self, mid, on):
+        from shiboken6 import isValid
+        alive = [b for b in self.pins.get(mid, []) if isValid(b)]
+        self.pins[mid] = alive
+        for b in alive:
+            if b.isChecked() != on:
+                b.blockSignals(True); b.setChecked(on); b.blockSignals(False); b.update()
+
+    def _save_ov(self):
+        self.win.cfg["overlay"] = dict(self.ov); settings_save(self.win.cfg)
+
+    def _build_overlay_card(self):
+        c, l = card("Képernyő-kijelző (játék közben)")
+        r = QHBoxLayout(); r.setSpacing(10)
+        self.ov_on = QCheckBox("Bekapcsolva"); self.ov_on.setChecked(bool(self.ov.get("enabled")))
+        self.ov_on.toggled.connect(lambda on: self._ov_set("enabled", on)); r.addWidget(self.ov_on); r.addSpacing(16)
+        r.addWidget(QLabel("Ki/be gyorsbillentyű:"))
+        self.ov_hk = QComboBox()
+        for k in HOTKEYS:
+            self.ov_hk.addItem(k, k)
+        self.ov_hk.setCurrentIndex(max(0, self.ov_hk.findData(self.ov.get("hotkey"))))
+        self.ov_hk.currentIndexChanged.connect(lambda _i: self._ov_set("hotkey", self.ov_hk.currentData())); r.addWidget(self.ov_hk)
+        r.addStretch(1); l.addLayout(r)
+
+        r = QHBoxLayout(); r.setSpacing(10)
+
+        def combo(label, items, key):
+            r.addWidget(QLabel(label)); cb = QComboBox()
+            for data, text in items:
+                cb.addItem(text, data)
+            cb.setCurrentIndex(max(0, cb.findData(self.ov.get(key))))
+            cb.currentIndexChanged.connect(lambda _i: self._ov_set(key, cb.currentData())); r.addWidget(cb)
+            return cb
+        combo("Hely:", list(CORNERS.items()), "corner")
+        screens = QApplication.screens()
+        combo("Monitor:", [(i, f"{i + 1}." + (" (fő)" if sc == QApplication.primaryScreen() else "") +
+                            f" {sc.geometry().width()}×{sc.geometry().height()}") for i, sc in enumerate(screens)], "screen")
+        combo("Méret:", [(k, v[0]) for k, v in SIZES.items()], "size")
+        combo("Frissítés:", list(monitor_INTERVALS.items()), "interval")
+        r.addStretch(1); l.addLayout(r)
+
+        r = QHBoxLayout(); r.setSpacing(10)
+        r.addWidget(QLabel("Háttér:"))
+        sl = QSlider(Qt.Horizontal); sl.setRange(0, 100); sl.setValue(int(self.ov.get("opacity", 60))); sl.setFixedWidth(160)
+        val = QLabel(f"{sl.value()}%"); val.setMinimumWidth(40)
+        sl.valueChanged.connect(lambda v: (val.setText(f"{v}%"), self._ov_set("opacity", v)))
+        r.addWidget(sl); r.addWidget(val); r.addSpacing(12)
+        for key, text in (("labels", "Címkék"), ("colors", "Színes értékek"), ("row", "Egy sorban")):
+            cb = QCheckBox(text); cb.setChecked(bool(self.ov.get(key)))
+            cb.toggled.connect(lambda on, k=key: self._ov_set(k, on)); r.addWidget(cb)
+        r.addStretch(1); l.addLayout(r)
+
+        t = QLabel("Megjelenített értékek (sorrendben)"); t.setStyleSheet("font-weight: 600; margin-top: 6px;"); l.addWidget(t)
+        self.ov_list = QVBoxLayout(); self.ov_list.setSpacing(3); l.addLayout(self.ov_list)
+        l.addWidget(_hint("Bármelyik értéket a mellette lévő kis képernyő gombbal teheted ki vagy veheted le – a mérőórákon, a "
+                          "fogyasztásmérőben, a hőmérsékleteknél, a ventilátoroknál és a kártyákon is. A kijelző "
+                          "átlátszó, nem vesz el kattintást, és a játék felett marad ablakos vagy keret nélküli "
+                          "(borderless) teljes képernyős módban. Kizárólagos teljes képernyős (exclusive fullscreen) "
+                          "módban a Windows nem enged más ablakot a játék fölé – ott állítsd a játékot keret nélkülire."
+                          if IS_WIN else
+                          "A kijelző átlátszó, nem vesz el kattintást. X11 alatt (és XWaylanden) a játék felett marad; "
+                          "tiszta Waylanden a kompozitor dönti el, ezért ott a játékot keret nélküli ablakos módban "
+                          "futtasd. A gyorsbillentyű mindkét esetben működik (a bemeneti eszközöket olvassa)."))
+        self.outer.addWidget(c)
+        self._ovlist_sig = None
+        self._render_ov_list()
+
+    def _render_ov_list(self):
+        items = self.ov["items"]
+        sig = tuple((m, self.mnames.get(m)) for m in items)
+        if sig == self._ovlist_sig:
+            return
+        self._ovlist_sig = sig
+        _clear(self.ov_list)
+        if not items:
+            self.ov_list.addWidget(_hint("Még nincs kiválasztott érték."))
+        for i, mid in enumerate(items):
+            r = QHBoxLayout(); r.setSpacing(6)
+            name = self.mnames.get(mid) or "(most nem mérhető)"
+            r.addWidget(QLabel(f"{i + 1}.  {name}"), 1)
+            for txt, fn, en in (("↑", lambda _=False, i=i: self._move(i, -1), i > 0),
+                                ("↓", lambda _=False, i=i: self._move(i, 1), i < len(items) - 1),
+                                ("✕", lambda _=False, m=mid: self.pin(m, False), True)):
+                b = _btn(txt); b.setFixedSize(30, 26); b.setStyleSheet("padding: 0px; font-size: 13px;")
+                b.setEnabled(en); b.clicked.connect(fn); r.addWidget(b)
+            self.ov_list.addLayout(r)
+
+    def _move(self, i, d):
+        it = self.ov["items"]; j = i + d
+        if 0 <= j < len(it):
+            it[i], it[j] = it[j], it[i]
+            self._save_ov(); self._render_ov_list(); self._push_overlay()
+
+    def _ov_set(self, key, value):
+        if self.ov.get(key) == value:
+            return
+        self.ov[key] = value; self._save_ov()
+        if key == "hotkey":
+            self._register_hotkey()
+        if key == "enabled":
+            self.win.sync_macros()  # keeps running in the tray while the display is on
+            if value:
+                self._start_overlay()
+            elif self.overlay:
+                self.overlay.hide()
+            self._timer_update()
+            return
+        if key == "interval":
+            self._timer_update()
+        self._push_overlay()
+
+    def toggle_overlay(self):
+        self.ov_on.setChecked(not self.ov_on.isChecked())
+
+    def _start_overlay(self):
+        self._timer_update(); self._push_overlay(); self.tick()   # also used to start measuring for the data log
+
+    def _push_overlay(self):
+        if not self.ov.get("enabled"):
+            return
+        if self.overlay is None:
+            self.overlay = Overlay()
+        self.overlay.configure(self.ov)
+        self.overlay.set_rows([self.metrics.get(m, (self.mnames.get(m, "…"), "—", "#75728c")) for m in self.ov["items"]])
+        if not self.overlay.isVisible():
+            self.overlay.show()
+
+    def _register_hotkey(self):
+        name = self.ov.get("hotkey") or "Nincs"
+        if not register_hotkey(int(self.win.winId()), name):
+            if IS_LINUX and hotkey_error:
+                self.win.status("A kijelző gyorsbillentyűje nem működik: " + hotkey_error, error=True)
+            else:
+                self.win.status(f"A(z) {name} billentyűt már egy másik program használja – válassz másikat a "
+                                f"Rendszer → Képernyő-kijelző részben.", error=True)
+        elif IS_LINUX and not getattr(self, "_hk_connected", False):
+            self._hk_connected = True
+            hotkey_signal().connect(self.toggle_overlay)
+
+    # -- power meter
+    def _power_cfg(self):
+        self.win.cfg["power"] = {"price": self.price.value(), "eff": self.eff.value()}; settings_save(self.win.cfg)
+        if self.last:
+            self._fill_power(self.last, self.sens or [], count=False)
+
+    def _reset_energy(self):
+        self.energy_wh, self.energy_s, self.peak_w = 0.0, 0.0, 0.0
+        if self.last:
+            self._fill_power(self.last, self.sens or [], count=False)
+
+    def _fill_power(self, x, sens, count=True):
+        parts = power_parts(x, sens, self.static)
+        dc, wall, complete = power_total(parts, self.eff.value())
+        pre = "" if complete else "legalább "
+        now = time.monotonic()
+        if count:
+            if self._last_t is not None:
+                dt = min(now - self._last_t, 15.0)
+                self.energy_wh += wall * dt / 3600; self.energy_s += dt
+            self._last_t = now
+            self.peak_w = max(self.peak_w, wall)
+        self.wall_w = wall
+        self.pw_wall_lbl.setText(f"{pre}{fmt(wall, 'W')}"); self.pw_dc_lbl.setText(f"{pre}{fmt(dc, 'W')}")
+        self.pw_peak_lbl.setText(fmt(self.peak_w, "W") if self.peak_w else "—")
+        self._m("pw_wall", "Gép", f"{fmt(wall, 'W')}", "#ffd36b", "Fogyasztás: egész gép (konnektorból)")
+        self._m("pw_dc", "Alkatrészek", f"{fmt(dc, 'W')}", "#ffd36b", "Fogyasztás: alkatrészek összesen")
+        short = {"pw_cpu": "CPU W", "pw_gpu": "GPU W", "pw_ram": "RAM W", "pw_disk": "Lemez W", "pw_fan": "Vent. W",
+                 "pw_board": "Alaplap W"}
+        items = []
+        for prt in parts:
+            w = prt["watts"]
+            col = "#ffd36b" if prt["measured"] else "#cfcfe0"
+            items.append({"id": prt["id"], "name": f"{prt['name']}", "short": short.get(prt["id"], prt["name"]),
+                          "text": fmt(w, "W", 1) if w is not None else "—", "color": col if w is not None else "#75728c",
+                          "pct": (w / dc * 100) if (w is not None and dc) else 0, "extra": prt["detail"]})
+            self._m(prt["id"], short.get(prt["id"], prt["name"]), fmt(w, "W") if w is not None else "—", col,
+                    f"Fogyasztás: {prt['name']}")
+        self._rows(self.pw_box, items, "")
+        price = self.price.value()
+        kwh = self.energy_wh / 1000
+        mins = int(self.energy_s // 60)
+        dur = f"{mins // 60} ó {mins % 60} p" if mins >= 60 else f"{mins} perc"
+        self.pw_energy.setText(f"Mérés óta ({dur}): <b>{fmt(kwh, 'kWh', 3)}</b> · <b>{fmt(kwh * price, 'Ft', 1)}</b> "
+                               f"<span style='color:#75728c'>· most óránként {fmt(wall / 1000 * price, 'Ft', 1)}</span>")
+        self._m("pw_energy", "Energia", f"{fmt(kwh, 'kWh', 3)} · {fmt(kwh * price, 'Ft', 1)}", "#ffd36b",
+                "Fogyasztás: energia és költség a mérés óta")
+
+    # -- LibreHardwareMonitor
+    def _update_lhm_state(self, running=None):
+        running = bool(self.sens) if running is None else running
+        if IS_LINUX:  # the kernel provides the sensors: no extra program; only the CPU energy counter needs a nudge
+            txt, need = sensor_sources()
+            self.lhm_info.setText(txt)
+            self.lhm_auto.hide()
+            self.lhm_btn.setText("CPU-fogyasztás engedélyezése (jelszót kér)"); self.lhm_btn.setVisible(need)
+            self.lhm_btn.setEnabled(need)
+            return
+        if running:
+            self.lhm_btn.setText("Fut ✓ (LibreHardwareMonitor)"); self.lhm_btn.setEnabled(False)
+            self.lhm_info.setText("A CPU, az alaplap, a memória és a lemezek szenzorait a LibreHardwareMonitor olvassa "
+                                  "(a tálcán fut, rendszergazdaként).")
+        elif lhm_exe():
+            self.lhm_btn.setText("Részletes szenzorok bekapcsolása"); self.lhm_btn.setEnabled(True)
+            self.lhm_info.setText("A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a "
+                                  "lemezek hőmérsékletéhez és a ventilátorokhoz a LibreHardwareMonitor kell (le van "
+                                  "töltve). Rendszergazdaként indul (Windows-jóváhagyás); első indításkor felajánlja a "
+                                  "PawnIO driver telepítését – fogadd el, enélkül a CPU-hőmérséklet nem olvasható.")
+        else:
+            self.lhm_btn.setText("A LibreHardwareMonitor nincs telepítve"); self.lhm_btn.setEnabled(False)
+            self.lhm_info.setText("A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a "
+                                  "lemezek hőmérsékletéhez és a ventilátorokhoz a LibreHardwareMonitor kell, amit a telepítő "
+                                  "tölt le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.")
+
+    def _lhm_auto(self, on):
+        self.win.cfg["sensors_auto"] = on; self.win.cfg["sensors_off"] = not on; settings_save(self.win.cfg)
+
+    def _auto_sensors(self, no_prompt):
+        if no_prompt and not self.lhm_auto.isChecked():
+            self.lhm_auto.blockSignals(True); self.lhm_auto.setChecked(True); self.lhm_auto.blockSignals(False)
+            self._lhm_start()
+
+    def _lhm_action(self):
+        self.lhm_btn.setEnabled(False)
+        if IS_LINUX:
+            self._job(rapl_enable, lambda ok: (self._update_lhm_state(),
+                                                  self.win.status("A processzor fogyasztása olvasható." if ok
+                                                                  else "A jogosultság nem sikerült.", error=not ok)))
+            return
+
+        self._lhm_start(lhm_start)
+
+    def _lhm_start(self, job=None):
+        self.lhm_btn.setText("Indítás… (Windows-jóváhagyás)")
+
+        def done(ok):
+            self._update_lhm_state(ok)
+            if ok:
+                if not self.lhm_auto.isChecked():
+                    self.lhm_auto.setChecked(True)
+                self.win.status("Részletes szenzorok bekapcsolva.")
+            else:
+                self.win.status("A LibreHardwareMonitor nem indult el (a Windows-jóváhagyás elmaradt?).", error=True)
+        self._job(job or lhm_start, done)
+
+    # -- cards
+    def _card(self, title, r, c, span=1):
+        f, l = card(title); l.setAlignment(Qt.AlignTop); g = _pages4_grid(); l.addLayout(g); self.cards.addWidget(f, r, c, 1, span)
+        return f, l, g
+
+    def _build_cards(self):
+        _f, self.l_cpu, g = self._card("Processzor", 0, 0)
+        for k in ("cpu_name", "cpu_cores", "cpu_clock", "cpu_cache", "cpu_socket"):
+            self.v[k] = _kv(g, len(self.v), {"cpu_name": "Típus", "cpu_cores": "Magok / szálak", "cpu_clock": "Órajel",
+                                             "cpu_cache": "Gyorsítótár", "cpu_socket": "Foglalat"}[k], pin=self._kvpin(k))
+        self.core_grid = QGridLayout(); self.core_grid.setHorizontalSpacing(10); self.core_grid.setVerticalSpacing(4)
+        self.l_cpu.addLayout(self.core_grid); self.core_bars = []
+
+        _f, _l, g = self._card("Videókártya", 0, 1)
+        names = {"gpu_name": "Típus", "gpu_driver": "Driver", "gpu_vram": "Videómemória", "gpu_clock": "Órajel (GPU / memória)",
+                 "gpu_power": "Fogyasztás", "gpu_fan": "Ventilátor", "gpu_state": "Energiaállapot", "gpu_disp": "Kijelző"}
+        for i, (k, t) in enumerate(names.items()):
+            self.v[k] = _kv(g, i, t, pin=self._kvpin(k))
+
+        _f, self.l_ram, g = self._card("Memória", 1, 0)
+        for i, (k, t) in enumerate({"ram_total": "Összesen", "ram_used": "Használt", "ram_swap": "Lapozófájl",
+                                    "ram_slots": "Foglalatok"}.items()):
+            self.v[k] = _kv(g, i, t, pin=self._kvpin(k))
+        self.ram_mods = QVBoxLayout(); self.ram_mods.setSpacing(3); self.l_ram.addLayout(self.ram_mods)
+
+        _f, _l, g = self._card("Alaplap és BIOS", 1, 1)
+        for i, (k, t) in enumerate({"board": "Alaplap", "pc": "Gép", "bios": "BIOS"}.items()):
+            self.v[k] = _kv(g, i, t)
+
+        _f, self.l_disk, g = self._card("Tárolók", 2, 0, 2)
+        self.v["disk_io"] = _kv(g, 0, "Lemezforgalom", pin=self._kvpin("disk_io"))
+        self.disk_box = QVBoxLayout(); self.disk_box.setSpacing(6); self.l_disk.addLayout(self.disk_box)
+        self.vol_box = QVBoxLayout(); self.vol_box.setSpacing(6); self.l_disk.addLayout(self.vol_box)
+        self._vol_keys = None
+
+        _f, _l, g = self._card(OS_NAME, 3, 0)
+        for i, (k, t) in enumerate({"os": "Rendszer", "os_build": "Verzió", "os_inst": "Telepítve", "uptime": "Bekapcsolva",
+                                    "procs": "Futó folyamatok", "pcname": "Gép neve", "battery": "Akkumulátor"}.items()):
+            self.v[k] = _kv(g, i, t, pin=self._kvpin(k))
+
+        _f, self.l_net, g = self._card("Hálózat és kijelzők", 3, 1)
+        self.v["net_rate"] = _kv(g, 0, "Forgalom", pin=self._kvpin("net_rate"))
+        self.v["nets"] = _kv(g, 1, "Csatolók")
+        self.v["mons"] = _kv(g, 2, "Monitorok")
+
+    def _fill_static(self):
+        d = self.static
+        if d["cpu"]:
+            c = d["cpu"][0]
+            self.v["cpu_name"].setText(c.get("name", ""))
+            self.v["cpu_cores"].setText(f"{c.get('cores')} mag / {c.get('threads')} szál" + (f" ({len(d['cpu'])} processzor)" if len(d["cpu"]) > 1 else ""))
+            l2, l3 = c.get("l2") or 0, c.get("l3") or 0
+            self.v["cpu_cache"].setText(f"L2 {l2 // 1024 if l2 >= 1024 else l2} {'MB' if l2 >= 1024 else 'KB'} · L3 {l3 // 1024} MB" if l3 else "—")
+            self.v["cpu_socket"].setText(c.get("socket") or "—")
+        b = d["board"]
+        self.v["board"].setText(f"{b.get('maker', '')} {b.get('model', '')}".strip() or "—")
+        self.v["pc"].setText(f"{b.get('pc_maker', '')} {b.get('pc_model', '')}".strip() or "—")
+        self.v["bios"].setText(f"{b.get('bios', '')} ({b.get('bios_date', '')}) · {b.get('bios_maker', '')}".strip(" ·"))
+        o = d["os"]
+        self.v["os"].setText(f"{o.get('name', '')} · {o.get('arch', '')}")
+        self.v["os_build"].setText(f"{o.get('version', '')} (build {o.get('build', '')})")
+        self.v["os_inst"].setText(o.get("installed") or "—")
+        self.v["pcname"].setText(o.get("computer") or "—")
+        self.v["ram_total"].setText(human_bytes(sum(m.get("size") or 0 for m in d["ram"])) if d["ram"] else "—")
+        self.v["ram_slots"].setText(f"{len(d['ram'])} / {d.get('ram_slots') or '?'} foglalt")
+        _clear(self.ram_mods)
+        for m in d["ram"]:
+            sp = m.get("speed") or m.get("max_speed")
+            lab = QLabel(f"<b>{human_bytes(m.get('size'), 0)}</b> {m.get('type', '')} {sp or ''} MT/s · {m.get('maker', '')} "
+                         f"{m.get('part', '')} <span style='color:#75728c'>· {m.get('slot', '')}</span>")
+            lab.setTextInteractionFlags(Qt.TextSelectableByMouse); self.ram_mods.addWidget(lab)
+        _clear(self.disk_box)
+        self.disk_temp = {}
+        for k in d["disks"]:
+            h = k.get("health", "")
+            col = "#5ff0a8" if h == "Egészséges" else "#ffd36b" if h == "Figyelmeztetés" else "#ff7b93" if h == "Hibás" else "#a7a3c2"
+            lab = QLabel(f"<b>{k.get('name', '')}</b> · {k.get('media', '')} {k.get('bus', '')} · {human_bytes(k.get('size'), 0)} "
+                         f"· <span style='color:{col}'>{h}</span>")
+            lab.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            t = QLabel(""); t.setObjectName("hint")
+            r = QHBoxLayout(); r.addWidget(lab, 1); r.addWidget(t); self.disk_box.addLayout(r)
+            self.disk_temp[k.get("name", "")] = t
+        gp = d["gpu"]
+        real = d.get("gpu_real") or gp
+        self.v["gpu_vram"].setText(" / ".join(human_bytes(g["vram"], 0) for g in real if g.get("vram")) or "—")
+        self.v["gpu_disp"].setText(" · ".join(f"{g['w']}×{g['h']} @ {g['hz']} Hz" for g in gp if g.get("w")) or "—")
+        if real and not (self.last and self.last["gpus"]):
+            self.v["gpu_name"].setText(" / ".join(g["name"] for g in real))
+            self.v["gpu_driver"].setText(" / ".join(f"{g.get('driver', '')} ({g.get('driver_date', '')})" for g in real))
+        mons = [f"{m.get('name') or 'Monitor'}" for m in d["monitors"]]
+        self.v["mons"].setText(", ".join(mons) or "—")
+
+    def _fill_live(self):
+        x, sens = self.last, self.sens or []
+        temps = [s for s in sens if s["type"].lower().startswith("temp") and s["value"] is not None]
+        # CPU
+        cpu_t = next((s["value"] for s in temps if s["kind"] == "cpu" and ("package" in s["name"].lower() or "tctl" in s["name"].lower())),
+                     None) or next((s["value"] for s in temps if s["kind"] == "cpu"), None)
+        lhm_clock = [s["value"] for s in sens if s["kind"] == "cpu" and s["type"].lower().startswith("clock")
+                     and "core" in s["name"].lower() and s["value"]]
+        clock = max(lhm_clock) if lhm_clock else x["freq"]
+        self.g_cpu.set(x["cpu"], f"{x['cpu']:.0f}%", fmt(clock / 1000 if clock else None, "GHz", 2))
+        self.g_ctemp.set(cpu_t or 0, fmt(cpu_t, "°C"), "processzor" if cpu_t else "szenzor kell", temp_color(cpu_t) if cpu_t else "#3a3650")
+        self._m("cpu", "CPU", f"{x['cpu']:.0f}%", load_color(x["cpu"]), "Processzor terhelés")
+        self._m("cpu_temp", "CPU hő", fmt(cpu_t, "°C"), temp_color(cpu_t), "Processzor hőmérséklet")
+        self._m("cpu_clock", "CPU órajel", fmt(clock / 1000 if clock else None, "GHz", 2), "#ffffff", "Processzor órajel")
+        base = x.get("freq_base")
+        self.v["cpu_clock"].setText(f"{fmt(clock, 'MHz')} most · alap {fmt(base, 'MHz')}")
+        if len(self.core_bars) != len(x["cores"]):
+            _clear(self.core_grid); self.core_bars = []
+            for i in range(len(x["cores"])):
+                lab = QLabel(f"{i}"); lab.setObjectName("hint"); bar = Bar(6)
+                self.core_grid.addWidget(lab, i // 2, (i % 2) * 2); self.core_grid.addWidget(bar, i // 2, (i % 2) * 2 + 1)
+                self.core_bars.append(bar)
+        for bar, v in zip(self.core_bars, x["cores"]):
+            bar.set(v)
+        # GPU
+        g = x["gpus"][0] if x["gpus"] else None
+        lhm_gpu_t = next((s["value"] for s in temps if s["kind"] == "gpu"), None)
+        if g:
+            self.g_gpu.set(g["load"] or 0, fmt(g["load"], "%"), f"{fmt(g['mem_used'] / 1024 if g['mem_used'] else None, 'GB', 1)} VRAM")
+            self.g_gtemp.set(g["temp"] or 0, fmt(g["temp"], "°C"), "videókártya", temp_color(g["temp"]))
+            others = [r["name"] for r in ((self.static or {}).get("gpu_real") or []) if r["name"] != g["name"]]
+            self.v["gpu_name"].setText(g["name"] + (f" (+ {', '.join(others)})" if others else ""))
+            self.v["gpu_driver"].setText(f"NVIDIA {g['driver']}")
+            self.v["gpu_vram"].setText(f"{fmt(g['mem_used'], 'MB')} / {fmt(g['mem_total'], 'MB')} használt")
+            self.v["gpu_clock"].setText(f"{fmt(g['clock'], 'MHz')} / {fmt(g['mem_clock'], 'MHz')}")
+            self.v["gpu_power"].setText(f"{fmt(g['power'], 'W', 1)} (korlát {fmt(g['power_limit'], 'W')})")
+            self.v["gpu_fan"].setText(f"{fmt(g['fan'], '%')}" + (" (áll – kis terhelésnél normális)" if g["fan"] == 0 else ""))
+            self.v["gpu_state"].setText(f"{g['pstate']} (P0 = teljes teljesítmény, P8 = pihen)")
+            self._m("gpu", "GPU", fmt(g["load"], "%"), load_color(g["load"] or 0), "Videókártya terhelés")
+            self._m("gpu_temp", "GPU hő", fmt(g["temp"], "°C"), temp_color(g["temp"]), "Videókártya hőmérséklet")
+            self._m("gpu_vram", "VRAM", fmt(g["mem_used"] / 1024 if g["mem_used"] is not None else None, "GB", 1), "#ffffff",
+                    "Videómemória használat")
+            self._m("gpu_clock", "GPU órajel", fmt(g["clock"], "MHz"), "#ffffff", "Videókártya órajel")
+            self._m("gpu_fan", "GPU vent.", fmt(g["fan"], "%"), "#3dd6ff", "Videókártya ventilátor")
+        else:  # AMD / Intel / other: Windows' own GPU counters (+ LibreHardwareMonitor when it runs)
+            w = x.get("gpu_win") or []
+            main = w[0] if w else None
+            real = (self.static or {}).get("gpu_real") or []
+            gs = real[0] if real else {}
+            gl = main["load"] if main else next((s["value"] for s in sens if s["kind"] == "gpu"
+                                                 and s["type"].lower().startswith("load")), None)
+            used = main["mem_used"] if main else None
+            total = gs.get("vram")
+            self.g_gpu.set(gl or 0, fmt(gl, "%"), f"{human_bytes(used)} VRAM" if used else "terhelés")
+            self.g_gtemp.set(lhm_gpu_t or 0, fmt(lhm_gpu_t, "°C"), "videókártya" if lhm_gpu_t else "szenzor kell",
+                             temp_color(lhm_gpu_t) if lhm_gpu_t else "#3a3650")
+            self.v["gpu_vram"].setText(f"{human_bytes(used)} / {human_bytes(total)} használt" if used is not None and total
+                                       else human_bytes(total) if total else "—")
+            def lhm(typ, word):
+                return next((s["value"] for s in sens if s["kind"] == "gpu" and s["type"].lower().startswith(typ)
+                             and word in s["name"].lower()), None)
+            gc, gm = lhm("clock", "core"), lhm("clock", "memory")
+            self.v["gpu_clock"].setText(f"{fmt(gc, 'MHz')} / {fmt(gm, 'MHz')}" if gc else "— (részletes szenzorokkal)")
+            gp = next((s["value"] for s in sens if s["kind"] == "gpu" and s["type"].lower().startswith("power")), None)
+            self.v["gpu_power"].setText(fmt(gp, "W", 1) if gp is not None else "— (részletes szenzorokkal)")
+            gf = next((s["value"] for s in sens if s["kind"] == "gpu" and s["type"].lower().startswith("fan")), None)
+            self.v["gpu_fan"].setText(fmt(gf, "RPM") if gf is not None else "—")
+            self.v["gpu_state"].setText("—")
+            self._m("gpu", "GPU", fmt(gl, "%"), load_color(gl or 0), "Videókártya terhelés")
+            self._m("gpu_temp", "GPU hő", fmt(lhm_gpu_t, "°C"), temp_color(lhm_gpu_t), "Videókártya hőmérséklet")
+            self._m("gpu_vram", "VRAM", human_bytes(used) if used is not None else "—", "#ffffff", "Videómemória használat")
+            self._m("gpu_clock", "GPU órajel", fmt(gc, "MHz"), "#ffffff", "Videókártya órajel")
+            self._m("gpu_fan", "GPU vent.", fmt(gf, "RPM"), "#3dd6ff", "Videókártya ventilátor")
+        # RAM
+        self.g_ram.set(x["ram_percent"], f"{x['ram_percent']:.0f}%", f"{human_bytes(x['ram_used'])} / {human_bytes(x['ram_total'], 0)}")
+        self.v["ram_used"].setText(f"{human_bytes(x['ram_used'])} ({x['ram_percent']:.0f}%) · szabad {human_bytes(x['ram_total'] - x['ram_used'])}")
+        self.v["ram_swap"].setText(f"{human_bytes(x['swap_used'])} / {human_bytes(x['swap_total'])}")
+        self._m("ram", "RAM", f"{x['ram_percent']:.0f}%", load_color(x["ram_percent"]), "Memória használat")
+        self._m("ram_swap", "Lapozó", human_bytes(x["swap_used"]), "#ffffff", "Lapozófájl")
+        # storage
+        c = next((v for v in x["vols"] if v["mount"].upper().startswith("C:") or v["mount"] == "/"),
+                 x["vols"][0] if x["vols"] else None)
+        if c:
+            dn = c["mount"][:2] if IS_WIN else c["mount"][:10]  # "C:" / "/" or "/home"
+            self.g_disk.caption = f"{dn} MEGHAJTÓ"
+            self.g_disk.set(c["percent"], f"{c['percent']:.0f}%", f"{human_bytes(c['free'], 0)} szabad", load_color(c["percent"]))
+            self._m("disk", dn, f"{human_bytes(c['free'], 0)} szabad", load_color(c["percent"]), f"{dn} meghajtó")
+        self.v["disk_io"].setText(f"olvasás {human_rate(x['disk_read'])} · írás {human_rate(x['disk_write'])}")
+        self._m("disk_io", "Lemez", f"R {human_rate(x['disk_read'])} · W {human_rate(x['disk_write'])}", "#ffffff", "Lemezforgalom")
+        keys = [v["mount"] for v in x["vols"]]
+        if keys != self._vol_keys:
+            self._vol_keys = keys; _clear(self.vol_box); self.vol_rows = []
+            for v in x["vols"]:
+                r = QHBoxLayout(); lab = QLabel(); lab.setMinimumWidth(300); bar = Bar(8)
+                r.addWidget(lab); r.addWidget(bar, 1); self.vol_box.addLayout(r); self.vol_rows.append((lab, bar))
+        for (lab, bar), v in zip(self.vol_rows, x["vols"]):
+            lab.setText(f"<b>{v['mount']}</b> {v['fs']} · {human_bytes(v['used'])} / {human_bytes(v['total'], 0)} "
+                        f"<span style='color:#75728c'>({human_bytes(v['free'], 0)} szabad)</span>")
+            bar.set(v["percent"])
+        for name, lab in getattr(self, "disk_temp", {}).items():
+            t = next((s["value"] for s in temps if s["kind"] == "disk" and (s["hw"] in name or name in s["hw"])), None)
+            lab.setText(f"<span style='color:{temp_color(t)}'>{fmt(t, '°C')}</span>" if t is not None else "")
+        # Windows, network
+        self.v["uptime"].setText(human_uptime(x["uptime"]))
+        self.v["procs"].setText(str(x["procs"]))
+        b = x.get("battery")
+        self.v["battery"].setText(f"{b['percent']:.0f}% · {'töltőn' if b['plugged'] else 'akkumulátorról'}" if b
+                                  else "nincs (asztali gép)")
+        self.v["net_rate"].setText(f"↓ {human_rate(x['net_down'])} · ↑ {human_rate(x['net_up'])}")
+        self._m("net_rate", "Net", f"↓ {human_rate(x['net_down'])} ↑ {human_rate(x['net_up'])}", "#ffffff", "Hálózati forgalom")
+        self._m("uptime", "Bekapcsolva", human_uptime(x["uptime"]), "#ffffff", "Bekapcsolva óta")
+        self._m("procs", "Folyamatok", str(x["procs"]), "#ffffff", "Futó folyamatok")
+        if b:
+            self._m("battery", "Akku", f"{b['percent']:.0f}%", load_color(100 - b["percent"]), "Akkumulátor")
+        self.v["nets"].setText("<br>".join(f"{n['name']}: {n['ip']}" + (f" · {n['speed']} Mbit/s" if n["speed"] else "")
+                                           for n in x["nets"]) or "—")
+        self._fill_sensor_lists(x, temps, sens)
+        self._fill_power(x, sens)
+        self._render_ov_list()
+        if self.ov.get("enabled"):
+            self._push_overlay()
+        self.logcard.tick(self.metrics, self.mnames)
+
+    def _rows(self, box, items, empty):
+        """items: [{id, name, short, text, color, pct or None, extra}]. Rebuilt only when the set of rows changes;
+        every row has a pin for the on-screen display."""
+        keys = [i["id"] for i in items]
+        cache = self._row_cache.setdefault(id(box), {"keys": None, "w": []})
+        if keys != cache["keys"]:
+            _clear(box); cache["keys"], cache["w"] = keys, []
+            from shiboken6 import isValid
+            for mid in list(self.pins):  # forget pins of rows that were removed
+                self.pins[mid] = [b for b in self.pins[mid] if isValid(b) and b.parent() is not None]
+            for it in items:
+                r = QHBoxLayout(); r.setSpacing(10)
+                n = QLabel(it["name"]); n.setMinimumWidth(200); r.addWidget(n)
+                if it.get("tip"):
+                    n.setToolTip(it["tip"])
+                b = None
+                if it["pct"] is not None:
+                    b = Bar(6); r.addWidget(b, 1)
+                else:
+                    r.addStretch(1)
+                v = QLabel(); v.setMinimumWidth(150); v.setAlignment(Qt.AlignRight | Qt.AlignVCenter); r.addWidget(v)
+                r.addWidget(Pin(self, it["id"]))
+                box.addLayout(r); cache["w"].append((n, b, v))
+            if not items and empty:
+                box.addWidget(_hint(empty))
+        for it, (n, b, v) in zip(items, cache["w"]):
+            if b is not None:
+                b.set(it["pct"], it["color"])
+            v.setText(f"<b style='color:{it['color']}'>{it['text']}</b>" +
+                      (f" <span style='color:#75728c'>{it['extra']}</span>" if it.get("extra") else ""))
+            if it["id"] not in self.metrics or it["id"].startswith(("t:", "f:", "v:")):
+                self._m(it["id"], it["short"], it["text"], it["color"], it["name"])
+
+    @staticmethod
+    def _short(kind, hw, name):
+        if kind == "cpu":
+            return name if name.lower().startswith("cpu") else f"CPU {name}"
+        if kind == "gpu":
+            return name if name.lower().startswith("gpu") else f"GPU {name}"
+        if kind == "disk":
+            return f"{(hw.split() or ['Lemez'])[0]} {name.replace('Temperature', '').strip() or 'hő'}".strip()
+        return name
+
+    def _toggle_temp_more(self):
+        self.temp_more_w.setVisible(not self.temp_more_w.isVisible()); self._temp_more_label()
+
+    def _toggle_fan_more(self):
+        self.fan_more_w.setVisible(not self.fan_more_w.isVisible()); self._fan_more_label()
+
+    def _fan_more_label(self):
+        n = self._fan_more_n
+        self.fan_more_btn.setVisible(n > 0)
+        self.fan_more_btn.setText("▲  Részletek elrejtése" if self.fan_more_w.isVisible()
+                                  else f"▼  Álló ventilátorok és feszültségek mutatása ({n})")
+
+    @staticmethod
+    def _fan_name(name):
+        m = re.match(r"(.*?)(?:system )?fan\s*#?(\d+)?$", name.strip(), re.I)
+        low = name.lower()
+        if "cpu fan" in low: return "Ventilátor – processzor"
+        if "pump" in low: return "Ventilátor – vízpumpa"
+        if m and "fan" in low:
+            return f"Ventilátor – {'gépház' if 'system' in low else 'egyéb'} {m.group(2) or ''}".strip()
+        return name
+
+    def _temp_more_label(self):
+        n = self._temp_more_n
+        self.temp_more_btn.setVisible(n > 0)
+        self.temp_more_btn.setText(("▲  Részletek elrejtése" if self.temp_more_w.isVisible()
+                                    else f"▼  További szenzorok mutatása ({n}): CPU-magok, alaplap, lemezek…"))
+
+    @staticmethod
+    def _disk_kind(hw):
+        u = hw.upper()
+        if re.match(r"ST\d|WDC|WD\d|HDD|TOSHIBA|HGST|MQ|DT0", u):
+            return "HDD"
+        if any(k in u for k in ("SSD", "NVME", "M.2", "SNV", "WDS", "SAMSUNG", "CRUCIAL", "KINGSTON", "SA400", "MZ-")):
+            return "SSD"
+        return "Lemez"
+
+    @classmethod
+    def _friendly(cls, kind, hw, name):
+        """(readable name, is it a main value?) – the full sensor name stays in the tooltip."""
+        n, low = name, name.lower()
+        if kind == "cpu":
+            m = re.search(r"core #?(\d+)", low)
+            if "package" in low or "tctl" in low:
+                return "Processzor (CPU)", True
+            if "max" in low:
+                return "CPU – legmelegebb mag", False
+            if "average" in low:
+                return "CPU – átlag", False
+            if m:
+                return f"CPU – {m.group(1)}. mag", False
+            return f"CPU – {n}", False
+        if kind == "gpu":
+            if "hot spot" in low:
+                return "Videókártya (GPU) – hotspot", True
+            if "memory" in low:
+                return "Videókártya (GPU) – memória", False
+            return "Videókártya (GPU)", True
+        if kind == "disk":
+            model = re.sub(r"\s+", " ", hw).strip()
+            first = "composite" in low or low.strip() in ("temperature", "temperature 1", "assembly")
+            return f"{cls._disk_kind(hw)} · {model}" + ("" if first else f" ({n.replace('Temperature', 'szenzor').strip()})"), first
+        if kind == "board":
+            names = {"cpu": "Alaplap – CPU-hőmérséklet", "system": "Alaplap", "vrm mos": "Alaplap – tápellátás (VRM)",
+                     "pch": "Alaplap – lapkakészlet (PCH)", "cpu socket": "Alaplap – CPU-foglalat",
+                     "m2 #1": "Alaplap – M.2 foglalat"}
+            return names.get(low, f"Alaplap – {n}"), low in ("system", "vrm mos", "cpu")
+        return f"{hw} · {n}", False
+
+    def _fill_sensor_lists(self, x, temps, sens):
+        t_items, more = [], []
+        for g in x["gpus"]:
+            if g["temp"] is not None:
+                t_items.append({"id": "t:nv|" + g["name"], "name": f"Videókártya (GPU) – {re.sub('NVIDIA |GeForce |AMD |Radeon ', '', g['name']).strip()}",
+                                "tip": g["name"], "short": "GPU",
+                                "text": fmt(g["temp"], "°C"), "color": temp_color(g["temp"]), "pct": min(100, g["temp"]),
+                                "extra": ""})
+        seen = set()
+        order = {"cpu": 0, "gpu": 1, "board": 2, "ram": 3, "disk": 4}
+        for s in sorted(temps, key=lambda s: order.get(s["kind"], 5)):
+            if s["kind"] == "gpu" and x["gpus"] and "hot spot" not in s["name"].lower() and "memory" not in s["name"].lower():
+                continue  # nvidia-smi already shows the GPU core temperature
+            key = (s["hw"], s["name"])
+            if key in seen:
+                continue
+            seen.add(key)
+            t = s["value"]
+            extra = f"max {fmt(s['max'])}" if s["max"] else ""
+            label, main = self._friendly(s["kind"], s["hw"], s["name"])
+            (t_items if main else more).append({"id": f"t:{s['hw']}|{s['name']}", "name": label, "tip": f"{s['hw']} · {s['name']}",
+                            "short": self._short(s["kind"], s["hw"], s["name"]), "text": fmt(t, "°C", 1 if t % 1 else 0),
+                            "color": temp_color(t), "pct": max(0, min(100, t)), "extra": extra})
+        self._rows(self.temp_box, t_items, "Nincs olvasható hőmérséklet-szenzor.")
+        self._rows(self.temp_more, more, "")
+        self._temp_more_n = len(more); self._temp_more_label()
+
+        f_items, f_more = [], []
+        for s in sens:
+            if s["type"].lower().startswith("fan") and s["value"] is not None:
+                (f_items if s["value"] > 0 else f_more).append({"id": f"f:{s['hw']}|{s['name']}", "name": self._fan_name(s["name"]),
+                                "tip": f"{s['hw']} · {s['name']}", "short": s["name"],
+                                "text": fmt(s["value"], "RPM"), "color": "#3dd6ff" if s["value"] > 0 else "#75728c",
+                                "pct": min(100, s["value"] / 30), "extra": ""})
+        for g in x["gpus"]:
+            if g["fan"] is not None:
+                f_items.append({"id": "f:nv|" + g["name"], "name": "Ventilátor – videókártya", "tip": g["name"], "short": "GPU vent.",
+                                "text": fmt(g["fan"], "%"), "color": "#3dd6ff", "pct": g["fan"], "extra": ""})
+        volts = [s for s in sens if s["type"].lower().startswith("volt") and s["kind"] in ("cpu", "board") and s["value"]]
+        for s in volts[:12]:
+            f_more.append({"id": f"v:{s['hw']}|{s['name']}", "name": f"Feszültség – {s['name']}", "tip": f"{s['hw']} · {s['name']}", "short": s["name"],
+                            "text": fmt(s["value"], "V", 3), "color": "#cfcfe0", "pct": None, "extra": ""})
+        self._rows(self.fan_box, f_items, "A ventilátorok fordulatszámához és a feszültségekhez kapcsold be a részletes "
+                                          "szenzorokat (fent, a Hőmérsékletek alatt).")
+        self._rows(self.fan_more, f_more, "")
+        self._fan_more_n = len(f_more); self._fan_more_label()
+
+    # -- report
+    def copy_report(self):
+        import re
+        lines = ["Kheta Tool – rendszerjelentés", ""]
+        for lab in self.v.values():
+            lines.append(f"{lab.property('key')}: {lab.text().replace('<br>', '; ')}")
+        for title, box in (("Fogyasztás", self.pw_box), ("Hőmérsékletek", self.temp_box), ("További hőmérsékletek", self.temp_more), ("További ventilátorok, feszültségek", self.fan_more),
+                           ("Ventilátorok, feszültségek", self.fan_box)):
+            lines += ["", title]
+            for n, _b, v in self._row_cache.get(id(box), {}).get("w", []):
+                lines.append(f"  {n.text()}: {v.text()}")
+        text = re.sub(r"<[^>]+>", "", "\n".join(lines))
+        QApplication.clipboard().setText(text)
+        self.win.status("Rendszerjelentés a vágólapra másolva.")
+
+
+# ==============================================================================
+# pages5.py
+# ==============================================================================
+# Speedtest page: internet speed (download, upload, ping, jitter, packet loss, ping under load), what the
+# connection is good for, the local network picture and a history. Same on Windows and Linux; the measuring code is in
+# devices/nettest.py.
+import csv
+import threading
+import time
+
+from PySide6.QtCore import QObject, QPointF, QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen
+from PySide6.QtWidgets import (QApplication, QComboBox, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
+                               QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget)
+
+
+GREEN, YELLOW, RED, CYAN, VIOLET = "#5ff0a8", "#ffd36b", "#ff7b93", "#3dd6ff", "#8b5cff"
+SCALES = (10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000)
+LENGTHS = {"Gyors (kb. 15 mp)": (4, 4, 14), "Normál (kb. 30 mp)": (8, 8, 20), "Alapos (kb. 1 perc)": (16, 16, 30)}
+MAX_HISTORY = 100
+
+
+def mbit_text(v, unit):
+    if v is None:
+        return "—"
+    if unit == "MB/s":
+        v = v / 8
+    s = f"{v:.0f}" if v >= 100 else f"{v:.1f}"
+    return s.replace(".", ",")
+
+
+def pct_of(v):
+    for sc in SCALES:
+        if v <= sc:
+            return 100.0 * v / sc
+    return 100.0
+
+
+class _pages5_Bridge(QObject):
+    phase = Signal(str)
+    sample = Signal(str, float, float)      # kind, seconds, Mbit/s
+    done = Signal(dict)
+    failed = Signal(str)
+    info = Signal(dict)
+
+
+class Graph(QWidget):
+    """Line graph: series = {name: (colour, [(x, y), ...])}; y axis scales to the largest value."""
+
+    def __init__(self, height=130, unit_label=""):
+        super().__init__()
+        self.series, self.unit = {}, unit_label
+        self.setMinimumHeight(height); self.setMinimumWidth(120)
+
+    def set_series(self, series):
+        self.series = series; self.update()
+
+    def paintEvent(self, _):
+        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
+        w, h = self.width(), self.height()
+        left, top, bottom = 44, 8, 18
+        pts = [pt for _c, data in self.series.values() for pt in data]
+        ymax = max([y for _x, y in pts] + [1.0]); xmax = max([x for x, _y in pts] + [1.0])
+        for sc in SCALES + (20000,):
+            if ymax <= sc:
+                ymax = sc; break
+        p.setPen(QPen(QColor("#24212f"), 1)); f = QFont(self.font()); f.setPointSizeF(7.5); p.setFont(f)
+        for i in range(5):
+            y = top + (h - top - bottom) * i / 4
+            p.drawLine(QPointF(left, y), QPointF(w - 4, y))
+            p.setPen(QColor("#75728c")); p.drawText(QRectF(0, y - 8, left - 6, 16), Qt.AlignRight | Qt.AlignVCenter,
+                                                       f"{ymax * (4 - i) / 4:g}")
+            p.setPen(QPen(QColor("#24212f"), 1))
+        for color, data in self.series.values():
+            if len(data) < 2:
+                continue
+            path = QPainterPath()
+            for i, (x, y) in enumerate(data):
+                px = left + (w - left - 6) * x / xmax; py = top + (h - top - bottom) * (1 - min(y, ymax) / ymax)
+                path.moveTo(px, py) if i == 0 else path.lineTo(px, py)
+            p.setPen(QPen(QColor(color), 2)); p.setBrush(Qt.NoBrush); p.drawPath(path)
+        p.setPen(QColor("#75728c")); p.drawText(QRectF(left, h - 16, w - left, 14), Qt.AlignLeft,
+                                                 self.unit)
+        p.end()
+
+
+def _tile(title):
+    f = QFrame(); f.setObjectName("card")
+    l = QVBoxLayout(f); l.setContentsMargins(14, 10, 14, 10); l.setSpacing(2)
+    t = QLabel(title); t.setObjectName("hint"); l.addWidget(t)
+    v = QLabel("—"); v.setStyleSheet("font-size: 22px; font-weight: 700;"); l.addWidget(v)
+    s = QLabel(""); s.setObjectName("hint"); s.setWordWrap(True); l.addWidget(s)
+    f.value, f.sub = v, s
+    f.setMinimumWidth(150)
+    return f
+
+
+def _set_tile(t, text, color="#ffffff", sub=""):
+    t.value.setText(text); t.value.setStyleSheet(f"font-size: 22px; font-weight: 700; color: {color};"); t.sub.setText(sub)
+
+
+def grade_color(g):
+    return {"A": GREEN, "B": GREEN, "C": YELLOW, "D": YELLOW, "F": RED}.get(g, "#ffffff")
+
+
+class SpeedPage(Page):
+    def __init__(self, win):
+        super().__init__(win, "speed", "Speedtest", "Internetsebesség, ping és a hálózatod minden adata")
+        self.pill.hide()
+        self.cfg = win.cfg.setdefault("speedtest", {})
+        self.unit = self.cfg.get("unit", "Mbit/s")
+        self.bridge = _pages5_Bridge()
+        self.bridge.phase.connect(self._phase); self.bridge.sample.connect(self._sample)
+        self.bridge.done.connect(self._finished); self.bridge.failed.connect(self._failed); self.bridge.info.connect(self._got_info)
+        self._stop, self._thread, self.result, self.live = threading.Event(), None, None, {"down": [], "up": []}
+        self.net = {}
+
+        # ---- the test
+        c, l = card("Internetsebesség mérése")
+        top = QHBoxLayout(); top.setSpacing(24)
+        self.ring = Ring("SEBESSÉG", 210); self.ring.set(0, "—", self.unit, "#3a3650"); top.addWidget(self.ring)
+        right = QVBoxLayout(); right.setSpacing(10)
+        self.phase_lbl = QLabel("Készen áll a mérésre."); self.phase_lbl.setStyleSheet("font-size: 15px; font-weight: 600;")
+        self.phase_lbl.setWordWrap(True); right.addWidget(self.phase_lbl)
+        self.live_lbl = _hint("Egy kattintás: megméri a letöltést, a feltöltést és a pinget, és elmondja, mire elég a "
+                              "kapcsolatod. A mérés a Cloudflare nyilvános mérőszervereit használja, fiók nem kell."); right.addWidget(self.live_lbl)
+        self.start_btn = _btn("▶  Mérés indítása", "primary", self.toggle); right.addWidget(self.start_btn)
+        opt = QHBoxLayout(); opt.setSpacing(8)
+        opt.addWidget(QLabel("Mértékegység:"))
+        self.unit_cb = QComboBox(); self.unit_cb.addItem("Mbit/s (az internetszolgáltatók így adják meg)", "Mbit/s")
+        self.unit_cb.addItem("MB/s (ennyi a fájlletöltés sebessége)", "MB/s")
+        self.unit_cb.setCurrentIndex(max(0, self.unit_cb.findData(self.unit)))
+        self.unit_cb.currentIndexChanged.connect(self._unit_changed); opt.addWidget(self.unit_cb)
+        opt.addWidget(QLabel("Mérés hossza:"))
+        self.len_cb = QComboBox()
+        for k in LENGTHS:
+            self.len_cb.addItem(k, k)
+        self.len_cb.setCurrentIndex(max(0, self.len_cb.findData(self.cfg.get("length", "Normál (kb. 30 mp)"))))
+        self.len_cb.currentIndexChanged.connect(lambda _i: self._save_cfg()); opt.addWidget(self.len_cb)
+        opt.addStretch(1); right.addLayout(opt)
+        right.addWidget(_hint("Figyelem: a mérés néhány száz megabájt adatot használ el (mobilnetnél vagy korlátos "
+                              "csomagnál érdemes a „Gyors” hosszt választani). Közben ne töltsön semmi más a gépen."))
+        right.addStretch(1)
+        top.addLayout(right, 1); l.addLayout(top)
+        self.graph = Graph(130, "másodperc"); l.addWidget(self.graph)
+        self.outer.addWidget(c)
+
+        # ---- numbers
+        c, l = card("Eredmények")
+        g = QGridLayout(); g.setHorizontalSpacing(12); g.setVerticalSpacing(12)
+        self.t_down, self.t_up, self.t_ping = _tile("Letöltés"), _tile("Feltöltés"), _tile("Ping (késés)")
+        self.t_jit, self.t_loss, self.t_bloat = _tile("Jitter (ingadozás)"), _tile("Csomagvesztés"), _tile("Ping terhelés alatt (A–F)")
+        self.t_dns, self.t_gw, self.t_data = _tile("DNS-keresés"), _tile("Router elérése"), _tile("Elhasznált adat")
+        for i, t in enumerate((self.t_down, self.t_up, self.t_ping, self.t_jit, self.t_loss, self.t_bloat,
+                               self.t_dns, self.t_gw, self.t_data)):
+            g.addWidget(t, i // 3, i % 3); g.setColumnStretch(i % 3, 1)
+        l.addLayout(g)
+        self.verdict = QLabel(""); self.verdict.setWordWrap(True); self.verdict.setStyleSheet("font-size: 14px; font-weight: 600;")
+        l.addWidget(self.verdict)
+        r = QHBoxLayout(); r.setSpacing(8)
+        r.addWidget(_btn("Eredmény másolása", fn=self.copy_result)); r.addStretch(1); l.addLayout(r)
+        self.outer.addWidget(c)
+
+        # ---- what is it good for
+        c, l = card("Mire elég a kapcsolatod?")
+        self.uses = QVBoxLayout(); self.uses.setSpacing(6); l.addLayout(self.uses)
+        self.tips = QVBoxLayout(); self.tips.setSpacing(6); l.addLayout(self.tips)
+        self.uses.addWidget(_hint("A mérés után itt látod, melyik feladathoz elég a sebesség és a késés."))
+        self.outer.addWidget(c)
+
+        # ---- the network
+        c, l = card("A kapcsolatod adatai")
+        self.kv = _pages4_grid(); l.addLayout(self.kv)
+        self.v = {}
+        for i, key in enumerate(("Hálózat típusa", "Adapter", "Kapcsolati sebesség", "Wi-Fi neve", "Wi-Fi jelerőssége",
+                                 "Wi-Fi sáv / szabvány", "Helyi IP-cím", "MAC-cím", "Router (átjáró)", "DNS-kiszolgálók",
+                                 "Nyilvános IP-cím", "Internetszolgáltató", "Helyed (a szolgáltató szerint)",
+                                 "Mérőszerver", "IPv6")):
+            self.v[key] = _kv(self.kv, i, key, "—")
+        r = QHBoxLayout(); r.addWidget(_btn("⟳  Hálózati adatok frissítése", fn=self.refresh_net)); r.addStretch(1); l.addLayout(r)
+        l.addWidget(_hint("A nyilvános IP-címet és a szolgáltatót a mérőszerver adja vissza; semmi más nem megy ki rólad."))
+        self.outer.addWidget(c)
+
+        # ---- history
+        c, l = card("Előzmények")
+        self.trend = Graph(110, "korábbi mérések (balról jobbra: régebbi → újabb) – kék: letöltés, lila: feltöltés")
+        l.addWidget(self.trend)
+        self.table = QTableWidget(0, 6)
+        self.table.setHorizontalHeaderLabels(["Mikor", "Letöltés", "Feltöltés", "Ping", "Jitter", "Hálózat"])
+        self.table.horizontalHeader().setStretchLastSection(True); self.table.verticalHeader().hide()
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers); self.table.setMinimumHeight(180)
+        self.table.setSelectionBehavior(QTableWidget.SelectRows)
+        l.addWidget(self.table)
+        r = QHBoxLayout(); r.setSpacing(8)
+        r.addWidget(_btn("Mentés CSV-fájlba", fn=self.export_csv)); r.addWidget(_btn("Előzmények törlése", fn=self.clear_history))
+        r.addStretch(1); l.addLayout(r)
+        self.outer.addWidget(c)
+        self.outer.addStretch(1)
+        self._fill_history()
+        self._net_loaded = False
+
+    # ------------------------------------------------------------------ settings
+    def _save_cfg(self):
+        self.cfg["unit"], self.cfg["length"] = self.unit, self.len_cb.currentData()
+        settings_save(self.win.cfg)
+
+    def _unit_changed(self, _i):
+        self.unit = self.unit_cb.currentData(); self._save_cfg()
+        self.ring.small = self.unit; self.ring.update()
+        if self.result:
+            self._show_result(self.result, False)
+        self._fill_history()
+
+    # ------------------------------------------------------------------ the test
+    def toggle(self):
+        if self._thread and self._thread.is_alive():
+            self._stop.set(); self.start_btn.setEnabled(False); self.phase_lbl.setText("Megállítás…")
+            return
+        self._stop.clear(); self.live = {"down": [], "up": []}; self.graph.set_series({})
+        self.start_btn.setText("■  Megállítás")
+        self.ring.set(0, "—", self.unit, CYAN)
+        ping_n, secs_d, secs_u = LENGTHS[self.len_cb.currentData()][0] * 3, LENGTHS[self.len_cb.currentData()][1], \
+            LENGTHS[self.len_cb.currentData()][2] - LENGTHS[self.len_cb.currentData()][1]
+        self._thread = threading.Thread(target=self._work, args=(ping_n, secs_d, max(4, secs_u)), daemon=True)
+        self._thread.start()
+
+    def _work(self, ping_n, secs_d, secs_u):
+        b, stop = self.bridge, self._stop.is_set
+        try:
+            r0 = traffic_now()
+            b.phase.emit("Hálózat felmérése…")
+            loc = local_info(); inet = internet_info()
+            b.info.emit({"local": loc, "inet": inet})
+            gw = gateway_ping(loc.get("gateway")); dns = dns_time()
+            b.phase.emit("Ping mérése…")
+            pg = nettest_ping(ping_n, stop, lambda i, n: b.sample.emit("ping", float(i), float(n)))
+            b.phase.emit("Letöltés mérése…")
+            dl, dbytes, dload = nettest_download(secs_d, 4, stop, lambda t, v: b.sample.emit("down", t, v))
+            b.phase.emit("Feltöltés mérése…")
+            ul, ubytes, uload = upload(secs_u, 3, stop, lambda t, v: b.sample.emit("up", t, v))
+            grade, extra = bufferbloat(pg["avg"], dload + uload)
+            rx, tx = traffic_now()
+            b.done.emit({"ts": time.time(), "down": dl, "up": ul, "ping": pg["avg"], "ping_min": pg["min"],
+                         "jitter": pg["jitter"], "loss": pg["loss"], "bloat": grade, "bloat_ms": extra,
+                         "loaded": (sum(dload + uload) / len(dload + uload)) if (dload + uload) else None,
+                         "dns": dns, "gw": gw, "bytes": dbytes + ubytes, "kind": loc.get("kind", ""),
+                         "adapter": loc.get("adapter", ""), "ssid": loc.get("wifi", {}).get("ssid", ""),
+                         "server": inet.get("server", ""), "provider": inet.get("provider", ""),
+                         "link": loc.get("speed", 0)})
+        except Cancelled:
+            b.failed.emit("")
+        except OSError as e:
+            b.failed.emit(str(e) or "A mérés nem sikerült (nincs internetkapcsolat?).")
+        except Exception as e:  # noqa: BLE001 - never leave the page stuck
+            b.failed.emit(f"A mérés nem sikerült: {e}")
+
+    def _phase(self, text):
+        self.phase_lbl.setText(text)
+
+    def _sample(self, kind, t, v):
+        if kind == "ping":
+            self.live_lbl.setText(f"Ping mérése… {int(t)}/{int(v)} minta"); return
+        self.live[kind].append((t, v if self.unit == "Mbit/s" else v / 8))
+        color = CYAN if kind == "down" else VIOLET
+        self.ring.set(pct_of(v), mbit_text(v, self.unit), self.unit, color)
+        self.graph.unit = f"másodperc · {self.unit}"
+        self.graph.set_series({"Letöltés": (CYAN, self.live["down"]), "Feltöltés": (VIOLET, self.live["up"])})
+        self.live_lbl.setText(("Letöltés" if kind == "down" else "Feltöltés") + f": {mbit_text(v, self.unit)} {self.unit}")
+
+    def _failed(self, msg):
+        self.start_btn.setEnabled(True); self.start_btn.setText("▶  Mérés indítása")
+        self.ring.set(0, "—", self.unit, "#3a3650")
+        self.phase_lbl.setText(msg or "A mérést megállítottad.")
+        self.live_lbl.setText("Újra elindíthatod." if not msg else msg)
+
+    def _finished(self, r):
+        self.start_btn.setEnabled(True); self.start_btn.setText("▶  Új mérés")
+        self.result = r
+        self.ring.set(pct_of(r["down"]), mbit_text(r["down"], self.unit), f"letöltés · {self.unit}", GREEN)
+        self.phase_lbl.setText("Kész! Itt vannak az eredményeid.")
+        self.live_lbl.setText("")
+        hist = self.cfg.setdefault("history", [])
+        hist.append({k: r[k] for k in ("ts", "down", "up", "ping", "jitter", "loss", "kind", "server")})
+        del hist[:-MAX_HISTORY]
+        settings_save(self.win.cfg)
+        self._show_result(r, True)
+        self._fill_history()
+        self.win.status(f"Speedtest: ↓ {mbit_text(r['down'], self.unit)} · ↑ {mbit_text(r['up'], self.unit)} {self.unit} · "
+                        f"ping {r['ping']:.0f} ms")
+
+    # ------------------------------------------------------------------ showing results
+    def _show_result(self, r, with_uses):
+        u = self.unit
+        _set_tile(self.t_down, f"{mbit_text(r['down'], u)} {u}", CYAN)
+        _set_tile(self.t_up, f"{mbit_text(r['up'], u)} {u}", VIOLET)
+        pc = GREEN if r["ping"] < 30 else YELLOW if r["ping"] < 80 else RED
+        _set_tile(self.t_ping, f"{r['ping']:.0f} ms", pc, f"legjobb: {r['ping_min']:.0f} ms")
+        jc = GREEN if r["jitter"] < 10 else YELLOW if r["jitter"] < 30 else RED
+        _set_tile(self.t_jit, f"{r['jitter']:.1f} ms".replace(".", ","), jc, "Kisebb = egyenletesebb")
+        lc = GREEN if r["loss"] == 0 else YELLOW if r["loss"] < 2 else RED
+        _set_tile(self.t_loss, f"{r['loss']:.0f} %", lc, "Elveszett kérések")
+        if r.get("bloat"):
+            _set_tile(self.t_bloat, f"{r['bloat']}", grade_color(r["bloat"]),
+                      f"+{r['bloat_ms']:.0f} ms, ha tele a vonal" if r["bloat_ms"] else "Nem lassul be teli vonalon sem")
+        else:
+            _set_tile(self.t_bloat, "—")
+        _set_tile(self.t_dns, "—" if r.get("dns") is None else f"{r['dns']:.0f} ms", "#ffffff", "Weboldal-nevek feloldása")
+        _set_tile(self.t_gw, "—" if r.get("gw") is None else f"{r['gw']:.0f} ms", "#ffffff",
+                  "A routered válaszideje" if r.get("gw") is not None else "A router nem válaszol erre")
+        _set_tile(self.t_data, f"{r['bytes'] / 1e6:.0f} MB", "#ffffff", "ennyi adat ment el a méréssel")
+        score = self._score(r)
+        self.verdict.setText(f"{score[0]} – {score[1]}"); self.verdict.setStyleSheet(
+            f"font-size: 14px; font-weight: 600; color: {score[2]};")
+        if with_uses:
+            self._fill_uses(r)
+
+    @staticmethod
+    def _score(r):
+        d, p, j = r["down"], r["ping"], r["jitter"]
+        if d >= 100 and p < 40 and j < 15 and r["loss"] < 1:
+            return "Kiváló kapcsolat", "bármilyen feladathoz bőven elég.", GREEN
+        if d >= 25 and p < 80 and r["loss"] < 2:
+            return "Jó kapcsolat", "a mindennapi használathoz, streameléshez és játékhoz is megfelel.", GREEN
+        if d >= 5 and p < 150:
+            return "Közepes kapcsolat", "böngészéshez és HD videóhoz elég, a nagy feladatoknál lassú lehet.", YELLOW
+        return "Gyenge kapcsolat", "érdemes megnézni a lenti tippeket, vagy felhívni a szolgáltatót.", RED
+
+    def _fill_uses(self, r):
+        _clear(self.uses); _clear(self.tips)
+        d, u, p, j, loss = r["down"], r["up"], r["ping"], r["jitter"], r["loss"]
+
+        def row(ok, title, why):
+            mark, col = ("✔", GREEN) if ok is True else ("●", YELLOW) if ok is None else ("✖", RED)
+            lab = QLabel(f"<span style='color:{col}; font-weight:700'>{mark}</span>  <b>{title}</b>  "
+                         f"<span style='color:#8f8aa8'>{why.replace('<', '&lt;')}</span>")
+            lab.setWordWrap(True); self.uses.addWidget(lab)
+
+        def lvl(v, good, ok):
+            return True if v >= good else None if v >= ok else False
+        row(lvl(d, 3, 1), "Weboldalak, közösségi média", "legalább 3 Mbit/s kell")
+        row(lvl(d, 8, 4), "HD videó (YouTube, Netflix)", f"8 Mbit/s kell · nálad {d:.0f}")
+        row(lvl(d, 30, 15), "4K videó", f"30 Mbit/s kell · nálad {d:.0f}")
+        row(True if (d >= 5 and u >= 4 and p < 120 and j < 40) else None if (d >= 3 and u >= 2 and p < 200) else False,
+            "Videóhívás (Teams, Meet, Zoom)", f"letöltés ≥ 5, feltöltés ≥ 4 Mbit/s, kis késés · feltöltés {u:.0f}, ping {p:.0f} ms")
+        row(True if (p < 40 and j < 15 and loss < 1) else None if (p < 80 and j < 35 and loss < 3) else False,
+            "Online játék", f"ping < 40 ms, jitter < 15 ms, nincs csomagvesztés · nálad {p:.0f} ms / {j:.0f} ms")
+        row(lvl(u, 10, 5), "Streamelés (Twitch, YouTube Live)", f"10 Mbit/s feltöltés kell · nálad {u:.0f}")
+        row(lvl(u, 50, 15), "Felhőmentés, nagy fájlok küldése", f"50+ Mbit/s feltöltés ajánlott · nálad {u:.0f}")
+        row(lvl(d, 150, 60), "Több eszköz egyszerre (család)", f"150+ Mbit/s ajánlott · nálad {d:.0f}")
+        tips = []
+        if r["kind"] == "Wi-Fi" and (d < 100 or j >= 15):
+            tips.append("Wi-Fin mérsz: kábellel (Ethernet) általában gyorsabb és stabilabb. Wi-Fin menj közelebb a routerhez.")
+        if r.get("link") and r["kind"] != "Wi-Fi" and d < 0.6 * r["link"] and d < 900:
+            tips.append(f"A hálózati kártyád {r['link']} Mbit/s-ot tudna, de csak {d:.0f} jön át: ennyit ad az előfizetésed, "
+                        "vagy gyenge a kábel / router. Próbálj másik kábelt, és mérj közvetlenül a routerhez dugva.")
+        if r.get("bloat") in ("C", "D", "F"):
+            tips.append("Teli vonalon nagyon megugrik a késés (bufferbloat): ilyenkor a letöltés közben a játék és a "
+                        "videóhívás is akadozik. Ha a routered tudja, kapcsold be az SQM / Smart Queue / QoS funkciót.")
+        if loss >= 1:
+            tips.append("Csomagvesztés van: gyenge Wi-Fi-jel, rossz kábel vagy túlterhelt vonal okozhatja. Mérj kábelen, és próbáld újra.")
+        if j >= 30:
+            tips.append("A késés ingadozik (nagy jitter): más is használja a hálózatot, vagy gyenge a Wi-Fi.")
+        if r.get("gw") is not None and r["gw"] > (15 if r["kind"] == "Wi-Fi" else 60):
+            tips.append(f"Már a router is lassan válaszol ({r['gw']:.0f} ms): a gép és a router közötti szakasz lassít "
+                        + ("(Wi-Fi)." if r["kind"] == "Wi-Fi" else "(kábel vagy túlterhelt router)."))
+        if r.get("dns") is not None and r["dns"] > 120:
+            tips.append("A DNS-kiszolgáló lassú: állíts be gyorsabbat (pl. 1.1.1.1 vagy 8.8.8.8) a hálózati beállításokban.")
+        if not tips:
+            self.tips.addWidget(_hint("Nincs tipp: a kapcsolatod rendben van."))
+        else:
+            hd = QLabel("Tippek"); hd.setStyleSheet("font-weight: 600; margin-top: 6px;"); self.tips.addWidget(hd)
+            for t in tips:
+                lab = QLabel("• " + t); lab.setWordWrap(True); lab.setStyleSheet("color:#ffd36b;"); self.tips.addWidget(lab)
+
+    # ------------------------------------------------------------------ network facts
+    def showEvent(self, e):
+        super().showEvent(e)
+        if not self._net_loaded:
+            self._net_loaded = True; self.refresh_net()
+
+    def refresh_net(self):
+        def job():
+            self.bridge.info.emit({"local": local_info(), "inet": internet_info(),
+                                   "v6": ipv6_available()})
+        threading.Thread(target=job, daemon=True).start()
+
+    def _got_info(self, d):
+        loc, inet = d.get("local", {}), d.get("inet", {})
+        w = loc.get("wifi", {})
+        sp = loc.get("speed") or 0
+
+        def put(k, v):
+            if v:
+                self.v[k].setText(str(v))
+        for k in self.v:
+            if k not in ("IPv6",):
+                pass
+        put("Hálózat típusa", loc.get("kind")); put("Adapter", loc.get("adapter"))
+        put("Kapcsolati sebesség", f"{sp} Mbit/s (a kártya / a Wi-Fi sebessége, nem az internet)" if sp else
+            (f"{w['rx']} Mbit/s" if w.get("rx") else ""))
+        put("Wi-Fi neve", w.get("ssid")); put("Wi-Fi jelerőssége", w.get("signal"))
+        put("Wi-Fi sáv / szabvány", " · ".join(x for x in (w.get("band"), w.get("standard"),
+                                                           f"{w['channel']}. csatorna" if w.get("channel") else "") if x))
+        put("Helyi IP-cím", loc.get("ip")); put("MAC-cím", loc.get("mac")); put("Router (átjáró)", loc.get("gateway"))
+        put("DNS-kiszolgálók", ", ".join(loc.get("dns", [])))
+        put("Nyilvános IP-cím", inet.get("ip"))
+        put("Internetszolgáltató", f"{inet['provider']} (AS{inet['asn']})" if inet.get("provider") else "")
+        put("Helyed (a szolgáltató szerint)", ", ".join(x for x in (inet.get("city"), inet.get("region"), inet.get("country")) if x))
+        put("Mérőszerver", inet.get("server"))
+        if "v6" in d:
+            self.v["IPv6"].setText("Igen, elérhető" if d["v6"] else "Nem elérhető")
+
+    # ------------------------------------------------------------------ history
+    def _fill_history(self):
+        hist = self.cfg.get("history", [])
+        rows = list(reversed(hist))[:30]
+        self.table.setRowCount(len(rows))
+        for i, h in enumerate(rows):
+            vals = (time.strftime("%Y-%m-%d %H:%M", time.localtime(h["ts"])), f"{mbit_text(h['down'], self.unit)} {self.unit}",
+                    f"{mbit_text(h['up'], self.unit)} {self.unit}", f"{h['ping']:.0f} ms", f"{h['jitter']:.1f} ms", h.get("kind", ""))
+            for c, v in enumerate(vals):
+                self.table.setItem(i, c, QTableWidgetItem(v))
+        conv = (lambda v: v) if self.unit == "Mbit/s" else (lambda v: v / 8)
+        last = hist[-30:]
+        self.trend.set_series({"d": (CYAN, [(i, conv(h["down"])) for i, h in enumerate(last)]),
+                               "u": (VIOLET, [(i, conv(h["up"])) for i, h in enumerate(last)])})
+        self.trend.unit = f"korábbi mérések – kék: letöltés, lila: feltöltés ({self.unit})"
+
+    def clear_history(self):
+        self.cfg["history"] = []; settings_save(self.win.cfg); self._fill_history()
+        self.win.status("Az előzmények törölve.")
+
+    def export_csv(self):
+        hist = self.cfg.get("history", [])
+        if not hist:
+            self.win.status("Még nincs mentett mérés.", error=True); return
+        p, _ = QFileDialog.getSaveFileName(self, "Előzmények mentése", "kheta-speedtest.csv", "CSV (*.csv)")
+        if not p:
+            return
+        with open(p, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f, delimiter=";")
+            w.writerow(["Idő", "Letöltés (Mbit/s)", "Feltöltés (Mbit/s)", "Ping (ms)", "Jitter (ms)", "Csomagvesztés (%)",
+                        "Hálózat", "Mérőszerver"])
+            for h in hist:
+                w.writerow([time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(h["ts"])), f"{h['down']:.2f}".replace(".", ","),
+                            f"{h['up']:.2f}".replace(".", ","), f"{h['ping']:.1f}".replace(".", ","),
+                            f"{h['jitter']:.1f}".replace(".", ","), f"{h['loss']:.0f}", h.get("kind", ""), h.get("server", "")])
+        self.win.status(f"{len(hist)} mérés elmentve: {p}")
+
+    def copy_result(self):
+        r = self.result
+        if not r:
+            self.win.status("Még nincs eredmény: indíts egy mérést.", error=True); return
+        QApplication.clipboard().setText(
+            f"Speedtest ({time.strftime('%Y-%m-%d %H:%M', time.localtime(r['ts']))}): letöltés {r['down']:.1f} Mbit/s, "
+            f"feltöltés {r['up']:.1f} Mbit/s, ping {r['ping']:.0f} ms, jitter {r['jitter']:.1f} ms, "
+            f"csomagvesztés {r['loss']:.0f} % ({r.get('kind', '')}, {r.get('provider', '')})")
+        self.win.status("Az eredmény a vágólapra másolva.")
+
+
+# ==============================================================================
+# pages6.py
+# ==============================================================================
+# Monitor page: every display setting Windows has (and the monitor's own menu over DDC/CI), in three tabs.
+# Reading and writing is in devices/display (Windows: Win32 APIs; Linux: xrandr). All slow calls run in worker threads.
+import threading
+import time
+
+from PySide6.QtCore import QObject, QRectF, QTime, QTimer, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPen
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
+                               QMessageBox, QPushButton, QSlider, QStackedWidget, QTimeEdit, QVBoxLayout, QWidget)
+
+
+CHIP_CSS = ("QPushButton{background:#1a1824;border:1px solid #2a2739;border-radius:8px;padding:7px 14px;color:#cfcfe0;}"
+            "QPushButton:hover{border-color:#4a4466;}"
+            "QPushButton:checked{background:#2a1f55;border-color:#8b5cff;color:#ffffff;}")
+TAB_CSS = ("QPushButton{background:transparent;border:none;border-bottom:2px solid transparent;border-radius:0;"
+           "padding:9px 16px;color:#a7a3c2;font-size:14px;}QPushButton:hover{color:#ffffff;}"
+           "QPushButton:checked{color:#ffffff;border-bottom:2px solid #8b5cff;}")
+INPUTS = {1: "VGA 1", 2: "VGA 2", 3: "DVI 1", 4: "DVI 2", 5: "Kompozit", 6: "S-Video", 7: "Tuner", 15: "DisplayPort 1",
+          16: "DisplayPort 2", 17: "HDMI 1", 18: "HDMI 2", 19: "HDMI 3", 27: "USB-C"}
+pages6_PRESETS = {1: "sRGB", 2: "Natív", 3: "4000 K (meleg)", 4: "5000 K", 5: "6500 K (normál)", 6: "7500 K", 7: "8200 K",
+           8: "9300 K (hideg)", 9: "10000 K", 10: "11500 K", 11: "Felhasználói"}
+
+
+class Chips(QWidget):
+    """Exclusive choice buttons that re-flow to the available width."""
+    chosen = Signal(object)
+
+    def __init__(self, items, current=None):
+        super().__init__()
+        self.grid = QGridLayout(self); self.grid.setContentsMargins(0, 0, 0, 0); self.grid.setSpacing(6)
+        self.btns = []
+        for label, value in items:
+            b = QPushButton(label); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor); b.setStyleSheet(CHIP_CSS)
+            b.setChecked(value == current); b._v = value
+            b.clicked.connect(lambda _c=False, bb=b: self._pick(bb))
+            self.btns.append(b)
+        wide = max([b.sizeHint().width() for b in self.btns] + [60])
+        cols = max(1, min(len(self.btns), 4 if wide > 90 else 6))     # responsive.py re-flows the grid on narrow windows
+        for i, b in enumerate(self.btns):
+            self.grid.addWidget(b, i // cols, i % cols)
+        for c in range(cols):
+            self.grid.setColumnStretch(c, 1)
+
+    def _pick(self, b):
+        for x in self.btns:
+            x.setChecked(x is b)
+        self.chosen.emit(b._v)
+
+
+class Layout(QWidget):
+    """Little picture of the monitor arrangement; click a monitor to select it."""
+    picked = Signal(int)
+
+    def __init__(self):
+        super().__init__()
+        self.mons, self.sel = [], 0
+        self.setMinimumHeight(120); self.setCursor(Qt.PointingHandCursor)
+
+    def set(self, mons, sel):
+        self.mons, self.sel = mons, sel; self.update()
+
+    def _rects(self):
+        if not self.mons:
+            return []
+        xs = [m["x"] for m in self.mons]; ys = [m["y"] for m in self.mons]
+        x2 = [m["x"] + m["cur"].get("w", 1920) for m in self.mons]; y2 = [m["y"] + m["cur"].get("h", 1080) for m in self.mons]
+        x0, y0, w, h = min(xs), min(ys), max(x2) - min(xs), max(y2) - min(ys)
+        sc = min((self.width() - 20) / w, (self.height() - 20) / h)
+        ox, oy = (self.width() - w * sc) / 2, (self.height() - h * sc) / 2
+        return [QRectF(ox + (m["x"] - x0) * sc, oy + (m["y"] - y0) * sc, m["cur"].get("w", 1920) * sc - 3,
+                       m["cur"].get("h", 1080) * sc - 3) for m in self.mons]
+
+    def paintEvent(self, _):
+        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
+        f = QFont(self.font()); f.setPointSizeF(10); p.setFont(f)
+        for i, r in enumerate(self._rects()):
+            p.setPen(QPen(QColor("#8b5cff" if i == self.sel else "#3a3650"), 2))
+            p.setBrush(QColor("#2a1f55" if i == self.sel else "#1a1824")); p.drawRoundedRect(r, 6, 6)
+            p.setPen(QColor("#ffffff")); m = self.mons[i]
+            p.drawText(r, Qt.AlignCenter, f"{i + 1}" + (" · fő" if m["primary"] else ""))
+
+    def mousePressEvent(self, e):
+        for i, r in enumerate(self._rects()):
+            if r.contains(e.position()):
+                self.picked.emit(i); return
+
+
+class _pages6_Bridge(QObject):
+    ret = Signal(object, object)
+
+
+def _switch(title, desc, checked, fn):
+    f = QFrame(); l = QHBoxLayout(f); l.setContentsMargins(0, 0, 0, 0); l.setSpacing(12)
+    box = QVBoxLayout(); box.setSpacing(1)
+    t = QLabel(title); t.setStyleSheet("font-size:14px;font-weight:600;"); t.setWordWrap(True); box.addWidget(t)
+    if desc:
+        box.addWidget(_hint(desc))
+    l.addLayout(box, 1)
+    c = QCheckBox(); c.setChecked(bool(checked)); c.toggled.connect(fn); l.addWidget(c, 0, Qt.AlignVCenter)
+    f.check = c
+    return f
+
+
+def _title(text, desc=""):
+    w = QWidget(); l = QVBoxLayout(w); l.setContentsMargins(0, 0, 0, 0); l.setSpacing(1)
+    t = QLabel(text); t.setStyleSheet("font-size:14px;font-weight:600;"); l.addWidget(t)
+    if desc:
+        l.addWidget(_hint(desc))
+    return w
+
+
+class MonitorPage(Page):
+    def __init__(self, win):
+        super().__init__(win, "monitor", "Monitor", "A Windows kijelzőbeállításai egy helyen, átláthatóan" if IS_WIN
+                         else "A Linux képernyő-beállításai egy helyen, átláthatóan")
+        self.pill.hide()
+        self.cfg = win.cfg.setdefault("display", {})
+        self.bridge = _pages6_Bridge(); self.bridge.ret.connect(lambda cb, r: cb(r) if cb else None)
+        self.mons, self.sel, self.ctrl, self.topo, self.sysopts = [], 0, {}, "single", {}
+        self.profiles, self.cur_profile = [], {}
+        self._loaded_at, self._busy, self._undo, self._left = 0.0, False, None, 0
+        self._timers = []
+
+        # confirmation bar (shown after a risky change)
+        self.bar = QFrame(); self.bar.setObjectName("card"); self.bar.setStyleSheet("#card{border:1px solid #ffd36b;}")
+        bl = QHBoxLayout(self.bar); bl.setContentsMargins(16, 10, 16, 10)
+        self.bar_lbl = QLabel(""); self.bar_lbl.setWordWrap(True); bl.addWidget(self.bar_lbl, 1)
+        bl.addWidget(_btn("Megtartom", "primary", self._keep)); bl.addWidget(_btn("Visszaállítom", fn=self._revert))
+        self.bar.hide(); self.outer.addWidget(self.bar)
+        self.tick = QTimer(self); self.tick.setInterval(1000); self.tick.timeout.connect(self._tick)
+
+        # monitor chooser + one-line info
+        top = QHBoxLayout(); top.setSpacing(8)
+        self.chooser = QHBoxLayout(); self.chooser.setSpacing(8); top.addLayout(self.chooser); top.addStretch(1)
+        for b in ([_btn("Azonosítás", fn=self.identify)] if "identify" in display_FEATURES else []) + [_btn("⟳  Frissítés", fn=self.refresh)]:
+            b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 44); top.addWidget(b)
+        self.outer.addLayout(top)
+        self.info = QLabel(""); self.info.setObjectName("hint"); self.info.setWordWrap(True); self.outer.addWidget(self.info)
+
+        # tabs
+        tabs = QHBoxLayout(); tabs.setSpacing(0)
+        self.tabbtns = []
+        for i, name in enumerate(("Kép", "Felbontás és Hz", "Több monitor")):
+            b = QPushButton(name); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor); b.setStyleSheet(TAB_CSS)
+            b.clicked.connect(lambda _c=False, n=i: self._tab(n)); tabs.addWidget(b); self.tabbtns.append(b)
+        tabs.addStretch(1); self.outer.addLayout(tabs)
+        line = QFrame(); line.setFixedHeight(1); line.setStyleSheet("background:#24212f;"); self.outer.addWidget(line)
+        self.stack = QStackedWidget(); self.panes = []
+        for _ in range(3):
+            w = QWidget(); l = QVBoxLayout(w); l.setContentsMargins(0, 8, 0, 0); l.setSpacing(14)
+            self.stack.addWidget(w); self.panes.append(l)
+        self.outer.addWidget(self.stack); self.outer.addStretch(1)
+        self._tab(int(self.cfg.get("tab", 0)))
+        self.ftimer = QTimer(self); self.ftimer.setInterval(60000); self.ftimer.timeout.connect(self.apply_filter)
+        self.ftimer.start(); QTimer.singleShot(4000, self.apply_filter)
+        self.enable_reset((), "A fényerő, a kontraszt, a színek, a felbontás, a frissítés, a méret, a HDR és a többi beállítás "
+                              "visszaáll arra, amit a program az első megnyitáskor a monitoron talált. A Kheta éjszakai szűrője kikapcsol.",
+                          custom=self.reset_original)
+
+    # ------------------------------------------------------------------ plumbing
+    def run(self, fn, cb=None):
+        def work():
+            try:
+                r = fn()
+            except Exception as e:  # noqa: BLE001 - a display call must never kill the page
+                r = e
+            self.bridge.ret.emit(cb, r)
+        threading.Thread(target=work, daemon=True).start()
+
+    def say(self, text, err=False):
+        self.win.status(text, error=err)
+
+    def _tab(self, n):
+        self.stack.setCurrentIndex(n)
+        for i, b in enumerate(self.tabbtns):
+            b.setChecked(i == n)
+        self.cfg["tab"] = n
+
+    def showEvent(self, e):
+        super().showEvent(e)
+        if time.time() - self._loaded_at > 8:
+            self.refresh()
+
+    def refresh(self, then=None):
+        if self._busy:
+            return
+        self._busy = True
+
+        def read():
+            ms = display_monitors()
+            ctrl = {m["dev"]: display_controls(m["dev"]) for m in ms}
+            sysopts = {}
+            if "text" in display_FEATURES:
+                sysopts["text"] = display_text_scale()
+            if "cleartype" in display_FEATURES:
+                sysopts["cleartype"] = display_cleartype()
+            if "gpu" in display_FEATURES:
+                sysopts.update({k: display_gpu_option(v) for k, v in display_GPU_OPTIONS.items()})
+            profile = {}
+            for m in ms:
+                if "profile" in display_FEATURES and m.get("path"):
+                    profile[m["dev"]] = display_current_profile(m["path"])
+            return ms, ctrl, display_topology(), sysopts, display_color_profiles() if "profile" in display_FEATURES else [], profile
+
+        def done(r):
+            self._busy = False
+            if isinstance(r, Exception):
+                self.say(f"A monitorok beolvasása nem sikerült: {r}", True); return
+            self.mons, self.ctrl, self.topo, self.sysopts, self.profiles, self.cur_profile = r
+            self._snapshot()
+            self._loaded_at = time.time()
+            self.sel = min(self.sel, max(0, len(self.mons) - 1))
+            self.rebuild()
+            if then:
+                then()
+        self.run(read, done)
+
+    # ------------------------------------------------------------------ original values (reset)
+    CTL_KEYS = ("brightness", "contrast", "red", "green", "blue", "sharpness", "preset")
+
+    def _snapshot(self):
+        """Remember the monitor's values the first time we ever see them: that is what 'Alaphelyzet' restores."""
+        if self.cfg.get("original") or not self.mons:
+            return
+        mons = {}
+        for m in self.mons:
+            c, ctl = m["cur"], self.ctrl.get(m["dev"], {})
+            mons[m["dev"]] = {"ctl": {k: ctl[k][0] for k in self.CTL_KEYS if k in ctl}, "laptop": "laptop" in ctl,
+                              "mode": [c.get("w"), c.get("h"), c.get("hz"), c.get("orient", 0)],
+                              "scale": (m.get("scale") or {}).get("cur"),
+                              "hdr": (m.get("hdr") or {}).get("enabled"),
+                              "sdr": round(m["sdr"] * 80 / 1000) if m.get("sdr") else None}
+        self.cfg["original"] = {"mons": mons, "sys": {k: v for k, v in self.sysopts.items()}}
+        settings_save(self.win.cfg)
+
+    def reset_original(self):
+        orig = self.cfg.get("original")
+        if not orig:
+            self.say("Még nincs mentett eredeti állapot ehhez a monitorhoz.", True); return
+        self.cfg["filter"] = {"on": False, "kelvin": 4500, "gamma": 100, "dim": 100, "auto": False, "from": "21:00",
+                              "to": "07:00", "touched": True, "applied": True}
+        settings_save(self.win.cfg); self.apply_filter()
+        cur = {m["dev"]: m for m in self.mons}
+
+        def work():
+            for dev, o in orig["mons"].items():
+                m = cur.get(dev)
+                if not m:
+                    continue
+                now = display_controls(dev)       # write only what differs: RGB writes make monitors switch to their 'user' colour mode
+                order = [k for k in o["ctl"] if k != "preset"] + (["preset"] if "preset" in o["ctl"] else [])
+                for k in order:
+                    v = o["ctl"][k]
+                    if k in now and now[k][0] == v:
+                        continue
+                    if k == "preset":
+                        time.sleep(0.6)
+                    display_set_control(dev, k, v, o.get("laptop", False))
+                if "hdr" in display_FEATURES and o.get("hdr") is not None and (m.get("hdr") or {}).get("enabled") != o["hdr"]:
+                    display_set_hdr(dev, o["hdr"])
+                if "sdr" in display_FEATURES and o.get("sdr") and m.get("sdr"):
+                    display_set_sdr_level(dev, o["sdr"])
+                if "scale" in display_FEATURES and o.get("scale") and o["scale"] != (m.get("scale") or {}).get("cur"):
+                    display_set_scale(dev, o["scale"])
+            so = orig.get("sys", {})
+            if "text" in display_FEATURES and so.get("text"):
+                display_set_text_scale(so["text"])
+            if "cleartype" in display_FEATURES and so.get("cleartype") is not None:
+                display_set_cleartype(so["cleartype"])
+            for k, name in getattr(_ns_display, "GPU_OPTIONS", {}).items():
+                if so.get(k) is not None:
+                    display_set_gpu_option(name, so[k])
+            return True
+
+        def done(_r):
+            self.say("A monitor beállításai visszaálltak az eredetire.")
+            diff = [(d, o["mode"]) for d, o in orig["mons"].items() if d in cur and
+                    [cur[d]["cur"].get("w"), cur[d]["cur"].get("h"), cur[d]["cur"].get("hz"), cur[d]["cur"].get("orient", 0)] != o["mode"]]
+            if diff:
+                d, md = diff[0]; c0 = dict(cur[d]["cur"])
+                self._risky("A felbontás és a frissítés visszaállt az eredetire.", lambda: display_set_mode(d, md[0], md[1], md[2], md[3]),
+                            lambda: display_set_mode(d, c0.get("w"), c0.get("h"), c0.get("hz"), c0.get("orient", 0)))
+            else:
+                self.refresh()
+        self.run(work, done)
+
+    # ------------------------------------------------------------------ risky changes with 15 s undo
+    def _risky(self, text, do, undo):
+        def done(r):
+            ok, msg = (r if isinstance(r, tuple) else (bool(r), ""))
+            if isinstance(r, Exception) or not ok:
+                self.say(msg or "A módosítás nem sikerült.", True); self.refresh(); return
+            self._undo, self._left, self._txt = undo, 15, text
+            self._show_bar(); self.tick.start()
+            self.refresh()
+        self.run(do, done)
+
+    def _show_bar(self):
+        self.bar_lbl.setText(f"{self._txt} Megtartod? Visszaáll {self._left} mp múlva."); self.bar.show()
+
+    def _tick(self):
+        self._left -= 1
+        if self._left <= 0:
+            self._revert()
+        else:
+            self._show_bar()
+
+    def _keep(self):
+        self.tick.stop(); self.bar.hide(); self._undo = None; self.say("A beállítás megmaradt.")
+
+    def _revert(self):
+        self.tick.stop(); self.bar.hide()
+        u, self._undo = self._undo, None
+        if u:
+            self.run(u, lambda _r: (self.say("Visszaállítva az előző állapot."), self.refresh()))
+
+    # ------------------------------------------------------------------ building the page
+    def cur(self):
+        return self.mons[self.sel] if self.mons else None
+
+    def rebuild(self):
+        _clear(self.chooser)
+        for i, m in enumerate(self.mons):
+            b = QPushButton(f"{i + 1} · {m['label']}" + (" (fő)" if m["primary"] else "")); b.setCheckable(True)
+            b.setStyleSheet(CHIP_CSS); b.setChecked(i == self.sel); b.setCursor(Qt.PointingHandCursor)
+            b.clicked.connect(lambda _c=False, n=i: self._select(n)); self.chooser.addWidget(b)
+        for lay in self.panes:
+            _clear(lay)
+        for t in self._timers:
+            t.stop(); t.deleteLater()
+        self._timers = []
+        m = self.cur()
+        if not m:
+            self.info.setText("Nem találtam csatlakoztatott monitort."); return
+        c = m["cur"]
+        bits = [m["label"], f"{m['inch']:.1f} hüvelyk".replace(".", ",") if m.get("inch") else "", m.get("tech", ""),
+                f"{c.get('w', '?')}×{c.get('h', '?')}, {c.get('hz', '?')} Hz", str(m["year"]) if m.get("year") else ""]
+        self.info.setText(" · ".join(x for x in bits if x))
+        self._tab_image(m); self._tab_mode(m); self._tab_multi(m)
+        for lay in self.panes:
+            lay.addStretch(1)
+
+    def _select(self, n):
+        self.sel = n; self.rebuild()
+
+    def _slider_row(self, lay, title, desc, lo, hi, val, fmt, commit):
+        box = QVBoxLayout(); box.setSpacing(4); box.addWidget(_title(title, desc))
+        row = QHBoxLayout(); s = QSlider(Qt.Horizontal); s.setRange(lo, hi); s.setValue(int(val)); row.addWidget(s, 1)
+        lab = QLabel(fmt(val)); lab.setMinimumWidth(64); lab.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        lab.setStyleSheet("font-size:15px;font-weight:600;"); row.addWidget(lab)
+        box.addLayout(row); lay.addLayout(box)
+        tm = QTimer(self); tm.setSingleShot(True); tm.setInterval(220)
+        tm.timeout.connect(lambda: commit(s.value())); self._timers.append(tm)
+        s.valueChanged.connect(lambda v: (lab.setText(fmt(v)), tm.start()))
+        return s
+
+    # ---------------------------------------------------------------- tab 1: picture
+    def _tab_image(self, m):
+        L = self.panes[0]; dev = m["dev"]; ctl = self.ctrl.get(dev, {})
+        c, l = card("Fényerő és kép")
+        if ctl:
+            lap = "laptop" in ctl
+            sets = (("brightness", "Fényerő", "Mennyire világít a kép.", "%"),
+                    ("contrast", "Kontraszt", "A világos és a sötét részek közti különbség.", "%"),
+                    ("sharpness", "Élesség", "A kép élessége a monitor saját beállításában.", ""),
+                    ("volume", "Hangerő", "A monitor beépített hangszórója (ha van).", "%"))
+            for key, name, desc, suf in sets:
+                if key in ctl:
+                    cur, mx = ctl[key]
+                    self._slider_row(l, name, desc, 0, mx, cur, lambda v, s=suf: f"{v}{s}",
+                                     lambda v, k=key, d=dev, lp=lap: self.run(lambda: display_set_control(d, k, v, lp)))
+            if "preset" in ctl:
+                l.addWidget(_title("Színmód (a monitor saját előbeállítása)", "A monitor menüjében lévő színhőmérséklet-előbeállítások."))
+                cb = QComboBox(); cur = ctl["preset"][0]
+                for k, v in pages6_PRESETS.items():
+                    if k <= ctl["preset"][1] or k == cur:
+                        cb.addItem(v, k)
+                cb.setCurrentIndex(max(0, cb.findData(cur)))
+                cb.activated.connect(lambda _i, d=dev, w=cb: self.run(lambda: display_set_control(d, "preset", w.currentData())))
+                l.addWidget(cb)
+            if all(k in ctl for k in ("red", "green", "blue")):
+                l.addWidget(_title("Szín-egyensúly (piros, zöld, kék)", "Ha a kép túl sárgás vagy kékes, itt finomíthatod. Középen (50) a gyári."))
+                for key, name in (("red", "Piros"), ("green", "Zöld"), ("blue", "Kék")):
+                    cur, mx = ctl[key]
+                    self._slider_row(l, name, "", 0, mx, cur, str,
+                                     lambda v, k=key, d=dev: self.run(lambda: display_set_control(d, k, v)))
+            if "input" in ctl:
+                l.addWidget(_title("Bemenet", "Melyik csatlakozóról jöjjön a kép. Csak a monitor által felajánlott bemenetek jelennek meg. A jelet a monitor nem árulja el a gépnek, ezért csak akkor válts, ha tudod, hogy a másik bemeneten van jel."))
+                cb = QComboBox(); cur = ctl["input"][0]
+                avail = ctl.get("inputs", ((),))[0]
+                for k, v in INPUTS.items():
+                    if not avail or k in avail:         # only the inputs the monitor itself lists as available
+                        cb.addItem(v, k)
+                if cb.findData(cur) < 0:
+                    cb.addItem(f"Bemenet {cur}", cur)
+                cb.setCurrentIndex(cb.findData(cur)); cb._cur = cur
+                cb.activated.connect(lambda _i, d=dev, w=cb: self._input(d, w))
+                l.addWidget(cb)
+        else:
+            l.addWidget(_hint("Ez a monitor nem engedi a kábelen át (DDC/CI) a beállítást. Kapcsold be a monitor saját menüjében a „DDC/CI” "
+                              "opciót, vagy használd a monitor gombjait."))
+        L.addWidget(c)
+
+        if "filter" in display_FEATURES:
+            f = self.cfg.setdefault("filter", {"on": False, "kelvin": 4500, "gamma": 100, "dim": 100, "auto": False,
+                                               "from": "21:00", "to": "07:00"})
+            c, l = card("Éjszakai szűrő és színhőmérséklet")
+            l.addWidget(_hint("A Kheta saját szűrője minden monitoron: melegebb, kevésbé fárasztó színek este."
+                              + (" A Windows saját éjszakai fénye külön működik, a kettő együtt is használható." if IS_WIN else "")))
+            l.addWidget(_switch("Szűrő bekapcsolva", "Azonnal érvényesül.", f["on"], lambda on: self._filter("on", on)))
+            self._slider_row(l, "Színhőmérséklet", "Balra melegebb (narancsos), jobbra hidegebb (kékesebb).", 1900, 6500, f["kelvin"],
+                             lambda v: f"{v} K" if v < 6500 else "Normál", lambda v: self._filter("kelvin", v))
+            self._slider_row(l, "Fényerő (szoftveres)", "A képet sötétebbé teszi akkor is, ha a monitor már a legkisebbre van állítva.", 30, 100,
+                             f["dim"], lambda v: f"{v}%", lambda v: self._filter("dim", v))
+            self._slider_row(l, "Gamma", "A középtónusok világossága. 1,0 a normál.", 60, 220, f["gamma"],
+                             lambda v: f"{v / 100:.2f}".replace(".", ","), lambda v: self._filter("gamma", v))
+            l.addWidget(_switch("Automatikus ütemezés", "A szűrő magától be- és kikapcsol a megadott időpontokban.", f["auto"],
+                                lambda on: self._filter("auto", on)))
+            row = QHBoxLayout(); row.addWidget(QLabel("Ettől:")); a = QTimeEdit(QTime.fromString(f["from"], "HH:mm")); row.addWidget(a)
+            row.addWidget(QLabel("Eddig:")); b = QTimeEdit(QTime.fromString(f["to"], "HH:mm")); row.addWidget(b); row.addStretch(1)
+            a.timeChanged.connect(lambda t: self._filter("from", t.toString("HH:mm"))); b.timeChanged.connect(lambda t: self._filter("to", t.toString("HH:mm")))
+            l.addLayout(row)
+            L.addWidget(c)
+
+        if "hdr" in display_FEATURES:
+            c, l = card("HDR és színek")
+            h = m.get("hdr")
+            if h and h["supported"]:
+                l.addWidget(_switch("HDR", "Élénkebb fények és színek HDR-es tartalomnál (filmek, játékok).", h["enabled"],
+                                    lambda on, d=dev: self._hdr(d, on)))
+                if h["enabled"] and m.get("sdr"):
+                    nits = round(m["sdr"] * 80 / 1000)
+                    self._slider_row(l, "Hagyományos (SDR) tartalom fényereje", "HDR bekapcsolva ennyire fényes a hagyományos kép.", 80, 480, nits,
+                                     lambda v: f"{v} nit", lambda v, d=dev: self.run(lambda: display_set_sdr_level(d, v)))
+            else:
+                l.addWidget(_hint("Ez a monitor (vagy a kábel / a videókártya) nem támogatja a HDR-t."))
+            if "gpu" in display_FEATURES:
+                l.addWidget(_switch("Automatikus HDR", "A Windows a régi játékokat is HDR-ré alakítja.", bool(self.sysopts.get("autohdr")),
+                                    lambda on: self._gpu("autohdr", on)))
+            if m.get("bits_color"):
+                l.addWidget(_title("Színmélység", f"{m['bits_color']} bit csatornánként. Ezt a videókártya vezérlője állítja (NVIDIA / AMD / Intel), a Windows csak kijelzi."))
+            if self.profiles:
+                l.addWidget(_title("Színprofil", "Az ICC-profil, amit a Windows ehhez a monitorhoz használ."))
+                cb = QComboBox(); cur = self.cur_profile.get(dev, "")
+                for p in self.profiles:
+                    cb.addItem(p, p)
+                if cur and cb.findData(cur) < 0:
+                    cb.insertItem(0, cur, cur)
+                cb.setCurrentIndex(max(0, cb.findData(cur)))
+                cb.activated.connect(lambda _i, mm=m, w=cb: self._profile(mm, w.currentData()))
+                l.addWidget(cb)
+            L.addWidget(c)
+
+    def _input(self, dev, cb):
+        if QMessageBox.question(self, "Bemenet váltása", f"Átváltod a monitort erre: {cb.currentText()}?\nHa nincs rajta jel, a kép eltűnik.") \
+                != QMessageBox.Yes:
+            cb.setCurrentIndex(cb.findData(cb._cur)); return
+        cb._cur = cb.currentData()
+        self.run(lambda: display_set_control(dev, "input", cb.currentData()))
+
+    def _profile(self, m, prof):
+        self.run(lambda: display_set_profile(m["path"], prof),
+                 lambda ok: self.say("Színprofil beállítva." if ok is True else "A színprofilt nem sikerült beállítani.", ok is not True))
+
+    def _hdr(self, dev, on):
+        self.run(lambda: display_set_hdr(dev, on),
+                 lambda ok: (self.say(("HDR bekapcsolva." if on else "HDR kikapcsolva.") if ok is True else "A HDR-t nem sikerült átkapcsolni.",
+                                      ok is not True), self.refresh()))
+
+    def _gpu(self, key, on):
+        self.run(lambda: display_set_gpu_option(display_GPU_OPTIONS[key], on),
+                 lambda ok: self.say("Beállítva." if ok is True else "Nem sikerült.", ok is not True))
+
+    def _filter(self, key, value):
+        f = self.cfg.setdefault("filter", {}); f[key] = value; f["touched"] = True
+        settings_save(self.win.cfg); self.apply_filter()
+
+    def apply_filter(self):
+        f = self.cfg.get("filter")
+        if not f or not f.get("touched") or "filter" not in display_FEATURES:
+            return
+        on = f.get("on")
+        if f.get("auto"):
+            now = QTime.currentTime(); a = QTime.fromString(f["from"], "HH:mm"); b = QTime.fromString(f["to"], "HH:mm")
+            on = (a <= now or now < b) if a > b else (a <= now < b)
+        k, g, d = (f["kelvin"], f["gamma"] / 100, f["dim"] / 100) if on else (6500, 1.0, 1.0)
+        if not on and not f.get("applied"):
+            return
+        f["applied"] = bool(on)
+        self.run(lambda: [display_set_color_filter(x["dev"], k, g, d) for x in display_monitors()])
+
+    # ---------------------------------------------------------------- tab 2: resolution and refresh
+    def _tab_mode(self, m):
+        L = self.panes[1]; dev = m["dev"]; c = m["cur"]
+        if "mode" in display_FEATURES:
+            res = sorted({(w, h) for w, h, _ in m["modes"] if w >= 800}, key=lambda t: t[0] * t[1], reverse=True)
+            nat = res[0] if res else (c.get("w"), c.get("h"))
+            ar = nat[0] / nat[1] if nat[1] else 1.78
+            main = [r for r in res if abs(r[0] / r[1] - ar) < 0.03 and r[0] >= 1024][:8]
+            card_, l = card("Felbontás")
+            l.addWidget(_hint("Minél nagyobb a felbontás, annál élesebb a kép, de annál kisebb a szöveg. A legnagyobb a monitor saját (natív) felbontása."))
+            items = [(f"{w} × {h}" + ("  · natív" if (w, h) == nat else ""), (w, h)) for w, h in main]
+            ch = Chips(items, (c.get("w"), c.get("h"))); l.addWidget(ch)
+            ch.chosen.connect(lambda v, d=dev, mm=m: self._set_mode(d, mm, w=v[0], h=v[1]))
+            rest = [r for r in res if r not in main]
+            if rest:
+                cb = QComboBox(); cb.addItem("Másik felbontás…", None)
+                for w, h in rest:
+                    cb.addItem(f"{w} × {h}", (w, h))
+                cb.activated.connect(lambda _i, w=cb, d=dev, mm=m: w.currentData() and self._set_mode(d, mm, w=w.currentData()[0], h=w.currentData()[1]))
+                l.addWidget(cb)
+            L.addWidget(card_)
+
+            card_, l = card("Frissítési frekvencia")
+            l.addWidget(_hint("Minél több Hz, annál simább a mozgás (játékhoz és görgetéshez a legnagyobb a legjobb). Nagyobb Hz több áramot fogyaszthat."))
+            hzs = sorted({hz for w, h, hz in m["modes"] if (w, h) == (c.get("w"), c.get("h"))}, reverse=True)
+            hzs = [x for x in hzs if x + 1 not in hzs]
+            ch = Chips([(f"{x} Hz", x) for x in hzs], c.get("hz")); l.addWidget(ch)
+            ch.chosen.connect(lambda v, d=dev, mm=m: self._set_mode(d, mm, hz=v))
+            L.addWidget(card_)
+
+        if m.get("scale") and m["scale"]["list"]:
+            card_, l = card("Méret (nagyítás)")
+            sc = m["scale"]
+            l.addWidget(_hint("A szövegek, ikonok és ablakok mérete. Egyes programok csak újraindítás után igazodnak."))
+            ch = Chips([(f"{p} %" + ("  · ajánlott" if p == sc["recommended"] else ""), p) for p in sc["list"]], sc["cur"]); l.addWidget(ch)
+            ch.chosen.connect(lambda v, d=dev, o=sc["cur"]: self._risky(f"A méret {v} % lett.", lambda: display_set_scale(d, v),
+                                                                       lambda: display_set_scale(d, o)))
+            L.addWidget(card_)
+
+        if "orient" in display_FEATURES:
+            card_, l = card("Tájolás")
+            ch = Chips([(n, i) for i, n in display_ORIENT_NAMES.items()], c.get("orient", 0)); l.addWidget(ch)
+            ch.chosen.connect(lambda v, d=dev, mm=m: self._set_mode(d, mm, orient=v))
+            L.addWidget(card_)
+
+        if "text" in display_FEATURES or "cleartype" in display_FEATURES or "gpu" in display_FEATURES:
+            card_, l = card("Szöveg és játékok")
+            if self.sysopts.get("text"):
+                self._slider_row(l, "Szöveg mérete", "Csak a szöveg nagysága, a többit nem változtatja (Windows: Kisegítő lehetőségek).",
+                                 100, 225, self.sysopts["text"], lambda v: f"{v}%",
+                                 lambda v: self.run(lambda: display_set_text_scale(v),
+                                                    lambda ok: self.say("A szöveg mérete beállítva." if ok is True else "Nem sikerült.", ok is not True)))
+            if self.sysopts.get("cleartype") is not None:
+                l.addWidget(_switch("ClearType", "A betűk szélének élesítése, olvashatóbb szöveg.", self.sysopts["cleartype"],
+                                    lambda on: self.run(lambda: display_set_cleartype(on))))
+            if "gpu" in display_FEATURES:
+                l.addWidget(_switch("Változó frissítési frekvencia", "A játék és a monitor szinkronban frissít (kevesebb szaggatás), ha a monitor támogatja.",
+                                    bool(self.sysopts.get("vrr")), lambda on: self._gpu("vrr", on)))
+                l.addWidget(_switch("Optimalizálás ablakos játékokhoz", "Az ablakban futó játékok is a modern, gyorsabb módot használják.",
+                                    self.sysopts.get("windowed") is not False, lambda on: self._gpu("windowed", on)))
+            L.addWidget(card_)
+
+
+    def _set_mode(self, dev, m, w=None, h=None, hz=None, orient=None):
+        c = dict(m["cur"])
+        if w and hz is None:                       # new resolution: keep the refresh rate if offered
+            rates = sorted({r for x, y, r in m["modes"] if (x, y) == (w, h)}, reverse=True)
+            hz = c.get("hz") if c.get("hz") in rates else (rates[0] if rates else None)
+        txt = "A felbontás megváltozott." if w else "A frissítés megváltozott." if hz else "A tájolás megváltozott."
+        self._risky(txt, lambda: display_set_mode(dev, w, h, hz, orient),
+                    lambda: display_set_mode(dev, c.get("w"), c.get("h"), c.get("hz"), c.get("orient", 0)))
+
+    # ---------------------------------------------------------------- tab 3: several monitors
+    def _tab_multi(self, m):
+        L = self.panes[2]; dev = m["dev"]
+        card_, l = card("Elrendezés")
+        lay = Layout(); lay.set(self.mons, self.sel); lay.picked.connect(self._select); l.addWidget(lay)
+        l.addWidget(_hint("Kattints egy monitorra a kiválasztásához. A számok a monitorok sorszámai (az „Azonosítás” gomb mutatja a képernyőn)."
+                          if len(self.mons) > 1 else "Egy monitor van csatlakoztatva."))
+        L.addWidget(card_)
+        if len(self.mons) > 1 and "topology" in display_FEATURES:
+            card_, l = card("Mit mutassanak a monitorok?")
+            ch = Chips([("Kiterjesztés (két külön képernyő)", "extend"), ("Másolás (ugyanaz a kép)", "clone"),
+                        ("Csak az 1. monitor", "internal"), ("Csak a 2. monitor", "external")], self.topo)
+            l.addWidget(ch)
+            snap = self.topo
+            ch.chosen.connect(lambda v, o=snap: self._risky("A kijelzők módja megváltozott.", lambda: display_set_topology(v),
+                                                            lambda: display_set_topology("extend" if o in ("single", "extend") else o)))
+            L.addWidget(card_)
+        if len(self.mons) > 1:
+            if "primary" in display_FEATURES:
+                card_, l = card("Fő monitor")
+                l.addWidget(_hint("A tálca és a legtöbb új ablak a fő monitoron jelenik meg."))
+                old = next((x["dev"] for x in self.mons if x["primary"]), None)
+                ch = Chips([(f"{i + 1} · {x['label']}", x["dev"]) for i, x in enumerate(self.mons)], old); l.addWidget(ch)
+                ch.chosen.connect(lambda d, o=old: self._risky("A fő monitor megváltozott.", lambda: display_set_primary(d),
+                                                               lambda: display_set_primary(o)))
+                L.addWidget(card_)
+            if "place" in display_FEATURES and not m["primary"]:
+                ref = next((x for x in self.mons if x["primary"]), self.mons[0])
+                card_, l = card(f"A(z) {self.sel + 1}. monitor helye")
+                l.addWidget(_hint("A fő monitorhoz képest hol legyen ez a monitor."))
+                ch = Chips([("Jobbra", "right"), ("Balra", "left"), ("Fölötte", "above"), ("Alatta", "below")], None); l.addWidget(ch)
+                old = dict(m)
+                ch.chosen.connect(lambda side, d=dev, r=ref, o=old: self._risky(
+                    "A monitor helye megváltozott.", lambda: display_place(d, side, r),
+                    lambda: display_set_enabled(d, True, o["x"], o["y"]) if "enable" in display_FEATURES else True))
+                L.addWidget(card_)
+            if "enable" in display_FEATURES:
+                card_, l = card("Ez a monitor")
+                ox, oy = m["x"], m["y"]
+                l.addWidget(_switch("Bekapcsolva", "Kikapcsolva a Windows nem használja, de a kábel marad. Legalább egy monitornak be kell maradnia.", True,
+                                    lambda on, d=dev, x=ox, y=oy: on or self._risky("A monitor ki lett kapcsolva.", lambda: display_set_enabled(d, False),
+                                                                                    lambda: display_set_enabled(d, True, x, y))))
+                L.addWidget(card_)
+        card_, l = card("A monitor adatai")
+        g = QGridLayout(); g.setHorizontalSpacing(18); g.setVerticalSpacing(6)
+        rows = [("Típus", m.get("model") or m["name"]), ("Gyártó (kód)", m.get("maker")),
+                ("Képátló", f"{m['inch']:.1f} hüvelyk".replace(".", ",") if m.get("inch") else ""),
+                ("Fizikai méret", "{} × {} cm".format(*m["size_cm"]) if m.get("size_cm") and all(m["size_cm"]) else ""),
+                ("Csatlakozó", m.get("tech")), ("Gyártás éve", m.get("year")), ("Sorozatszám", m.get("serial")),
+                ("Színmélység", f"{m['bits_color']} bit" if m.get("bits_color") else ""),
+                ("Név a rendszerben", m["dev"])]
+        i = 0
+        for k, v in rows:
+            if v:
+                a = QLabel(k); a.setObjectName("hint"); g.addWidget(a, i, 0); b = QLabel(str(v)); b.setTextInteractionFlags(Qt.TextSelectableByMouse)
+                g.addWidget(b, i, 1); i += 1
+        g.setColumnStretch(1, 1); l.addLayout(g); L.addWidget(card_)
+
+    # ------------------------------------------------------------------ identify
+    def identify(self):
+        self._labels = []
+        for i, m in enumerate(self.mons):
+            scr = next((s for s in QApplication.screens() if s.name() == m["dev"]), None)
+            lab = QLabel(str(i + 1)); lab.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
+            lab.setAlignment(Qt.AlignCenter); lab.setStyleSheet("background:#8b5cff;color:white;font-size:96px;font-weight:700;")
+            lab.resize(200, 200)
+            g = scr.geometry() if scr else None
+            lab.move(*((g.x() + 40, g.y() + 40) if g else (m["x"] + 40, m["y"] + 40))); lab.show(); self._labels.append(lab)
+        QTimer.singleShot(2500, lambda: [x.close() for x in self._labels])
+
+
+# ==============================================================================
+# devices/scan.py
+# ==============================================================================
+# Device scanner: finds the keyboards and mice on this PC and matches them with a lighting driver.
+#
+# Every keyboard and mouse gets the general Windows controls (sensitivity, repeat rate, ...). Devices whose
+# lighting protocol Kheta Tool knows get full control. A device that is not recognised automatically can be
+# added by hand: it is assigned to a driver only if it exposes the vendor HID collection that driver talks to,
+# so no command is ever sent to an incompatible device.
+from dataclasses import dataclass, field
+
+import hid
+
+
+# driver id -> description. ids: devices recognised automatically; probe: (usage page, usage or None)
+DRIVERS = {
+    "genesis_thor303": {"kind": "keyboard", "name": "Genesis Thor 303 protokoll (világítás, 19 effekt)",
+                        "ids": keyboard_IDS, "probe": keyboard_PROBE, "module": _ns_keyboard},
+    "instant_mouse": {"kind": "mouse", "name": "Instant chipes egér protokoll (világítás + DPI, pl. ISY IGM-4000/4500)",
+                      "ids": mouse_IDS, "probe": mouse_PROBE, "module": _ns_mouse},
+}
+KNOWN_NAMES = {(0x331A, 0x5019): "Genesis Thor 303", (0x331A, 0x500D): "Genesis Thor 303 (fehér)",
+               (0x30FA, 0x1040): "ISY IGM-4000"}
+KIND_NAMES = {"keyboard": "Billentyűzet", "mouse": "Egér", "other": "Egyéb HID eszköz"}
+
+
+@dataclass
+class Device:
+    vid: int
+    pid: int
+    name: str
+    maker: str
+    kind: str                       # keyboard / mouse / other
+    usages: set = field(default_factory=set)
+    driver: str = None              # driver id, or None = general Windows controls only
+    manual: bool = False            # driver assigned by hand
+
+    @property
+    def key(self):
+        return f"{self.vid:04X}:{self.pid:04X}"
+
+    @property
+    def title(self):
+        return self.name or f"USB eszköz {self.key}"
+
+
+def key_of(vid, pid):
+    return f"{vid:04X}:{pid:04X}"
+
+
+def parse_key(text):
+    """'046D:C52B' -> (0x046D, 0xC52B); raises ValueError."""
+    a, b = text.strip().upper().replace(" ", "").split(":")
+    vid, pid = int(a, 16), int(b, 16)
+    if not (0 < vid <= 0xFFFF and 0 <= pid <= 0xFFFF):
+        raise ValueError
+    return vid, pid
+
+
+def compatible(vid, pid, driver):
+    """True if the device exposes the HID collection the driver needs (checked before any command is sent)."""
+    page, usage = DRIVERS[driver]["probe"]
+    return any(d["usage_page"] == page and (usage is None or d["usage"] == usage) for d in hid.enumerate(vid, pid))
+
+
+def scan(bindings=None, kinds=None):
+    """All HID devices grouped by VID:PID, classified and matched with a driver.
+    bindings: {'VID:PID': {'driver': id, 'kind': kind}} added by hand. kinds: {'VID:PID': kind} overrides."""
+    bindings = bindings or {}
+    devs = {}
+    for d in hid.enumerate(0, 0):
+        vid, pid = d["vendor_id"], d["product_id"]
+        if not vid:
+            continue
+        dev = devs.get((vid, pid))
+        if dev is None:
+            dev = devs[(vid, pid)] = Device(vid, pid, "", "", "other")
+        dev.usages.add((d["usage_page"], d["usage"]))
+        if not dev.name and (d.get("product_string") or "").strip():
+            dev.name = d["product_string"].strip()
+        if not dev.maker and (d.get("manufacturer_string") or "").strip():
+            dev.maker = d["manufacturer_string"].strip()
+    for (vid, pid), dev in devs.items():
+        if (vid, pid) in KNOWN_NAMES and (not dev.name or dev.name.lower() in ("usb device", "gaming keyboard",
+                                                                              "gaming mouse", "usb gaming mouse")):
+            dev.name = KNOWN_NAMES[(vid, pid)]
+        dev.kind = "mouse" if (1, 2) in dev.usages else "keyboard" if (1, 6) in dev.usages else "other"
+        for drv_id, drv in DRIVERS.items():
+            if (vid, pid) in drv["ids"]:
+                dev.driver = drv_id
+                dev.kind = drv["kind"]
+        b = bindings.get(dev.key)
+        if b and b.get("driver") in DRIVERS and compatible(vid, pid, b["driver"]):
+            dev.driver, dev.kind, dev.manual = b["driver"], DRIVERS[b["driver"]]["kind"], True
+        elif b and b.get("kind"):
+            dev.kind, dev.manual = b["kind"], True
+    order = {"keyboard": 0, "mouse": 1, "other": 2}
+    return sorted(devs.values(), key=lambda d: (order[d.kind], d.driver is None, d.title.lower()))
+
+
+def choose(devices, prefer=None):
+    """Pick the keyboard and mouse to control and point the drivers at them.
+    prefer: {"keyboard": "VID:PID", ...} chosen by the user when several are connected; otherwise supported first."""
+    prefer = prefer or {}
+    pick = {}
+    for kind in ("keyboard", "mouse"):
+        cands = [d for d in devices if d.kind == kind]
+        pick[kind] = next((d for d in cands if d.key == prefer.get(kind)), None) or \
+            next((d for d in cands if d.driver), cands[0] if cands else None)
+    for kind, module in (("keyboard", _ns_keyboard), ("mouse", _ns_mouse)):
+        d = pick[kind]
+        module.TARGET = (d.vid, d.pid) if d and d.driver and DRIVERS[d.driver]["module"] is module else None
+    return pick
+
+
+# ==============================================================================
+# devices/tasks.py
+# ==============================================================================
+# Elevated helper programs without a UAC prompt every time.
+#
+# The Kheta Tool installer (one elevated step) copies LibreHardwareMonitor and OpenRGB into
+# "%ProgramFiles%\Kheta Tool Addons" (writable by administrators only) and registers two scheduled tasks for the
+# user under "\Kheta Tool\" that start them with highest privileges. Kheta Tool only triggers those tasks; it cannot
+# change what they run. Without the tasks the programs are started with the normal Windows prompt.
+import os
+import subprocess
+
+ADDON_ROOT = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Kheta Tool Addons")
+SENSORS = r"\Kheta Tool\Sensors"
+OPENRGB = r"\Kheta Tool\OpenRGB"
+_tasks_NOWIN = 0x08000000  # CREATE_NO_WINDOW
+
+
+def _schtasks(*args):
+    try:
+        return subprocess.run(["schtasks", *args], capture_output=True, timeout=15, creationflags=_tasks_NOWIN).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
+
+
+def exists(name):
+    return _schtasks("/query", "/tn", name)
+
+
+def tasks_run(name):
+    """Starts the task (no prompt). True when the Task Scheduler accepted it."""
+    return exists(name) and _schtasks("/run", "/tn", name)
+
+
+def addon_path(*parts):
+    return os.path.join(ADDON_ROOT, *parts)
+
+
+# ==============================================================================
+# updater.py
+# ==============================================================================
+# Automatic updates from the GitHub releases of Khetaforlife/kheta-tool.
+#
+# The newest release is asked from the GitHub API; if it is newer than this build, its installer
+# (Kheta-Tool-Setup-x.y.z.exe) is downloaded, checked against the SHA-256 GitHub publishes for the file,
+# and run silently. The installer closes Kheta Tool, updates it and starts it again (/AUTOUPDATE).
+import os
+import subprocess
+import sys
+import tempfile
+
+
+REPO = "Khetaforlife/kheta-tool"
+API = f"https://api.github.com/repos/{REPO}/releases/latest"
+PAGE = f"https://github.com/{REPO}/releases/latest"
+
+
+def _ver(text):
+    try:
+        return tuple(int(x) for x in text.lstrip("vV").split("-")[0].split("."))
+    except ValueError:
+        return (0,)
+
+
+def updater_check():
+    """Returns {'version', 'url', 'sha256', 'notes'} when a newer release exists, else None."""
+    rel = get_json(API)
+    if rel.get("draft") or rel.get("prerelease") or _ver(rel.get("tag_name", "0")) <= _ver(__version__):
+        return None
+    if IS_LINUX:  # notify only: the package manager (apt / pacman / AUR helper) does the updating
+        return {"version": rel["tag_name"].lstrip("vV"), "url": PAGE, "sha256": None, "notes": rel.get("body", "")}
+    for a in rel.get("assets", []):
+        if a["name"].lower().endswith(".exe") and "setup" in a["name"].lower():
+            digest = a.get("digest") or ""
+            return {"version": rel["tag_name"].lstrip("vV"), "url": a["browser_download_url"],
+                    "sha256": digest.split(":", 1)[1] if digest.startswith("sha256:") else None,
+                    "notes": rel.get("body", "")}
+    return None
+
+
+def can_install():
+    """Only the installed (packaged) Windows app updates itself; Linux and source checkouts just get a notice."""
+    return IS_WIN and getattr(sys, "frozen", False)
+
+
+def updater_download(info, progress=None):
+    dest = os.path.join(tempfile.gettempdir(), "KhetaTool", f"Kheta-Tool-Setup-{info['version']}.exe")
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    return fetch(info["url"], dest, info.get("sha256"), progress, timeout=60)
+
+
+def updater_install(path):
+    """Runs the installer silently; it closes this app, updates it and starts the new version."""
+    subprocess.Popen([path, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/AUTOUPDATE"],
+                     creationflags=0x00000008 | 0x00000200)  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
+
+
+# ==============================================================================
+# vendorscan.py
+# ==============================================================================
+# Reads a vendor program that Kheta Tool could not read by itself: the user browses to its program / shortcut / folder,
+# Kheta Tool finds the settings files that belong to it (install folder + the usual data folders, same on Windows and
+# Linux) and lets the user view and change their values. Every file is backed up once before the first change
+# (<file>.kheta-bak) and can be restored. Only plain-text settings files are changed (JSON, INI / conf / properties,
+# YAML-like key: value); XML and others are listed read-only (open in the default editor).
+# Nothing is run, downloaded or sent anywhere.
+import json
+import os
+import re
+import shutil
+import subprocess
+
+
+EDITABLE = {".json": "json", ".ini": "ini", ".cfg": "ini", ".conf": "ini", ".config": "ini", ".properties": "ini",
+            ".yaml": "ini", ".yml": "ini", ".toml": "ini", ".settings": "json"}
+READONLY = {".xml"}
+SKIP_DIRS = {"node_modules", "locales", "locale", "translations", "cache", "code cache", "gpucache", "logs", "log",
+             "crashpad", "temp", "tmp", "__pycache__", "platforms", "imageformats", "styles", "qml", "resources", "plugins"}
+MAX_FILES, vendorscan_MAX_BYTES, MAX_ENTRIES = 150, 1_000_000, 500
+
+
+# --------------------------------------------------------------------------- what the user picked
+def resolve(path):
+    """-> (program or None, install folder). Accepts a program, a shortcut (.lnk / .url / .desktop) or a folder."""
+    path = os.path.normpath(os.path.expanduser((path or "").strip().strip('"')))
+    low = path.lower()
+    if os.path.isdir(path):
+        return None, path
+    if low.endswith(".lnk") and IS_WIN:
+        try:
+            t = subprocess.run(["powershell", "-NoProfile", "-Command",
+                                f"(New-Object -ComObject WScript.Shell).CreateShortcut('{path}').TargetPath"],
+                               capture_output=True, text=True, timeout=10, creationflags=0x08000000).stdout.strip()
+            if t and os.path.exists(t):
+                path = t
+        except (OSError, subprocess.SubprocessError):
+            pass
+    elif low.endswith(".desktop"):
+        try:
+            for line in open(path, encoding="utf-8", errors="replace"):
+                if line.startswith("Exec="):
+                    exe = line[5:].strip().split(" ")[0].strip('"')
+                    exe = shutil.which(exe) or exe
+                    if os.path.exists(exe):
+                        path = exe
+                    break
+        except OSError:
+            pass
+    return path, os.path.dirname(os.path.realpath(path))
+
+
+def names_of(program, folder):
+    """Words that identify the program in data folder names (file name, folder name, company)."""
+    words = set()
+    for s in (os.path.splitext(os.path.basename(program or ""))[0], os.path.basename(folder.rstrip("/\\")),
+              os.path.basename(os.path.dirname(folder.rstrip("/\\")))):
+        s = s.strip().lower()
+        if len(s) >= 4 and s not in ("program files", "program files (x86)", "bin", "usr", "opt", "local", "programs",
+                                     "windows", "system32", "applications"):
+            words.add(s)
+            words.add(re.sub(r"[\s_\-.]+", "", s))
+    return {w for w in words if len(w) >= 4}
+
+
+def data_roots():
+    if IS_WIN:
+        env = os.environ
+        return [p for p in (env.get("APPDATA"), env.get("LOCALAPPDATA"), env.get("PROGRAMDATA"),
+                            os.path.join(os.path.expanduser("~"), "Documents")) if p and os.path.isdir(p)]
+    h = os.path.expanduser("~")
+    return [p for p in (os.path.join(h, ".config"), os.path.join(h, ".local", "share"), h) if os.path.isdir(p)]
+
+
+def find_files(program, folder, should_stop=lambda: False):
+    """Settings files of the program: the install folder (depth <= 3) and data folders whose name matches it."""
+    found, seen = [], set()
+    words = names_of(program, folder)
+
+    def add(p):
+        rp = os.path.realpath(p)
+        ext = os.path.splitext(p)[1].lower()
+        if rp in seen or ext not in EDITABLE and ext not in READONLY:
+            return
+        try:
+            if os.path.getsize(p) > vendorscan_MAX_BYTES or os.path.getsize(p) == 0:
+                return
+        except OSError:
+            return
+        seen.add(rp); found.append(p)
+
+    def walk(root, depth, limit_depth):
+        if depth > limit_depth or len(found) >= MAX_FILES or should_stop():
+            return
+        try:
+            entries = list(os.scandir(root))
+        except OSError:
+            return
+        for e in entries:
+            if len(found) >= MAX_FILES:
+                return
+            try:
+                if e.is_file(follow_symlinks=False):
+                    add(e.path)
+                elif e.is_dir(follow_symlinks=False) and e.name.lower() not in SKIP_DIRS:
+                    walk(e.path, depth + 1, limit_depth)
+            except OSError:
+                continue
+    if folder and os.path.isdir(folder) and not _too_broad(folder):
+        walk(folder, 0, 3)
+    for root in data_roots():
+        try:
+            subs = [e for e in os.scandir(root) if e.is_dir(follow_symlinks=False)]
+        except OSError:
+            continue
+        for e in subs:
+            n = e.name.lower().lstrip(".")
+            if any(w in n or w in re.sub(r"[\s_\-.]+", "", n) for w in words):
+                walk(e.path, 0, 3)
+    return sorted(found, key=lambda p: (EDITABLE.get(os.path.splitext(p)[1].lower()) is None, len(p)))
+
+
+def _too_broad(folder):
+    """Never crawl a whole drive / Program Files / home folder because a shortcut pointed at it."""
+    f = os.path.normcase(os.path.realpath(folder)).rstrip("\\/")
+    broad = {os.path.normcase(os.path.realpath(p)).rstrip("\\/") for p in
+             (os.path.expanduser("~"), os.environ.get("ProgramFiles", ""), os.environ.get("ProgramFiles(x86)", ""),
+              os.environ.get("SystemRoot", ""), "/", "/usr", "/usr/bin", "/opt", "/bin", "/usr/local/bin") if p}
+    return f in broad or len(f) <= 3
+
+
+def vendorscan_running(program):
+    """True when a process with this program's name is running (it could overwrite changes)."""
+    stem = os.path.basename(program or "").lower()
+    if not stem:
+        return False
+    try:
+        import psutil
+        return any((p.info["name"] or "").lower() == stem for p in psutil.process_iter(["name"]))
+    except Exception:  # noqa: BLE001
+        return False
+
+
+# --------------------------------------------------------------------------- reading / writing
+def kind_of(path):
+    ext = os.path.splitext(path)[1].lower()
+    return EDITABLE.get(ext) or ("xml" if ext in READONLY else None)
+
+
+def _vendorscan_read(path):
+    raw = open(path, "rb").read()
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        encs = ("utf-16",)
+    else:   # only a file that already has a BOM gets one back
+        encs = ("utf-8-sig" if raw[:3] == b"\xef\xbb\xbf" else "utf-8", "cp1250", "latin-1")
+    for enc in encs:
+        try:
+            return raw.decode(enc), enc
+        except (UnicodeDecodeError, UnicodeError):
+            continue
+    return raw.decode("latin-1", "replace"), "latin-1"
+
+
+def _flat(obj, prefix, out):
+    if len(out) >= MAX_ENTRIES:
+        return
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            _flat(v, prefix + [k], out)
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            _flat(v, prefix + [i], out)
+    else:
+        out.append((tuple(prefix), obj))
+
+
+def _label(path):
+    s = ""
+    for p in path:
+        s += f"[{p}]" if isinstance(p, int) else (("." if s else "") + str(p))
+    return s
+
+
+_LINE = re.compile(r"^(\s*)([^\s#;/\[=:][^=:]*?)(\s*[=:]\s*)(.*?)(\s*)$")
+
+
+def vendorscan_load(path):
+    """-> (kind, entries, note). entries: [(id, label, value-as-text)]; id is what save() needs."""
+    kind = kind_of(path)
+    text, _enc = _vendorscan_read(path)
+    if kind == "json":
+        try:
+            data = json.loads(text)
+        except ValueError as e:
+            return kind, [], f"Nem érvényes JSON ({e}) – nem módosítható itt."
+        flat = []
+        _flat(data, [], flat)
+        note = f"Csak az első {MAX_ENTRIES} érték látszik." if len(flat) >= MAX_ENTRIES else ""
+        return kind, [(p, _label(p), json.dumps(v, ensure_ascii=False) if v is None or isinstance(v, bool)
+                       else str(v)) for p, v in flat], note
+    if kind == "ini":
+        out, sec = [], ""
+        for i, line in enumerate(text.splitlines()):
+            s = line.strip()
+            if not s or s.startswith(("#", ";", "//")):
+                continue
+            if s.startswith("[") and s.endswith("]"):
+                sec = s[1:-1]; continue
+            m = _LINE.match(line)
+            if m and len(out) < MAX_ENTRIES:
+                out.append((i, (f"[{sec}] " if sec else "") + m.group(2).strip(), m.group(4)))
+        return kind, out, ""
+    return kind, [], "Ez a fájltípus csak olvasható itt – megnyithatod az alapértelmezett szerkesztőben."
+
+
+def _convert(old, new):
+    """Text typed by the user -> JSON value of the same type as the old one (raises ValueError)."""
+    new = new.strip()
+    if isinstance(old, bool):
+        if new.lower() in ("true", "1", "yes", "igen", "on"):
+            return True
+        if new.lower() in ("false", "0", "no", "nem", "off"):
+            return False
+        raise ValueError("igaz/hamis érték kell (true / false)")
+    try:
+        if isinstance(old, int):
+            return int(new)
+        if isinstance(old, float):
+            return float(new.replace(",", "."))
+    except ValueError:
+        raise ValueError(f"„{new}” nem szám") from None
+    if old is None:
+        try:
+            return json.loads(new)
+        except ValueError:
+            return new
+    return new
+
+
+def backup_path(path):
+    return path + ".kheta-bak"
+
+
+def vendorscan_save(path, changes):
+    """changes: {id: new text}. Backs the file up once, writes atomically. Raises ValueError (bad value) or OSError."""
+    kind = kind_of(path)
+    text, enc = _vendorscan_read(path)
+    if kind == "json":
+        data = json.loads(text)
+        for p, newtxt in changes.items():
+            cur = data
+            for k in p[:-1]:
+                cur = cur[k]
+            cur[p[-1]] = _convert(cur[p[-1]], newtxt)
+        m = re.search(r"\n([ \t]+)\S", text)
+        indent = m.group(1) if m else None
+        out = json.dumps(data, ensure_ascii=False, indent=indent) if indent is not None or "\n" in text.strip() \
+            else json.dumps(data, ensure_ascii=False, separators=(",", ":") if ", " not in text[:300] else None)
+        if text.endswith("\n"):
+            out += "\n"
+    elif kind == "ini":
+        lines = text.splitlines(keepends=True)
+        for i, newtxt in changes.items():
+            body = lines[i].rstrip("\r\n")
+            ending = lines[i][len(body):]
+            m = _LINE.match(body)
+            if not m:
+                raise ValueError(f"A(z) {i + 1}. sor már nem olvasható – olvasd be újra a fájlt.")
+            if "\n" in newtxt:
+                raise ValueError("Az érték nem lehet több soros.")
+            lines[i] = f"{m.group(1)}{m.group(2)}{m.group(3)}{newtxt}{ending}"
+        out = "".join(lines)
+    else:
+        raise ValueError("Ez a fájltípus nem módosítható itt.")
+    if not os.path.exists(backup_path(path)):
+        shutil.copy2(path, backup_path(path))
+    tmp = path + ".kheta-tmp"
+    with open(tmp, "w", encoding=enc, newline="") as f:
+        f.write(out)
+    os.replace(tmp, path)
+
+
+def restore(path):
+    if not os.path.exists(backup_path(path)):
+        raise OSError("Nincs mentés ehhez a fájlhoz.")
+    shutil.copy2(backup_path(path), path)
+
+
+# ==============================================================================
+# vendorapp.py
+# ==============================================================================
+# Vendor software launcher: for a device Kheta Tool cannot fully control, the user can store its own vendor
+# program (path to an .exe / shortcut) or its download page (web link); a button then opens it from Kheta Tool.
+# Kheta Tool only opens what the user entered - it never downloads or runs anything by itself.
+import os
+
+from PySide6.QtCore import Qt, QThreadPool, QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import (QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QPushButton,
+                               QTableWidget, QTableWidgetItem, QVBoxLayout)
+
+
+def get(cfg, key):
+    return (cfg.get("vendor_apps") or {}).get(key)
+
+
+def is_url(t):
+    return t.lower().startswith(("http://", "https://"))
+
+
+def vendorapp_check(target):
+    """None if usable, otherwise a Hungarian error text."""
+    t = (target or "").strip().strip('"')
+    if not t:
+        return "Adj meg egy programot vagy egy weboldal címét."
+    if is_url(t):
+        return None
+    if IS_LINUX:
+        t = os.path.expanduser(t)
+        if not os.path.isabs(t):
+            return "A program teljes elérési útját add meg (pl. /usr/bin/program), vagy egy https:// linket."
+        if not os.path.exists(t):
+            return "Ez a fájl nem létezik."
+        if not (os.access(t, os.X_OK) or t.lower().endswith((".desktop", ".appimage"))):
+            return "Csak futtatható programot, .desktop indítót, AppImage-et vagy https:// linket adhatsz meg."
+        return None
+    if not os.path.isabs(t):
+        return "A program teljes elérési útját add meg (pl. C:\\Program Files\\…\\program.exe), vagy egy https:// linket."
+    if not os.path.exists(t):
+        return "Ez a fájl nem létezik."
+    if os.path.splitext(t)[1].lower() not in (".exe", ".lnk", ".url"):
+        return "Csak .exe programot, parancsikont (.lnk / .url) vagy https:// linket adhatsz meg."
+    return None
+
+
+def open_target(target):
+    """Opens the stored program or page. Returns None, or an error text."""
+    t = (target or "").strip().strip('"')
+    err = vendorapp_check(t)
+    if err:
+        return err
+    if is_url(t):
+        return None if QDesktopServices.openUrl(QUrl(t)) else "A weboldal nem nyílt meg."
+    if os.path.isdir(os.path.expanduser(t)):
+        return None if QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.expanduser(t))) else "A mappa nem nyílt meg."
+    try:
+        if IS_LINUX:  # the user's own choice, same as double-clicking it
+            import subprocess
+            t = os.path.expanduser(t)
+            cmd = [t] if os.access(t, os.X_OK) and not t.endswith(".desktop") else ["gio", "launch", t] \
+                if t.endswith(".desktop") else ["xdg-open", t]
+            subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            os.startfile(t)  # noqa: S606 - same as double-clicking it
+    except OSError as e:
+        return f"A program nem indult el: {e.strerror or e}"
+    return None
+
+
+class VendorDialog(QDialog):
+    def __init__(self, parent, cfg, key, title):
+        super().__init__(parent)
+        self.cfg, self.key = cfg, key
+        self.setWindowTitle(f"Gyári program – {title}")
+        self.setMinimumWidth(560)
+        lay = QVBoxLayout(self); lay.setSpacing(10)
+        h = QLabel("Ha a Kheta Tool ezt az eszközt nem tudja teljesen vezérelni, itt megadhatod a gyártó saját programját "
+                   "vagy a letöltési oldalát. Utána egy gombbal megnyithatod innen. A Kheta Tool csak azt nyitja meg, "
+                   "amit itt megadsz; magától semmit nem tölt le és nem futtat.")
+        h.setWordWrap(True); h.setObjectName("hint"); lay.addWidget(h)
+        r = QHBoxLayout()
+        self.edit = QLineEdit((get(cfg, key) or {}).get("target", ""))
+        self.edit.setPlaceholderText("C:\\Program Files\\Gyártó\\program.exe   vagy   https://gyarto.hu/letoltes")
+        r.addWidget(self.edit, 1)
+        b = QPushButton("Tallózás…"); b.setObjectName("ghost"); b.clicked.connect(self._browse); r.addWidget(b)
+        b2 = QPushButton("Mappa…"); b2.setObjectName("ghost"); b2.clicked.connect(self._browse_dir); r.addWidget(b2)
+        lay.addLayout(r)
+        r = QHBoxLayout()
+        self.read_btn = QPushButton("Beolvasás és módosítás a Kheta Toolban…"); self.read_btn.setObjectName("primary")
+        self.read_btn.setCursor(Qt.PointingHandCursor); self.read_btn.clicked.connect(self._read)
+        r.addWidget(self.read_btn); r.addStretch(1); lay.addLayout(r)
+        h2 = QLabel("A beolvasás megkeresi a program beállítás-fájljait (a telepítési mappájában és a szokásos adatmappákban), "
+                    "és itt át tudod írni az értékeket – a Kheta Tool minden fájlról előbb biztonsági mentést készít, "
+                    "amit bármikor visszaállíthatsz. Csak szöveges beállítás-fájlokat (JSON, INI, conf, YAML) lehet így "
+                    "módosítani; ami zárt formátumban tárol, azt a program saját felületén kell állítani.")
+        h2.setWordWrap(True); h2.setObjectName("hint"); lay.addWidget(h2)
+        self.err = QLabel(""); self.err.setStyleSheet("color:#ff7b93;"); self.err.setWordWrap(True); lay.addWidget(self.err)
+        btns = QHBoxLayout()
+        if get(cfg, key):
+            d = QPushButton("Törlés"); d.setObjectName("ghost"); d.clicked.connect(self._delete); btns.addWidget(d)
+        btns.addStretch(1)
+        c = QPushButton("Mégse"); c.setObjectName("ghost"); c.clicked.connect(self.reject); btns.addWidget(c)
+        ok = QPushButton("Mentés"); ok.setObjectName("primary"); ok.setCursor(Qt.PointingHandCursor); ok.clicked.connect(self._save)
+        btns.addWidget(ok); lay.addLayout(btns)
+
+    def _start_dir(self):
+        cur = self.edit.text().strip().strip('"')
+        if cur and not is_url(cur) and os.path.exists(os.path.dirname(cur)):
+            return os.path.dirname(cur)
+        return os.environ.get("ProgramFiles", "C:\\") if IS_WIN else "/usr/share"
+
+    def _browse(self):
+        filt = ("Programok (*.exe *.lnk *.url);;Minden fájl (*)" if IS_WIN else
+                "Programok és indítók (*.desktop *.AppImage *.appimage);;Minden fájl (*)")
+        p, _ = QFileDialog.getOpenFileName(self, "Gyári program kiválasztása", self._start_dir(), filt)
+        if p:
+            self.edit.setText(os.path.normpath(p))
+
+    def _browse_dir(self):
+        p = QFileDialog.getExistingDirectory(self, "A program mappájának kiválasztása", self._start_dir())
+        if p:
+            self.edit.setText(os.path.normpath(p))
+
+    def _read(self):
+        t = self.edit.text().strip().strip('"')
+        if not t or is_url(t) or not os.path.exists(os.path.expanduser(t)):
+            self.err.setText("Előbb tallózd be a programot (vagy a mappáját) – weboldalt nem lehet beolvasni."); return
+        self.err.setText("")
+        VendorEditor(self, t).exec()
+
+    def _save(self):
+        t = self.edit.text().strip().strip('"')
+        err = vendorapp_check(t) if not os.path.isdir(os.path.expanduser(t)) else None   # a folder is fine (it is only read)
+        if err:
+            self.err.setText(err); return
+        self.cfg.setdefault("vendor_apps", {})[self.key] = {"target": t}
+        settings_save(self.cfg); self.accept()
+
+    def _delete(self):
+        self.cfg.get("vendor_apps", {}).pop(self.key, None)
+        settings_save(self.cfg); self.accept()
+
+
+class VendorEditor(QDialog):
+    """Lists the settings files of a vendor program and edits their values (see vendorscan.py)."""
+
+    def __init__(self, parent, target):
+        super().__init__(parent)
+        self.setWindowTitle("Gyári program beolvasása"); self.resize(820, 560); self.setMinimumSize(420, 360)
+        self.program, self.folder = resolve(target)
+        self.files, self.entries, self.path, self.changes = [], [], None, {}
+        lay = QVBoxLayout(self); lay.setSpacing(8)
+        self.info = QLabel("Beolvasás…"); self.info.setWordWrap(True); self.info.setObjectName("hint"); lay.addWidget(self.info)
+        self.warn = QLabel(""); self.warn.setWordWrap(True); self.warn.setStyleSheet("color:#ffd36b;"); lay.addWidget(self.warn)
+        self.combo = QComboBox(); self.combo.currentIndexChanged.connect(self._open_file); lay.addWidget(self.combo)
+        self.find = QLineEdit(); self.find.setPlaceholderText("Keresés az értékek között…"); self.find.textChanged.connect(self._fill)
+        lay.addWidget(self.find)
+        self.table = QTableWidget(0, 2); self.table.setHorizontalHeaderLabels(["Beállítás", "Érték"])
+        self.table.horizontalHeader().setStretchLastSection(True); self.table.setColumnWidth(0, 260)
+        self.table.verticalHeader().hide(); self.table.itemChanged.connect(self._edited)
+        lay.addWidget(self.table, 1)
+        self.err = QLabel(""); self.err.setWordWrap(True); self.err.setStyleSheet("color:#ff7b93;"); lay.addWidget(self.err)
+        def btn(txt, fn, name="ghost"):
+            b = QPushButton(txt); b.setObjectName(name); b.setCursor(Qt.PointingHandCursor); b.clicked.connect(fn)
+            b.setMinimumWidth(b.fontMetrics().horizontalAdvance(txt) + 46)    # never clip the caption
+            return b
+        r = QHBoxLayout()
+        self.save_btn = btn("Módosítások mentése", self._save, "primary"); self.save_btn.setEnabled(False); r.addWidget(self.save_btn)
+        self.rest_btn = btn("Eredeti visszaállítása", self._restore); r.addWidget(self.rest_btn); r.addStretch(1)
+        lay.addLayout(r)
+        r = QHBoxLayout()
+        for txt, fn in (("Fájl megnyitása", self._open_in_editor), ("Mappa megnyitása", self._open_folder),
+                        ("Program megnyitása", self._launch)):
+            r.addWidget(btn(txt, fn))
+        r.addStretch(1); r.addWidget(btn("Bezárás", self.close))
+        lay.addLayout(r)
+        j = Job(find_files, self.program, self.folder); j.signals.done.connect(self._scanned)
+        j.signals.failed.connect(lambda m: self.info.setText(f"A beolvasás nem sikerült: {m}"))
+        QThreadPool.globalInstance().start(j)
+        if self.program and vendorscan_running(self.program):
+            self.warn.setText("A program most fut. Zárd be mentés előtt, különben kilépéskor felülírhatja a módosításokat.")
+
+    def _scanned(self, files):
+        self.files = files
+        name = os.path.basename(self.program or self.folder)
+        if not files:
+            self.info.setText(f"„{name}”: nem találtam módosítható beállítás-fájlt (JSON, INI, conf, YAML, XML). "
+                              "A program valószínűleg zárt formátumban tárolja a beállításait – ezt csak a saját felületén "
+                              "lehet állítani; a „Program megnyitása” gombbal indíthatod innen.")
+            return
+        ed = sum(1 for f in files if kind_of(f) in ("json", "ini"))
+        self.info.setText(f"„{name}”: {len(files)} beállítás-fájl, ebből {ed} módosítható itt. Kattints egy értékre és írd át, "
+                          "aztán „Módosítások mentése”.")
+        self.combo.blockSignals(True)
+        for f in files:
+            self.combo.addItem(f"{'' if kind_of(f) in ('json', 'ini') else '[csak olvasható] '}{f}", f)
+        self.combo.blockSignals(False)
+        self._open_file(0)
+
+    def _open_file(self, i):
+        if self.changes and QMessageBox.question(self, "Nem mentett módosítás", "Eldobod a nem mentett módosításokat?") != QMessageBox.Yes:
+            return
+        self.path = self.combo.itemData(i)
+        if not self.path:
+            return
+        self.changes = {}; self.err.setText(""); self.save_btn.setEnabled(False)
+        try:
+            kind, self.entries, note = vendorscan_load(self.path)
+        except OSError as e:
+            self.entries, kind, note = [], None, f"Nem olvasható: {e.strerror or e}"
+        self.editable = kind in ("json", "ini")
+        self.err.setText(note)
+        self.rest_btn.setEnabled(os.path.exists(backup_path(self.path)))
+        self._fill()
+
+    def _fill(self):
+        q = self.find.text().strip().lower()
+        rows = [e for e in self.entries if not q or q in e[1].lower() or q in e[2].lower()]
+        self.table.blockSignals(True); self.table.setRowCount(len(rows))
+        for r, (eid, label, value) in enumerate(rows):
+            k = QTableWidgetItem(label); k.setFlags(Qt.ItemIsEnabled); k.setToolTip(label)
+            v = QTableWidgetItem(self.changes.get(eid, value)); v.setData(Qt.UserRole, eid)
+            v.setFlags(Qt.ItemIsEnabled | Qt.ItemIsSelectable | (Qt.ItemIsEditable if self.editable else Qt.NoItemFlags))
+            self.table.setItem(r, 0, k); self.table.setItem(r, 1, v)
+        self.table.blockSignals(False)
+
+    def _edited(self, item):
+        if item.column() != 1:
+            return
+        eid = item.data(Qt.UserRole)
+        orig = next((e[2] for e in self.entries if e[0] == eid), None)
+        if item.text() == orig:
+            self.changes.pop(eid, None)
+        else:
+            self.changes[eid] = item.text()
+        self.save_btn.setEnabled(bool(self.changes))
+
+    def _save(self):
+        try:
+            vendorscan_save(self.path, self.changes)
+        except ValueError as e:
+            self.err.setText(f"Hibás érték: {e}"); return
+        except PermissionError:
+            self.err.setText("Nincs jogosultság a fájl írásához. Indítsd a Kheta Toolt rendszergazdaként, vagy módosítsd "
+                             "a program saját felületén."); return
+        except OSError as e:
+            self.err.setText(f"Nem sikerült menteni: {e.strerror or e}"); return
+        n = len(self.changes); self.changes = {}
+        self._open_file(self.combo.currentIndex())
+        self.err.setText(f"{n} módosítás elmentve (az eredeti mentése: {os.path.basename(backup_path(self.path))}).")
+        self.err.setStyleSheet("color:#5ff0a8;")
+
+    def _restore(self):
+        if QMessageBox.question(self, "Visszaállítás", "Visszaállítod a fájl eredeti tartalmát (a Kheta Tool első módosítása "
+                                "előtti állapotot)?") != QMessageBox.Yes:
+            return
+        try:
+            restore(self.path)
+        except OSError as e:
+            self.err.setText(f"Nem sikerült: {e.strerror or e}"); return
+        self.changes = {}; self._open_file(self.combo.currentIndex()); self.err.setText("Az eredeti tartalom visszaállítva.")
+
+    def _open_in_editor(self):
+        if self.path:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(self.path))
+
+    def _open_folder(self):
+        QDesktopServices.openUrl(QUrl.fromLocalFile(os.path.dirname(self.path) if self.path else self.folder))
+
+    def _launch(self):
+        err = open_target(self.program) if self.program else "Mappát adtál meg – programot nem lehet indítani."
+        if err:
+            self.err.setText(err)
+
+
+# ==============================================================================
+# winsys  (devices/winsys_win.py on Windows, devices/winsys_linux.py on Linux)
+# ==============================================================================
+if IS_WIN:
+    # General Windows input settings that work with every keyboard and mouse (no vendor protocol needed).
+    #
+    # All values are written with SPIF_UPDATEINIFILE | SPIF_SENDCHANGE, exactly like the Windows Settings app,
+    # so they persist and apply to every program immediately.
+    import ctypes
+    from ctypes import wintypes
+
+    _winsys_user32 = ctypes.windll.user32
+    _winsys_SPI = _winsys_user32.SystemParametersInfoW
+    _winsys_SPI.argtypes = [wintypes.UINT, wintypes.UINT, ctypes.c_void_p, wintypes.UINT]
+    _winsys_SPI.restype = wintypes.BOOL
+    _winsys_PERSIST = 0x01 | 0x02
+
+    winsys_SPI_GETMOUSE, winsys_SPI_SETMOUSE = 0x0003, 0x0004
+    winsys_SPI_GETKEYBOARDSPEED, winsys_SPI_SETKEYBOARDSPEED = 0x000A, 0x000B
+    winsys_SPI_GETKEYBOARDDELAY, winsys_SPI_SETKEYBOARDDELAY = 0x0016, 0x0017
+    winsys_SPI_GETWHEELSCROLLLINES, winsys_SPI_SETWHEELSCROLLLINES = 0x0068, 0x0069
+    winsys_SPI_GETMOUSESPEED, winsys_SPI_SETMOUSESPEED = 0x0070, 0x0071
+
+
+    class winsys_WinSysError(RuntimeError):
+        pass
+
+
+    def _winsys_get_uint(action):
+        v = wintypes.UINT()
+        if not _winsys_SPI(action, 0, ctypes.byref(v), 0):
+            raise winsys_WinSysError("A Windows beállítás nem olvasható.")
+        return v.value
+
+
+    def _winsys_set(action, ui_param=0, pv=None):
+        if not _winsys_SPI(action, ui_param, pv, _winsys_PERSIST):
+            raise winsys_WinSysError("A Windows nem fogadta el a beállítást.")
+
+
+    # --- mouse -------------------------------------------------------------
+    def winsys_mouse_settings():
+        acc = (ctypes.c_int * 3)()
+        _winsys_SPI(winsys_SPI_GETMOUSE, 0, acc, 0)
+        return {"speed": _winsys_get_uint(winsys_SPI_GETMOUSESPEED),            # 1..20 (Windows default 10)
+                "precision": bool(acc[2]),                        # "Enhance pointer precision"
+                "wheel": _winsys_get_uint(winsys_SPI_GETWHEELSCROLLLINES),      # lines per notch
+                "double_click": _winsys_user32.GetDoubleClickTime(),     # ms
+                "swap": bool(_winsys_user32.GetSystemMetrics(23))}       # SM_SWAPBUTTON
+
+
+    def winsys_set_mouse_speed(v):
+        _winsys_set(winsys_SPI_SETMOUSESPEED, 0, ctypes.c_void_p(max(1, min(20, int(v)))))
+
+
+    def winsys_set_precision(on):
+        acc = (ctypes.c_int * 3)(6, 10, 1) if on else (ctypes.c_int * 3)(0, 0, 0)  # Windows' own values
+        _winsys_set(winsys_SPI_SETMOUSE, 0, acc)
+
+
+    def winsys_set_wheel_lines(n):
+        _winsys_set(winsys_SPI_SETWHEELSCROLLLINES, max(1, min(100, int(n))), None)
+
+
+    def winsys_set_double_click(ms):
+        if not _winsys_user32.SetDoubleClickTime(max(200, min(900, int(ms)))):
+            raise winsys_WinSysError("A Windows nem fogadta el a dupla kattintás sebességét.")
+        # store it like the Control Panel does so it survives a restart
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Control Panel\Mouse", 0, winreg.KEY_SET_VALUE) as k:
+            winreg.SetValueEx(k, "DoubleClickSpeed", 0, winreg.REG_SZ, str(max(200, min(900, int(ms)))))
+
+
+    def winsys_set_swap_buttons(on):
+        _winsys_user32.SwapMouseButton(bool(on))
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Control Panel\Mouse", 0, winreg.KEY_SET_VALUE) as k:
+            winreg.SetValueEx(k, "SwapMouseButtons", 0, winreg.REG_SZ, "1" if on else "0")
+
+
+    # --- keyboard ----------------------------------------------------------
+    def winsys_keyboard_settings():
+        return {"delay": _winsys_get_uint(winsys_SPI_GETKEYBOARDDELAY),   # 0..3 (250..1000 ms)
+                "rate": _winsys_get_uint(winsys_SPI_GETKEYBOARDSPEED)}    # 0..31 (~2.5..30 characters/s)
+
+
+    def winsys_set_keyboard_delay(v):
+        _winsys_set(winsys_SPI_SETKEYBOARDDELAY, max(0, min(3, int(v))), None)
+
+
+    def winsys_set_keyboard_rate(v):
+        _winsys_set(winsys_SPI_SETKEYBOARDSPEED, max(0, min(31, int(v))), None)
+else:
+    # General pointer and typing settings on Linux that work with every keyboard and mouse (no vendor protocol).
+    #
+    # The desktop owns these settings, so they are written where the desktop reads them:
+    #   * GNOME, Budgie, Cinnamon, Pantheon, COSMIC ... (GSettings `...desktop.peripherals`)  - pointer speed, acceleration,
+    #     left-handed, double-click time, key repeat delay / rate;
+    #   * any X11 session without those schemas: key repeat through `xset r rate`.
+    # Where a setting does not exist (mouse wheel lines, KDE and Xfce pointer settings) the value is None / the call raises
+    # WinSysError with an explanation, and the page hides or explains the control. The names and the scales (speed 1..20,
+    # repeat delay 0..3, repeat rate 0..31) match winsys_win, so the pages are shared.
+    import re
+
+
+    class winsys_WinSysError(RuntimeError):
+        pass
+
+
+    _winsys_SCHEMAS = ("org.gnome.desktop.peripherals", "org.cinnamon.desktop.peripherals")
+    _winsys_found = {}
+    winsys_DELAYS_MS = [250, 500, 750, 1000]
+
+
+    def _winsys_schema_base():
+        if "base" not in _winsys_found:
+            _winsys_found["base"] = None
+            rc, out = plat_run(["gsettings", "list-schemas"], timeout=6)
+            if rc == 0:
+                have = set(out.split())
+                for b in _winsys_SCHEMAS:
+                    if f"{b}.mouse" in have and f"{b}.keyboard" in have:
+                        _winsys_found["base"] = b
+                        break
+        return _winsys_found["base"]
+
+
+    def _winsys_get(schema, key):
+        rc, out = plat_run(["gsettings", "get", schema, key], timeout=6)
+        if rc != 0:
+            raise winsys_WinSysError("A beállítás nem olvasható (gsettings).")
+        out = out.strip()
+        if out.startswith("uint32 "):
+            out = out[7:]
+        return out
+
+
+    def _winsys_set(schema, key, value):
+        rc, _ = plat_run(["gsettings", "set", schema, key, str(value)], timeout=6)
+        if rc != 0:
+            raise winsys_WinSysError("Az asztali környezet nem fogadta el a beállítást.")
+
+
+    def _winsys_need_gs():
+        b = _winsys_schema_base()
+        if not b:
+            raise winsys_WinSysError("Ez az asztali környezet nem GNOME-kompatibilis (GSettings): állítsd a rendszerbeállításokban "
+                              "(KDE: Rendszerbeállítások → Egér / Billentyűzet).")
+        return b
+
+
+    # --- mouse -------------------------------------------------------------
+    def winsys_mouse_settings():
+        s = _winsys_need_gs() + ".mouse"
+        speed = float(_winsys_get(s, "speed"))                       # -1.0 .. 1.0
+        return {"speed": max(1, min(20, round(speed * 9.5 + 10.5))),
+                "precision": _winsys_get(s, "accel-profile").strip("'") != "flat",
+                "wheel": None,                                # the desktop has no "lines per notch" setting
+                "double_click": int(_winsys_get(s, "double-click")),
+                "swap": _winsys_get(s, "left-handed") == "true"}
+
+
+    def winsys_set_mouse_speed(v):
+        _winsys_set(_winsys_need_gs() + ".mouse", "speed", round((max(1, min(20, int(v))) - 10.5) / 9.5, 3))
+
+
+    def winsys_set_precision(on):
+        _winsys_set(_winsys_need_gs() + ".mouse", "accel-profile", "adaptive" if on else "flat")
+
+
+    def winsys_set_wheel_lines(_n):
+        raise winsys_WinSysError("A görgetés soronkénti beállítása Linuxon nem létezik.")
+
+
+    def winsys_set_double_click(ms):
+        _winsys_set(_winsys_need_gs() + ".mouse", "double-click", max(200, min(900, int(ms))))
+
+
+    def winsys_set_swap_buttons(on):
+        _winsys_set(_winsys_need_gs() + ".mouse", "left-handed", "true" if on else "false")
+
+
+    # --- keyboard ----------------------------------------------------------
+    def _winsys_xset_rate():
+        """(delay ms, rate per second) from `xset q`, or None."""
+        rc, out = plat_run(["xset", "q"], timeout=4)
+        m = re.search(r"auto repeat delay:\s*(\d+)\s+repeat rate:\s*(\d+)", out or "")
+        return (int(m.group(1)), int(m.group(2))) if rc == 0 and m else None
+
+
+    def winsys_keyboard_settings():
+        b = _winsys_schema_base()
+        if b:
+            k = b + ".keyboard"
+            delay = int(_winsys_get(k, "delay"))
+            interval = max(1, int(_winsys_get(k, "repeat-interval")))
+            cps = 1000.0 / interval
+        else:
+            xr = _winsys_xset_rate()
+            if not xr:
+                raise winsys_WinSysError("A billentyű-ismétlés itt nem olvasható (nincs GSettings, nincs X11 xset).")
+            delay, cps = xr[0], float(xr[1])
+        d_idx = min(range(4), key=lambda i: abs(winsys_DELAYS_MS[i] - delay))
+        return {"delay": d_idx, "rate": max(0, min(31, round((cps - 2.5) * 31 / 27.5)))}
+
+
+    def _winsys_cps(rate):
+        return 2.5 + max(0, min(31, int(rate))) * 27.5 / 31
+
+
+    def winsys_set_keyboard_delay(v):
+        ms = winsys_DELAYS_MS[max(0, min(3, int(v)))]
+        if _winsys_schema_base():
+            _winsys_set(_winsys_schema_base() + ".keyboard", "delay", ms)
+        else:
+            xr = _winsys_xset_rate() or (500, 30)
+            _winsys_xset(ms, xr[1])
+
+
+    def winsys_set_keyboard_rate(v):
+        cps = _winsys_cps(v)
+        if _winsys_schema_base():
+            _winsys_set(_winsys_schema_base() + ".keyboard", "repeat-interval", max(1, round(1000 / cps)))
+        else:
+            xr = _winsys_xset_rate() or (500, 30)
+            _winsys_xset(xr[0], round(cps))
+
+
+    def _winsys_xset(delay, rate):
+        rc, _ = plat_run(["xset", "r", "rate", str(delay), str(rate)], timeout=4)
+        if rc != 0:
+            raise winsys_WinSysError("Az X11 nem fogadta el a billentyű-ismétlést (xset).")
+
+
+# ==============================================================================
+# main.py
+# ==============================================================================
+import sys
+import time
+
+
+def selftest(path):
+    """`Kheta Tool.exe --selftest out.txt`: scans the devices inside the packaged exe (no UI, no writes)."""
+    lines = []
+    try:
+        devs = scan()
+        pick = choose(devs)
+        for d in devs:
+            lines.append(f"{d.key} {d.kind:8s} {d.title!r} driver={d.driver}")
+        for kind in ("keyboard", "mouse"):
+            d = pick.get(kind)
+            lines.append(f"{kind}: {d.title if d else None} ({'full' if d and d.driver else 'basic' if d else 'none'})")
+        lines.append(f"audio: {headset_names()} {headset_get_state()}")
+        try:
+            lines.append(f"desktop settings: {winsys_mouse_settings()} {winsys_keyboard_settings()}")
+        except Exception as e:  # noqa: BLE001 - e.g. a Linux desktop without GSettings
+            lines.append(f"desktop settings unavailable: {e}")
+        lines.append(f"openrgb installed={openrgb_installed()} running={openrgb_running_()}  eq installed={eq_installed()}")
+        lines.append(f"strips ble={ble_available()}  pc={summary()}")
+        live(); time.sleep(0.5); lv = live()
+        lines.append(f"system cpu={lv['cpu']:.0f}% clock={lv['freq']} ram={lv['ram_percent']}% gpus={lv['gpus']} "
+                     f"lhm={lhm_exe() is not None}/{lhm_running()}")
+        try:
+            lines.append(f"macros ok: {macros_parse_combo('ctrl+c')}")
+        except ValueError as e:
+            lines.append(f"macros: key names unavailable ({e}) {getattr(_ns_macros, 'unavailable_reason', lambda: None)()}")
+        lines.append(f"update check (https): {updater_check()!r}")
+    except Exception as e:  # noqa: BLE001
+        import traceback
+        lines.append("ERROR " + repr(e))
+        lines.append(traceback.format_exc())
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+
+if __name__ == "__main__":
+    if len(sys.argv) == 3 and sys.argv[1] == "--selftest":
+        selftest(sys.argv[2])
+    elif len(sys.argv) == 2 and sys.argv[1] in ("--setup-input", "--remove-input"):
+        sys.exit(cli(sys.argv[1]))
+    elif len(sys.argv) == 2 and sys.argv[1] in ("--version", "-V"):
+        print(f"Kheta Tool {__version__}")
+    else:
+        main()

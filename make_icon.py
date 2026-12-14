@@ -7,7 +7,7 @@ from PySide6.QtCore import QBuffer, QByteArray, QIODevice
 from PySide6.QtWidgets import QApplication
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kheta import icons  # noqa: E402
+import kheta_tool as icons  # noqa: E402
 
 SIZES = (16, 20, 24, 32, 40, 48, 64, 96, 128, 256)
 

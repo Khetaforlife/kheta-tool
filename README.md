@@ -217,8 +217,7 @@ OpenRGB és a Wayland-es működés ott még kipróbálatlan. Hibát az **Issues
 
 Python 3 + PySide6 (Qt) felület, `hidapi` az USB-s világításvezérléshez, Windows Core Audio (`pycaw`, `comtypes`)
 a hanghoz Windowson, `pactl` / PipeWire Linuxon; a Windowsos telepítő PyInstallerrel és Inno Setuppal, a Linuxos csomagok
-`dpkg-deb`-bel és `makepkg`-gel készülnek. A platformfüggő részek `*_win.py` / `*_linux.py` párokban vannak, a `kheta/plat.py`
-választ közöttük.
+`dpkg-deb`-bel és `makepkg`-gel készülnek. A teljes program egyetlen fájl (`kheta_tool.py`), a platformfüggő részek `if IS_WIN: … else: …` blokkokban vannak.
 
 Fordítás forrásból – szükséges: Windows 10/11, Python 3.9+ (`py` indító),
 [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`):
@@ -228,9 +227,9 @@ Fordítás forrásból – szükséges: Windows 10/11, Python 3.9+ (`py` indít�
 ```
 
 Eredmény: `dist\Kheta Tool\` (programmappa) és `dist\Kheta Tool Setup 2.0.0.exe` (telepítő).
-Futtatás fordítás nélkül: `py -m pip install -r requirements.txt`, majd `py main.py`.
+Futtatás fordítás nélkül: `py -m pip install -r requirements.txt`, majd `py kheta_tool.py`.
 
-Új eszköz támogatásához egy új modul kell a `kheta/devices/` mappába, és egy bejegyzés a `scan.DRIVERS`
+Új eszköz támogatásához egy új eszközosztály (mint a `keyboard`/`mouse` rész) kell a `kheta_tool.py`-ba, és egy bejegyzés a `DRIVERS`
 listába (azonosítók + a szükséges HID-csatorna). Hibát vagy új eszközt az **Issues** fülön jelezhetsz.
 
 ---
@@ -438,7 +437,7 @@ Wayland behaviour are untested there. Please report problems on the **Issues** t
 
 Python 3 + PySide6 (Qt) UI, `hidapi` for USB lighting control, Windows Core Audio (`pycaw`, `comtypes`) for sound on
 Windows, `pactl` / PipeWire on Linux; the Windows installer is built with PyInstaller and Inno Setup, the Linux packages with
-`dpkg-deb` and `makepkg`. Platform-specific parts live in `*_win.py` / `*_linux.py` pairs; `kheta/plat.py` picks one.
+`dpkg-deb` and `makepkg`. The whole program is one file (`kheta_tool.py`); platform-specific parts are `if IS_WIN: ... else: ...` blocks.
 
 Build from source – requires Windows 10/11, Python 3.9+ (`py` launcher),
 [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`):
@@ -448,9 +447,9 @@ Build from source – requires Windows 10/11, Python 3.9+ (`py` launcher),
 ```
 
 Output: `dist\Kheta Tool\` (program folder) and `dist\Kheta Tool Setup 2.0.0.exe` (installer).
-Run without building: `py -m pip install -r requirements.txt`, then `py main.py`.
+Run without building: `py -m pip install -r requirements.txt`, then `py kheta_tool.py`.
 
-To support a new device, add a module to `kheta/devices/` and an entry to `scan.DRIVERS` (IDs + the required HID
+To support a new device, add a device class to `kheta_tool.py` (like the `keyboard`/`mouse` parts) and an entry to `DRIVERS` (IDs + the required HID
 channel). Report bugs or request devices on the **Issues** tab.
 
 ---
@@ -458,29 +457,13 @@ channel). Report bugs or request devices on the **Issues** tab.
 ## Projekt felépítése / Project layout
 
 ```
-main.py                    indítás / entry point (+ --selftest out.txt: headless device scan)
-kheta/app.py               felület / UI (PySide6)
-kheta/preview.py           animált előnézetek / animated previews
-kheta/combos.py            egységes szín és kombók / unified colour and combos
-kheta/devices/scan.py      eszközfelismerés, kézi hozzárendelés / detection, manual binding
-kheta/devices/keyboard.py  Genesis Thor 303 protokoll / protocol
-kheta/devices/mouse.py     Instant chipes egér / Instant-chip mouse (lighting, DPI)
-kheta/plat.py             platform: Windows / Linux, mappák, disztró / platform, folders, distro
-kheta/devices/headset.py   hang és mikrofon / audio and microphone (headset_win: Core Audio · headset_linux: pactl)
-kheta/devices/winsys.py    egér- és billentyűzetbeállítások / mouse & keyboard settings (winsys_win · winsys_linux: GSettings, xset)
-kheta/devices/openrgb.py   OpenRGB SDK kliens / client (minden márka / every brand, per-key)
-kheta/devices/eq.py        EQ / equalizer (eq_win: Equalizer APO · eq_linux: PipeWire filter-chain)
-kheta/macros.py            makrók, gombkiosztás / macros, remapping (macros_win: hooks + SendInput · macros_linux: evdev + uinput)
-kheta/inputsetup.py        Linux: bemeneti eszközök jogosultsága / input-device permission (udev, opt-in)
-kheta/updater.py           automatikus frissítés / auto-update (GitHub releases, SHA-256)
-kheta/pages2.py            RGB, Makrók, EQ felület / UI
-kheta/pages3.py            LED-szalagok, gépház, kombók mindenre / LED strips, PC case, combos for everything
-kheta/devices/strips.py    WiFi / Bluetooth szalagok / strips (WLED, Magic Home, Govee, Yeelight, ELK, Triones)
-kheta/pages4.py            Rendszer oldal, fogyasztásmérő / System page, power meter
-kheta/monitor.py           fogyasztás-modell, képernyő-kijelző / power model, on-screen display (overlay)
-kheta/devices/tasks.py     kiegészítők indítása jóváhagyás nélkül / starting add-ons without a prompt (scheduled tasks)
-kheta/devices/sysinfo.py   gép adatai, hőmérsékletek / PC info, temperatures (CIM, psutil, nvidia-smi, PDH, LHM · sysinfo_linux: sysfs, hwmon, RAPL)
-kheta/devices/pcrgb.py     gépház RGB felismerés / PC case RGB detection (board, RGB software, PawnIO)
+kheta_tool.py              a teljes program egy fájlban / the whole program in one file:
+                             alapok (plat, settings) · eszközök (keyboard, mouse, headset, openrgb, eq, strips, display, sysinfo, nettest …)
+                             felület (app, pages2–pages6, preview, responsive) · makrók · frissítő · indítás (--selftest out.txt: headless device scan)
+                             a Windows/Linux párok / the Windows/Linux pairs: `if IS_WIN: … else: …`
+make_icon.py               kheta.ico előállítása / builds the icon
+tools/make_screenshots.py  README képernyőképek / README screenshots
+kheta_tool.spec            PyInstaller
 installer/                 Windows: Inno Setup szkript / script
 packaging/linux/           Linux: .deb és Arch PKGBUILD építés, udev-szabály, .desktop / build scripts, udev rule, desktop entry
 ```

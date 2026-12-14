@@ -25,11 +25,11 @@ sha256sums=('SKIP')  # AUR: replace with `updpkgsums` after the release exists
 package() {
   cd "$srcdir/$pkgname-$pkgver"
   install -d "$pkgdir/usr/lib/$pkgname"
-  cp -r main.py kheta "$pkgdir/usr/lib/$pkgname/"
-  find "$pkgdir/usr/lib/$pkgname" \( -name '__pycache__' -o -name '*_win.py' \) -prune -exec rm -rf {} +
+  cp kheta_tool.py "$pkgdir/usr/lib/$pkgname/"
+  find "$pkgdir/usr/lib/$pkgname" -name '__pycache__' -prune -exec rm -rf {} +
   find "$pkgdir/usr/lib/$pkgname" -type d -exec chmod 755 {} +
   find "$pkgdir/usr/lib/$pkgname" -type f -exec chmod 644 {} +
-  chmod 755 "$pkgdir/usr/lib/$pkgname/main.py"
+  chmod 755 "$pkgdir/usr/lib/$pkgname/kheta_tool.py"
   python -m compileall -q -d "/usr/lib/$pkgname" "$pkgdir/usr/lib/$pkgname"
   install -Dm755 packaging/linux/kheta-tool "$pkgdir/usr/bin/kheta-tool"
   install -Dm644 packaging/linux/kheta-tool.desktop "$pkgdir/usr/share/applications/kheta-tool.desktop"

@@ -5,7 +5,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 OUT="${1:-$ROOT/dist-linux}"
-VERSION="$(sed -n 's/.*__version__ *= *"\(.*\)".*/\1/p' "$ROOT/kheta/__init__.py" | head -1)"
+VERSION="$(sed -n 's/.*__version__ *= *"\(.*\)".*/\1/p' "$ROOT/kheta_tool.py" | head -1)"
 [ -n "$VERSION" ] || { echo "version not found"; exit 1; }
 PKG="kheta-tool"
 STAGE="$(mktemp -d)"; trap 'rm -rf "$STAGE"' EXIT
@@ -14,7 +14,7 @@ D="$STAGE/${PKG}_${VERSION}_all"
 install -d "$D/DEBIAN" "$D/usr/lib/kheta-tool" "$D/usr/bin" "$D/usr/share/applications" \
   "$D/usr/lib/udev/rules.d" "$D/usr/share/doc/$PKG"
 # program: everything except Windows-only modules and caches
-( cd "$ROOT" && tar --exclude='__pycache__' --exclude='*_win.py' --exclude='*.pyc' -cf - main.py kheta ) | tar -xf - -C "$D/usr/lib/kheta-tool"
+( cd "$ROOT" && tar --exclude='__pycache__' --exclude='*.pyc' -cf - kheta_tool.py ) | tar -xf - -C "$D/usr/lib/kheta-tool"
 install -m 0755 "$HERE/kheta-tool" "$D/usr/bin/kheta-tool"
 install -m 0644 "$HERE/kheta-tool.desktop" "$D/usr/share/applications/kheta-tool.desktop"
 install -m 0644 "$HERE/70-kheta-tool.rules" "$D/usr/lib/udev/rules.d/70-kheta-tool.rules"
@@ -25,7 +25,7 @@ install -m 0644 "$ROOT/README.md" "$ROOT/THIRD_PARTY_NOTICES.md" "$D/usr/share/d
 install -m 0644 "$ROOT/LICENSE" "$D/usr/share/doc/$PKG/copyright"
 find "$D" -type d -exec chmod 0755 {} +
 find "$D/usr/lib/kheta-tool" -type f -exec chmod 0644 {} +
-chmod 0755 "$D/usr/lib/kheta-tool/main.py"
+chmod 0755 "$D/usr/lib/kheta-tool/kheta_tool.py"
 
 SIZE="$(du -sk "$D" | cut -f1)"
 cat > "$D/DEBIAN/control" <<CTRL
@@ -70,7 +70,7 @@ cat > "$D/DEBIAN/postrm" <<'POSTRM'
 set -e
 case "$1" in
   remove|purge)
-    rm -rf /usr/lib/kheta-tool/kheta/__pycache__ /usr/lib/kheta-tool/kheta/devices/__pycache__ /usr/lib/kheta-tool/__pycache__ 2>/dev/null || true
+    rm -rf /usr/lib/kheta-tool/__pycache__ 2>/dev/null || true
     command -v udevadm >/dev/null 2>&1 && udevadm control --reload-rules >/dev/null 2>&1 || true
     ;;
 esac

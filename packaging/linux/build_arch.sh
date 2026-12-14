@@ -6,7 +6,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/../.." && pwd)"
 OUT="${1:-$ROOT/dist-linux}"
-VERSION="$(sed -n 's/.*__version__ *= *"\(.*\)".*/\1/p' "$ROOT/kheta/__init__.py" | head -1)"
+VERSION="$(sed -n 's/.*__version__ *= *"\(.*\)".*/\1/p' "$ROOT/kheta_tool.py" | head -1)"
 W="$(mktemp -d)"; trap 'rm -rf "$W"' EXIT
 mkdir -p "$W/kheta-tool-$VERSION"
 ( cd "$ROOT" && tar --exclude='__pycache__' --exclude='.git' --exclude='dist*' --exclude='build*' -cf - . ) | tar -xf - -C "$W/kheta-tool-$VERSION"
