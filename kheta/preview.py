@@ -9,7 +9,7 @@ import random
 import time
 
 from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import (QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QRadialGradient)
+from PySide6.QtGui import (QColor, QFont, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient)
 from PySide6.QtWidgets import QWidget
 
 from .devices import keyboard as kb
@@ -60,8 +60,18 @@ class Animated(QWidget):
         self.t = 0.0
         self._on = False
 
+    CARD_BG = QColor("#15141d")  # #card background in app.STYLE
+
     def showEvent(self, e):
         super().showEvent(e)
+        # inside a card: paint the card colour ourselves and tell Qt the widget is opaque, so a frame repaints only
+        # this widget and not the window, page and card beneath it (that cost ~10 % CPU at 30 frames a second)
+        w, self._bg = self.parentWidget(), None
+        while w is not None and not self._bg:
+            if w.objectName() == "card":
+                self._bg = self.CARD_BG
+            w = w.parentWidget()
+        self.setAttribute(Qt.WA_OpaquePaintEvent, self._bg is not None)
         if not self._on:
             self._on = True; clock().add(); clock().tick.connect(self._tick)
 
@@ -71,13 +81,21 @@ class Animated(QWidget):
             self._on = False; clock().tick.disconnect(self._tick); clock().remove()
 
     def _tick(self, t):
-        if self.window().isMinimized():
+        win = self.window()
+        if win.isMinimized():
             return
+        if not win.isActiveWindow():  # another program (a game) is in front: ~5 frames a second is plenty
+            self._skip = (getattr(self, "_skip", 0) + 1) % 4
+            if self._skip:
+                return
         self.t = t
         self.update()
 
     def paintEvent(self, _):
-        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
+        p = QPainter(self)
+        if getattr(self, "_bg", None) is not None:
+            p.fillRect(self.rect(), self._bg)
+        p.setRenderHint(QPainter.Antialiasing)
         self.draw(p, QRectF(self.rect()), self.t)
 
 
@@ -187,6 +205,31 @@ def kb_key_color(cfg, i, x, y, t):
     return col(x + t * 0.1)
 
 
+_caps_cache = {}
+
+
+def _caps_layer(p, rect, ox, oy, s, pad, gap):
+    """The keycaps never change: drawn once into a transparent image of the widget's size and reused every frame
+    (halves the drawing work of the animated preview)."""
+    dev = p.device()
+    dpr = dev.devicePixelRatioF() if hasattr(dev, "devicePixelRatioF") else 1.0
+    key = (round(ox, 2), round(oy, 2), round(s, 3), dpr, int(rect.right()) + 2, int(rect.bottom()) + 2)
+    pm = _caps_cache.get(key)
+    if pm is None:
+        if len(_caps_cache) > 8:
+            _caps_cache.clear()
+        pm = QPixmap(int(key[4] * dpr), int(key[5] * dpr)); pm.setDevicePixelRatio(dpr); pm.fill(Qt.transparent)
+        q = QPainter(pm); q.setRenderHint(QPainter.Antialiasing); q.setPen(Qt.NoPen)
+        cap, topc = QColor("#1b1a21"), QColor("#25242d")
+        for (x, y, kw, kh) in KB_KEYS:
+            r = QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap)
+            q.setBrush(cap); q.drawRoundedRect(r, s * 0.13, s * 0.13)
+            q.setBrush(topc); q.drawRoundedRect(r.adjusted(s * 0.08, s * 0.05, -s * 0.08, -s * 0.16), s * 0.1, s * 0.1)
+        q.end()
+        _caps_cache[key] = pm
+    return pm
+
+
 def paint_keyboard(p, rect, cfg, t, detail=True):
     """Draw a lit full-size keyboard fitted into rect."""
     s = min(rect.width() / (KB_W + 1.2), rect.height() / (KB_H + 1.2))
@@ -217,23 +260,19 @@ def paint_keyboard(p, rect, cfg, t, detail=True):
             p.fillRect(QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap), k)
         p.setRenderHint(QPainter.Antialiasing, True)
         return
+    lit_keys = []
+    p.setPen(Qt.NoPen)
     for (x, y, kw, kh), c in zip(KB_KEYS, colors):
-        r = QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap)
-        lit = c.red() + c.green() + c.blue() > 12
-        if lit:  # backlight bleeding around the keycap
-            glow = QColor(c); glow.setAlpha(150)
-            p.setPen(Qt.NoPen); p.setBrush(glow)
+        if c.red() + c.green() + c.blue() > 12:  # backlight bleeding around the keycap
+            r = QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap)
+            glow = QColor(c); glow.setAlpha(150); p.setBrush(glow)
             p.drawRoundedRect(r.adjusted(-gap * 0.9, -gap * 0.9, gap * 0.9, gap * 0.9), s * 0.18, s * 0.18)
-        cap = QColor("#1b1a21")
-        p.setPen(Qt.NoPen); p.setBrush(cap); p.drawRoundedRect(r, s * 0.13, s * 0.13)
-        if detail:
-            top = r.adjusted(s * 0.08, s * 0.05, -s * 0.08, -s * 0.16)
-            p.setBrush(QColor("#25242d")); p.drawRoundedRect(top, s * 0.1, s * 0.1)
-        if lit:  # light shining through the legend
-            leg = QColor(c); leg.setAlpha(235)
-            p.setBrush(leg)
-            lw = min(r.width() * 0.32, s * 0.32)
-            p.drawRoundedRect(QRectF(r.left() + s * 0.16, r.top() + s * 0.14, lw, s * 0.09), s * 0.04, s * 0.04)
+            lit_keys.append((r, c))
+    p.drawPixmap(0, 0, _caps_layer(p, rect, ox, oy, s, pad, gap))
+    for r, c in lit_keys:  # light shining through the legend
+        leg = QColor(c); leg.setAlpha(235); p.setBrush(leg)
+        lw = min(r.width() * 0.32, s * 0.32)
+        p.drawRoundedRect(QRectF(r.left() + s * 0.16, r.top() + s * 0.14, lw, s * 0.09), s * 0.04, s * 0.04)
     # three status LEDs
     for k in range(3):
         p.setBrush(QColor("#3a3946")); p.drawEllipse(QPointF(ox + w - pad - s * (2.6 - k * 0.9), oy + pad * 0.5), s * 0.07,

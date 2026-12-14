@@ -3,7 +3,7 @@
 ; and with installer\vendor\EqualizerAPO-x64-1.4.2.exe present - build.ps1 downloads and checks it)
 
 #define AppName "Kheta Tool"
-#define AppVersion "2.3.1"
+#define AppVersion "2.4.0"
 #define AppExe "Kheta Tool.exe"
 #define ApoSetup "EqualizerAPO-x64-1.4.2.exe"
 #ifndef DistDir
@@ -50,16 +50,13 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-Name: "eq"; Description: "Hangszínszabályzó (EQ): Equalizer APO telepítése és összekapcsolása (a megjelenő ablakban jelöld be a fejhallgatódat)"; GroupDescription: "Hang:"; Check: not EqLinked
-Name: "openrgb"; Description: "OpenRGB letöltése (21 MB) – minden márka RGB-eszközeihez"; GroupDescription: "Kiegészítők letöltése most (később nem kell várni rájuk):"; Check: not OpenRGBPresent and not IsAutoUpdate
-Name: "sensors"; Description: "LibreHardwareMonitor letöltése (6,6 MB) – CPU-, alaplap-, lemezhőmérséklet, ventilátorok"; GroupDescription: "Kiegészítők letöltése most (később nem kell várni rájuk):"; Check: not LhmPresent and not IsAutoUpdate
-Name: "pawnio"; Description: "PawnIO driver telepítése (3,4 MB) – CPU-hőmérséklethez és az alaplap / memória fényéhez"; GroupDescription: "Kiegészítők letöltése most (később nem kell várni rájuk):"; Check: not PawnIOPresent and not IsAutoUpdate
 Name: "autostart"; Description: "Indítás a Windows-zal (a mentett világítás automatikusan visszaáll)"; GroupDescription: "Egyéb:"; Flags: unchecked
 
 [Files]
 Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "{#VendorDir}\{#ApoSetup}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Tasks: eq
-Source: "admin_setup.ps1"; DestDir: "{tmp}"; Flags: deleteafterinstall; Tasks: eq or pawnio
+Source: "{#VendorDir}\{#ApoSetup}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: WantEq
+Source: "admin_setup.ps1"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: NeedAdminStep
+Source: "LibreHardwareMonitor.config"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: NeedAdminStep
 Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
@@ -70,11 +67,16 @@ Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopico
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExe}"" --minimized"; Flags: uninsdeletevalue; Tasks: autostart
 
 [Run]
-; every admin step in one elevated run (one UAC prompt): PawnIO driver, Equalizer APO + link with Kheta Tool
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{tmp}\admin_setup.ps1"" -Installer ""{tmp}\{#ApoSetup}"" -User ""{username}""{code:AdminArgs}"; Verb: "runas"; Flags: shellexec waituntilterminated runhidden; StatusMsg: "Hangszínszabályzó és driverek telepítése..."; Check: NeedAdminStep
+; every add-on in one elevated run (one UAC prompt): LibreHardwareMonitor + OpenRGB (Program Files, no-prompt tasks),
+; PawnIO driver, Equalizer APO + link with Kheta Tool
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{tmp}\admin_setup.ps1"" -Installer ""{tmp}\{#ApoSetup}"" -User ""{username}""{code:AdminArgs}"; Verb: "runas"; Flags: shellexec waituntilterminated runhidden; StatusMsg: "Kiegészítők, driverek és a hangszínszabályzó telepítése..."; Check: NeedAdminStep
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 ; automatic update from inside Kheta Tool (silent install with /AUTOUPDATE): start the new version again
 Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: IsAutoUpdate
+
+[UninstallRun]
+; the add-ons in Program Files and their tasks (one UAC prompt); PawnIO and Equalizer APO stay (system components)
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command ""Get-ScheduledTask -TaskPath '\Kheta Tool\' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false; Get-Process LibreHardwareMonitor,OpenRGB -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -like '*Kheta Tool Addons*' } | Stop-Process -Force; Start-Sleep 1; Remove-Item -LiteralPath (Join-Path $env:ProgramFiles 'Kheta Tool Addons') -Recurse -Force -ErrorAction SilentlyContinue"""; Verb: "runas"; Flags: shellexec waituntilterminated runhidden; RunOnceId: "KhetaAddons"; Check: NeedAdminStep or AddonsInstalled
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
@@ -89,7 +91,7 @@ const
   PawnSha = '1f519a22e47187f70a1379a48ca604981c4fcf694f4e65b734aaa74a9fba3032';
 
 var
-  ApoWasInstalled: Boolean;
+  ApoWasInstalled, EqWanted: Boolean;
   DownloadPage: TDownloadWizardPage;
 
 function IsAutoUpdate: Boolean;
@@ -97,9 +99,26 @@ begin
   Result := Pos('/AUTOUPDATE', Uppercase(GetCmdTail)) > 0;
 end;
 
+function ApoPath: String;
+begin
+  if not RegQueryStringValue(HKLM64, 'SOFTWARE\EqualizerAPO', 'InstallPath', Result) then
+    Result := ExpandConstant('{commonpf64}\EqualizerAPO');
+end;
+
+{ Equalizer APO already installed and linked with Kheta Tool: the EQ option is not shown }
+function EqLinked: Boolean;
+begin
+  Result := FileExists(AddBackslash(ApoPath) + 'config\kheta_eq.txt');
+end;
+
 function AddonDir(Name: String): String;
 begin
-  Result := ExpandConstant('{localappdata}\Kheta Tool\') + Name;
+  Result := ExpandConstant('{commonpf64}\Kheta Tool Addons\') + Name;
+end;
+
+function AddonsInstalled: Boolean;
+begin
+  Result := DirExists(ExpandConstant('{commonpf64}\Kheta Tool Addons'));
 end;
 
 function OpenRGBPresent: Boolean;
@@ -118,21 +137,48 @@ begin
             RegKeyExists(HKLM64, 'SOFTWARE\PawnIO');
 end;
 
-function PawnDownloaded: Boolean;
+{ every add-on is installed automatically (nothing to tick); a silent automatic update installs none }
+function NeedOpenRGB: Boolean;
 begin
-  Result := WizardIsTaskSelected('pawnio') and FileExists(ExpandConstant('{tmp}\PawnIO_setup.exe'));
+  Result := (not IsAutoUpdate) and (not OpenRGBPresent);
+end;
+
+function NeedLhm: Boolean;
+begin
+  Result := (not IsAutoUpdate) and (not LhmPresent);
+end;
+
+function NeedPawnIO: Boolean;
+begin
+  Result := (not IsAutoUpdate) and (not PawnIOPresent);
+end;
+
+{ decided once at the start: after the admin step the EQ is linked, but the restart must still be offered }
+function WantEq: Boolean;
+begin
+  Result := EqWanted;
+end;
+
+function Got(Name: String): Boolean;
+begin
+  Result := FileExists(ExpandConstant('{tmp}\') + Name);
 end;
 
 function NeedAdminStep: Boolean;
 begin
-  Result := (not IsAutoUpdate) and (WizardIsTaskSelected('eq') or PawnDownloaded);
+  Result := WantEq or (NeedOpenRGB and Got('openrgb.zip')) or (NeedLhm and Got('lhm.zip')) or
+            (NeedPawnIO and Got('PawnIO_setup.exe'));
 end;
 
 function AdminArgs(Param: String): String;
 begin
   Result := '';
-  if WizardIsTaskSelected('eq') then Result := Result + ' -Eq';
-  if PawnDownloaded then Result := Result + ' -PawnIO "' + ExpandConstant('{tmp}\PawnIO_setup.exe') + '"';
+  if WantEq then Result := Result + ' -Eq';
+  if NeedPawnIO and Got('PawnIO_setup.exe') then Result := Result + ' -PawnIO "' + ExpandConstant('{tmp}\PawnIO_setup.exe') + '"';
+  if NeedLhm and Got('lhm.zip') then
+    Result := Result + ' -LhmZip "' + ExpandConstant('{tmp}\lhm.zip') + '" -LhmConfig "' +
+              ExpandConstant('{tmp}\LibreHardwareMonitor.config') + '"';
+  if NeedOpenRGB and Got('openrgb.zip') then Result := Result + ' -OrgbZip "' + ExpandConstant('{tmp}\openrgb.zip') + '"';
 end;
 
 procedure InitializeWizard;
@@ -145,11 +191,11 @@ function NextButtonClick(CurPageID: Integer): Boolean;
 begin
   Result := True;
   if CurPageID <> wpReady then exit;
-  if not (WizardIsTaskSelected('openrgb') or WizardIsTaskSelected('sensors') or WizardIsTaskSelected('pawnio')) then exit;
+  if not (NeedOpenRGB or NeedLhm or NeedPawnIO) then exit;
   DownloadPage.Clear;
-  if WizardIsTaskSelected('openrgb') then DownloadPage.Add(OpenRGBUrl, 'openrgb.zip', OpenRGBSha);
-  if WizardIsTaskSelected('sensors') then DownloadPage.Add(LhmUrl, 'lhm.zip', LhmSha);
-  if WizardIsTaskSelected('pawnio') then DownloadPage.Add(PawnUrl, 'PawnIO_setup.exe', PawnSha);
+  if NeedOpenRGB then DownloadPage.Add(OpenRGBUrl, 'openrgb.zip', OpenRGBSha);
+  if NeedLhm then DownloadPage.Add(LhmUrl, 'lhm.zip', LhmSha);
+  if NeedPawnIO then DownloadPage.Add(PawnUrl, 'PawnIO_setup.exe', PawnSha);
   DownloadPage.Show;
   try
     try
@@ -164,45 +210,15 @@ begin
   end;
 end;
 
-procedure Unzip(Zip, Dest: String);
-var
-  Code: Integer;
-begin
-  if not FileExists(Zip) then exit;
-  ForceDirectories(Dest);
-  Exec('powershell.exe', '-NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath ''' + Zip +
-       ''' -DestinationPath ''' + Dest + ''' -Force"', '', SW_HIDE, ewWaitUntilTerminated, Code);
-end;
-
-procedure CurStepChanged(CurStep: TSetupStep);
-begin
-  if CurStep = ssPostInstall then
-  begin
-    if WizardIsTaskSelected('openrgb') then Unzip(ExpandConstant('{tmp}\openrgb.zip'), AddonDir('OpenRGB'));
-    if WizardIsTaskSelected('sensors') then Unzip(ExpandConstant('{tmp}\lhm.zip'), AddonDir('LibreHardwareMonitor'));
-  end;
-end;
-
-function ApoPath: String;
-begin
-  if not RegQueryStringValue(HKLM64, 'SOFTWARE\EqualizerAPO', 'InstallPath', Result) then
-    Result := ExpandConstant('{commonpf64}\EqualizerAPO');
-end;
-
 { Equalizer APO needs a restart after a fresh install: offered on the last page }
 function NeedRestart: Boolean;
 begin
-  Result := WizardIsTaskSelected('eq') and (not IsAutoUpdate) and (not ApoWasInstalled);
+  Result := WantEq and (not ApoWasInstalled);
 end;
 
 function InitializeSetup: Boolean;
 begin
   ApoWasInstalled := FileExists(AddBackslash(ApoPath) + 'EqualizerAPO.dll');
+  EqWanted := (not IsAutoUpdate) and (not EqLinked);
   Result := True;
-end;
-
-{ Equalizer APO already installed and linked with Kheta Tool: the EQ option is not shown }
-function EqLinked: Boolean;
-begin
-  Result := FileExists(AddBackslash(ApoPath) + 'config\kheta_eq.txt');
 end;

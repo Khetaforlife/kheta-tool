@@ -351,8 +351,18 @@ LHM_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
 
 
 def lhm_exe():
-    p = os.path.join(LHM_HOME, "LibreHardwareMonitor.exe")
-    return p if os.path.exists(p) else None
+    from . import tasks
+    for p in (tasks.addon_path("LibreHardwareMonitor", "LibreHardwareMonitor.exe"),
+              os.path.join(LHM_HOME, "LibreHardwareMonitor.exe")):
+        if os.path.exists(p):
+            return p
+    return None
+
+
+def lhm_no_prompt():
+    """True when the setup registered the task that starts LibreHardwareMonitor without a Windows prompt."""
+    from . import tasks
+    return tasks.exists(tasks.SENSORS)
 
 
 def lhm_write_config():
@@ -391,13 +401,18 @@ def lhm_start(wait=40.0):
     """Starts LibreHardwareMonitor as administrator (UAC prompt; on first start it offers to install PawnIO)."""
     if lhm_running():
         return True
-    exe = lhm_exe()
-    if not exe:
-        return False
-    lhm_write_config()
-    from .eq import _runas
-    if _runas(exe, "", wait=False) is None:
-        return False
+    from . import tasks
+    if not tasks.run(tasks.SENSORS):  # no task (setup without admin step): the normal Windows prompt
+        exe = os.path.join(LHM_HOME, "LibreHardwareMonitor.exe")
+        if os.path.exists(exe):
+            lhm_write_config()
+        else:
+            exe = lhm_exe()  # the setup's copy: its config was written by the setup
+        if not exe:
+            return False
+        from .eq import _runas
+        if _runas(exe, "", wait=False) is None:
+            return False
     end = time.time() + wait
     while time.time() < end:
         if lhm_running():
@@ -410,8 +425,10 @@ _NUM = re.compile(r"-?\d+(?:[.,]\d+)?")
 
 # LibreHardwareMonitor hardware icon -> our group
 HW_KIND = {"cpu": "cpu", "mainboard": "board", "chip": "board", "ram": "ram", "hdd": "disk", "nvidia": "gpu",
-           "ati": "gpu", "amd": "gpu", "intel": "gpu", "nic": "net", "fan": "board", "battery": "battery",
-           "power": "board", "bigng": "board", "psu": "board"}
+           "ati": "gpu", "amd": "gpu", "intel": "gpu", "nic": "net", "battery": "battery", "bigng": "board", "psu": "board"}
+# LibreHardwareMonitor sensor-group icons (a group of sensors inside a hardware node, never hardware itself)
+_GROUP_ICONS = ("temperature", "fan", "load", "clock", "voltage", "power", "control", "level", "factor", "data",
+                "throughput", "energy", "current", "frequency", "noise", "humidity", "timing")
 
 
 def _value(s):
@@ -453,11 +470,10 @@ def sensors():
                         "name": node.get("Text", ""), "value": _value(val), "min": _value(node.get("Min")),
                         "max": _value(node.get("Max")), "unit": unit, "text": val})
             return
-        if base in HW_KIND:
-            hw, kind = node.get("Text", hw), HW_KIND[base]
-        elif base in ("temperature", "fan", "load", "clock", "voltage", "power", "control", "level", "factor",
-                      "data", "throughput", "energy", "current", "frequency", "noise", "humidity", "timing"):
+        if base in _GROUP_ICONS and hw is not None:
             typ = node.get("Text")
+        elif base in HW_KIND:
+            hw, kind = node.get("Text", hw), HW_KIND[base]
         for ch in children:
             walk(ch, hw, kind, typ)
     walk(root)

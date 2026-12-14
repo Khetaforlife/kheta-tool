@@ -22,6 +22,8 @@ DEFAULTS = {
     "strips": [],  # WiFi/Bluetooth LED strips: [{"dev": Strip dict, "color", "brightness", "on", "in_combos"}]
     "eq": {"enabled": False, "gains": [0] * 10, "preset": "Sík", "device_only": True},
     "auto_update": True,
+    "overlay": {},  # on-screen display; defaults in monitor.OVERLAY_DEFAULTS
+    "power": {"price": 36.0, "eff": 87},  # power meter: electricity price (Ft/kWh), power supply efficiency (%)
     "sensors_auto": False,  # start LibreHardwareMonitor (detailed temperatures) together with Kheta Tool
     "last_update_check": 0,
 }

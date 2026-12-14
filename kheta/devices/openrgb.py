@@ -200,7 +200,8 @@ class Client:
 
 # ---------------------------------------------------------------- server management
 def exe_path():
-    for root, _dirs, files in os.walk(HOME):
+    from . import tasks
+    for root, _dirs, files in list(os.walk(tasks.addon_path("OpenRGB"))) + list(os.walk(HOME)):
         if "OpenRGB.exe" in files:
             return os.path.join(root, "OpenRGB.exe")
     for p in (os.path.join(os.environ.get("ProgramFiles", ""), "OpenRGB", "OpenRGB.exe"),):
@@ -264,8 +265,10 @@ def start_admin(wait=25.0):
     time.sleep(0.8)
     if running():
         return True  # someone else's OpenRGB is serving: leave it
-    if _runas(exe, f'--server --server-port {PORT} --noautoconnect --startminimized', wait=False) is None:
-        return False
+    from . import tasks
+    if not tasks.run(tasks.OPENRGB):  # the setup's task starts it as admin without a prompt
+        if _runas(exe, f'--server --server-port {PORT} --noautoconnect --startminimized', wait=False) is None:
+            return False
     admin = True
     end = time.time() + wait
     while time.time() < end:

@@ -64,6 +64,16 @@ hozzáadhatod**.
   fogyasztás, órajel is), a memóriát (modulonként), a lemezeket (állapot, foglaltság, forgalom), az alaplapot és a
   BIOS-t, a Windowst, a hálózatot, a monitorokat és az akkumulátort. A CPU-, alaplap-, memória- és lemezhőmérséklethez,
   a ventilátorokhoz és a feszültségekhez egy gombbal bekapcsolható a LibreHardwareMonitor (kérésre letöltve).
+- **Fogyasztásmérő (2.4):** alkatrészenként (processzor, videókártya, memória, tárolók, ventilátorok, alaplap) és
+  összesen is mutatja a gép fogyasztását wattban, a konnektorból felvett teljesítményt (tápegység-hatásfokkal), a
+  csúcsot, valamint a mérés óta elhasznált energiát kWh-ban és forintban (az áram ára beállítható). A processzort és a
+  videókártyát a gép szenzorai mérik, a többi alkatrésznél a szokásos fogyasztás szerepel – ez „becsült” jelölést kap.
+- **Képernyő-kijelző játék közben (2.4):** a Rendszer oldal bármelyik értéke (terhelés, hőmérsékletek, órajelek,
+  ventilátorok, feszültségek, fogyasztás, hálózat …) egy kattintással kitehető a képernyő sarkába, kicsiben, a játék
+  fölé. Személyre szabható: sorrend, sarok, monitor, méret, háttér átlátszósága, címkék, színek, egy sorban vagy
+  egymás alatt, frissítési idő, ki/be gyorsbillentyű (alapból Ctrl+Shift+O). Átlátszó, nem vesz el kattintást.
+  Ablakos és keret nélküli teljes képernyős játékokban látszik; kizárólagos teljes képernyős módban a Windows nem
+  enged más ablakot a játék fölé.
 - **Teljes támogatás, ahol lehet (2.3):** szkennelés után a Kheta Tool minden utat bekapcsol – ha egy eszközhöz nincs
   saját vezérlő, de az OpenRGB ismeri, a világítása közvetlenül az eszköz saját oldalán állítható; az Eszközök oldal
   eszközönként kiírja, mi működik és miért.
@@ -118,15 +128,19 @@ ez automatikusan be van kapcsolva, máshol a Fejhallgató oldalon kapcsolható.
 ### Telepítés
 
 1. Töltsd le a `Kheta-Tool-Setup-x.y.z.exe` fájlt a [**Releases**](https://github.com/Khetaforlife/kheta-tool/releases/latest) oldalról.
-2. Futtasd. A telepítő egyben le is tölti mindazt, ami később kellhet (bepipálva, kikapcsolható):
+2. Futtasd. A telepítő magától letölti és feltelepíti az összes kiegészítőt (semmit nem kell bejelölni):
    - **OpenRGB** (21 MB) – minden márka RGB-eszközeihez,
    - **LibreHardwareMonitor** (6,6 MB) – részletes hőmérsékletek és ventilátorok a Rendszer menüben,
    - **PawnIO driver** (3,4 MB) – CPU-hőmérséklethez és az alaplap / memória fényéhez,
    - **Equalizer APO** (a telepítőben van) – a hangszínszabályzóhoz.
 
-   Minden letöltést ellenőrzőkóddal (SHA-256) vizsgál, csak a hivatalos forrásokból. A driverek és az EQ telepítéséhez
-   a Windows **egyszer** kér rendszergazdai jóváhagyást. Ha egy letöltés nem sikerül, a Kheta Tool attól még
-   települ, és a hiányzó részt később a programból egy kattintással letöltheted.
+   Minden letöltést ellenőrzőkóddal (SHA-256) vizsgál, csak a hivatalos forrásokból. Az egészhez a Windows **egyszer**
+   kér rendszergazdai jóváhagyást. Az OpenRGB és a LibreHardwareMonitor a `C:\Program Files\Kheta Tool Addons`
+   mappába kerül (ezt csak rendszergazda módosíthatja), és egy-egy ütemezett feladat (`\Kheta Tool\`) indítja őket
+   rendszergazdaként, így később nem kér minden indításkor jóváhagyást. Ami már fent van, azt nem tölti le újra.
+   Ha egy letöltés nem sikerül, a Kheta Tool attól még települ, és a hiányzó részt később a programból egy
+   kattintással letöltheted. Eltávolításkor a kiegészítők mappája és a feladatok is törlődnek (a PawnIO és az
+   Equalizer APO rendszerösszetevőként marad, külön távolítható el).
 3. Indítsd el a Kheta Toolt: első indításkor az **Eszközök** oldal mutatja, mit ismert fel.
 
 Eltávolítás: Gépház → Alkalmazások, vagy Vezérlőpult.
@@ -209,6 +223,15 @@ New in 2.1:
   (NVIDIA, AMD, Intel: load, video memory; on NVIDIA also temperature, fan, power, clocks), RAM (per module), disks
   (health, usage, traffic), motherboard and BIOS, Windows, network, monitors and battery. CPU, motherboard, RAM and
   disk temperatures, fans and voltages come from LibreHardwareMonitor, switched on with one click (downloaded on request).
+- **Power meter (2.4):** shows the PC's power draw per part (CPU, video card, memory, drives, fans, motherboard) and
+  in total, the power taken from the wall (with the power supply's efficiency), the peak, and the energy used since
+  measuring started in kWh and in forints (electricity price can be set). CPU and video card are measured by the PC's
+  own sensors; the other parts show their typical draw, marked "becsült" (estimated).
+- **On-screen display while gaming (2.4):** any value of the System page (load, temperatures, clocks, fans, voltages,
+  power, network …) can be pinned with one click to a small display in a corner of the screen, above the game.
+  Customisable: order, corner, monitor, size, background opacity, labels, colours, one row or a column, refresh rate,
+  on/off hotkey (Ctrl+Shift+O by default). It is transparent and never takes clicks. It shows above windowed and
+  borderless fullscreen games; in exclusive fullscreen Windows does not let any window above the game.
 - **Full support wherever possible (2.3):** after the scan every route is switched on – a device without an own driver
   that OpenRGB knows gets its lighting controls right on its own page; the Devices page says per device what works
   and why.
@@ -263,15 +286,18 @@ be toggled on the Headset page for others.
 ### Installation
 
 1. Download `Kheta-Tool-Setup-x.y.z.exe` from the [**Releases**](https://github.com/Khetaforlife/kheta-tool/releases/latest) page.
-2. Run it. The installer also downloads everything that may be needed later (ticked by default, can be unticked):
+2. Run it. The installer downloads and installs every add-on by itself (nothing to tick):
    - **OpenRGB** (21 MB) – RGB devices of every brand,
    - **LibreHardwareMonitor** (6.6 MB) – detailed temperatures and fans on the System page,
    - **PawnIO driver** (3.4 MB) – CPU temperature and motherboard / RAM lighting,
    - **Equalizer APO** (bundled) – for the equalizer.
 
-   Every download comes from its official source and is checked with SHA-256. Installing the drivers and the EQ asks
-   for administrator approval **once**. If a download fails, Kheta Tool still installs and you can fetch the missing
-   part later from the app with one click.
+   Every download comes from its official source and is checked with SHA-256. Windows asks for administrator approval
+   **once** for all of it. OpenRGB and LibreHardwareMonitor go to `C:\Program Files\Kheta Tool Addons` (only
+   administrators can change it) and one scheduled task each (`\Kheta Tool\`) starts them as administrator, so they do
+   not ask for approval on every start. What is already installed is not downloaded again. If a download fails, Kheta
+   Tool still installs and you can fetch the missing part later from the app with one click. Uninstalling removes the
+   add-on folder and the tasks too (PawnIO and Equalizer APO stay as system components and can be removed separately).
 3. Start Kheta Tool: on first start the **Devices** page shows what was detected.
 
 Uninstall: Settings → Apps, or Control Panel.
@@ -319,7 +345,9 @@ kheta/updater.py           automatikus frissítés / auto-update (GitHub release
 kheta/pages2.py            RGB, Makrók, EQ felület / UI
 kheta/pages3.py            LED-szalagok, gépház, kombók mindenre / LED strips, PC case, combos for everything
 kheta/devices/strips.py    WiFi / Bluetooth szalagok / strips (WLED, Magic Home, Govee, Yeelight, ELK, Triones)
-kheta/pages4.py            Rendszer oldal / System page
+kheta/pages4.py            Rendszer oldal, fogyasztásmérő / System page, power meter
+kheta/monitor.py           fogyasztás-modell, képernyő-kijelző / power model, on-screen display (overlay)
+kheta/devices/tasks.py     kiegészítők indítása jóváhagyás nélkül / starting add-ons without a prompt (scheduled tasks)
 kheta/devices/sysinfo.py   gép adatai, hőmérsékletek / PC info, temperatures (CIM, psutil, nvidia-smi, PDH, LHM)
 kheta/devices/pcrgb.py     gépház RGB felismerés / PC case RGB detection (board, RGB software, PawnIO)
 installer/                 Inno Setup szkript / script

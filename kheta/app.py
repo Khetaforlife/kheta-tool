@@ -195,15 +195,19 @@ class LevelMeter(QWidget):
         super().__init__()
         self.level = 0.0
         self.setFixedHeight(12)
+        self.setAttribute(Qt.WA_OpaquePaintEvent)  # paints its card background itself: no repaint of the page beneath
 
     def set_level(self, v):
         v = max(0.0, min(1.0, v ** 0.5))  # perceptual scale
-        self.level = v if v > self.level else self.level * 0.85
-        self.update()
+        new = v if v > self.level else self.level * 0.85
+        if abs(new - self.level) > 0.004 or (new <= 0.01 < self.level):
+            self.level = new; self.update()
+        else:
+            self.level = new
 
     def paintEvent(self, _):
         from PySide6.QtGui import QLinearGradient
-        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
+        p = QPainter(self); p.fillRect(self.rect(), QColor("#15141d")); p.setRenderHint(QPainter.Antialiasing)
         r = QRectF(self.rect()).adjusted(0, 2, 0, -2)
         p.setPen(Qt.NoPen); p.setBrush(QColor("#24222f")); p.drawRoundedRect(r, 4, 4)
         if self.level > 0.01:
@@ -236,7 +240,9 @@ class ComboCard(QPushButton):
 
     def _tick(self, t):
         self._n = getattr(self, "_n", 0) + 1
-        if self._n % 3 == 0 and not self.window().isMinimized():  # thumbnails animate at 10 fps
+        win = self.window()
+        # thumbnails animate at 10 fps, and at about 2 fps while another program (a game) is in front
+        if self._n % (3 if win.isActiveWindow() else 15) == 0 and not win.isMinimized():
             self.t = t; self.update()
 
     def enterEvent(self, e):
@@ -749,6 +755,10 @@ class HeadsetPage(Page):
 
     def _meter(self):
         """The page keeps the microphone open itself, so the level shows even when no program uses it."""
+        if not self.window().isActiveWindow():  # another program in front: 5 updates a second are enough
+            self._meter_skip = (getattr(self, "_meter_skip", 0) + 1) % 4
+            if self._meter_skip:
+                return
         hs = headset_mod()
         try:
             if self.mic_mute.isChecked():
@@ -841,14 +851,22 @@ class HeadsetPage(Page):
             self.refresh(quiet=True)
 
     def refresh(self, quiet=False):
-        self._fill_devices()
+        """quiet = the 1.5 s background sync: volume and mute every time; the device lists and names (slow: every
+        Windows audio device is read) only every 8th time - plugging something in triggers a full scan anyway."""
+        self._ticks = getattr(self, "_ticks", 0) + 1
+        if quiet and not self.window().isActiveWindow() and self._ticks % 4:
+            return  # another program (a game) is in front: every 6 s is enough
+        heavy = not quiet or self._ticks % 8 == 1
+        if heavy:
+            self._fill_devices()
         try:
             st = headset_mod().get_state()
         except Exception as e:  # noqa: BLE001
             if not quiet:
                 self.win.status(str(e), error=True)
             return
-        self.set_names()
+        if heavy:
+            self.set_names()
         if self.spk.isSliderDown() or self.mic_vol.isSliderDown():
             return
         self._loading = True
@@ -1361,6 +1379,9 @@ class MainWindow(QMainWindow):
         def job():
             if only_if_running:
                 return openrgb.running()
+            from .devices import tasks
+            if not openrgb.running() and tasks.exists(tasks.OPENRGB):
+                return openrgb.start_admin()  # installed by the setup: admin rights (motherboard / RAM too), no prompt
             return openrgb.start()
 
         def done(ok):
@@ -1378,11 +1399,13 @@ class MainWindow(QMainWindow):
         from . import macros
         on = self.cfg.get("macros_on", True)
         macros.engine.set_macros(self.cfg.get("macros", []) if on else [])
-        active = on and any(m.get("enabled") for m in self.cfg.get("macros", []))
+        macros_on = on and any(m.get("enabled") for m in self.cfg.get("macros", []))
+        overlay_on = bool((self.cfg.get("overlay") or {}).get("enabled"))
+        active = macros_on or overlay_on
         if active and not self.tray:
             from PySide6.QtWidgets import QSystemTrayIcon
             self.tray = QSystemTrayIcon(icons.logo_icon(), self)
-            self.tray.setToolTip("Kheta Tool – a makrók aktívak")
+            self.tray.setToolTip("Kheta Tool – a háttérben fut (makrók / képernyő-kijelző)")
             menu = QMenu(); menu.addAction("Megnyitás", self._restore); menu.addAction("Kilépés", self._quit)
             self.tray.setContextMenu(menu); self._tray_menu = menu
             self.tray.activated.connect(lambda r: self._restore() if r == QSystemTrayIcon.Trigger else None)
@@ -1400,11 +1423,14 @@ class MainWindow(QMainWindow):
             e.ignore(); self.hide()
             if not getattr(self, "_tray_told", False):
                 self._tray_told = True
-                self.tray.showMessage("Kheta Tool", "A makrók miatt a tálcán fut tovább. Kilépés: jobb klikk az ikonon.")
+                self.tray.showMessage("Kheta Tool", "A makrók vagy a képernyő-kijelző miatt a tálcán fut tovább. "
+                                                    "Kilépés: jobb klikk az ikonon.")
             return
         from . import macros
         from .devices import openrgb
         macros.engine.stop(); openrgb.stop()
+        if getattr(self, "sysp", None) is not None and self.sysp.overlay is not None:
+            self.sysp.overlay.close()
         QApplication.quit()
         super().closeEvent(e)
 
@@ -1461,6 +1487,10 @@ class MainWindow(QMainWindow):
             msg = ctypes.wintypes.MSG.from_address(int(message))
             if msg.message == 0x0219:  # WM_DEVICECHANGE: something was plugged in or out
                 self._rescan_timer.start()
+            elif msg.message == 0x0312:  # WM_HOTKEY: the on-screen display's on/off key
+                from . import monitor
+                if msg.wParam == monitor.HOTKEY_ID and hasattr(self, "sysp"):
+                    self.sysp.toggle_overlay()
         return super().nativeEvent(event_type, message)
 
     def _go(self, i):

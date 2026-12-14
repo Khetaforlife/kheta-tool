@@ -33,15 +33,15 @@ SOFTWARE.
 
 Equalizer APO's official, unmodified installer is included in the Kheta Tool installer (optional EQ step) under
 GPL-2.0; its complete source code is available at https://sourceforge.net/projects/equalizerapo/files/1.4.2/.
-OpenRGB, LibreHardwareMonitor and PawnIO are not included in the installer file. The setup offers to download them
-from their official releases (ticked by default, can be unticked); each download is SHA-256 checked, and the same
-download is also available later from inside the app. LibreHardwareMonitor 0.9.6 (MPL-2.0,
+OpenRGB, LibreHardwareMonitor and PawnIO are not included in the installer file. The setup downloads them
+automatically from their official releases (each SHA-256 checked) and installs OpenRGB and LibreHardwareMonitor
+unmodified into %ProgramFiles%\Kheta Tool Addons; the same download is also available later from inside the app. LibreHardwareMonitor 0.9.6 (MPL-2.0,
 https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) is read through its own local web server (127.0.0.1).
 
 | Program | License | Source | How Kheta Tool uses it |
 |---|---|---|---|
-| OpenRGB 1.1 | GPL-2.0 | https://openrgb.org (codeberg.org/OpenRGB) | Downloaded (SHA-256 checked) into %LOCALAPPDATA%\Kheta Tool\OpenRGB by the setup or when the user asks; controlled through its SDK network protocol by Kheta Tool's own client |
-| LibreHardwareMonitor 0.9.6 | MPL-2.0 | https://github.com/LibreHardwareMonitor/LibreHardwareMonitor | Downloaded (SHA-256 checked) into %LOCALAPPDATA%\Kheta Tool\LibreHardwareMonitor by the setup or on request; started with its local web server for the sensor readings |
+| OpenRGB 1.1 | GPL-2.0 | https://openrgb.org (codeberg.org/OpenRGB) | Downloaded (SHA-256 checked) by the setup into %ProgramFiles%\Kheta Tool Addons\OpenRGB, or into %LOCALAPPDATA%\Kheta Tool\OpenRGB when the user asks; controlled through its SDK network protocol by Kheta Tool's own client |
+| LibreHardwareMonitor 0.9.6 | MPL-2.0 | https://github.com/LibreHardwareMonitor/LibreHardwareMonitor | Downloaded (SHA-256 checked) into %LOCALAPPDATA%\Kheta Tool\LibreHardwareMonitor by the setup (into %ProgramFiles%\Kheta Tool Addons) or on request; started with its local web server for the sensor readings |
 | PawnIO 2.2.0 | see https://pawnio.eu | https://github.com/namazso/PawnIO.Setup | Official signed installer downloaded (SHA-256 checked) by the setup and run with "-install" in the single elevated step |
 | Equalizer APO 1.4.2 | GPL-2.0 | https://sourceforge.net/projects/equalizerapo | Official installer (SHA-256 checked at build time) bundled and run by the optional EQ step of the setup, or downloaded from inside the app; Kheta Tool writes an include file into its config folder |
 

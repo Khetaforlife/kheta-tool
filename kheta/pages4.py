@@ -1,8 +1,14 @@
-"""Page added in 2.3: 'Rendszer' - everything about this PC (hardware, live load, temperatures, fans)."""
-from PySide6.QtCore import QObject, QRectF, Qt, QThreadPool, QTimer, Signal
-from PySide6.QtGui import QColor, QFont, QPainter, QPen
-from PySide6.QtWidgets import QApplication, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+"""Page added in 2.3: 'Rendszer' - everything about this PC (hardware, live load, temperatures, fans).
+2.4: power meter, and every live value can be pinned to the on-screen display (overlay)."""
+import re
+import time
 
+from PySide6.QtCore import QObject, QPointF, QRectF, Qt, QThreadPool, QTimer, Signal
+from PySide6.QtGui import QColor, QFont, QPainter, QPen
+from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBox, QFrame, QGridLayout, QHBoxLayout,
+                               QLabel, QSlider, QSpinBox, QToolButton, QVBoxLayout, QWidget)
+
+from . import monitor as mon
 from . import settings
 from .app import Job, Page, card
 from .devices import sysinfo as si
@@ -75,11 +81,41 @@ class Bar(QWidget):
         p.end()
 
 
-def _kv(grid, row, key, value=""):
+class Pin(QToolButton):
+    """Small screen toggle: show this value on the on-screen display (overlay)."""
+
+    def __init__(self, page, mid, parent=None):
+        super().__init__(parent)
+        self.page, self.mid = page, mid
+        self.setCheckable(True); self.setFixedSize(22, 22); self.setCursor(Qt.PointingHandCursor)
+        self.setToolTip("Megjelenítés a képernyőn (játék közben is)")
+        self.setChecked(mid in page.ov["items"])
+        self.toggled.connect(lambda on: page.pin(mid, on))
+        page.pins.setdefault(mid, []).append(self)
+
+    def paintEvent(self, _):
+        p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
+        on, hov = self.isChecked(), self.underMouse()
+        p.setPen(QPen(QColor("#8b5cff" if on or hov else "#3a3650"), 1.2))
+        p.setBrush(QColor("#8b5cff") if on else Qt.NoBrush)
+        p.drawEllipse(QRectF(1, 1, 20, 20))
+        p.setPen(QPen(QColor("#ffffff" if on else "#9a97b0"), 1.3)); p.setBrush(Qt.NoBrush)
+        p.drawRoundedRect(QRectF(6, 6.5, 10, 7), 1.2, 1.2)
+        p.drawLine(QPointF(11, 13.5), QPointF(11, 15.5)); p.drawLine(QPointF(8.5, 15.8), QPointF(13.5, 15.8))
+        p.end()
+
+
+def _kv(grid, row, key, value="", pin=None):
     k = QLabel(key); k.setObjectName("hint"); v = QLabel(value); v.setTextInteractionFlags(Qt.TextSelectableByMouse)
     v.setWordWrap(True); v.setProperty("key", key)
     grid.addWidget(k, row, 0, Qt.AlignTop); grid.addWidget(v, row, 1)
+    if pin is not None:
+        grid.addWidget(pin, row, 2, Qt.AlignTop)
     return v
+
+
+def _plain(t):
+    return re.sub(r"<[^>]+>", "", t or "")
 
 
 def _grid():
@@ -97,6 +133,10 @@ class SystemPage(Page):
         self.pill.hide()
         self.static, self.last, self.sens = None, None, None
         self._row_cache = {}
+        self.ov = mon.ocfg(win.cfg)
+        self.pins, self.metrics, self.mnames = {}, {}, {}
+        self.overlay = None
+        self.energy_wh, self.energy_s, self.peak_w, self._last_t, self.wall_w = 0.0, 0.0, 0.0, None, None
         self.pool = QThreadPool(self); self.pool.setMaxThreadCount(1)
         self._busy = False
         self.bridge = _Bridge(); self.bridge.progress.connect(lambda f: self.lhm_btn.setText(f"Letöltés… {int(f * 100)}%"))
@@ -105,9 +145,45 @@ class SystemPage(Page):
         top = QFrame(); top.setObjectName("card"); tl = QHBoxLayout(top); tl.setContentsMargins(20, 14, 20, 14)
         self.g_cpu, self.g_gpu, self.g_ram, self.g_disk = Ring("PROCESSZOR"), Ring("VIDEÓKÁRTYA"), Ring("MEMÓRIA"), Ring("C: MEGHAJTÓ")
         self.g_ctemp, self.g_gtemp = Ring("CPU HŐMÉRSÉKLET"), Ring("GPU HŐMÉRSÉKLET")
-        for g in (self.g_cpu, self.g_ctemp, self.g_gpu, self.g_gtemp, self.g_ram, self.g_disk):
+        for g, mid in ((self.g_cpu, "cpu"), (self.g_ctemp, "cpu_temp"), (self.g_gpu, "gpu"), (self.g_gtemp, "gpu_temp"),
+                       (self.g_ram, "ram"), (self.g_disk, "disk")):
             tl.addWidget(g, 1, Qt.AlignCenter)
+            Pin(self, mid, g).move(g.width() - 24, 0)
         self.outer.addWidget(top)
+
+        # power meter
+        c, l = card("Fogyasztásmérő")
+        h = QHBoxLayout(); h.setSpacing(28)
+        self.pw_wall_lbl, self.pw_dc_lbl, self.pw_peak_lbl = QLabel("—"), QLabel("—"), QLabel("—")
+        for lab, cap, mid in ((self.pw_wall_lbl, "A konnektorból (egész gép)", "pw_wall"),
+                              (self.pw_dc_lbl, "Alkatrészek összesen", "pw_dc"), (self.pw_peak_lbl, "Csúcs (mérés óta)", None)):
+            box = QVBoxLayout(); box.setSpacing(0)
+            top_row = QHBoxLayout(); cl = QLabel(cap); cl.setObjectName("hint"); top_row.addWidget(cl)
+            if mid:
+                top_row.addWidget(Pin(self, mid))
+            top_row.addStretch(1); box.addLayout(top_row)
+            lab.setStyleSheet("font-size: 22px; font-weight: 700; color: #ffd36b;"); box.addWidget(lab); h.addLayout(box)
+        h.addStretch(1); l.addLayout(h)
+        self.pw_box = QVBoxLayout(); self.pw_box.setSpacing(4); l.addLayout(self.pw_box)
+        r = QHBoxLayout(); r.setSpacing(10)
+        self.pw_energy = QLabel("—"); r.addWidget(self.pw_energy); r.addWidget(Pin(self, "pw_energy")); r.addStretch(1)
+        pc = win.cfg.get("power") or {}
+        r.addWidget(QLabel("Áram ára:"))
+        self.price = QDoubleSpinBox(); self.price.setRange(0, 500); self.price.setDecimals(1); self.price.setSuffix(" Ft/kWh")
+        self.price.setValue(float(pc.get("price", 36.0))); self.price.valueChanged.connect(self._power_cfg); r.addWidget(self.price)
+        r.addWidget(QLabel("Tápegység hatásfoka:"))
+        self.eff = QSpinBox(); self.eff.setRange(50, 99); self.eff.setSuffix(" %"); self.eff.setValue(int(pc.get("eff", 87)))
+        self.eff.valueChanged.connect(self._power_cfg); r.addWidget(self.eff)
+        b = _btn("Nullázás", fn=self._reset_energy); r.addWidget(b)
+        l.addLayout(r)
+        l.addWidget(_hint("A „szenzor” értékeket a gép méri, a „becsült” értékek az adott alkatrész szokásos fogyasztása. "
+                          "A konnektorból felvett teljesítmény = alkatrészek ÷ tápegység-hatásfok (80 Plus Bronze ≈ 85 %, "
+                          "Gold ≈ 90 %). A monitor fogyasztása nincs benne. Az energia és a költség addig számolódik, "
+                          "amíg a Kheta Tool mér (ez az oldal nyitva van, vagy be van kapcsolva a képernyő-kijelző)."))
+        self.outer.addWidget(c)
+
+        # on-screen display
+        self._build_overlay_card()
 
         # temperatures + fans
         c, l = card("Hőmérsékletek")
@@ -118,7 +194,7 @@ class SystemPage(Page):
         self.lhm_auto.setChecked(bool(win.cfg.get("sensors_auto", False)))
         self.lhm_auto.toggled.connect(self._lhm_auto); r.addWidget(self.lhm_auto); r.addStretch(1)
         l.addLayout(r)
-        c2, l2 = card("Ventilátorok, fogyasztás, feszültségek")
+        c2, l2 = card("Ventilátorok és feszültségek")
         self.fan_box = QVBoxLayout(); self.fan_box.setSpacing(4); l2.addLayout(self.fan_box)
         self.outer.addWidget(c); self.outer.addWidget(c2)
 
@@ -138,6 +214,12 @@ class SystemPage(Page):
         QTimer.singleShot(1500, self.load_static)
         if self.lhm_auto.isChecked() and si.lhm_exe():
             QTimer.singleShot(2500, self._lhm_start)
+        elif not win.cfg.get("sensors_off") and si.lhm_exe():
+            # installed by the setup with its no-prompt task: detailed sensors start by themselves (until turned off)
+            QTimer.singleShot(2500, lambda: self._job(si.lhm_no_prompt, self._auto_sensors))
+        QTimer.singleShot(0, self._register_hotkey)
+        if self.ov.get("enabled"):
+            QTimer.singleShot(1200, self._start_overlay)
 
     # -- background jobs (own thread: never waits for device jobs)
     def _job(self, fn, done, *a):
@@ -149,10 +231,23 @@ class SystemPage(Page):
         self._busy = False
 
     def showEvent(self, e):
-        super().showEvent(e); self.timer.start(); self.tick()
+        super().showEvent(e); self._timer_update(); self.tick()
 
     def hideEvent(self, e):
-        super().hideEvent(e); self.timer.stop()
+        super().hideEvent(e); self._timer_update()
+
+    def _timer_update(self):
+        """Measures while this page is open, or all the time while the on-screen display is on."""
+        vis, ov = self.isVisible(), bool(self.ov.get("enabled"))
+        if not vis and not ov:
+            self.timer.stop(); self._last_t = None
+            return
+        iv = 2000 if vis else 10 ** 8
+        if ov:
+            iv = min(iv, int(self.ov.get("interval", 2)) * 1000)
+        self.timer.setInterval(iv)
+        if not self.timer.isActive():
+            self.timer.start()
 
     def load_static(self):
         self._job(si.static_info, self._got_static)
@@ -175,9 +270,213 @@ class SystemPage(Page):
     def _got_live(self, res):
         self._busy = False
         self.last, self.sens = res
-        if self.sens is None and si.lhm_exe() and self.lhm_btn.text().startswith("Fut"):
+        if bool(self.sens) != self.lhm_btn.text().startswith("Fut"):  # started or stopped outside Kheta Tool too
             self._update_lhm_state()
         self._fill_live()
+
+    # -- values for the on-screen display
+    KV_PINS = {"cpu_clock": "CPU órajel", "gpu_vram": "VRAM", "gpu_clock": "GPU órajel", "gpu_fan": "GPU ventilátor",
+               "ram_swap": "Lapozófájl", "disk_io": "Lemez", "net_rate": "Hálózat", "uptime": "Bekapcsolva",
+               "procs": "Folyamatok", "battery": "Akku"}
+
+    def _kvpin(self, k):
+        return Pin(self, k) if k in self.KV_PINS else None
+
+    def _m(self, mid, short, text, color="#ffffff", name=None):
+        self.metrics[mid] = (short, text, color)
+        self.mnames[mid] = name or short
+
+    def pin(self, mid, on):
+        items = [i for i in self.ov["items"] if i != mid]
+        if on:
+            items.append(mid)
+        self.ov["items"] = items
+        self._sync_pins(mid, on)
+        self._save_ov()
+        self._render_ov_list()
+        if on and not self.ov.get("enabled"):
+            self.ov_on.setChecked(True)  # pinning something means: show it
+            hk = self.ov.get("hotkey")
+            self.win.status("Képernyő-kijelző bekapcsolva" + (f" – ki/be: {hk}" if hk and hk != "Nincs" else "") + ".")
+        else:
+            self._push_overlay()
+
+    def _sync_pins(self, mid, on):
+        from shiboken6 import isValid
+        alive = [b for b in self.pins.get(mid, []) if isValid(b)]
+        self.pins[mid] = alive
+        for b in alive:
+            if b.isChecked() != on:
+                b.blockSignals(True); b.setChecked(on); b.blockSignals(False); b.update()
+
+    def _save_ov(self):
+        self.win.cfg["overlay"] = dict(self.ov); settings.save(self.win.cfg)
+
+    def _build_overlay_card(self):
+        c, l = card("Képernyő-kijelző (játék közben)")
+        r = QHBoxLayout(); r.setSpacing(10)
+        self.ov_on = QCheckBox("Bekapcsolva"); self.ov_on.setChecked(bool(self.ov.get("enabled")))
+        self.ov_on.toggled.connect(lambda on: self._ov_set("enabled", on)); r.addWidget(self.ov_on); r.addSpacing(16)
+        r.addWidget(QLabel("Ki/be gyorsbillentyű:"))
+        self.ov_hk = QComboBox()
+        for k in mon.HOTKEYS:
+            self.ov_hk.addItem(k, k)
+        self.ov_hk.setCurrentIndex(max(0, self.ov_hk.findData(self.ov.get("hotkey"))))
+        self.ov_hk.currentIndexChanged.connect(lambda _i: self._ov_set("hotkey", self.ov_hk.currentData())); r.addWidget(self.ov_hk)
+        r.addStretch(1); l.addLayout(r)
+
+        r = QHBoxLayout(); r.setSpacing(10)
+
+        def combo(label, items, key):
+            r.addWidget(QLabel(label)); cb = QComboBox()
+            for data, text in items:
+                cb.addItem(text, data)
+            cb.setCurrentIndex(max(0, cb.findData(self.ov.get(key))))
+            cb.currentIndexChanged.connect(lambda _i: self._ov_set(key, cb.currentData())); r.addWidget(cb)
+            return cb
+        combo("Hely:", list(mon.CORNERS.items()), "corner")
+        screens = QApplication.screens()
+        combo("Monitor:", [(i, f"{i + 1}." + (" (fő)" if sc == QApplication.primaryScreen() else "") +
+                            f" {sc.geometry().width()}×{sc.geometry().height()}") for i, sc in enumerate(screens)], "screen")
+        combo("Méret:", [(k, v[0]) for k, v in mon.SIZES.items()], "size")
+        combo("Frissítés:", list(mon.INTERVALS.items()), "interval")
+        r.addStretch(1); l.addLayout(r)
+
+        r = QHBoxLayout(); r.setSpacing(10)
+        r.addWidget(QLabel("Háttér:"))
+        sl = QSlider(Qt.Horizontal); sl.setRange(0, 100); sl.setValue(int(self.ov.get("opacity", 60))); sl.setFixedWidth(160)
+        val = QLabel(f"{sl.value()}%"); val.setMinimumWidth(40)
+        sl.valueChanged.connect(lambda v: (val.setText(f"{v}%"), self._ov_set("opacity", v)))
+        r.addWidget(sl); r.addWidget(val); r.addSpacing(12)
+        for key, text in (("labels", "Címkék"), ("colors", "Színes értékek"), ("row", "Egy sorban")):
+            cb = QCheckBox(text); cb.setChecked(bool(self.ov.get(key)))
+            cb.toggled.connect(lambda on, k=key: self._ov_set(k, on)); r.addWidget(cb)
+        r.addStretch(1); l.addLayout(r)
+
+        t = QLabel("Megjelenített értékek (sorrendben)"); t.setStyleSheet("font-weight: 600; margin-top: 6px;"); l.addWidget(t)
+        self.ov_list = QVBoxLayout(); self.ov_list.setSpacing(3); l.addLayout(self.ov_list)
+        l.addWidget(_hint("Bármelyik értéket a mellette lévő kis képernyő gombbal teheted ki vagy veheted le – a mérőórákon, a "
+                          "fogyasztásmérőben, a hőmérsékleteknél, a ventilátoroknál és a kártyákon is. A kijelző "
+                          "átlátszó, nem vesz el kattintást, és a játék felett marad ablakos vagy keret nélküli "
+                          "(borderless) teljes képernyős módban. Kizárólagos teljes képernyős (exclusive fullscreen) "
+                          "módban a Windows nem enged más ablakot a játék fölé – ott állítsd a játékot keret nélkülire."))
+        self.outer.addWidget(c)
+        self._ovlist_sig = None
+        self._render_ov_list()
+
+    def _render_ov_list(self):
+        items = self.ov["items"]
+        sig = tuple((m, self.mnames.get(m)) for m in items)
+        if sig == self._ovlist_sig:
+            return
+        self._ovlist_sig = sig
+        _clear(self.ov_list)
+        if not items:
+            self.ov_list.addWidget(_hint("Még nincs kiválasztott érték."))
+        for i, mid in enumerate(items):
+            r = QHBoxLayout(); r.setSpacing(6)
+            name = self.mnames.get(mid) or "(most nem mérhető)"
+            r.addWidget(QLabel(f"{i + 1}.  {name}"), 1)
+            for txt, fn, en in (("↑", lambda _=False, i=i: self._move(i, -1), i > 0),
+                                ("↓", lambda _=False, i=i: self._move(i, 1), i < len(items) - 1),
+                                ("✕", lambda _=False, m=mid: self.pin(m, False), True)):
+                b = _btn(txt); b.setFixedSize(30, 26); b.setStyleSheet("padding: 0px; font-size: 13px;")
+                b.setEnabled(en); b.clicked.connect(fn); r.addWidget(b)
+            self.ov_list.addLayout(r)
+
+    def _move(self, i, d):
+        it = self.ov["items"]; j = i + d
+        if 0 <= j < len(it):
+            it[i], it[j] = it[j], it[i]
+            self._save_ov(); self._render_ov_list(); self._push_overlay()
+
+    def _ov_set(self, key, value):
+        if self.ov.get(key) == value:
+            return
+        self.ov[key] = value; self._save_ov()
+        if key == "hotkey":
+            self._register_hotkey()
+        if key == "enabled":
+            self.win.sync_macros()  # keeps running in the tray while the display is on
+            if value:
+                self._start_overlay()
+            elif self.overlay:
+                self.overlay.hide()
+            self._timer_update()
+            return
+        if key == "interval":
+            self._timer_update()
+        self._push_overlay()
+
+    def toggle_overlay(self):
+        self.ov_on.setChecked(not self.ov_on.isChecked())
+
+    def _start_overlay(self):
+        self._timer_update(); self._push_overlay(); self.tick()
+
+    def _push_overlay(self):
+        if not self.ov.get("enabled"):
+            return
+        if self.overlay is None:
+            self.overlay = mon.Overlay()
+        self.overlay.configure(self.ov)
+        self.overlay.set_rows([self.metrics.get(m, (self.mnames.get(m, "…"), "—", "#75728c")) for m in self.ov["items"]])
+        if not self.overlay.isVisible():
+            self.overlay.show()
+
+    def _register_hotkey(self):
+        name = self.ov.get("hotkey") or "Nincs"
+        if not mon.register_hotkey(int(self.win.winId()), name):
+            self.win.status(f"A(z) {name} billentyűt már egy másik program használja – válassz másikat a "
+                            f"Rendszer → Képernyő-kijelző részben.", error=True)
+
+    # -- power meter
+    def _power_cfg(self):
+        self.win.cfg["power"] = {"price": self.price.value(), "eff": self.eff.value()}; settings.save(self.win.cfg)
+        if self.last:
+            self._fill_power(self.last, self.sens or [], count=False)
+
+    def _reset_energy(self):
+        self.energy_wh, self.energy_s, self.peak_w = 0.0, 0.0, 0.0
+        if self.last:
+            self._fill_power(self.last, self.sens or [], count=False)
+
+    def _fill_power(self, x, sens, count=True):
+        parts = mon.power_parts(x, sens, self.static)
+        dc, wall, complete = mon.power_total(parts, self.eff.value())
+        pre = "" if complete else "legalább "
+        now = time.monotonic()
+        if count:
+            if self._last_t is not None:
+                dt = min(now - self._last_t, 15.0)
+                self.energy_wh += wall * dt / 3600; self.energy_s += dt
+            self._last_t = now
+            self.peak_w = max(self.peak_w, wall)
+        self.wall_w = wall
+        self.pw_wall_lbl.setText(f"{pre}{fmt(wall, 'W')}"); self.pw_dc_lbl.setText(f"{pre}{fmt(dc, 'W')}")
+        self.pw_peak_lbl.setText(fmt(self.peak_w, "W") if self.peak_w else "—")
+        self._m("pw_wall", "Gép", f"{fmt(wall, 'W')}", "#ffd36b", "Fogyasztás: egész gép (konnektorból)")
+        self._m("pw_dc", "Alkatrészek", f"{fmt(dc, 'W')}", "#ffd36b", "Fogyasztás: alkatrészek összesen")
+        short = {"pw_cpu": "CPU W", "pw_gpu": "GPU W", "pw_ram": "RAM W", "pw_disk": "Lemez W", "pw_fan": "Vent. W",
+                 "pw_board": "Alaplap W"}
+        items = []
+        for prt in parts:
+            w = prt["watts"]
+            col = "#ffd36b" if prt["measured"] else "#cfcfe0"
+            items.append({"id": prt["id"], "name": f"{prt['name']}", "short": short.get(prt["id"], prt["name"]),
+                          "text": fmt(w, "W", 1) if w is not None else "—", "color": col if w is not None else "#75728c",
+                          "pct": (w / dc * 100) if (w is not None and dc) else 0, "extra": prt["detail"]})
+            self._m(prt["id"], short.get(prt["id"], prt["name"]), fmt(w, "W") if w is not None else "—", col,
+                    f"Fogyasztás: {prt['name']}")
+        self._rows(self.pw_box, items, "")
+        price = self.price.value()
+        kwh = self.energy_wh / 1000
+        mins = int(self.energy_s // 60)
+        dur = f"{mins // 60} ó {mins % 60} p" if mins >= 60 else f"{mins} perc"
+        self.pw_energy.setText(f"Mérés óta ({dur}): <b>{fmt(kwh, 'kWh', 3)}</b> · <b>{fmt(kwh * price, 'Ft', 1)}</b> "
+                               f"<span style='color:#75728c'>· most óránként {fmt(wall / 1000 * price, 'Ft', 1)}</span>")
+        self._m("pw_energy", "Energia", f"{fmt(kwh, 'kWh', 3)} · {fmt(kwh * price, 'Ft', 1)}", "#ffd36b",
+                "Fogyasztás: energia és költség a mérés óta")
 
     # -- LibreHardwareMonitor
     def _update_lhm_state(self, running=None):
@@ -200,7 +499,12 @@ class SystemPage(Page):
                                   "GitHub-oldalról (ellenőrzött fájl), és rendszergazdaként elindítom.")
 
     def _lhm_auto(self, on):
-        self.win.cfg["sensors_auto"] = on; settings.save(self.win.cfg)
+        self.win.cfg["sensors_auto"] = on; self.win.cfg["sensors_off"] = not on; settings.save(self.win.cfg)
+
+    def _auto_sensors(self, no_prompt):
+        if no_prompt and not self.lhm_auto.isChecked():
+            self.lhm_auto.blockSignals(True); self.lhm_auto.setChecked(True); self.lhm_auto.blockSignals(False)
+            self._lhm_start()
 
     def _lhm_action(self):
         self.lhm_btn.setEnabled(False)
@@ -233,7 +537,7 @@ class SystemPage(Page):
         _f, self.l_cpu, g = self._card("Processzor", 0, 0)
         for k in ("cpu_name", "cpu_cores", "cpu_clock", "cpu_cache", "cpu_socket"):
             self.v[k] = _kv(g, len(self.v), {"cpu_name": "Típus", "cpu_cores": "Magok / szálak", "cpu_clock": "Órajel",
-                                             "cpu_cache": "Gyorsítótár", "cpu_socket": "Foglalat"}[k])
+                                             "cpu_cache": "Gyorsítótár", "cpu_socket": "Foglalat"}[k], pin=self._kvpin(k))
         self.core_grid = QGridLayout(); self.core_grid.setHorizontalSpacing(10); self.core_grid.setVerticalSpacing(4)
         self.l_cpu.addLayout(self.core_grid); self.core_bars = []
 
@@ -241,12 +545,12 @@ class SystemPage(Page):
         names = {"gpu_name": "Típus", "gpu_driver": "Driver", "gpu_vram": "Videómemória", "gpu_clock": "Órajel (GPU / memória)",
                  "gpu_power": "Fogyasztás", "gpu_fan": "Ventilátor", "gpu_state": "Energiaállapot", "gpu_disp": "Kijelző"}
         for i, (k, t) in enumerate(names.items()):
-            self.v[k] = _kv(g, i, t)
+            self.v[k] = _kv(g, i, t, pin=self._kvpin(k))
 
         _f, self.l_ram, g = self._card("Memória", 1, 0)
         for i, (k, t) in enumerate({"ram_total": "Összesen", "ram_used": "Használt", "ram_swap": "Lapozófájl",
                                     "ram_slots": "Foglalatok"}.items()):
-            self.v[k] = _kv(g, i, t)
+            self.v[k] = _kv(g, i, t, pin=self._kvpin(k))
         self.ram_mods = QVBoxLayout(); self.ram_mods.setSpacing(3); self.l_ram.addLayout(self.ram_mods)
 
         _f, _l, g = self._card("Alaplap és BIOS", 1, 1)
@@ -254,7 +558,7 @@ class SystemPage(Page):
             self.v[k] = _kv(g, i, t)
 
         _f, self.l_disk, g = self._card("Tárolók", 2, 0, 2)
-        self.v["disk_io"] = _kv(g, 0, "Lemezforgalom")
+        self.v["disk_io"] = _kv(g, 0, "Lemezforgalom", pin=self._kvpin("disk_io"))
         self.disk_box = QVBoxLayout(); self.disk_box.setSpacing(6); self.l_disk.addLayout(self.disk_box)
         self.vol_box = QVBoxLayout(); self.vol_box.setSpacing(6); self.l_disk.addLayout(self.vol_box)
         self._vol_keys = None
@@ -262,10 +566,10 @@ class SystemPage(Page):
         _f, _l, g = self._card("Windows", 3, 0)
         for i, (k, t) in enumerate({"os": "Rendszer", "os_build": "Verzió", "os_inst": "Telepítve", "uptime": "Bekapcsolva",
                                     "procs": "Futó folyamatok", "pcname": "Gép neve", "battery": "Akkumulátor"}.items()):
-            self.v[k] = _kv(g, i, t)
+            self.v[k] = _kv(g, i, t, pin=self._kvpin(k))
 
         _f, self.l_net, g = self._card("Hálózat és kijelzők", 3, 1)
-        self.v["net_rate"] = _kv(g, 0, "Forgalom")
+        self.v["net_rate"] = _kv(g, 0, "Forgalom", pin=self._kvpin("net_rate"))
         self.v["nets"] = _kv(g, 1, "Csatolók")
         self.v["mons"] = _kv(g, 2, "Monitorok")
 
@@ -327,6 +631,9 @@ class SystemPage(Page):
         clock = max(lhm_clock) if lhm_clock else x["freq"]
         self.g_cpu.set(x["cpu"], f"{x['cpu']:.0f}%", fmt(clock / 1000 if clock else None, "GHz", 2))
         self.g_ctemp.set(cpu_t or 0, fmt(cpu_t, "°C"), "processzor" if cpu_t else "szenzor kell", temp_color(cpu_t) if cpu_t else "#3a3650")
+        self._m("cpu", "CPU", f"{x['cpu']:.0f}%", load_color(x["cpu"]), "Processzor terhelés")
+        self._m("cpu_temp", "CPU hő", fmt(cpu_t, "°C"), temp_color(cpu_t), "Processzor hőmérséklet")
+        self._m("cpu_clock", "CPU órajel", fmt(clock / 1000 if clock else None, "GHz", 2), "#ffffff", "Processzor órajel")
         base = x.get("freq_base")
         self.v["cpu_clock"].setText(f"{fmt(clock, 'MHz')} most · alap {fmt(base, 'MHz')}")
         if len(self.core_bars) != len(x["cores"]):
@@ -351,6 +658,12 @@ class SystemPage(Page):
             self.v["gpu_power"].setText(f"{fmt(g['power'], 'W', 1)} (korlát {fmt(g['power_limit'], 'W')})")
             self.v["gpu_fan"].setText(f"{fmt(g['fan'], '%')}" + (" (áll – kis terhelésnél normális)" if g["fan"] == 0 else ""))
             self.v["gpu_state"].setText(f"{g['pstate']} (P0 = teljes teljesítmény, P8 = pihen)")
+            self._m("gpu", "GPU", fmt(g["load"], "%"), load_color(g["load"] or 0), "Videókártya terhelés")
+            self._m("gpu_temp", "GPU hő", fmt(g["temp"], "°C"), temp_color(g["temp"]), "Videókártya hőmérséklet")
+            self._m("gpu_vram", "VRAM", fmt(g["mem_used"] / 1024 if g["mem_used"] is not None else None, "GB", 1), "#ffffff",
+                    "Videómemória használat")
+            self._m("gpu_clock", "GPU órajel", fmt(g["clock"], "MHz"), "#ffffff", "Videókártya órajel")
+            self._m("gpu_fan", "GPU vent.", fmt(g["fan"], "%"), "#3dd6ff", "Videókártya ventilátor")
         else:  # AMD / Intel / other: Windows' own GPU counters (+ LibreHardwareMonitor when it runs)
             w = x.get("gpu_win") or []
             main = w[0] if w else None
@@ -375,16 +688,25 @@ class SystemPage(Page):
             gf = next((s["value"] for s in sens if s["kind"] == "gpu" and s["type"].lower().startswith("fan")), None)
             self.v["gpu_fan"].setText(fmt(gf, "RPM") if gf is not None else "—")
             self.v["gpu_state"].setText("—")
+            self._m("gpu", "GPU", fmt(gl, "%"), load_color(gl or 0), "Videókártya terhelés")
+            self._m("gpu_temp", "GPU hő", fmt(lhm_gpu_t, "°C"), temp_color(lhm_gpu_t), "Videókártya hőmérséklet")
+            self._m("gpu_vram", "VRAM", si.human_bytes(used) if used is not None else "—", "#ffffff", "Videómemória használat")
+            self._m("gpu_clock", "GPU órajel", fmt(gc, "MHz"), "#ffffff", "Videókártya órajel")
+            self._m("gpu_fan", "GPU vent.", fmt(gf, "RPM"), "#3dd6ff", "Videókártya ventilátor")
         # RAM
         self.g_ram.set(x["ram_percent"], f"{x['ram_percent']:.0f}%", f"{si.human_bytes(x['ram_used'])} / {si.human_bytes(x['ram_total'], 0)}")
         self.v["ram_used"].setText(f"{si.human_bytes(x['ram_used'])} ({x['ram_percent']:.0f}%) · szabad {si.human_bytes(x['ram_total'] - x['ram_used'])}")
         self.v["ram_swap"].setText(f"{si.human_bytes(x['swap_used'])} / {si.human_bytes(x['swap_total'])}")
+        self._m("ram", "RAM", f"{x['ram_percent']:.0f}%", load_color(x["ram_percent"]), "Memória használat")
+        self._m("ram_swap", "Lapozó", si.human_bytes(x["swap_used"]), "#ffffff", "Lapozófájl")
         # storage
         c = next((v for v in x["vols"] if v["mount"].upper().startswith("C:")), x["vols"][0] if x["vols"] else None)
         if c:
             self.g_disk.caption = f"{c['mount'][:2]} MEGHAJTÓ"
             self.g_disk.set(c["percent"], f"{c['percent']:.0f}%", f"{si.human_bytes(c['free'], 0)} szabad", load_color(c["percent"]))
+            self._m("disk", c["mount"][:2], f"{si.human_bytes(c['free'], 0)} szabad", load_color(c["percent"]), f"{c['mount'][:2]} meghajtó")
         self.v["disk_io"].setText(f"olvasás {si.human_rate(x['disk_read'])} · írás {si.human_rate(x['disk_write'])}")
+        self._m("disk_io", "Lemez", f"R {si.human_rate(x['disk_read'])} · W {si.human_rate(x['disk_write'])}", "#ffffff", "Lemezforgalom")
         keys = [v["mount"] for v in x["vols"]]
         if keys != self._vol_keys:
             self._vol_keys = keys; _clear(self.vol_box); self.vol_rows = []
@@ -405,39 +727,67 @@ class SystemPage(Page):
         self.v["battery"].setText(f"{b['percent']:.0f}% · {'töltőn' if b['plugged'] else 'akkumulátorról'}" if b
                                   else "nincs (asztali gép)")
         self.v["net_rate"].setText(f"↓ {si.human_rate(x['net_down'])} · ↑ {si.human_rate(x['net_up'])}")
+        self._m("net_rate", "Net", f"↓ {si.human_rate(x['net_down'])} ↑ {si.human_rate(x['net_up'])}", "#ffffff", "Hálózati forgalom")
+        self._m("uptime", "Bekapcsolva", si.human_uptime(x["uptime"]), "#ffffff", "Bekapcsolva óta")
+        self._m("procs", "Folyamatok", str(x["procs"]), "#ffffff", "Futó folyamatok")
+        if b:
+            self._m("battery", "Akku", f"{b['percent']:.0f}%", load_color(100 - b["percent"]), "Akkumulátor")
         self.v["nets"].setText("<br>".join(f"{n['name']}: {n['ip']}" + (f" · {n['speed']} Mbit/s" if n["speed"] else "")
                                            for n in x["nets"]) or "—")
         self._fill_sensor_lists(x, temps, sens)
+        self._fill_power(x, sens)
+        self._render_ov_list()
+        if self.ov.get("enabled"):
+            self._push_overlay()
 
     def _rows(self, box, items, empty):
-        """items: [(key, name, value_text, color, pct or None, extra)]. Rebuilt only when the set of rows changes."""
-        keys = [i[0] for i in items]
+        """items: [{id, name, short, text, color, pct or None, extra}]. Rebuilt only when the set of rows changes;
+        every row has a pin for the on-screen display."""
+        keys = [i["id"] for i in items]
         cache = self._row_cache.setdefault(id(box), {"keys": None, "w": []})
         if keys != cache["keys"]:
             _clear(box); cache["keys"], cache["w"] = keys, []
-            for _k, name, _v, _c, pct, _e in items:
+            from shiboken6 import isValid
+            for mid in list(self.pins):  # forget pins of rows that were removed
+                self.pins[mid] = [b for b in self.pins[mid] if isValid(b) and b.parent() is not None]
+            for it in items:
                 r = QHBoxLayout(); r.setSpacing(10)
-                n = QLabel(name); n.setMinimumWidth(200); r.addWidget(n)
+                n = QLabel(it["name"]); n.setMinimumWidth(200); r.addWidget(n)
                 b = None
-                if pct is not None:
+                if it["pct"] is not None:
                     b = Bar(6); r.addWidget(b, 1)
                 else:
                     r.addStretch(1)
                 v = QLabel(); v.setMinimumWidth(150); v.setAlignment(Qt.AlignRight | Qt.AlignVCenter); r.addWidget(v)
+                r.addWidget(Pin(self, it["id"]))
                 box.addLayout(r); cache["w"].append((n, b, v))
-            if not items:
+            if not items and empty:
                 box.addWidget(_hint(empty))
-        for (_k, name, text, color, pct, extra), (n, b, v) in zip(items, cache["w"]):
+        for it, (n, b, v) in zip(items, cache["w"]):
             if b is not None:
-                b.set(pct, color)
-            v.setText(f"<b style='color:{color}'>{text}</b>" + (f" <span style='color:#75728c'>{extra}</span>" if extra else ""))
+                b.set(it["pct"], it["color"])
+            v.setText(f"<b style='color:{it['color']}'>{it['text']}</b>" +
+                      (f" <span style='color:#75728c'>{it['extra']}</span>" if it.get("extra") else ""))
+            if it["id"] not in self.metrics or it["id"].startswith(("t:", "f:", "v:")):
+                self._m(it["id"], it["short"], it["text"], it["color"], it["name"])
+
+    @staticmethod
+    def _short(kind, hw, name):
+        if kind == "cpu":
+            return name if name.lower().startswith("cpu") else f"CPU {name}"
+        if kind == "gpu":
+            return name if name.lower().startswith("gpu") else f"GPU {name}"
+        if kind == "disk":
+            return f"{(hw.split() or ['Lemez'])[0]} {name.replace('Temperature', '').strip() or 'hő'}".strip()
+        return name
 
     def _fill_sensor_lists(self, x, temps, sens):
         t_items = []
         for g in x["gpus"]:
             if g["temp"] is not None:
-                t_items.append(("nv" + g["name"], f"{g['name']} · GPU", fmt(g["temp"], "°C"), temp_color(g["temp"]),
-                                min(100, g["temp"]), ""))
+                t_items.append({"id": "t:nv|" + g["name"], "name": f"{g['name']} · GPU", "short": "GPU",
+                                "text": fmt(g["temp"], "°C"), "color": temp_color(g["temp"]), "pct": min(100, g["temp"]),
+                                "extra": ""})
         seen = set()
         order = {"cpu": 0, "gpu": 1, "board": 2, "ram": 3, "disk": 4}
         for s in sorted(temps, key=lambda s: order.get(s["kind"], 5)):
@@ -449,30 +799,27 @@ class SystemPage(Page):
             seen.add(key)
             t = s["value"]
             extra = f"min {fmt(s['min'])} / max {fmt(s['max'])}" if s["max"] is not None else ""
-            t_items.append((str(key), f"{s['hw']} · {s['name']}", fmt(t, "°C", 1 if t % 1 else 0), temp_color(t),
-                            max(0, min(100, t)), extra))
+            t_items.append({"id": f"t:{s['hw']}|{s['name']}", "name": f"{s['hw']} · {s['name']}",
+                            "short": self._short(s["kind"], s["hw"], s["name"]), "text": fmt(t, "°C", 1 if t % 1 else 0),
+                            "color": temp_color(t), "pct": max(0, min(100, t)), "extra": extra})
         self._rows(self.temp_box, t_items, "Nincs olvasható hőmérséklet-szenzor.")
 
         f_items = []
         for s in sens:
             if s["type"].lower().startswith("fan") and s["value"] is not None:
-                f_items.append(("f" + s["hw"] + s["name"], f"{s['hw']} · {s['name']}", fmt(s["value"], "RPM"),
-                                "#3dd6ff" if s["value"] > 0 else "#75728c", min(100, s["value"] / 30), ""))
+                f_items.append({"id": f"f:{s['hw']}|{s['name']}", "name": f"{s['hw']} · {s['name']}", "short": s["name"],
+                                "text": fmt(s["value"], "RPM"), "color": "#3dd6ff" if s["value"] > 0 else "#75728c",
+                                "pct": min(100, s["value"] / 30), "extra": ""})
         for g in x["gpus"]:
             if g["fan"] is not None:
-                f_items.append(("gf" + g["name"], f"{g['name']} · ventilátor", fmt(g["fan"], "%"), "#3dd6ff", g["fan"], ""))
-            if g["power"] is not None:
-                pl = g["power_limit"] or 0
-                f_items.append(("gp" + g["name"], f"{g['name']} · fogyasztás", fmt(g["power"], "W", 1), "#ffd36b",
-                                g["power"] / pl * 100 if pl else None, ""))
-        for s in sens:
-            if s["type"].lower().startswith("power") and s["kind"] == "cpu" and "package" in s["name"].lower() and s["value"] is not None:
-                f_items.append(("cp" + s["hw"], f"{s['hw']} · fogyasztás", fmt(s["value"], "W", 1), "#ffd36b", None, ""))
+                f_items.append({"id": "f:nv|" + g["name"], "name": f"{g['name']} · ventilátor", "short": "GPU vent.",
+                                "text": fmt(g["fan"], "%"), "color": "#3dd6ff", "pct": g["fan"], "extra": ""})
         volts = [s for s in sens if s["type"].lower().startswith("volt") and s["kind"] in ("cpu", "board") and s["value"]]
         for s in volts[:12]:
-            f_items.append(("v" + s["hw"] + s["name"], f"{s['hw']} · {s['name']}", fmt(s["value"], "V", 3), "#cfcfe0", None, ""))
+            f_items.append({"id": f"v:{s['hw']}|{s['name']}", "name": f"{s['hw']} · {s['name']}", "short": s["name"],
+                            "text": fmt(s["value"], "V", 3), "color": "#cfcfe0", "pct": None, "extra": ""})
         self._rows(self.fan_box, f_items, "A ventilátorok fordulatszámához és a feszültségekhez kapcsold be a részletes "
-                                          "szenzorokat (bal oldalt).")
+                                          "szenzorokat (fent, a Hőmérsékletek alatt).")
 
     # -- report
     def copy_report(self):
@@ -480,7 +827,8 @@ class SystemPage(Page):
         lines = ["Kheta Tool – rendszerjelentés", ""]
         for lab in self.v.values():
             lines.append(f"{lab.property('key')}: {lab.text().replace('<br>', '; ')}")
-        for title, box in (("Hőmérsékletek", self.temp_box), ("Ventilátorok, fogyasztás", self.fan_box)):
+        for title, box in (("Fogyasztás", self.pw_box), ("Hőmérsékletek", self.temp_box),
+                           ("Ventilátorok, feszültségek", self.fan_box)):
             lines += ["", title]
             for n, _b, v in self._row_cache.get(id(box), {}).get("w", []):
                 lines.append(f"  {n.text()}: {v.text()}")
