@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.10.8"
+__version__ = "2.10.9"
 
 
 # ==============================================================================
@@ -2956,10 +2956,10 @@ class MainWindow(QMainWindow):
         self._later(0, self.rescan)
         self.tray = None
         self.sync_macros()
-        # updates: first check shortly after start, then every 6 hours
+        # updates: first check shortly after start, then every 30 minutes (one small request to GitHub); a new version is offered
         self._update_info = None
         self.upd_timer = QTimer(self); self.upd_timer.timeout.connect(lambda: self.check_update(auto=False))
-        self.upd_timer.start(6 * 3600 * 1000)
+        self.upd_timer.start(30 * 60 * 1000)
         self._later(4000, lambda: self.check_update(auto=True))
 
     # ------------------------------------------------------------------ 2.1 features
@@ -3090,10 +3090,34 @@ class MainWindow(QMainWindow):
             self.upd_btn.setText(f"Új verzió: v{info['version']} – frissítés"); self.upd_btn.show()
             if auto and self.cfg.get("auto_update", True) and can_install():
                 self.install_update(info)
+            else:
+                self.offer_update(info)
         job = Job(job); job.setAutoDelete(False); self._upd_job = job
         job.signals.done.connect(done)
         job.signals.failed.connect(lambda _m: None)  # offline: try again later, silently
         self.poll_pool.start(job)
+
+    def offer_update(self, info):
+        """Tells the user about a new version (tray message + one question per version and day); the button stays visible."""
+        import time as _t
+        now = int(_t.time())
+        last = self.cfg.get("update_offer") or {}
+        if last.get("version") == info["version"] and now - int(last.get("time", 0)) < 24 * 3600:
+            return
+        self.cfg["update_offer"] = {"version": info["version"], "time": now}; settings_save(self.cfg)
+        if self.tray and self.tray.isVisible() and not self.isVisible():
+            self.tray.showMessage("Kheta Tool", f"Új verzió érhető el: v{info['version']}. Nyisd meg a programot a frissítéshez.")
+            return
+        if not self.isVisible():
+            return
+        box = QMessageBox(self); box.setWindowTitle("Új verzió érhető el")
+        box.setText(f"Elérhető a Kheta Tool v{info['version']} (most: v{__version__}).")
+        box.setInformativeText("Telepíted most?" if can_install() else "A letöltési oldalon vagy a csomagkezelővel frissíthetsz.")
+        yes = box.addButton("Frissítés most" if can_install() else "Megnyitás", QMessageBox.AcceptRole)
+        box.addButton("Később", QMessageBox.RejectRole)
+        box.exec()
+        if box.clickedButton() is yes:
+            self.install_update(info)
 
     def install_update(self, info):
         if not info:
