@@ -1,7 +1,7 @@
 ; Inno Setup script for Kheta Server (Windows 11 / Server 2019+). Build after the PyInstaller build (kheta_server.spec):
 ;   ISCC.exe /DDistDir=<dist\Kheta Server> /DOutDir=<folder> installer\kheta_server.iss
 #define AppName "Kheta Server"
-#define AppVersion "1.2.2"
+#define AppVersion "1.3.0"
 #define AppExe "kheta-server.exe"
 #ifndef DistDir
   #define DistDir "..\dist\Kheta Server"

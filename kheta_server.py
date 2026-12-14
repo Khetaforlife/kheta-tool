@@ -1029,7 +1029,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
-__version__ = "1.2.2"
+__version__ = "1.3.0"
 PRODUCT = "Kheta Server"
 API = "/api/v1"
 DEFAULT_PORT = 8765
@@ -1046,6 +1046,7 @@ DEFAULT_CONFIG = {
     "docker": True,                     # report containers when Docker is installed
     "updates": True,                    # report pending package updates (apt / pacman)
     "log_dir": "",                      # where server.log and the CSV data log go; empty = a "logs" folder beside this file
+    "update_check": True,               # look at GitHub every few hours for a newer version and offer it
     "speedtest_every_hours": 0,         # 0 = only on request
     "alerts": {
         "enabled": True,
@@ -1904,10 +1905,17 @@ class App:
     def background(self):
         """Scheduled speed test and the optional CSV data log."""
         last_speed = last_log = time.time()
+        last_upd, self.notified = 0.0, None
         while not self.sampler.stop_ev.wait(5):
             h = float(self.cfg["speedtest_every_hours"] or 0)
             if h > 0 and time.time() - last_speed >= h * 3600:
                 last_speed = time.time(); self.sampler.start_speedtest()
+            if time.time() - last_upd >= 3 * 3600:
+                last_upd = time.time()
+                info = update_check(self.cfg)
+                if info and info["version"] != self.notified:
+                    self.notified = info["version"]
+                    log(f"Új verzió érhető el: {info['version']} (most: {__version__}) – {info['page']}  (frissítés: kheta-server update)")
             d = self.cfg["datalog"]
             if d["enabled"] and time.time() - last_log >= max(5, int(d["every_seconds"])):
                 last_log = time.time(); self.write_datalog()
@@ -2349,6 +2357,9 @@ def cmd_status(cfg, a):
     if a.json:
         print(json.dumps(snap, indent=2, ensure_ascii=False)); return 0
     print("\n".join(render_machine(snap, shutil.get_terminal_size((100, 30)).columns)))
+    info = update_check(cfg)
+    if info:
+        print(update_line(info))
     return 0
 
 
@@ -2632,10 +2643,101 @@ SHELL_HELP = """Parancsok (a kheta-server után írt szavak ugyanazok, itt csak 
   peers [add|remove ...]    gépek hozzáadása / listája
   key [list|add|new|remove|show]   API-kulcsok
   config [show|set kulcs érték]    beállítások
+  update            új verzió keresése és telepítése (a program magától is jelzi)
   expose [tailscale|local|lan]     hol érhető el az API
   service [install|uninstall|status]   háttérszolgáltatás
   run               a szerver futtatása ebben az ablakban (Ctrl+C = vissza)
   help | exit"""
+
+
+REPO = "Khetaforlife/kheta-tool"
+_UPD = {"at": 0.0, "info": None}
+
+
+def _vtuple(text):
+    try:
+        return tuple(int(x) for x in text.split("-")[0].split("."))
+    except ValueError:
+        return (0,)
+
+
+def update_check(cfg, force=False, timeout=6):
+    """Newest Kheta Server release on GitHub when it is newer than this one: {'version','page','assets','notes'}, else None.
+    The answer is kept for 3 hours; offline or rate-limited = None (it is tried again later)."""
+    if not cfg["update_check"] and not force:
+        return None
+    if not force and time.time() - _UPD["at"] < 3 * 3600:
+        return _UPD["info"]
+    import urllib.request
+    info = None
+    try:
+        req = urllib.request.Request(f"https://api.github.com/repos/{REPO}/releases?per_page=30",
+                                     headers={"User-Agent": f"{PRODUCT}/{__version__}", "Accept": "application/vnd.github+json"})
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            rels = json.loads(r.read().decode("utf-8"))
+        best = None
+        for rel in rels:
+            tag = rel.get("tag_name", "")
+            if rel.get("draft") or rel.get("prerelease") or not tag.startswith("server-v"):
+                continue
+            if best is None or _vtuple(tag[8:]) > _vtuple(best["tag_name"][8:]):
+                best = rel
+        if best and _vtuple(best["tag_name"][8:]) > _vtuple(__version__):
+            info = {"version": best["tag_name"][8:], "page": best["html_url"], "notes": best.get("body") or "",
+                    "assets": [{"name": a["name"], "url": a["browser_download_url"], "sha256": (a.get("digest") or "").split(":", 1)[-1]
+                                if (a.get("digest") or "").startswith("sha256:") else None} for a in best.get("assets", [])]}
+        _UPD["at"], _UPD["info"] = time.time(), info
+    except Exception:  # noqa: BLE001 - offline / rate limit: silently try again later
+        _UPD["at"] = time.time() - 3 * 3600 + 600           # retry in 10 minutes
+    return info
+
+
+def update_line(info):
+    return paint(f"Új verzió érhető el: {info['version']} (most: {__version__}) – frissítés: kheta-server update", YELLOW, BOLD)
+
+
+def cmd_update(cfg, a):
+    enable_vt()
+    info = update_check(cfg, force=True, timeout=10)
+    if not info:
+        print(f"Naprakész vagy ({__version__}), vagy most nem érem el a GitHubot.")
+        return 0
+    print(update_line(info))
+    print(info["page"])
+    pat = "setup" if IS_WIN else (".pkg.tar.zst" if shutil.which("pacman") else ".deb")
+    asset = next((x for x in info["assets"] if pat in x["name"].lower()), None)
+    if not asset:
+        print("Ehhez a rendszerhez nem találtam csomagot a kiadáson; töltsd le a fenti oldalról.")
+        return 1
+    if not a.yes:
+        try:
+            if input(f"Letöltöm és telepítem ({asset['name']})? [i/N] ").strip().lower() not in ("i", "igen", "y", "yes"):
+                return 0
+        except EOFError:
+            return 0
+    import hashlib
+    import tempfile
+    import urllib.request
+    dest = os.path.join(tempfile.mkdtemp(prefix="kheta-server-update-"), asset["name"])
+    req = urllib.request.Request(asset["url"], headers={"User-Agent": f"{PRODUCT}/{__version__}"})
+    h = hashlib.sha256()
+    with urllib.request.urlopen(req, timeout=60) as r, open(dest, "wb") as f:
+        while True:
+            chunk = r.read(1 << 16)
+            if not chunk:
+                break
+            h.update(chunk); f.write(chunk)
+    if asset["sha256"] and h.hexdigest().lower() != asset["sha256"].lower():
+        print(paint("Az ellenőrző összeg nem egyezik, a letöltést eldobtam.", RED)); os.remove(dest); return 1
+    print(f"Letöltve: {dest}")
+    if IS_WIN:
+        print("A telepítő elindul (rendszergazdai jóváhagyás kellhet); a szolgáltatást magától újraindítja.")
+        subprocess.Popen([dest, "/VERYSILENT", "/NORESTART", "/SUPPRESSMSGBOXES"])
+        return 0
+    cmd = ["pacman", "-U", "--noconfirm", dest] if dest.endswith(".zst") else ["apt-get", "install", "-y", dest]
+    if hasattr(os, "geteuid") and os.geteuid() != 0:
+        print("Telepítés (rendszergazdaként):  sudo " + " ".join(cmd)); return 0
+    return subprocess.call(cmd)
 
 
 def shell_banner(cfg):
@@ -2646,6 +2748,9 @@ def shell_banner(cfg):
     up = server_running(cfg)
     print()
     print(f"Szerver: {paint('fut', GREEN) if up else paint('nem fut', YELLOW)} · elérhetőség: {describe_listen(cfg)} · figyelt gépek: {len(cfg['peers'])}")
+    info = update_check(cfg)
+    if info:
+        print(update_line(info))
 
 
 def cmd_shell(cfg, a=None):
@@ -2710,6 +2815,8 @@ def build_parser():
     sp = sub.add_parser("init", parents=[common], help="beállításfájl és API-kulcs létrehozása")
     sp.add_argument("--name"); sp.add_argument("--port", type=int); sp.add_argument("--host")
     sub.add_parser("run", parents=[common], help="szerver indítása (előtérben)")
+    sp = sub.add_parser("update", parents=[common], help="új verzió keresése és telepítése")
+    sp.add_argument("-y", "--yes", action="store_true", help="rákérdezés nélkül telepít")
     sub.add_parser("fleet", parents=[common], help="az összes hozzáadott gép egy táblázatban")
     sub.add_parser("shell", parents=[common], help="interaktív parancssor (alapértelmezett, ha csak a kheta-server-t írod)")
     sp = sub.add_parser("expose", parents=[common], help="hol érhető el az API: tailscale (ajánlott) / local / lan")
@@ -2731,7 +2838,7 @@ def build_parser():
 
 
 COMMANDS = {"init": cmd_init, "run": cmd_run, "status": cmd_status, "watch": cmd_watch, "speedtest": cmd_speedtest, "peers": cmd_peers,
-            "key": cmd_key, "config": cmd_config, "service": cmd_service, "expose": cmd_expose, "shell": cmd_shell, "fleet": cmd_fleet}
+            "key": cmd_key, "config": cmd_config, "service": cmd_service, "expose": cmd_expose, "shell": cmd_shell, "fleet": cmd_fleet, "update": cmd_update}
 
 
 def main(argv=None):

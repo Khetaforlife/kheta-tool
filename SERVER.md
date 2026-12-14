@@ -23,10 +23,11 @@ A **Kheta Server** a Kheta Tool szerver-kiadása: terminálos, ablak nélküli p
 |---|---|---|
 | Debian / Ubuntu | `sudo apt install ./kheta-server_1.2.0_all.deb` | magától elindul (systemd) |
 | Arch / Manjaro | `sudo pacman -U kheta-server-1.2.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
-| Windows 11 / Server | `Kheta Server Setup 1.2.0.exe` (rendszergazdaként) | a telepítő feladatként beállítja |
+| Windows 11 / Server | `Kheta Server Setup 1.3.0.exe` (rendszergazdaként) | a telepítő feladatként beállítja |
 | Bármi, kézzel | `python kheta_server.py init` majd `python kheta_server.py run` | előtérben fut |
 
 ```
+kheta-server update                           # új verzió keresése és telepítése (a program magától is jelzi, 3 óránként nézi a GitHubot)
 kheta-server expose tailscale                 # csak a Tailscale-címen érhető el (ajánlott); local = semmi; lan = minden hálózat
 kheta-server key show                         # az API-kulcs (sudo / rendszergazdai terminál)
 kheta-server watch                            # élő nézet: ez a gép + az összes hozzáadott gép
@@ -87,10 +88,11 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 |---|---|---|
 | Debian / Ubuntu | `sudo apt install ./kheta-server_1.2.0_all.deb` | starts by itself (systemd) |
 | Arch / Manjaro | `sudo pacman -U kheta-server-1.2.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
-| Windows 11 / Server | `Kheta Server Setup 1.2.0.exe` (as administrator) | the installer sets up a scheduled task |
+| Windows 11 / Server | `Kheta Server Setup 1.3.0.exe` (as administrator) | the installer sets up a scheduled task |
 | Anything, by hand | `python kheta_server.py init`, then `python kheta_server.py run` | runs in the foreground |
 
 ```
+kheta-server update                           # look for a new version and install it (the program also announces it, checks GitHub every 3 hours)
 kheta-server expose tailscale                 # reachable on the Tailscale address only (advised); local = nothing; lan = every network
 kheta-server key show                         # the API key (sudo / administrator terminal)
 kheta-server watch                            # live view: this machine + every linked machine
