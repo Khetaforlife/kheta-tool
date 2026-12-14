@@ -1078,8 +1078,16 @@ def config_path(override=None):
     else:
         system, user = "/etc/kheta-server/config.json", os.path.join(
             os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "kheta-server", "config.json")
+    def there(path):
+        try:
+            os.stat(path)
+            return True
+        except PermissionError:
+            return True                                # the folder is closed to this account, but the file is there
+        except OSError:
+            return False
     for c in (system, user):
-        if os.path.exists(c):
+        if there(c):
             if not os.access(c, os.R_OK):
                 raise PermissionError(c)          # exists but this account may not read it: never fall back silently
             return c
@@ -2843,13 +2851,15 @@ COMMANDS = {"init": cmd_init, "run": cmd_run, "status": cmd_status, "watch": cmd
 
 def main(argv=None):
     a = build_parser().parse_args(argv)
+    enable_vt()                                        # colours only on a real terminal (never into pipes / logs)
     if not a.cmd:
         a.cmd = "shell" if sys.stdout.isatty() and sys.stdin.isatty() else "status"
         a.json = False
     try:
         cfg = Config(config_path(a.config))
     except PermissionError as e:
-        return die(f"Nincs jogosultság a beállításfájlhoz ({e}). Futtasd rendszergazdaként / sudo-val (vagy add a felhasználót a kheta-server csoporthoz).")
+        return die(f"Nincs jogosultság a beállításfájlhoz ({e}). " + ("Nyiss rendszergazdai terminált (jobb klikk a Start gombon → Terminál (rendszergazda))."
+                                                              if IS_WIN else "Futtasd sudo-val (vagy add a felhasználót a kheta-server csoporthoz)."))
     fn = COMMANDS[a.cmd]
     try:
         return fn(cfg, a) or 0

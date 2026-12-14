@@ -50,8 +50,11 @@ Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs cr
 [Dirs]
 Name: "{commonappdata}\Kheta Server"; Permissions: admins-full system-full
 
+[InstallDelete]
+Type: files; Name: "{autoprograms}\Kheta Server (élő nézet).lnk"
+
 [Icons]
-Name: "{autoprograms}\Kheta Server (élő nézet)"; Filename: "{sys}\cmd.exe"; Parameters: "/k """"{app}\{#AppExe}"" watch"""; WorkingDir: "{app}"; IconFilename: "{app}\{#AppExe}"
+Name: "{autoprograms}\Kheta Server"; Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -WindowStyle Hidden -Command ""Start-Process -FilePath '{app}\{#AppExe}' -Verb RunAs"""; IconFilename: "{app}\{#AppExe}"; Comment: "Kheta Server parancssor (rendszergazdaként)"
 
 [Run]
 ; first-time set-up: config + API key; then the scheduled task (+ firewall rule); then show the key once
