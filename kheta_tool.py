@@ -1334,7 +1334,9 @@ class DeskView(Animated):
 #   * Margins shrink on narrow windows (compact mode).
 # Same code on Windows and Linux.
 from PySide6.QtCore import QCoreApplication, QEvent, QObject, QTimer, Qt
-from PySide6.QtWidgets import QAbstractSlider, QAbstractSpinBox, QApplication, QBoxLayout, QComboBox, QFrame, QGridLayout, QLabel, QLayout, QPushButton, QScrollArea, QWidget
+from PySide6.QtCore import QPoint
+from PySide6.QtWidgets import (QAbstractSlider, QAbstractSpinBox, QApplication, QBoxLayout, QCheckBox, QComboBox, QFrame, QGridLayout, QLabel, QLayout,
+                               QPushButton, QRadioButton, QScrollArea, QScrollBar, QWidget)
 
 NARROW = 620      # px of page width: below this the margins shrink
 _dir = {}         # id(layout) -> original direction (a layout is only ever flipped between these two)
@@ -1483,12 +1485,49 @@ def _margins(w, lay, narrow):
         lay.setContentsMargins(*((12, 12, 12, 14) if narrow else (20, 16, 20, 18)))
 
 
+def _wrap_text(fm, text, room):
+    """`text` broken into lines of at most `room` pixels (at spaces; a single longer word stays whole)."""
+    lines, cur = [], ""
+    for word in text.split(" "):
+        trial = (cur + " " + word) if cur else word
+        if cur and fm.horizontalAdvance(trial) > room:
+            lines.append(cur); cur = word
+        else:
+            cur = trial
+    lines.append(cur)
+    return "\n".join(lines)
+
+
+def _wrap_buttons(page, width):
+    """Check boxes, radio buttons and buttons cannot wrap their text by themselves, so a long caption would make the page
+    wider than the window. Their text is broken into lines to the room that is left (and joined again when there is more)."""
+    for lb in page.findChildren(QLabel):                     # pages of a tab stack that were never shown are not polished yet
+        if not lb.wordWrap() and lb.minimumWidth() != lb.maximumWidth() and lb.objectName() not in ("pill", "brand", "brandSub") \
+                and (lb.pixmap() is None or lb.pixmap().isNull()):
+            lb.setWordWrap(True)
+    for c in page.findChildren(QCheckBox) + page.findChildren(QRadioButton) + page.findChildren(QPushButton):
+        if c.objectName() == "nav" or not c.text() or c.isHidden():
+            continue
+        full = c.property("kheta_full")
+        if full is None or c.text() != c.property("kheta_shown"):
+            full = c.text().replace("\n", " "); c.setProperty("kheta_full", full)     # the page set a new caption
+        fm = c.fontMetrics()
+        x = c.mapTo(page, QPoint(0, 0)).x()
+        extra = 34 if isinstance(c, (QCheckBox, QRadioButton)) else 36
+        room = max(90, width - x - 18 - extra)
+        want = full if fm.horizontalAdvance(full) <= room else _wrap_text(fm, full, room)
+        if want != c.text():
+            c.setText(want)
+        c.setProperty("kheta_shown", want)
+
+
 def reflow(page, width):
     """Lay `page` out for a viewport `width`."""
     narrow = width < NARROW
     lay = page.layout()
     if lay is None:
         return
+    _wrap_buttons(page, width)
     lay.setContentsMargins(*((12, 14, 12, 12) if narrow else (34, 26, 34, 20)))
     _responsive_apply(lay, width, narrow)
     page.updateGeometry()
@@ -1505,11 +1544,16 @@ class _Wrap(QObject):
         elif ev.type() == QEvent.Polish and isinstance(obj, QPushButton):
             if obj.objectName() != "nav" and obj.minimumWidth() == 0 and obj.maximumWidth() > 1000:
                 obj.setMinimumWidth(min(obj.sizeHint().width(), 200))   # long captions may be clipped, never overflow
-        elif ev.type() == QEvent.Wheel and isinstance(obj, (QAbstractSlider, QAbstractSpinBox, QComboBox)):
+        elif ev.type() == QEvent.Wheel and isinstance(obj, (QAbstractSlider, QAbstractSpinBox, QComboBox)) \
+                and not isinstance(obj, QScrollBar) and not ev.modifiers() & Qt.ControlModifier:
             # the wheel never changes a slider / box by accident: it scrolls the page instead (values: drag, click or arrow keys)
-            par = obj.parentWidget()
-            if par is not None:
-                QApplication.sendEvent(par, ev)
+            sa = obj.parentWidget()
+            while sa is not None and not isinstance(sa, QScrollArea):
+                sa = sa.parentWidget()
+            if sa is None:
+                return False
+            bar = sa.verticalScrollBar()
+            bar.setValue(bar.value() - round(ev.angleDelta().y() / 120 * bar.singleStep() * 3))
             return True
         elif ev.type() == QEvent.Polish and isinstance(obj, QComboBox):
             obj.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
