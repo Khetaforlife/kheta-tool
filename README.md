@@ -19,10 +19,10 @@
 
 <!-- screenshots:start -->
 <p align="center">
-  <img src="docs/screenshots/07-system.png" width="49%" alt="Rendszer: hőmérséklet, terhelés, fogyasztás">
-  <img src="docs/screenshots/08-speedtest.png" width="49%" alt="Speedtest: internetsebesség és hálózati adatok">
-  <img src="docs/screenshots/01-keyboard.png" width="49%" alt="Billentyűzet">
-  <img src="docs/screenshots/04-rgb.png" width="49%" alt="RGB eszközök">
+  <img src="docs/screenshots/01-monitor.png" width="49%" alt="Monitor: felbontás, Hz, fényerő, HDR">
+  <img src="docs/screenshots/08-system.png" width="49%" alt="Rendszer: hőmérséklet, terhelés, fogyasztás">
+  <img src="docs/screenshots/09-speedtest.png" width="49%" alt="Speedtest: internetsebesség és hálózati adatok">
+  <img src="docs/screenshots/05-rgb.png" width="49%" alt="RGB eszközök">
 </p>
 <!-- screenshots:end -->
 
@@ -243,10 +243,10 @@ listába (azonosítók + a szükséges HID-csatorna). Hibát vagy új eszközt a
 
 <!-- screenshots:start -->
 <p align="center">
-  <img src="docs/screenshots/07-system.png" width="49%" alt="System: temperatures, load, power">
-  <img src="docs/screenshots/08-speedtest.png" width="49%" alt="Speedtest: internet speed and network details">
-  <img src="docs/screenshots/01-keyboard.png" width="49%" alt="Keyboard">
-  <img src="docs/screenshots/04-rgb.png" width="49%" alt="RGB devices">
+  <img src="docs/screenshots/01-monitor.png" width="49%" alt="Monitor: resolution, Hz, brightness, HDR">
+  <img src="docs/screenshots/08-system.png" width="49%" alt="System: temperatures, load, power">
+  <img src="docs/screenshots/09-speedtest.png" width="49%" alt="Speedtest: internet speed and network details">
+  <img src="docs/screenshots/05-rgb.png" width="49%" alt="RGB devices">
 </p>
 <!-- screenshots:end -->
 

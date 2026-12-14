@@ -42,6 +42,23 @@ for name, attr in pages:
     if pg is None:
         continue
     n += 1
-    w.go_page(pg); wait(3500 if attr == "sysp" else 900)
+    w.go_page(pg); wait(4500 if attr in ("sysp", "monitor") else 900)
     w.grab().save(os.path.join(OUT, f"{n:02d}-{name}.png")); print("ok", name)
 w.close()
+
+# ---- keep the README grids (between the markers) in step with the images
+ALT = {"monitor": ("Monitor: felbontás, Hz, fényerő, HDR", "Monitor: resolution, Hz, brightness, HDR"),
+       "system": ("Rendszer: hőmérséklet, terhelés, fogyasztás", "System: temperatures, load, power"),
+       "speedtest": ("Speedtest: internetsebesség és hálózati adatok", "Speedtest: internet speed and network details"),
+       "rgb": ("RGB eszközök", "RGB devices"), "keyboard": ("Billentyűzet", "Keyboard")}
+SHOW = ["monitor", "system", "speedtest", "rgb"]
+files = {f.split("-", 1)[1][:-4]: f for f in os.listdir(OUT) if f.endswith(".png")}
+rd = os.path.join(ROOT, "README.md"); txt = open(rd, encoding="utf-8", newline="").read()
+a, b = "<!-- screenshots:start -->", "<!-- screenshots:end -->"
+pos = 0
+for lang in (0, 1):
+    imgs = "".join(f'  <img src="docs/screenshots/{files[n]}" width="49%" alt="{ALT[n][lang]}">\n' for n in SHOW if n in files)
+    i = txt.index(a, pos); j = txt.index(b, i)
+    new = a + '\n<p align="center">\n' + imgs + "</p>\n"
+    txt = txt[:i] + new + txt[j:]; pos = i + len(new) + len(b)
+open(rd, "w", encoding="utf-8", newline="").write(txt)
