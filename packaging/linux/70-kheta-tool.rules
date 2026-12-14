@@ -1,0 +1,7 @@
+# Kheta Tool: lets the user who is logged in at the machine configure the supported keyboard and mouse
+# (HID raw access). Only these devices - for others use the Devices page's own binding and your own rule.
+#   331a:5019 / 331a:500d  Genesis Thor 303 keyboard
+#   30fa:1040              ISY IGM-4000 mouse
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="331a", ATTRS{idProduct}=="5019", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="331a", ATTRS{idProduct}=="500d", TAG+="uaccess"
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="30fa", ATTRS{idProduct}=="1040", TAG+="uaccess"

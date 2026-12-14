@@ -1,0 +1,43 @@
+# Maintainer: Khetaforlife <353056575+Khetaforlife@users.noreply.github.com>
+# Kheta Tool - peripheral controller (lighting, sound, macros, system monitor). Hungarian interface.
+pkgname=kheta-tool
+pkgver=2.5.0
+pkgrel=1
+pkgdesc="Peripheral controller: lighting, sound, macros, system monitor and power meter (Hungarian UI) / periféria-vezérlő"
+arch=('any')
+url="https://github.com/Khetaforlife/kheta-tool"
+license=('MIT')
+depends=('python' 'pyside6' 'python-hidapi' 'python-psutil' 'libpulse')
+optdepends=('python-evdev: macros, button remapping and the on-screen display hotkey'
+            'python-bleak: Bluetooth LED strips'
+            'pipewire-pulse: system equalizer (PipeWire filter-chain)'
+            'wireplumber: system equalizer (PipeWire)'
+            'openrgb: lighting of 500+ more devices, motherboard and RAM RGB'
+            'lm_sensors: more temperature / fan sensors (sensors-detect)'
+            'xdotool: typing text macros (X11)'
+            'wtype: typing text macros (Wayland)'
+            'polkit: one-click permission set-up (pkexec)'
+            'pciutils: GPU names' 'usbutils: USB device names')
+# For the AUR: the tagged GitHub release. (build_arch.sh swaps this for a local tarball.)
+source=("$pkgname-$pkgver.tar.gz::https://github.com/Khetaforlife/kheta-tool/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')  # AUR: replace with `updpkgsums` after the release exists
+
+package() {
+  cd "$srcdir/$pkgname-$pkgver"
+  install -d "$pkgdir/usr/lib/$pkgname"
+  cp -r main.py kheta "$pkgdir/usr/lib/$pkgname/"
+  find "$pkgdir/usr/lib/$pkgname" \( -name '__pycache__' -o -name '*_win.py' \) -prune -exec rm -rf {} +
+  find "$pkgdir/usr/lib/$pkgname" -type d -exec chmod 755 {} +
+  find "$pkgdir/usr/lib/$pkgname" -type f -exec chmod 644 {} +
+  chmod 755 "$pkgdir/usr/lib/$pkgname/main.py"
+  python -m compileall -q -d "/usr/lib/$pkgname" "$pkgdir/usr/lib/$pkgname"
+  install -Dm755 packaging/linux/kheta-tool "$pkgdir/usr/bin/kheta-tool"
+  install -Dm644 packaging/linux/kheta-tool.desktop "$pkgdir/usr/share/applications/kheta-tool.desktop"
+  install -Dm644 packaging/linux/70-kheta-tool.rules "$pkgdir/usr/lib/udev/rules.d/70-kheta-tool.rules"
+  for s in 48 128 256; do
+    install -Dm644 "packaging/linux/icons/kheta-tool-$s.png" "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/kheta-tool.png"
+  done
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 THIRD_PARTY_NOTICES.md "$pkgdir/usr/share/doc/$pkgname/THIRD_PARTY_NOTICES.md"
+}

@@ -9,7 +9,7 @@ import subprocess
 import sys
 import tempfile
 
-from . import __version__
+from . import __version__, plat
 from .netutil import fetch, get_json
 
 REPO = "Khetaforlife/kheta-tool"
@@ -29,6 +29,8 @@ def check():
     rel = get_json(API)
     if rel.get("draft") or rel.get("prerelease") or _ver(rel.get("tag_name", "0")) <= _ver(__version__):
         return None
+    if plat.IS_LINUX:  # notify only: the package manager (apt / pacman / AUR helper) does the updating
+        return {"version": rel["tag_name"].lstrip("vV"), "url": PAGE, "sha256": None, "notes": rel.get("body", "")}
     for a in rel.get("assets", []):
         if a["name"].lower().endswith(".exe") and "setup" in a["name"].lower():
             digest = a.get("digest") or ""
@@ -39,8 +41,8 @@ def check():
 
 
 def can_install():
-    """Only the installed (packaged) app updates itself; a source checkout just gets a notice."""
-    return getattr(sys, "frozen", False)
+    """Only the installed (packaged) Windows app updates itself; Linux and source checkouts just get a notice."""
+    return plat.IS_WIN and getattr(sys, "frozen", False)
 
 
 def download(info, progress=None):

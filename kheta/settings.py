@@ -2,7 +2,9 @@ import json
 import os
 from pathlib import Path
 
-DIR = Path(os.environ.get("APPDATA", Path.home())) / "Kheta Tool"
+from . import plat
+
+DIR = plat.config_dir()
 FILE = DIR / "settings.json"
 
 DEFAULTS = {

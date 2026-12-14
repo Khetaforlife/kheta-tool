@@ -7,9 +7,11 @@ LibreHardwareMonitor); parts without a sensor (memory, drives, fans, motherboard
 import ctypes
 import time
 
-from PySide6.QtCore import QRectF, Qt, QTimer
+from PySide6.QtCore import QObject, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QGuiApplication, QPainter
 from PySide6.QtWidgets import QWidget
+
+from . import plat
 
 # ------------------------------------------------------------------ power model
 RAM_W = {"DDR5": 4.0, "DDR4": 3.0, "DDR3": 3.5}  # typical per module under normal use
@@ -103,9 +105,55 @@ def ocfg(cfg):
     return o
 
 
+class _Bridge(QObject):
+    fired = Signal()  # emitted from the input thread, delivered in the Qt thread
+
+
+_bridge = None
+hotkey_error = None  # Linux: why the global key cannot work (Hungarian text), else None
+
+
+def hotkey_signal():
+    """Linux: Qt signal fired when the global on/off key is pressed (on Windows the key arrives as WM_HOTKEY)."""
+    global _bridge
+    if _bridge is None:
+        _bridge = _Bridge()
+    return _bridge.fired
+
+
+def _linux_hotkey(name):
+    """'Ctrl+Shift+O' -> ({'ctrl','shift'}, evdev code); None for 'Nincs'."""
+    from evdev import ecodes as ec
+    if not HOTKEYS.get(name):
+        return None
+    *mods, key = name.split("+")
+    key = key.strip()
+    code = getattr(ec, f"KEY_{key.upper()}")
+    return {m.strip().lower() for m in mods}, code
+
+
 def register_hotkey(hwnd, name):
-    """Registers the overlay on/off key for our window (WM_HOTKEY arrives in MainWindow.nativeEvent).
-    Returns False when another program already uses that key."""
+    """Registers the overlay on/off key for our window (WM_HOTKEY arrives in MainWindow.nativeEvent; on Linux the
+    evdev input engine reads it, which works on X11 and Wayland alike). Returns False when it cannot work."""
+    global hotkey_error
+    if plat.IS_LINUX:
+        from . import macros
+        hotkey_error = None
+        try:
+            hk = _linux_hotkey(name)
+        except (ImportError, AttributeError):
+            hk = None
+        eng = macros.engine
+        if hk is None:
+            eng.set_hotkey(None)
+            return True
+        why = macros.unavailable_reason()
+        if why:
+            hotkey_error = why
+            return False
+        sig = hotkey_signal()
+        eng.set_hotkey((hk[0], hk[1], sig.emit))
+        return True
     u = ctypes.windll.user32
     u.UnregisterHotKey(ctypes.c_void_p(hwnd), HOTKEY_ID)
     hk = HOTKEYS.get(name)
@@ -135,7 +183,7 @@ class Overlay(QWidget):
             self._last_top = time.time(); self._topmost()
 
     def _font(self, bold=False):
-        f = QFont("Segoe UI"); f.setPointSizeF(SIZES.get(self.o.get("size", 1), SIZES[1])[1]); f.setBold(bold)
+        f = QFont(plat.UI_FONT); f.setPointSizeF(SIZES.get(self.o.get("size", 1), SIZES[1])[1]); f.setBold(bold)
         return f
 
     def _cells(self):
@@ -163,6 +211,8 @@ class Overlay(QWidget):
         self.setGeometry(x, y, W, H)
 
     def _topmost(self):
+        if not plat.IS_WIN:  # X11: WindowStaysOnTopHint is honoured by the window manager; Wayland: compositor decides
+            return
         try:
             ctypes.windll.user32.SetWindowPos(ctypes.c_void_p(int(self.winId())), ctypes.c_void_p(-1), 0, 0, 0, 0,
                                               0x0001 | 0x0002 | 0x0010)  # HWND_TOPMOST, NOSIZE|NOMOVE|NOACTIVATE

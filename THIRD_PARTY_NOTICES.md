@@ -57,3 +57,28 @@ https://github.com/LibreHardwareMonitor/LibreHardwareMonitor) is read through it
 | psutil | BSD-3-Clause |
 | Python runtime | PSF License |
 | PyInstaller bootloader | GPL-2.0 with bootloader exception |
+
+## Linux packages (.deb, Arch)
+
+The Linux packages contain only Kheta Tool's own code (MIT), the launcher, a `.desktop` file, icons and two udev rule
+files. Nothing else is bundled: the libraries and programs below are installed from the distribution's repositories
+(as package dependencies or recommendations) and are used through their public interfaces.
+
+| Component | License | How Kheta Tool uses it on Linux |
+|---|---|---|
+| Qt 6 / PySide6 | LGPL-3.0 | User interface (distribution package `python3-pyside6.*` / `pyside6`) |
+| hidapi (`python3-hid` / `python-hidapi`) | BSD-3-Clause / GPL-3.0 / HIDAPI license (choice) | USB HID access for the supported keyboard and mouse |
+| psutil | BSD-3-Clause | System load, memory, disks, network |
+| python-evdev | BSD-3-Clause | Optional: reading input events and a virtual keyboard (macros, hotkey) |
+| bleak | MIT | Optional: Bluetooth LE strips |
+| PipeWire / WirePlumber | MIT | Sound control through `pactl` / `pw-cli` / `pw-dump`; the equalizer is PipeWire's own `filter-chain` module configured by a drop-in file Kheta Tool writes into the user's `~/.config/pipewire/pipewire.conf.d` |
+| OpenRGB | GPL-2.0 | Optional, installed by the user from the distribution / openrgb.org; Kheta Tool starts the installed `openrgb --server` and talks to it through its SDK network protocol |
+| lm-sensors, pciutils, usbutils, xdotool, wtype, polkit | various (GPL / MIT) | Optional helpers: sensor chip set-up, hardware names, typing text macros, one-click permission set-up |
+
+---
+
+## Linuxos csomagok (.deb, Arch) – magyarul
+
+A Linuxos csomagok csak a Kheta Tool saját kódját (MIT), az indítót, egy `.desktop` fájlt, ikonokat és két udev-szabályfájlt
+tartalmazzák. Más nem csomagolt bele: a fenti könyvtárakat és programokat a disztribúció tárolóiból kell telepíteni (függőségként
+vagy ajánlottként), és a nyilvános felületükön át használja őket a program.

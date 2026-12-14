@@ -5,7 +5,7 @@ from PySide6.QtCore import QObject, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QDialog, QFileDialog, QFrame, QGridLayout,
                                QHBoxLayout, QLabel, QLineEdit, QPushButton, QSlider, QVBoxLayout, QWidget)
 
-from . import macros, settings
+from . import macros, plat, settings
 from .app import PRESET_COLORS, Page, Swatch, audio_short, card
 from .devices import eq, openrgb
 
@@ -308,10 +308,15 @@ class RgbPage(Page):
         elif inst:
             self.action.setText("OpenRGB bekapcsolása"); self.action.setEnabled(True)
         else:
-            self.action.setText("OpenRGB letöltése (21 MB) és bekapcsolása"); self.action.setEnabled(True)
+            self.action.setText("OpenRGB letöltése (21 MB) és bekapcsolása" if plat.IS_WIN else "OpenRGB telepítési útmutató")
+            self.action.setEnabled(True)
         self.refresh_btn.setVisible(run)
         if text:
             self.info.setText(text)
+        elif not inst and plat.IS_LINUX:
+            self.info.setText("Az OpenRGB nincs telepítve. Arch: sudo pacman -S openrgb. Debian / Ubuntu / Mint: a "
+                              "https://openrgb.org oldalról a hozzád való .deb csomag (sudo apt install ./fájl.deb). "
+                              "Telepítés után jelentkezz ki és be (udev-szabályok), majd nyomd meg újra ezt a gombot.")
         elif not inst:
             self.info.setText("Az OpenRGB még nincs letöltve. Egy kattintással letöltöm a hivatalos oldalról "
                               "(ellenőrzött fájl), és bekapcsolom.")
@@ -326,6 +331,11 @@ class RgbPage(Page):
         self.action.setText(f"Letöltés… {int(f * 100)}%")
 
     def _action(self):
+        if plat.IS_LINUX and not openrgb.installed():
+            from PySide6.QtCore import QUrl
+            from PySide6.QtGui import QDesktopServices
+            QDesktopServices.openUrl(QUrl("https://openrgb.org/"))
+            return
         self.action.setEnabled(False)
 
         def job():
@@ -479,13 +489,14 @@ class MacroDialog(QDialog):
         self.rec_btn.setVisible(k == "sequence"); self.rec_info.setVisible(k == "sequence")
         self.browse.setVisible(k == "run")
         self.value.setPlaceholderText({"keys": "pl. ctrl+shift+m  vagy  alt+f4  vagy  f13",
-                                       "text": "a beírandó szöveg", "run": "pl. C:\\Games\\game.exe vagy https://…"}.get(k, ""))
+                                       "text": "a beírandó szöveg", "run": "pl. C:\\Games\\game.exe vagy https://…" if plat.IS_WIN
+                                       else "pl. /usr/bin/steam vagy https://…"}.get(k, ""))
         self.rec_info.setText(f"{len([e for e in self._seq if e[1] == 'down'])} leütés felvéve" if self._seq else "nincs felvétel")
         self.help.setText({
             "keys": "Gombnevek: ctrl, shift, alt, win, enter, esc, tab, space, f1–f24, nyilak (up/down/left/right), "
                     "betűk és számok. Pl. a Discord némítás gyorsgombjához.",
             "sequence": "Nyomd meg a Felvétel gombot, gépeld be a sorozatot (az időzítést is rögzíti), majd Stop.",
-            "disable": "A gomb semmit nem csinál, amíg a Kheta Tool fut (pl. a Windows gomb letiltása játékhoz).",
+            "disable": "A gomb semmit nem csinál, amíg a Kheta Tool fut (pl. a Windows / Super gomb letiltása játékhoz).",
         }.get(k, "") + " A makrók minden márkájú billentyűzettel és egérrel működnek, amíg a Kheta Tool fut "
                        "(a tálcán is). Egyes játékok csalásvédelme tilthatja a makrókat.")
 
@@ -502,13 +513,14 @@ class MacroDialog(QDialog):
             macros.engine.start_recording(); self.rec_btn.setText("■ Stop"); self.rec_info.setText("felvétel…")
         else:
             seq = macros.engine.stop_recording()
-            while seq and seq[-1][0] == 0x01:
+            while plat.IS_WIN and seq and seq[-1][0] == 0x01:
                 seq.pop()
             self._seq = seq; self.rec_btn.setText("● Felvétel"); self._kind_changed()
             self.parent().win.sync_macros()
 
     def _browse(self):
-        p, _ = QFileDialog.getOpenFileName(self, "Program kiválasztása", "", "Programok (*.exe *.lnk *.bat);;Minden fájl (*)")
+        p, _ = QFileDialog.getOpenFileName(self, "Program kiválasztása", "", "Programok (*.exe *.lnk *.bat);;Minden fájl (*)"
+                                              if plat.IS_WIN else "Minden fájl (*)")
         if p:
             self.value.setText(p)
 
@@ -545,7 +557,32 @@ class MacroDialog(QDialog):
         super().reject()
 
 
-class MacroPage(Page):
+class _MacroAccessMixin:
+    """Linux only: the macros need access to the input devices (opt-in udev rule)."""
+
+    def _access_state(self):
+        why = macros.unavailable_reason()
+        self.access.setVisible(bool(why))
+        if why:
+            self.access_txt.setText(why + " Egy kattintással megadhatod: a Kheta Tool beír egy udev-szabályt, ami a "
+                                    "bejelentkezett felhasználónak hozzáférést ad a billentyűzet- és egéresemények "
+                                    "olvasásához (és egy virtuális billentyűzet írásához). Bármikor visszavonható: "
+                                    "kheta-tool --remove-input.")
+
+    def _grant(self):
+        from . import inputsetup
+        self.access_btn.setEnabled(False)
+
+        def done(_):
+            self.access_btn.setEnabled(True)
+            self.access_txt.setText("A hozzáférés be van állítva. Jelentkezz ki és be újra (vagy indítsd újra a gépet), "
+                                    "utána a makrók és a képernyő-kijelző gyorsbillentyűje működik.")
+            self.access_btn.hide()
+        self.win.run(inputsetup.enable, done=done, ok="A makró-hozzáférés beállítva – jelentkezz ki és be.")
+        QTimer.singleShot(6000, lambda: self.access_btn.setEnabled(True))
+
+
+class MacroPage(_MacroAccessMixin, Page):
     def __init__(self, win):
         super().__init__(win, "macro", "Makrók", "Gombkiosztás és makrók – bármilyen billentyűzethez és egérhez")
         c, l = card("Makrók")
@@ -553,6 +590,12 @@ class MacroPage(Page):
         self.on = QCheckBox("Makrók bekapcsolva"); self.on.setChecked(win.cfg.get("macros_on", True))
         self.on.toggled.connect(self._on); top.addWidget(self.on); top.addStretch(1)
         top.addWidget(_btn("＋  Új makró", "primary", self.add)); l.addLayout(top)
+        if plat.IS_LINUX:
+            self.access = QFrame(); al = QVBoxLayout(self.access); al.setContentsMargins(0, 0, 0, 0)
+            self.access_txt = _hint(""); al.addWidget(self.access_txt)
+            self.access_btn = _btn("Makró-hozzáférés engedélyezése (jelszót kér)", "primary", self._grant)
+            ar = QHBoxLayout(); ar.addWidget(self.access_btn); ar.addStretch(1); al.addLayout(ar)
+            l.addWidget(self.access); self._access_state()
         self.list = QVBoxLayout(); self.list.setSpacing(8); l.addLayout(self.list)
         l.addWidget(_hint("Bármely billentyűhöz, a középső és az oldalsó egérgombokhoz rendelhetsz billentyűkombinációt, "
                           "szöveget, felvett sorozatot, médiavezérlést, program indítását, vagy letilthatod a gombot. "
@@ -564,7 +607,8 @@ class MacroPage(Page):
         ideas = [("Oldalgomb (előre) → Másolás", {"dev": "mouse", "code": "x2", "mods": []}, "keys", "ctrl+c"),
                  ("Oldalgomb (hátra) → Beillesztés", {"dev": "mouse", "code": "x1", "mods": []}, "keys", "ctrl+v"),
                  ("Középső gomb → Lejátszás/szünet", {"dev": "mouse", "code": "middle", "mods": []}, "media", "playpause"),
-                 ("Windows gomb letiltása (játék)", {"dev": "key", "code": 0x5B, "mods": []}, "disable", None)]
+                 (("Windows" if plat.IS_WIN else "Super") + " gomb letiltása (játék)",
+                  {"dev": "key", "code": 0x5B if plat.IS_WIN else 125, "mods": []}, "disable", None)]
         for i, (label, trig, typ, val) in enumerate(ideas):
             b = _btn(label, "chip")
             b.clicked.connect(lambda _=False, a=(label, trig, typ, val): self._idea(*a)); qr.addWidget(b, i // 2, i % 2)
@@ -634,7 +678,8 @@ class EqCard(QFrame):
         t = QLabel("HANGSZÍNSZABÁLYZÓ (EQ)"); t.setObjectName("cardTitle"); lay.addWidget(t)
         self.state = _hint(""); lay.addWidget(self.state)
         r = QHBoxLayout(); self.action = _btn("", "primary", self._action); r.addWidget(self.action)
-        self.selector = _btn("Eszközök kiválasztása (Equalizer APO)", fn=eq.open_configurator); r.addWidget(self.selector)
+        self.selector = _btn("Eszközök kiválasztása (Equalizer APO)" if plat.IS_WIN else "Hangbeállítások megnyitása",
+                             fn=eq.open_configurator); r.addWidget(self.selector)
         r.addStretch(1); lay.addLayout(r)
 
         self.body = QWidget(); bl = QVBoxLayout(self.body); bl.setContentsMargins(0, 0, 0, 0); bl.setSpacing(10)
@@ -667,10 +712,20 @@ class EqCard(QFrame):
         self._timer.timeout.connect(self.write)
         self._busy = False
         self.update_state()
+        if plat.IS_LINUX and self.cfg.get("enabled"):  # a restarted sound server starts flat: apply the saved sound
+            QTimer.singleShot(2500, self.write)
 
     def update_state(self):
         inst, ok = eq.installed(), eq.linked()
         self.body.setVisible(ok); self.selector.setVisible(inst)
+        if plat.IS_LINUX:
+            if not inst:
+                self.state.setText(eq.TEXT_NOT_INSTALLED); self.action.hide()
+            elif not ok:
+                self.state.setText(eq.TEXT_NOT_LINKED); self.action.setText("Összekapcsolás"); self.action.show()
+            else:
+                self.state.setText(eq.TEXT_LINKED); self.action.hide()
+            return
         if not inst:
             self.state.setText("A Windowsnak nincs beépített hangszínszabályzója. Az ingyenes, nyílt forrású "
                                "Equalizer APO-val bármilyen fejhallgatóhoz és hangszóróhoz lesz 10 sávos EQ. "

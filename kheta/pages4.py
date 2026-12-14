@@ -9,7 +9,7 @@ from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDoubleSpinBo
                                QLabel, QSlider, QSpinBox, QToolButton, QVBoxLayout, QWidget)
 
 from . import monitor as mon
-from . import settings
+from . import plat, settings
 from .app import Job, Page, card
 from .devices import sysinfo as si
 from .pages2 import _btn, _clear, _hint
@@ -270,7 +270,7 @@ class SystemPage(Page):
     def _got_live(self, res):
         self._busy = False
         self.last, self.sens = res
-        if bool(self.sens) != self.lhm_btn.text().startswith("Fut"):  # started or stopped outside Kheta Tool too
+        if plat.IS_WIN and bool(self.sens) != self.lhm_btn.text().startswith("Fut"):  # started or stopped outside Kheta Tool too
             self._update_lhm_state()
         self._fill_live()
 
@@ -359,7 +359,11 @@ class SystemPage(Page):
                           "fogyasztásmérőben, a hőmérsékleteknél, a ventilátoroknál és a kártyákon is. A kijelző "
                           "átlátszó, nem vesz el kattintást, és a játék felett marad ablakos vagy keret nélküli "
                           "(borderless) teljes képernyős módban. Kizárólagos teljes képernyős (exclusive fullscreen) "
-                          "módban a Windows nem enged más ablakot a játék fölé – ott állítsd a játékot keret nélkülire."))
+                          "módban a Windows nem enged más ablakot a játék fölé – ott állítsd a játékot keret nélkülire."
+                          if plat.IS_WIN else
+                          "A kijelző átlátszó, nem vesz el kattintást. X11 alatt (és XWaylanden) a játék felett marad; "
+                          "tiszta Waylanden a kompozitor dönti el, ezért ott a játékot keret nélküli ablakos módban "
+                          "futtasd. A gyorsbillentyű mindkét esetben működik (a bemeneti eszközöket olvassa)."))
         self.outer.addWidget(c)
         self._ovlist_sig = None
         self._render_ov_list()
@@ -427,8 +431,14 @@ class SystemPage(Page):
     def _register_hotkey(self):
         name = self.ov.get("hotkey") or "Nincs"
         if not mon.register_hotkey(int(self.win.winId()), name):
-            self.win.status(f"A(z) {name} billentyűt már egy másik program használja – válassz másikat a "
-                            f"Rendszer → Képernyő-kijelző részben.", error=True)
+            if plat.IS_LINUX and mon.hotkey_error:
+                self.win.status("A kijelző gyorsbillentyűje nem működik: " + mon.hotkey_error, error=True)
+            else:
+                self.win.status(f"A(z) {name} billentyűt már egy másik program használja – válassz másikat a "
+                                f"Rendszer → Képernyő-kijelző részben.", error=True)
+        elif plat.IS_LINUX and not getattr(self, "_hk_connected", False):
+            self._hk_connected = True
+            mon.hotkey_signal().connect(self.toggle_overlay)
 
     # -- power meter
     def _power_cfg(self):
@@ -481,6 +491,13 @@ class SystemPage(Page):
     # -- LibreHardwareMonitor
     def _update_lhm_state(self, running=None):
         running = bool(self.sens) if running is None else running
+        if plat.IS_LINUX:  # the kernel provides the sensors: no extra program; only the CPU energy counter needs a nudge
+            txt, need = si.sensor_sources()
+            self.lhm_info.setText(txt)
+            self.lhm_auto.hide()
+            self.lhm_btn.setText("CPU-fogyasztás engedélyezése (jelszót kér)"); self.lhm_btn.setVisible(need)
+            self.lhm_btn.setEnabled(need)
+            return
         if running:
             self.lhm_btn.setText("Fut ✓ (LibreHardwareMonitor)"); self.lhm_btn.setEnabled(False)
             self.lhm_info.setText("A CPU, az alaplap, a memória és a lemezek szenzorait a LibreHardwareMonitor olvassa "
@@ -508,6 +525,11 @@ class SystemPage(Page):
 
     def _lhm_action(self):
         self.lhm_btn.setEnabled(False)
+        if plat.IS_LINUX:
+            self._job(si.rapl_enable, lambda ok: (self._update_lhm_state(),
+                                                  self.win.status("A processzor fogyasztása olvasható." if ok
+                                                                  else "A jogosultság nem sikerült.", error=not ok)))
+            return
 
         def job():
             if not si.lhm_exe():
@@ -563,7 +585,7 @@ class SystemPage(Page):
         self.vol_box = QVBoxLayout(); self.vol_box.setSpacing(6); self.l_disk.addLayout(self.vol_box)
         self._vol_keys = None
 
-        _f, _l, g = self._card("Windows", 3, 0)
+        _f, _l, g = self._card(plat.OS_NAME, 3, 0)
         for i, (k, t) in enumerate({"os": "Rendszer", "os_build": "Verzió", "os_inst": "Telepítve", "uptime": "Bekapcsolva",
                                     "procs": "Futó folyamatok", "pcname": "Gép neve", "battery": "Akkumulátor"}.items()):
             self.v[k] = _kv(g, i, t, pin=self._kvpin(k))
@@ -700,11 +722,13 @@ class SystemPage(Page):
         self._m("ram", "RAM", f"{x['ram_percent']:.0f}%", load_color(x["ram_percent"]), "Memória használat")
         self._m("ram_swap", "Lapozó", si.human_bytes(x["swap_used"]), "#ffffff", "Lapozófájl")
         # storage
-        c = next((v for v in x["vols"] if v["mount"].upper().startswith("C:")), x["vols"][0] if x["vols"] else None)
+        c = next((v for v in x["vols"] if v["mount"].upper().startswith("C:") or v["mount"] == "/"),
+                 x["vols"][0] if x["vols"] else None)
         if c:
-            self.g_disk.caption = f"{c['mount'][:2]} MEGHAJTÓ"
+            dn = c["mount"][:2] if plat.IS_WIN else c["mount"][:10]  # "C:" / "/" or "/home"
+            self.g_disk.caption = f"{dn} MEGHAJTÓ"
             self.g_disk.set(c["percent"], f"{c['percent']:.0f}%", f"{si.human_bytes(c['free'], 0)} szabad", load_color(c["percent"]))
-            self._m("disk", c["mount"][:2], f"{si.human_bytes(c['free'], 0)} szabad", load_color(c["percent"]), f"{c['mount'][:2]} meghajtó")
+            self._m("disk", dn, f"{si.human_bytes(c['free'], 0)} szabad", load_color(c["percent"]), f"{dn} meghajtó")
         self.v["disk_io"].setText(f"olvasás {si.human_rate(x['disk_read'])} · írás {si.human_rate(x['disk_write'])}")
         self._m("disk_io", "Lemez", f"R {si.human_rate(x['disk_read'])} · W {si.human_rate(x['disk_write'])}", "#ffffff", "Lemezforgalom")
         keys = [v["mount"] for v in x["vols"]]

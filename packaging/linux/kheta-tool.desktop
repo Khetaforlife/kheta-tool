@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Kheta Tool
+GenericName=Peripheral controller
+GenericName[hu]=Periféria-vezérlő
+Comment=Lighting, sound, macros and system monitor for keyboards, mice, headsets and the PC
+Comment[hu]=Világítás, hang, makrók és rendszerfigyelő billentyűzethez, egérhez, fejhallgatóhoz és a géphez
+Exec=kheta-tool
+Icon=kheta-tool
+Terminal=false
+Categories=Utility;System;HardwareSettings;
+Keywords=rgb;keyboard;mouse;headset;macro;equalizer;openrgb;

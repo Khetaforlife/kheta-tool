@@ -6,6 +6,7 @@
 
 [![Release](https://img.shields.io/github/v/release/Khetaforlife/kheta-tool?label=letöltés%20/%20download)](https://github.com/Khetaforlife/kheta-tool/releases/latest)
 ![Windows 10/11](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D4)
+![Linux: Debian / Arch](https://img.shields.io/badge/Linux-Debian%20%7C%20Arch-FCC624)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 ---
@@ -123,7 +124,7 @@ ez automatikusan be van kapcsolva, máshol a Fejhallgató oldalon kapcsolható.
 - A makrók csak addig működnek, amíg a Kheta Tool fut (a tálcán is); egyes játékok csalásvédelme tilthatja őket.
 - Felhős (csak internetes) vezérlésű szalagokat (pl. Tuya / Smart Life alapúak helyi kulcs nélkül); a Bluetooth-os
   szalagoknál a Szivárvány effekt helyett állandó szín állítható.
-- Csak Windows 10/11; a felület magyar nyelvű.
+- Windows 10/11 és Linux (Debian- és Arch-család) – más rendszeren nem fut; a felület magyar nyelvű.
 
 ### Telepítés
 
@@ -148,12 +149,58 @@ Eltávolítás: Gépház → Alkalmazások, vagy Vezérlőpult.
 > A telepítő nincs digitálisan aláírva, ezért a Windows SmartScreen figyelmeztethet:
 > **További információ → Futtatás mindenképp.**
 
+### Telepítés Linuxon (Debian, Ubuntu, Mint, Arch)
+
+A Kheta Tool 2.5-től Linuxon is fut, ugyanazzal a felülettel. A csomagok a [**Releases**](https://github.com/Khetaforlife/kheta-tool/releases/latest)
+oldalon vannak.
+
+| Rendszer | Csomag | Telepítés |
+|---|---|---|
+| Debian 12+, Ubuntu 24.04+, Linux Mint 22+, Pop!_OS | `kheta-tool_x.y.z_all.deb` | `sudo apt install ./kheta-tool_x.y.z_all.deb` |
+| Arch, Manjaro, EndeavourOS | `kheta-tool-x.y.z-1-any.pkg.tar.zst` | `sudo pacman -U kheta-tool-x.y.z-1-any.pkg.tar.zst` |
+
+Forrásból Archon: `packaging/linux/build_arch.sh` (makepkg), Debian-alapon: `packaging/linux/build_deb.sh`.
+Az Arch-os `packaging/linux/PKGBUILD` AUR-kompatibilis, de az AUR-ba még nem töltöttem fel.
+
+**Hogyan működik Linuxon?** (ugyanaz a felület, de a rendszerhez igazított háttérrel)
+
+- **Hang, mikrofon:** `pactl` (PulseAudio / PipeWire) – hangerő, némítás, eszközváltás, jelszintmérő.
+- **Hangszínszabályzó (EQ):** a PipeWire beépített szűrőlánca, külön program nélkül. Egyszeri összekapcsolás kell
+  (a Kheta Tool beír egy beállításfájlt a saját `~/.config/pipewire/pipewire.conf.d` mappádba, és újraindítja a
+  hangszervert); rendszergazdai jog nem kell. Bekapcsolva a „Kheta Tool EQ” az alapértelmezett kimenet.
+- **Hőmérséklet, ventilátor, feszültség, teljesítmény:** közvetlenül a kernelből (`hwmon`, RAPL, `amdgpu`,
+  `nvidia-smi`) – nincs LibreHardwareMonitor és PawnIO. Az alaplap chipjéhez kellhet a `lm-sensors`
+  (`sudo sensors-detect`); a CPU-fogyasztás olvasásához a Rendszer oldalon egy gombbal megadhatod a jogot.
+- **Egér- és billentyűzetbeállítások:** GNOME / Cinnamon / Budgie / COSMIC alatt (GSettings), más X11-es
+  környezetben a billentyű-ismétlés (`xset`). KDE-n és Xfce-n a rendszerbeállításokban állítható; a Kheta Tool ezt
+  jelzi, és nem tesz úgy, mintha működne. A görgetés soronkénti beállítása Linuxon nem létezik.
+- **Makrók, gombkiosztás, a képernyő-kijelző gyorsbillentyűje:** az `evdev` / `uinput` rétegen át, így X11 és Wayland
+  alatt is működnek. Ehhez a bemeneti eszközök olvasása kell; ezt **te kapcsolod be**, a Makrók oldalon egy gombbal
+  (vagy `kheta-tool --setup-input`; visszavonás: `kheta-tool --remove-input`). Ez egy udev-szabály, ami a
+  bejelentkezett felhasználónak olvasási jogot ad a billentyűzet- és egéreseményekre – tehát az ő bármely programja
+  láthatja a leütéseket (az `input` csoporttal és az X11-gyel megegyezően), ezért nincs alapból bekapcsolva.
+- **Világítás:** a támogatott billentyűzet és egér a `hidraw` udev-szabályon át (a csomag telepíti). Minden más márkához
+  az **OpenRGB** kell: Archon `sudo pacman -S openrgb`, Debian-alapon az [openrgb.org](https://openrgb.org)
+  hivatalos `.deb` csomagja (a Debian 13 tárolójában nincs). Linuxon a csomagkezelő telepíti, nem a Kheta Tool tölti le.
+- **Képernyő-kijelző:** X11 alatt (és XWayland ablakokra) a játék felett marad; tiszta Waylanden a kompozitor dönt,
+  ezért ott a játékot keret nélküli ablakos módban érdemes futtatni.
+- **Frissítés:** a Kheta Tool jelzi, ha új kiadás van, de nem telepíti magát – a csomagot te telepíted.
+- **Indítás bejelentkezéskor:** a bal alsó kapcsolóval (`~/.config/autostart`).
+
+**Linux állapota – őszintén.** A Linuxos változatot Debian 13 és Arch alatt, WSL-ben teszteltem: a teljes felület
+megnyílik, a hang (valódi hangszerveren), a rendszeradatok, a csomagok telepítése és a PipeWire-os EQ (valódi PipeWire-ral)
+működik, a makrómotor döntési logikáját szimulált eseményekkel ellenőriztem. **Valódi billentyűzettel, egérrel és
+fejhallgatóval Linuxon még nem próbáltam**, ezért az eszközvezérlés (HID), a makrók valódi bemeneti eszközökön, az
+OpenRGB és a Wayland-es működés ott még kipróbálatlan. Hibát az **Issues** fülön jelezz.
+
 ### Fejlesztés
 
 **Fejlesztő:** [Khetaforlife](https://github.com/Khetaforlife)
 
 Python 3 + PySide6 (Qt) felület, `hidapi` az USB-s világításvezérléshez, Windows Core Audio (`pycaw`, `comtypes`)
-a hanghoz; a telepítő PyInstallerrel és Inno Setuppal készül.
+a hanghoz Windowson, `pactl` / PipeWire Linuxon; a Windowsos telepítő PyInstallerrel és Inno Setuppal, a Linuxos csomagok
+`dpkg-deb`-bel és `makepkg`-gel készülnek. A platformfüggő részek `*_win.py` / `*_linux.py` párokban vannak, a `kheta/plat.py`
+választ közöttük.
 
 Fordítás forrásból – szükséges: Windows 10/11, Python 3.9+ (`py` indító),
 [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`):
@@ -281,7 +328,7 @@ be toggled on the Headset page for others.
 - Macros work while Kheta Tool is running (also in the tray); some games' anti-cheat may forbid macros.
 - Cloud-only strips (e.g. Tuya / Smart Life without a local key); Bluetooth strips get a steady colour instead of
   the Rainbow effect.
-- Windows 10/11 only; the UI is in Hungarian.
+- Windows 10/11 and Linux (Debian and Arch families) only; the UI is in Hungarian.
 
 ### Installation
 
@@ -304,12 +351,58 @@ Uninstall: Settings → Apps, or Control Panel.
 
 > The installer is not code-signed, so Windows SmartScreen may warn you: **More info → Run anyway.**
 
+### Installation on Linux (Debian, Ubuntu, Mint, Arch)
+
+From 2.5 Kheta Tool also runs on Linux with the same interface. The packages are on the
+[**Releases**](https://github.com/Khetaforlife/kheta-tool/releases/latest) page.
+
+| System | Package | Install |
+|---|---|---|
+| Debian 12+, Ubuntu 24.04+, Linux Mint 22+, Pop!_OS | `kheta-tool_x.y.z_all.deb` | `sudo apt install ./kheta-tool_x.y.z_all.deb` |
+| Arch, Manjaro, EndeavourOS | `kheta-tool-x.y.z-1-any.pkg.tar.zst` | `sudo pacman -U kheta-tool-x.y.z-1-any.pkg.tar.zst` |
+
+From source on Arch: `packaging/linux/build_arch.sh` (makepkg); on Debian-based systems: `packaging/linux/build_deb.sh`.
+`packaging/linux/PKGBUILD` is AUR-compatible but has not been uploaded to the AUR yet.
+
+**How it works on Linux** (same interface, back end adapted to the system)
+
+- **Sound, microphone:** `pactl` (PulseAudio / PipeWire) – volume, mute, device switching, level meters.
+- **Equalizer (EQ):** PipeWire's built-in filter chain, no extra program. A one-time link is needed (Kheta Tool writes a
+  config file into your own `~/.config/pipewire/pipewire.conf.d` and restarts the sound server); no administrator rights.
+  While on, "Kheta Tool EQ" is the default output.
+- **Temperatures, fans, voltages, power:** straight from the kernel (`hwmon`, RAPL, `amdgpu`, `nvidia-smi`) – no
+  LibreHardwareMonitor or PawnIO. Motherboard chips may need `lm-sensors` (`sudo sensors-detect`); reading CPU power
+  needs a permission you can grant with one button on the System page.
+- **Mouse and keyboard settings:** on GNOME / Cinnamon / Budgie / COSMIC (GSettings); on other X11 desktops the key
+  repeat (`xset`). On KDE and Xfce they are set in the system settings; Kheta Tool says so instead of pretending. A
+  "wheel lines per notch" setting does not exist on Linux.
+- **Macros, button remapping, the on-screen display hotkey:** through `evdev` / `uinput`, so they work on X11 and Wayland.
+  This needs read access to the input devices; **you switch it on**, with one button on the Macros page (or
+  `kheta-tool --setup-input`; undo with `kheta-tool --remove-input`). It is a udev rule that lets the logged-in user read
+  keyboard and mouse events – i.e. any of that user's programs can see key presses (same as the `input` group, and as
+  X11 allows anyway), so it is off by default.
+- **Lighting:** the supported keyboard and mouse through a `hidraw` udev rule (installed by the package). Every other brand
+  needs **OpenRGB**: on Arch `sudo pacman -S openrgb`; on Debian-based systems the official `.deb` from
+  [openrgb.org](https://openrgb.org) (Debian 13 does not carry it). On Linux the package manager installs it, Kheta Tool
+  does not download it.
+- **On-screen display:** on X11 (and XWayland windows) it stays above the game; on pure Wayland the compositor decides, so
+  run the game in borderless-window mode there.
+- **Updates:** Kheta Tool tells you when a new release exists but does not install itself – you install the package.
+- **Start at login:** the switch at the bottom left (`~/.config/autostart`).
+
+**State of the Linux version – honestly.** The Linux version was tested on Debian 13 and Arch inside WSL: the whole UI
+opens, sound (against a real sound server), system information, package installation and the PipeWire EQ (against real
+PipeWire) work, and the macro engine's decision logic was checked with simulated events. **It has not been tried with a
+real keyboard, mouse and headset on Linux yet**, so device control (HID), macros on real input devices, OpenRGB and
+Wayland behaviour are untested there. Please report problems on the **Issues** tab.
+
 ### Development
 
 **Developer:** [Khetaforlife](https://github.com/Khetaforlife)
 
-Python 3 + PySide6 (Qt) UI, `hidapi` for USB lighting control, Windows Core Audio (`pycaw`, `comtypes`) for sound;
-the installer is built with PyInstaller and Inno Setup.
+Python 3 + PySide6 (Qt) UI, `hidapi` for USB lighting control, Windows Core Audio (`pycaw`, `comtypes`) for sound on
+Windows, `pactl` / PipeWire on Linux; the Windows installer is built with PyInstaller and Inno Setup, the Linux packages with
+`dpkg-deb` and `makepkg`. Platform-specific parts live in `*_win.py` / `*_linux.py` pairs; `kheta/plat.py` picks one.
 
 Build from source – requires Windows 10/11, Python 3.9+ (`py` launcher),
 [Inno Setup 6](https://jrsoftware.org/isinfo.php) (`winget install JRSoftware.InnoSetup`):
@@ -336,11 +429,13 @@ kheta/combos.py            egységes szín és kombók / unified colour and comb
 kheta/devices/scan.py      eszközfelismerés, kézi hozzárendelés / detection, manual binding
 kheta/devices/keyboard.py  Genesis Thor 303 protokoll / protocol
 kheta/devices/mouse.py     Instant chipes egér / Instant-chip mouse (lighting, DPI)
-kheta/devices/headset.py   hang és mikrofon / audio and microphone (Windows Core Audio)
-kheta/devices/winsys.py    Windows egér- és billentyűzetbeállítások / Windows mouse & keyboard settings
+kheta/plat.py             platform: Windows / Linux, mappák, disztró / platform, folders, distro
+kheta/devices/headset.py   hang és mikrofon / audio and microphone (headset_win: Core Audio · headset_linux: pactl)
+kheta/devices/winsys.py    egér- és billentyűzetbeállítások / mouse & keyboard settings (winsys_win · winsys_linux: GSettings, xset)
 kheta/devices/openrgb.py   OpenRGB SDK kliens / client (minden márka / every brand, per-key)
-kheta/devices/eq.py        EQ az Equalizer APO-n át / equalizer via Equalizer APO
-kheta/macros.py            makrók, gombkiosztás / macros, remapping (low-level hooks + SendInput)
+kheta/devices/eq.py        EQ / equalizer (eq_win: Equalizer APO · eq_linux: PipeWire filter-chain)
+kheta/macros.py            makrók, gombkiosztás / macros, remapping (macros_win: hooks + SendInput · macros_linux: evdev + uinput)
+kheta/inputsetup.py        Linux: bemeneti eszközök jogosultsága / input-device permission (udev, opt-in)
 kheta/updater.py           automatikus frissítés / auto-update (GitHub releases, SHA-256)
 kheta/pages2.py            RGB, Makrók, EQ felület / UI
 kheta/pages3.py            LED-szalagok, gépház, kombók mindenre / LED strips, PC case, combos for everything
@@ -348,9 +443,10 @@ kheta/devices/strips.py    WiFi / Bluetooth szalagok / strips (WLED, Magic Home,
 kheta/pages4.py            Rendszer oldal, fogyasztásmérő / System page, power meter
 kheta/monitor.py           fogyasztás-modell, képernyő-kijelző / power model, on-screen display (overlay)
 kheta/devices/tasks.py     kiegészítők indítása jóváhagyás nélkül / starting add-ons without a prompt (scheduled tasks)
-kheta/devices/sysinfo.py   gép adatai, hőmérsékletek / PC info, temperatures (CIM, psutil, nvidia-smi, PDH, LHM)
+kheta/devices/sysinfo.py   gép adatai, hőmérsékletek / PC info, temperatures (CIM, psutil, nvidia-smi, PDH, LHM · sysinfo_linux: sysfs, hwmon, RAPL)
 kheta/devices/pcrgb.py     gépház RGB felismerés / PC case RGB detection (board, RGB software, PawnIO)
-installer/                 Inno Setup szkript / script
+installer/                 Windows: Inno Setup szkript / script
+packaging/linux/           Linux: .deb és Arch PKGBUILD építés, udev-szabály, .desktop / build scripts, udev rule, desktop entry
 ```
 
 ## Licenc / License

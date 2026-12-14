@@ -13,11 +13,13 @@ import time
 import zipfile
 from dataclasses import dataclass, field
 
+from .. import plat
+
 HOST, PORT = "127.0.0.1", 6742
 PROTOCOL = 3
 DOWNLOAD_URL = "https://codeberg.org/OpenRGB/OpenRGB/releases/download/release_1.1/OpenRGB_1.1_Windows_64_8e16de2.zip"
 DOWNLOAD_SHA256 = "63291726c6fc84eb479ef2ee752e97e1187f6ce9c49fd27eee40ded588a8172a"
-HOME = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "Kheta Tool", "OpenRGB")
+HOME = os.path.join(plat.data_dir(), "OpenRGB")
 
 # packet ids
 COUNT, DATA, PROTO, NAME, UPDATE_LEDS, UPDATE_ZONE, CUSTOM, UPDATE_MODE = 0, 1, 40, 50, 1050, 1051, 1100, 1101
@@ -200,6 +202,8 @@ class Client:
 
 # ---------------------------------------------------------------- server management
 def exe_path():
+    if plat.IS_LINUX:  # the distribution's own package (Arch: openrgb; Debian: the official .deb from openrgb.org)
+        return plat.which("openrgb")
     from . import tasks
     for root, _dirs, files in list(os.walk(tasks.addon_path("OpenRGB"))) + list(os.walk(HOME)):
         if "OpenRGB.exe" in files:
@@ -239,9 +243,13 @@ def start(wait=20.0):
     exe = exe_path()
     if not exe:
         return False
-    si = subprocess.STARTUPINFO(); si.dwFlags |= subprocess.STARTF_USESHOWWINDOW; si.wShowWindow = 0
-    _proc = subprocess.Popen([exe, "--server", "--server-port", str(PORT), "--noautoconnect"], cwd=os.path.dirname(exe),
-                             startupinfo=si, creationflags=0x08000000)
+    if plat.IS_LINUX:
+        _proc = subprocess.Popen([exe, "--server", "--server-port", str(PORT), "--noautoconnect"],
+                                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+    else:
+        si = subprocess.STARTUPINFO(); si.dwFlags |= subprocess.STARTF_USESHOWWINDOW; si.wShowWindow = 0
+        _proc = subprocess.Popen([exe, "--server", "--server-port", str(PORT), "--noautoconnect"],
+                                 cwd=os.path.dirname(exe), startupinfo=si, creationflags=0x08000000)
     end = time.time() + wait
     while time.time() < end:
         if running():
@@ -257,6 +265,8 @@ def start_admin(wait=25.0):
     """Starts OpenRGB as administrator (one UAC prompt): needed for motherboard and RAM lighting (SMBus).
     Kheta Tool's own normal OpenRGB is stopped first. Returns True when it answers."""
     global admin
+    if plat.IS_LINUX:  # no administrator mode: udev rules give the user access to the lights (SMBus: i2c-dev + group)
+        return start(wait)
     from .eq import _runas
     exe = exe_path()
     if not exe:
@@ -286,6 +296,9 @@ def stop():
 
 def download(progress=None):
     """Downloads the official OpenRGB portable build from openrgb.org's release mirror (codeberg)."""
+    if plat.IS_LINUX:
+        raise RuntimeError("Linuxon az OpenRGB-t a csomagkezelő telepíti: Arch: sudo pacman -S openrgb; Debian/Ubuntu: "
+                           "a https://openrgb.org oldalon található .deb csomag.")
     from ..netutil import fetch
     os.makedirs(HOME, exist_ok=True)
     tmp = os.path.join(HOME, "openrgb.zip")

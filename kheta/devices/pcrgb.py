@@ -6,8 +6,14 @@ lighting sits on the SMBus, which needs the PawnIO driver and OpenRGB running as
 This module finds: the motherboard, the RGB software/drivers installed or running (they can fight over the
 devices - close them while Kheta Tool/OpenRGB controls the lighting) and whether PawnIO is installed.
 """
+import glob
+import os
 import subprocess
-import winreg
+
+from .. import plat
+
+if plat.IS_WIN:
+    import winreg
 
 # name shown -> (process names, words in installed program names)
 SOFTWARE = {
@@ -30,7 +36,32 @@ RGB_BOARD_MAKERS = {"asus": "ASUS Aura", "asustek": "ASUS Aura", "micro-star": "
                     "gigabyte": "Gigabyte RGB Fusion", "asrock": "ASRock Polychrome", "nzxt": "NZXT", "biostar": "Biostar"}
 
 
+# Linux: programs that drive the same lights (they fight with OpenRGB over the devices) - process names
+LINUX_SOFTWARE = {
+    "ckb-next (Corsair)": ("ckb-next", "ckb-next-daemon"),
+    "OpenRazer / Polychromatic (Razer)": ("openrazer-daemon", "polychromatic"),
+    "Solaar (Logitech)": ("solaar",),
+    "liquidctl": ("liquidctl",),
+    "g810-led / g910-led (Logitech)": ("g810-led", "g910-led", "g915-led"),
+    "SignalRGB": ("signalrgb",),
+    "CoreCtrl": ("corectrl",),
+}
+
+
 def motherboard():
+    if plat.IS_LINUX:
+        d = "/sys/class/dmi/id/"
+
+        def r(n):
+            try:
+                with open(d + n, encoding="utf-8", errors="replace") as f:
+                    return f.read().strip()
+            except OSError:
+                return ""
+        maker, model = r("board_vendor"), r("board_name")
+        if not maker:
+            return None, None, None
+        return maker, model, next((v for key, v in RGB_BOARD_MAKERS.items() if key in maker.lower()), None)
     try:
         with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\BIOS") as k:
             maker = winreg.QueryValueEx(k, "BaseBoardManufacturer")[0].strip()
@@ -42,6 +73,14 @@ def motherboard():
 
 
 def _processes():
+    if plat.IS_LINUX:
+        import psutil
+        out = set()
+        for p in psutil.process_iter(["name"]):
+            n = (p.info.get("name") or "").lower()
+            if n:
+                out.add(n)
+        return out
     try:
         out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, timeout=8,
                              creationflags=0x08000000).stdout
@@ -51,6 +90,10 @@ def _processes():
 
 
 def _installed_names():
+    if plat.IS_LINUX:  # installed packages of the two supported families, as lower-case names
+        fam = plat.distro_family()
+        rc, out = plat.run(["pacman", "-Qq"] if fam == "arch" else ["dpkg-query", "-W", "-f=${Package}\\n"], timeout=15)
+        return [l.strip().lower() for l in out.splitlines()] if rc == 0 else []
     names = []
     for root, path in ((winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall"),
                        (winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall"),
@@ -70,8 +113,16 @@ def _installed_names():
 
 def rgb_software():
     """[(name, running, installed)] for the known RGB programs found on this PC."""
-    procs, inst = _processes(), _installed_names()
+    procs = _processes()
+    inst = _installed_names()
     found = []
+    if plat.IS_LINUX:
+        for name, pnames in LINUX_SOFTWARE.items():
+            running = any(p in procs for p in pnames)
+            installed = any(p == n for p in pnames for n in inst)
+            if running or installed:
+                found.append((name, running, installed))
+        return found
     for name, (pnames, words) in SOFTWARE.items():
         running = any(p in procs for p in pnames)
         installed = any(w in n for w in words for n in inst)
@@ -81,7 +132,11 @@ def rgb_software():
 
 
 def pawnio_installed():
-    """PawnIO: the signed driver OpenRGB 1.x uses for motherboard / RAM (SMBus) lighting."""
+    """Windows: PawnIO, the signed driver OpenRGB 1.x uses for motherboard / RAM (SMBus) lighting.
+    Linux: the same job is done by the i2c-dev kernel module - True when /dev/i2c-* exists and is usable."""
+    if plat.IS_LINUX:
+        devs = glob.glob("/dev/i2c-*")
+        return bool(devs) and any(os.access(d, os.R_OK | os.W_OK) for d in devs)
     for path in (r"SYSTEM\CurrentControlSet\Services\PawnIO", r"SOFTWARE\PawnIO"):
         try:
             winreg.CloseKey(winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, path))
@@ -91,7 +146,7 @@ def pawnio_installed():
     return False
 
 
-PAWNIO_PAGE = "https://pawnio.eu/"
+PAWNIO_PAGE = "https://pawnio.eu/" if plat.IS_WIN else "https://openrgb.org/udev.html"
 
 
 def summary():

@@ -7,7 +7,7 @@ from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton, QVBoxLayout
 
-from . import settings
+from . import plat, settings
 
 
 def get(cfg, key):
@@ -24,6 +24,15 @@ def check(target):
     if not t:
         return "Adj meg egy programot vagy egy weboldal címét."
     if is_url(t):
+        return None
+    if plat.IS_LINUX:
+        t = os.path.expanduser(t)
+        if not os.path.isabs(t):
+            return "A program teljes elérési útját add meg (pl. /usr/bin/program), vagy egy https:// linket."
+        if not os.path.exists(t):
+            return "Ez a fájl nem létezik."
+        if not (os.access(t, os.X_OK) or t.lower().endswith((".desktop", ".appimage"))):
+            return "Csak futtatható programot, .desktop indítót, AppImage-et vagy https:// linket adhatsz meg."
         return None
     if not os.path.isabs(t):
         return "A program teljes elérési útját add meg (pl. C:\\Program Files\\…\\program.exe), vagy egy https:// linket."
@@ -43,7 +52,14 @@ def open_target(target):
     if is_url(t):
         return None if QDesktopServices.openUrl(QUrl(t)) else "A weboldal nem nyílt meg."
     try:
-        os.startfile(t)  # noqa: S606 - the user's own choice, same as double-clicking it
+        if plat.IS_LINUX:  # the user's own choice, same as double-clicking it
+            import subprocess
+            t = os.path.expanduser(t)
+            cmd = [t] if os.access(t, os.X_OK) and not t.endswith(".desktop") else ["gio", "launch", t] \
+                if t.endswith(".desktop") else ["xdg-open", t]
+            subprocess.Popen(cmd, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        else:
+            os.startfile(t)  # noqa: S606 - same as double-clicking it
     except OSError as e:
         return f"A program nem indult el: {e.strerror or e}"
     return None

@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDial
                                QDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QPushButton,
                                QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget)
 
-from . import __version__, combos, icons, preview, settings
+from . import __version__, combos, icons, plat, preview, settings
 from .devices import keyboard, mouse
 
 ACCENT = "#8b5cff"
@@ -22,8 +22,9 @@ def headset_mod():
     return headset
 
 
+FONT = plat.UI_FONT_STACK
 STYLE = f"""
-* {{ font-family: 'Segoe UI'; color: #e6e6f0; }}
+* {{ font-family: {FONT}; color: #e6e6f0; }}
 QMainWindow, #root {{ background: #0d0d12; }}
 #sidebar {{ background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #14121f, stop:1 #0f0f16);
     border-right: 1px solid #1f1d2b; }}
@@ -263,7 +264,7 @@ class ComboCard(QPushButton):
         preview.paint_desk(p, QRectF(r.left() + 8, r.top() + 6, r.width() - 16, r.height() - 38),
                            self.combo["keyboard"], self.combo["mouse"], self.t, self.light_fn(), detail=False)
         p.restore()
-        p.setPen(QColor("white")); f = QFont("Segoe UI", 10); f.setBold(True); p.setFont(f)
+        p.setPen(QColor("white")); f = QFont(plat.UI_FONT, 10); f.setBold(True); p.setFont(f)
         p.drawText(QRectF(r.left() + 12, r.bottom() - 30, r.width() - 20, 24), Qt.AlignLeft | Qt.AlignVCenter,
                    self.combo["name"])
         if self.custom:
@@ -368,6 +369,8 @@ class WinCard(QFrame):
         t = QLabel(self.TITLE.upper()); t.setObjectName("cardTitle"); self.lay.addWidget(t)
         self._loading = False
         self._pending = {}
+        self.note = QLabel(""); self.note.setObjectName("hint"); self.note.setWordWrap(True); self.note.hide()
+        self.lay.addWidget(self.note)  # why a setting is unavailable (Linux desktops differ)
         self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.setInterval(250)
         self._timer.timeout.connect(self._flush)
 
@@ -381,7 +384,7 @@ class WinCard(QFrame):
         try:
             for fn, value in items.items():
                 getattr(winsys, fn)(value)
-            self.win.status("Windows beállítás mentve.")
+            self.win.status(f"{plat.OS_NAME}-beállítás mentve.")
         except Exception as e:  # noqa: BLE001
             self.win.status(f"Hiba: {e}", error=True)
 
@@ -390,14 +393,18 @@ class WinCard(QFrame):
         self._loading = True
         try:
             self.load()
-        except Exception:  # noqa: BLE001
-            traceback.print_exc()
+            self.note.hide()
+        except Exception as e:  # noqa: BLE001
+            if type(e).__name__ == "WinSysError":
+                self.note.setText(str(e)); self.note.show()
+            else:
+                traceback.print_exc()
         finally:
             self._loading = False
 
 
 class TypingCard(WinCard):
-    TITLE = "Gépelés (Windows)"
+    TITLE = f"Gépelés ({plat.OS_NAME})"
     DELAYS = ["250 ms", "500 ms", "750 ms", "1 s"]
 
     def __init__(self, win):
@@ -416,18 +423,22 @@ class TypingCard(WinCard):
 
 
 class PointerCard(WinCard):
-    TITLE = "Érzékenység (Windows)"
+    TITLE = f"Érzékenység ({plat.OS_NAME})"
 
     def __init__(self, win):
         super().__init__(win)
         r, self.speed = labeled_slider("Mutató sebesség", 1, 20, 10); self.lay.addLayout(r)
-        r, self.wheel = labeled_slider("Görgetés (sor)", 1, 20, 3); self.lay.addLayout(r)
+        r, self.wheel = labeled_slider("Görgetés (sor)", 1, 20, 3)
+        if plat.IS_WIN:  # no such desktop setting on Linux
+            self.lay.addLayout(r)
+        else:
+            self.wheel.hide()
         r, self.dbl = labeled_slider("Dupla katt. idő", 200, 900, 500, " ms"); self.lay.addLayout(r)
         row = QHBoxLayout()
         self.precision = QCheckBox("Mutató pontosítása (gyorsítás)"); row.addWidget(self.precision)
         self.swap = QCheckBox("Bal és jobb gomb csere"); row.addWidget(self.swap); row.addStretch(1)
         self.lay.addLayout(row)
-        h = QLabel("A DPI-től függetlenül, minden egérre érvényes Windows beállítások."); h.setObjectName("hint")
+        h = QLabel(f"A DPI-től függetlenül, minden egérre érvényes {plat.OS_NAME}-beállítások."); h.setObjectName("hint")
         self.lay.addWidget(h)
         self.speed.valueChanged.connect(lambda v: self._later("set_mouse_speed", v))
         self.wheel.valueChanged.connect(lambda v: self._later("set_wheel_lines", v))
@@ -438,7 +449,9 @@ class PointerCard(WinCard):
     def load(self):
         from .devices import winsys
         s = winsys.mouse_settings()
-        self.speed.setValue(s["speed"]); self.wheel.setValue(min(20, s["wheel"])); self.dbl.setValue(s["double_click"])
+        self.speed.setValue(s["speed"]); self.dbl.setValue(s["double_click"])
+        if s["wheel"] is not None:
+            self.wheel.setValue(min(20, s["wheel"]))
         self.precision.setChecked(s["precision"]); self.swap.setChecked(s["swap"])
 
 
@@ -693,12 +706,13 @@ class HeadsetPage(Page):
         mm = QHBoxLayout()
         self.mic_mute = QCheckBox("Mikrofon némítása"); mm.addWidget(self.mic_mute)
         self.hard = QCheckBox("Erős némítás"); mm.addWidget(self.hard); mm.addStretch(1)
-        self.hard.setToolTip("Némításkor letiltja a mikrofont a Windowsban. Olyan fejhallgatókhoz kell, amelyek "
-                             "figyelmen kívül hagyják a Windows némítását. Az ismert ilyen típusoknál magától bekapcsol.")
+        self.hard.setToolTip(f"Némításkor letiltja a mikrofont a(z) {plat.OS_NAME} rendszerben. Olyan fejhallgatókhoz kell, "
+                             f"amelyek figyelmen kívül hagyják a rendszer némítását. Az ismert ilyen típusoknál magától "
+                             f"bekapcsol.")
         l2.addLayout(mm)
-        mh = QLabel("Az erős némítás a Windowsban kikapcsolja a mikrofont, így a Discord és a játékok biztosan nem "
+        mh = QLabel("Az erős némítás kikapcsolja a mikrofont a rendszerben, így a Discord és a játékok biztosan nem "
                     "hallanak. A jelszint méréséhez az oldal megnyitja a mikrofont (nem rögzít semmit), ezért közben a "
-                    "Windows használatban lévőnek jelzi.")
+                    "rendszer használatban lévőnek jelzi.")
         mh.setObjectName("hint"); mh.setWordWrap(True); l2.addWidget(mh)
 
         # live picture of the headset: light colour, sound waves from the ear cups and the microphone
@@ -725,7 +739,7 @@ class HeadsetPage(Page):
             lab = QLabel(label); lab.setFixedWidth(96); g.addWidget(lab, i, 0); g.addWidget(cb, i, 1)
             cb.activated.connect(lambda _i, cb=cb, kind=kind: self._pick_device(cb, kind))
         g.setColumnStretch(1, 1); l3.addLayout(g)
-        h = QLabel("A kiválasztott eszköz lesz a Windows alapértelmezett hang- és hívóeszköze."); h.setObjectName("hint")
+        h = QLabel(f"A kiválasztott eszköz lesz a(z) {plat.OS_NAME} alapértelmezett hangeszköze."); h.setObjectName("hint")
         l3.addWidget(h)
         self.light_slot = QVBoxLayout(); self.outer.addLayout(self.light_slot)  # filled once the RGB page exists
         self.outer.addWidget(c3)
@@ -1221,7 +1235,8 @@ class DevicesPage(Page):
                          "is felismeri és állítja – azoknál az eszközöknél is teljes támogatást adhat, amelyek most "
                          "„Alap” szintűek.")
             lab.setWordWrap(True); self.rgb_lay.addWidget(lab)
-            b = QPushButton("OpenRGB bekapcsolása" if inst else "OpenRGB letöltése (21 MB) és bekapcsolása")
+            b = QPushButton("OpenRGB bekapcsolása" if inst else
+                            "OpenRGB letöltése (21 MB) és bekapcsolása" if plat.IS_WIN else "OpenRGB telepítési útmutató")
             b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda: (self.win.go_page(self.win.rgb), self.win.rgb._action()))
             w = QWidget(); r = QHBoxLayout(w); r.setContentsMargins(0, 0, 0, 0); r.addWidget(b); r.addStretch(1)
@@ -1313,8 +1328,13 @@ class MainWindow(QMainWindow):
         self.auto.setObjectName("hint")
         self.auto.toggled.connect(self._auto_changed)
         sl.addWidget(self.auto)
-        self.upd = QCheckBox("Automatikus frissítés"); self.upd.setChecked(bool(self.cfg.get("auto_update", True)))
+        self.upd = QCheckBox("Automatikus frissítés" if plat.IS_WIN else "Új verzió jelzése")
+        self.upd.setChecked(bool(self.cfg.get("auto_update", True)))
         self.upd.setObjectName("hint"); self.upd.toggled.connect(self._upd_changed); sl.addWidget(self.upd)
+        if plat.IS_LINUX:  # on Windows the installer offers this; on Linux it is one switch here
+            self.login = QCheckBox("Indítás bejelentkezéskor"); self.login.setObjectName("hint")
+            self.login.setChecked(plat.autostart_enabled()); self.login.toggled.connect(plat.set_autostart)
+            sl.addWidget(self.login)
 
         main = QVBoxLayout(); main.setContentsMargins(0, 0, 0, 0); main.setSpacing(0)
         main.addWidget(self.stack, 1)
@@ -1643,6 +1663,8 @@ def main():
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Kheta.Tool")  # own taskbar icon
     app = QApplication(sys.argv)
     app.setApplicationName("Kheta Tool")
+    if plat.IS_LINUX:
+        app.setDesktopFileName("kheta-tool")  # matches kheta-tool.desktop: icon and name in the task bar (Wayland too)
     app.setWindowIcon(icons.logo_icon())
     app.setStyleSheet(STYLE)
     w = MainWindow()

@@ -18,9 +18,11 @@ import zipfile
 
 import psutil
 
+from .. import plat
+
 psutil.cpu_percent(percpu=True)  # baseline: the first real reading is then already meaningful
 
-NO_WINDOW = 0x08000000
+NO_WINDOW = 0x08000000 if plat.IS_WIN else 0  # subprocess creationflags (Windows only)
 
 # --------------------------------------------------------------------------- static information
 _PS = r"""
@@ -285,6 +287,10 @@ def live():
     for p in psutil.disk_partitions(all=False):
         if "cdrom" in p.opts or not p.fstype:
             continue
+        if plat.IS_LINUX and (p.fstype in ("squashfs", "overlay", "tmpfs", "devtmpfs", "fuse.portal", "iso9660")
+                              or p.device.startswith("/dev/loop") or p.mountpoint.startswith(("/snap", "/var/lib/docker",
+                                                                                              "/run", "/boot/efi"))):
+            continue  # snap / loop images and pseudo file systems are not "drives" for the user
         try:
             u = psutil.disk_usage(p.mountpoint)
         except OSError:
@@ -297,7 +303,8 @@ def live():
     stats = psutil.net_if_stats()
     for name, addrs in psutil.net_if_addrs().items():
         st = stats.get(name)
-        if not st or not st.isup or name.lower().startswith(("loopback", "vethernet")):
+        if not st or not st.isup or name.lower().startswith(("loopback", "vethernet", "lo", "docker", "veth", "br-",
+                                                             "virbr", "tun", "tap")):
             continue
         ip4 = next((a.address for a in addrs if a.family == 2 and not a.address.startswith("169.254")), None)
         if ip4:
@@ -498,3 +505,22 @@ def human_uptime(sec):
     sec = int(sec)
     d, h, m = sec // 86400, sec % 86400 // 3600, sec % 3600 // 60
     return (f"{d} nap " if d else "") + f"{h} óra {m} perc"
+
+
+# --------------------------------------------------------------------------- Linux: the kernel provides it all
+if not plat.IS_WIN:
+    # hardware facts from /sys, /proc and lsblk; sensors straight from hwmon / RAPL (no LibreHardwareMonitor needed)
+    from .sysinfo_linux import (cpu_clock, gpu_counters, gpu_vram, rapl_available, rapl_enable,  # noqa: F401,E402
+                                sensor_sources, sensors, static_info)
+
+    def lhm_exe():
+        return None
+
+    def lhm_running():
+        return False
+
+    def lhm_start(wait=0):
+        return False
+
+    def lhm_no_prompt():
+        return False

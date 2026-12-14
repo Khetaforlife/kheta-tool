@@ -3,7 +3,7 @@ from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QSlider, QVBoxLayout
 
-from . import settings
+from . import plat, settings
 from .app import PRESET_COLORS, Page, Swatch, card
 from .devices import openrgb, pcrgb, strips
 from .pages2 import _btn, _clear, _hint, hex_rgb
@@ -290,6 +290,17 @@ class CaseCard(QFrame):
                                           "világítás vezérlését)."))
         else:
             self.body.addWidget(_hint("Gyári RGB-programot (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…) nem találtam."))
+        if plat.IS_LINUX:
+            ok = "<span style='color:#5ff0a8'>elérhető</span>" if s["pawnio"] else "<span style='color:#ff7b93'>nem elérhető</span>"
+            self.body.addWidget(QLabel(f"<b>I²C busz</b> (alaplap / memória fényéhez): {ok}"))
+            self.body.addWidget(_hint("A ventilátor-, szalag- és videókártya-vezérlőket az OpenRGB magától látja – fent, az "
+                                      "eszközlistában jelennek meg. Az alaplapon és a memórián lévő fényhez a Linux i2c-dev "
+                                      "modulja és az openrgb udev-szabályai kellenek (a Kheta Tool csomag ezeket "
+                                      "beállítja; utána jelentkezz ki és be, majd nyomj Újrafelismerést)."))
+            r = QHBoxLayout(); r.addWidget(_btn("⟳  Újrafelismerés", fn=self.scan)); r.addStretch(1)
+            self.admin_btn = _btn("", "primary", lambda: None); self.admin_btn.hide()
+            self.body.addLayout(r)
+            return
         pw = "<span style='color:#5ff0a8'>telepítve</span>" if s["pawnio"] else "<span style='color:#ff7b93'>nincs telepítve</span>"
         self.body.addWidget(QLabel(f"<b>PawnIO driver</b> (alaplap / memória fényéhez): {pw}"))
         self.body.addWidget(_hint("A ventilátor-, szalag- és videókártya-vezérlőket (Corsair, NZXT, Lian Li, Thermaltake, "
