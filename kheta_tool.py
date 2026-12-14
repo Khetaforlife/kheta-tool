@@ -27,7 +27,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.10.3"
+__version__ = "2.10.4"
 
 
 # ==============================================================================
@@ -807,8 +807,16 @@ class Animated(QWidget):
             self._skip = (getattr(self, "_skip", 0) + 1) % 4
             if self._skip:
                 return
+        key = self.static_key()
+        if key is not None and key == getattr(self, "_last_key", None):
+            return                       # the picture does not depend on time (steady colour / off): nothing to repaint
+        self._last_key = key
         self.t = t
         self.update()
+
+    def static_key(self):
+        """A hashable summary of everything the picture shows when it does NOT change over time, else None."""
+        return None
 
     def paintEvent(self, _):
         p = QPainter(self)
@@ -1193,6 +1201,12 @@ class KeyboardView(Animated):
     def __init__(self, cfg_fn):
         super().__init__(); self.cfg_fn = cfg_fn; self.setMinimumHeight(180)
 
+    def static_key(self):
+        c = self.cfg_fn()
+        if c["effect"] == STEADY or c["brightness"] <= 0:
+            return (c["effect"], c["brightness"], c.get("rgb"), self.size().width(), self.size().height())
+        return None
+
     def draw(self, p, r, t):
         paint_keyboard(p, r.adjusted(10, 8, -10, -8), self.cfg_fn(), t)
 
@@ -1200,6 +1214,12 @@ class KeyboardView(Animated):
 class MouseView(Animated):
     def __init__(self, cfg_fn):
         super().__init__(); self.cfg_fn = cfg_fn; self.setMinimumSize(150, 230)
+
+    def static_key(self):
+        c = self.cfg_fn()
+        if c["mode"] in ("off", "static"):
+            return (c["mode"], c.get("color"), c.get("brightness"), self.size().width(), self.size().height())
+        return None
 
     def draw(self, p, r, t):
         paint_mouse(p, r.adjusted(20, 16, -20, -16), self.cfg_fn(), t)
@@ -1235,7 +1255,7 @@ class DeskView(Animated):
 #   * Long labels word-wrap (set once, when a label is first shown).
 #   * Margins shrink on narrow windows (compact mode).
 # Same code on Windows and Linux.
-from PySide6.QtCore import QEvent, QObject, QTimer, Qt
+from PySide6.QtCore import QCoreApplication, QEvent, QObject, QTimer, Qt
 from PySide6.QtWidgets import QBoxLayout, QComboBox, QFrame, QGridLayout, QLabel, QLayout, QPushButton, QScrollArea, QWidget
 
 NARROW = 620      # px of page width: below this the margins shrink
@@ -1434,6 +1454,10 @@ class Responsive(QObject):
         self._busy = True
         try:
             reflow(self.page, self.scroll.viewport().width())
+            # the re-flow itself queues a layout request; deliver it now (ignored while busy) so it does not
+            # trigger the next re-flow, which would loop forever at 20 runs a second
+            QCoreApplication.sendPostedEvents(self.page, QEvent.LayoutRequest)
+            QCoreApplication.sendPostedEvents(self.scroll.viewport(), QEvent.LayoutRequest)
         finally:
             self._busy = False
 
@@ -2843,7 +2867,8 @@ class MainWindow(QMainWindow):
         self._first_scan = True
         self._rescan_timer = QTimer(self); self._rescan_timer.setSingleShot(True); self._rescan_timer.setInterval(700)
         self._rescan_timer.timeout.connect(self.rescan)
-        self.timer = QTimer(self); self.timer.timeout.connect(self.rescan); self.timer.start(30000)
+        self._idle_scans = 0
+        self.timer = QTimer(self); self.timer.timeout.connect(self._safety_rescan); self.timer.start(30000)
         self._later(0, self.rescan)
         self.tray = None
         self.sync_macros()
@@ -2926,7 +2951,7 @@ class MainWindow(QMainWindow):
 
     def _later(self, ms, fn):
         """Single-shot timer owned by this window: it disappears with the window (so a replaced window never fires)."""
-        t = QTimer(self); t.setSingleShot(True); t.timeout.connect(fn); t.start(ms)
+        t = QTimer(self); t.setSingleShot(True); t.timeout.connect(fn); t.timeout.connect(t.deleteLater); t.start(ms)
 
     def reload_ui(self):
         """Rebuild every page from the saved settings inside the running program (used after a reset): a fresh main
@@ -3064,6 +3089,13 @@ class MainWindow(QMainWindow):
     def supported(self, kind):
         d = self.pick.get(kind)
         return bool(d and d.driver)
+
+    def _safety_rescan(self):
+        """The 30 s safety-net scan; while the window sits in the tray it runs only every 2 minutes (a plugged-in
+        device still triggers an immediate scan through the Windows device-change message)."""
+        self._idle_scans = 0 if self.isVisible() else self._idle_scans + 1
+        if self.isVisible() or self._idle_scans % 4 == 0:
+            self.rescan()
 
     def rescan(self, manual=False):
         if self._scanning:
@@ -8151,7 +8183,6 @@ def summary():
 #         must be on in the Govee app), Yeelight (SSDP 1982 - "LAN control" on in the Yeelight app)
 #   BT    ELK-BLEDOM / duoCo / Lotus Lantern (service FFF0), Triones / Happy Lighting / LEDBLE (FFD5/FFD9)
 # Devices that are found but not recognised can be added by hand with one of these protocols.
-import asyncio
 import json
 import socket
 import struct
@@ -8325,6 +8356,7 @@ def discover_ble(t=6.0):
     async def scan():
         return await BleakScanner.discover(timeout=t, return_adv=True)
     try:
+        import asyncio  # loaded only when a Bluetooth scan / write needs it (saves memory)
         res = asyncio.run(scan())
     except Exception as e:  # noqa: BLE001 - BleakError, OSError, WinRT errors: Bluetooth off or missing
         raise RuntimeError("A Bluetooth nem érhető el: kapcsold be a rendszer Bluetooth-beállításaiban "
@@ -8357,6 +8389,7 @@ def probe_ble(address):
             chars = {ch.uuid.lower() for sv in c.services for ch in sv.characteristics}
             return chars, sorted({sv.uuid.lower()[4:8] for sv in c.services})
     try:
+        import asyncio  # loaded only when a Bluetooth scan / write needs it (saves memory)
         chars, svcs = asyncio.run(go())
     except Exception as e:  # noqa: BLE001
         return None, f"Nem sikerült csatlakozni ({e}). Ha a telefonos app épp csatlakozik hozzá, azt zárd be."
@@ -8467,6 +8500,7 @@ def _ble_write(address, char, packets):
             for p in packets:
                 await c.write_gatt_char(char, bytes(p), response=False)
                 await asyncio.sleep(0.05)
+    import asyncio  # loaded only when a Bluetooth scan / write needs it (saves memory)
     asyncio.run(go())
 
 
