@@ -288,10 +288,6 @@ def real_target():
     return st.get("previous") if st.get("previous") and st["previous"] != SINK else st.get("target")
 
 
-def download_and_install(progress=None):
-    raise RuntimeError(TEXT_NOT_INSTALLED)
-
-
 def open_configurator():
     for cmd in (["pavucontrol"], ["gnome-control-center", "sound"], ["kcmshell6", "kcm_pulseaudio"],
                 ["systemsettings", "kcm_pulseaudio"], ["cinnamon-settings", "sound"], ["xfce4-settings-manager"]):

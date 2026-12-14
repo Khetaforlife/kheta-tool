@@ -386,6 +386,6 @@ class CaseCard(QFrame):
                 QTimer.singleShot(2500, self.win.rgb.refresh)
         def job():
             if not openrgb.installed():
-                openrgb.download()
+                raise RuntimeError("Az OpenRGB nincs telepítve: futtasd újra a telepítőt.")
             return openrgb.start_admin()
         self.win.run(job, done=done, ok="OpenRGB rendszergazdaként fut – a gépház eszközei beolvasva.")

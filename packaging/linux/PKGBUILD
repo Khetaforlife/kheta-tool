@@ -7,7 +7,7 @@ pkgdesc="Peripheral controller: lighting, sound, macros, system monitor and powe
 arch=('any')
 url="https://github.com/Khetaforlife/kheta-tool"
 license=('MIT')
-depends=('python' 'pyside6' 'python-hidapi' 'python-psutil' 'libpulse')
+depends=('python' 'pyside6' 'python-hidapi' 'python-psutil' 'libpulse' 'openrgb')
 optdepends=('python-evdev: macros, button remapping and the on-screen display hotkey'
             'python-bleak: Bluetooth LED strips'
             'pipewire-pulse: system equalizer (PipeWire filter-chain)'

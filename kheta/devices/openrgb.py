@@ -294,21 +294,6 @@ def stop():
         _proc.terminate()
 
 
-def download(progress=None):
-    """Downloads the official OpenRGB portable build from openrgb.org's release mirror (codeberg)."""
-    if plat.IS_LINUX:
-        raise RuntimeError("Linuxon az OpenRGB-t a csomagkezelő telepíti: Arch: sudo pacman -S openrgb; Debian/Ubuntu: "
-                           "a https://openrgb.org oldalon található .deb csomag.")
-    from ..netutil import fetch
-    os.makedirs(HOME, exist_ok=True)
-    tmp = os.path.join(HOME, "openrgb.zip")
-    fetch(DOWNLOAD_URL, tmp, DOWNLOAD_SHA256, progress)
-    with zipfile.ZipFile(tmp) as z:
-        z.extractall(HOME)
-    os.remove(tmp)
-    return exe_path()
-
-
 _client = None
 
 

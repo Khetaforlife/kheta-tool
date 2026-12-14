@@ -115,18 +115,6 @@ def write(gains, enabled=True, device=None):
         f.write("\n".join(lines) + "\n")
 
 
-def download_and_install(progress=None):
-    """Downloads the official Equalizer APO 1.4.2 installer (SHA-256 checked) and starts it (UAC)."""
-    from ..netutil import fetch
-    dest = os.path.join(tempfile.gettempdir(), "KhetaTool", "EqualizerAPO-x64-1.4.2.exe")
-    os.makedirs(os.path.dirname(dest), exist_ok=True)
-    fetch(DOWNLOAD_URL, dest, DOWNLOAD_SHA256, progress)
-    code = _runas(dest, "")
-    if code is None:
-        raise RuntimeError("A telepítést megszakítottad.")
-    return code
-
-
 def open_configurator():
     p = install_path()
     exe = os.path.join(p, "DeviceSelector.exe") if p else None

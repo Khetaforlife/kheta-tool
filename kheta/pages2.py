@@ -308,8 +308,8 @@ class RgbPage(Page):
         elif inst:
             self.action.setText("OpenRGB bekapcsolása"); self.action.setEnabled(True)
         else:
-            self.action.setText("OpenRGB letöltése (21 MB) és bekapcsolása" if plat.IS_WIN else "OpenRGB telepítési útmutató")
-            self.action.setEnabled(True)
+            self.action.setText("OpenRGB nincs telepítve" if plat.IS_WIN else "OpenRGB telepítési útmutató")
+            self.action.setEnabled(not plat.IS_WIN)
         self.refresh_btn.setVisible(run)
         if text:
             self.info.setText(text)
@@ -318,8 +318,7 @@ class RgbPage(Page):
                               "https://openrgb.org oldalról a hozzád való .deb csomag (sudo apt install ./fájl.deb). "
                               "Telepítés után jelentkezz ki és be (udev-szabályok), majd nyomd meg újra ezt a gombot.")
         elif not inst:
-            self.info.setText("Az OpenRGB még nincs letöltve. Egy kattintással letöltöm a hivatalos oldalról "
-                              "(ellenőrzött fájl), és bekapcsolom.")
+            self.info.setText("Az OpenRGB nincs telepítve – a telepítő tölti le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.")
         elif not run:
             self.info.setText("Az OpenRGB le van töltve, de nem fut.")
         self.set_present("full" if run and self.controllers else "basic" if run else None)
@@ -336,11 +335,12 @@ class RgbPage(Page):
             from PySide6.QtGui import QDesktopServices
             QDesktopServices.openUrl(QUrl("https://openrgb.org/"))
             return
+        if not openrgb.installed():
+            self.win.status("Az OpenRGB nincs telepítve: futtasd újra a telepítőt, és engedélyezd a letöltést.", error=True)
+            return
         self.action.setEnabled(False)
 
         def job():
-            if not openrgb.installed():
-                openrgb.download(self.bridge.progress.emit)
             if not openrgb.start():
                 raise RuntimeError("Az OpenRGB nem indult el.")
             return True
@@ -730,7 +730,7 @@ class EqCard(QFrame):
             self.state.setText("A Windowsnak nincs beépített hangszínszabályzója. Az ingyenes, nyílt forrású "
                                "Equalizer APO-val bármilyen fejhallgatóhoz és hangszóróhoz lesz 10 sávos EQ. "
                                "Telepítéskor jelöld be a fejhallgatódat, utána újra kell indítani a gépet.")
-            self.action.setText("Equalizer APO letöltése és telepítése"); self.action.show()
+            self.action.setText("Equalizer APO nincs telepítve"); self.action.setEnabled(False); self.action.show()
         elif not ok:
             self.state.setText("Az Equalizer APO telepítve van. Egyszeri összekapcsolás kell (a Windows "
                                "rendszergazdai jóváhagyást kér), utána a Kheta Tool állítja az EQ-t.")
@@ -744,8 +744,7 @@ class EqCard(QFrame):
     def _action(self):
         self.action.setEnabled(False)
         if not eq.installed():
-            self.win.run(eq.download_and_install, done=lambda _: self._after(),
-                         ok="Equalizer APO telepítő lefutott. Indítsd újra a gépet, ha kéri.")
+            self.win.status("Az Equalizer APO nincs telepítve: futtasd újra a telepítőt.", error=True)
         else:
             self.win.run(eq.link, done=lambda _: (self._after(), self.write()), ok="EQ összekapcsolva.")
         QTimer.singleShot(4000, lambda: self.action.setEnabled(True))

@@ -380,21 +380,6 @@ def lhm_write_config():
         f.write(LHM_CONFIG.format(port=LHM_PORT))
 
 
-def lhm_download(progress=None):
-    from ..netutil import fetch
-    os.makedirs(LHM_HOME, exist_ok=True)
-    tmp = os.path.join(LHM_HOME, "lhm.zip")
-    fetch(LHM_URL, tmp, LHM_SHA256, progress)
-    with zipfile.ZipFile(tmp) as z:
-        for m in z.namelist():  # zip-slip guard
-            if os.path.isabs(m) or ".." in m.replace("\\", "/").split("/"):
-                raise RuntimeError("Hibás fájl a letöltött csomagban.")
-        z.extractall(LHM_HOME)
-    os.remove(tmp)
-    lhm_write_config()
-    return lhm_exe()
-
-
 def lhm_running():
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{LHM_PORT}/data.json", timeout=1.5) as r:

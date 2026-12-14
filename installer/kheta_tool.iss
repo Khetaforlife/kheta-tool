@@ -93,6 +93,8 @@ const
 var
   ApoWasInstalled, EqWanted: Boolean;
   DownloadPage: TDownloadWizardPage;
+  ConsentPage: TInputOptionWizardPage;
+  IdxOrgb, IdxLhm, IdxPawn: Integer;
 
 function IsAutoUpdate: Boolean;
 begin
@@ -184,18 +186,40 @@ end;
 procedure InitializeWizard;
 begin
   DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), 'Kiegészítők letöltése (ellenőrzőkóddal)...', nil);
+  IdxOrgb := -1; IdxLhm := -1; IdxPawn := -1;
+  { right after the welcome page: ONE place that asks permission for everything that is downloaded }
+  ConsentPage := CreateInputOptionPage(wpWelcome, 'Kiegészítők letöltése',
+    'A Kheta Tool minden funkciójához kellenek az alábbi kiegészítők',
+    'A telepítő most, az elején letölti őket, így később semmit nem kell külön letöltened. Csak ezeket tölti le, ' +
+    'mindegyiket ellenőrzőkóddal (SHA-256) ellenőrzi, és csak az általad bejelöltet. Az egyenlítő (Equalizer APO) ' +
+    'már a telepítőben van, ahhoz nincs letöltés.', False, False);
+  if NeedOpenRGB then begin
+    IdxOrgb := ConsentPage.Add('OpenRGB – RGB-eszközök (gépház, RAM, alaplap) vezérlése · kb. 21 MB · codeberg.org');
+    ConsentPage.Values[IdxOrgb] := True;
+  end;
+  if NeedLhm then begin
+    IdxLhm := ConsentPage.Add('LibreHardwareMonitor – hőmérséklet-, ventilátor- és feszültségszenzorok · kb. 6 MB · github.com');
+    ConsentPage.Values[IdxLhm] := True;
+  end;
+  if NeedPawnIO then begin
+    IdxPawn := ConsentPage.Add('PawnIO – az alaplapi szenzorokhoz szükséges meghajtó · kb. 3 MB · github.com');
+    ConsentPage.Values[IdxPawn] := True;
+  end;
 end;
 
-{ add-ons are downloaded (SHA-256 checked) before installing; a failed download does not stop the setup }
-function NextButtonClick(CurPageID: Integer): Boolean;
+function ShouldSkipPage(PageID: Integer): Boolean;
 begin
-  Result := True;
-  if CurPageID <> wpReady then exit;
-  if not (NeedOpenRGB or NeedLhm or NeedPawnIO) then exit;
+  Result := (PageID = ConsentPage.ID) and (IdxOrgb < 0) and (IdxLhm < 0) and (IdxPawn < 0);
+end;
+
+{ downloads what was allowed (SHA-256 checked); a failed download does not stop the setup }
+procedure DoDownloads(Orgb, Lhm, Pawn: Boolean);
+begin
+  if not (Orgb or Lhm or Pawn) then exit;
   DownloadPage.Clear;
-  if NeedOpenRGB then DownloadPage.Add(OpenRGBUrl, 'openrgb.zip', OpenRGBSha);
-  if NeedLhm then DownloadPage.Add(LhmUrl, 'lhm.zip', LhmSha);
-  if NeedPawnIO then DownloadPage.Add(PawnUrl, 'PawnIO_setup.exe', PawnSha);
+  if Orgb then DownloadPage.Add(OpenRGBUrl, 'openrgb.zip', OpenRGBSha);
+  if Lhm then DownloadPage.Add(LhmUrl, 'lhm.zip', LhmSha);
+  if Pawn then DownloadPage.Add(PawnUrl, 'PawnIO_setup.exe', PawnSha);
   DownloadPage.Show;
   try
     try
@@ -203,11 +227,33 @@ begin
     except
       if not DownloadPage.AbortedByUser then
         SuppressibleMsgBox('Egy kiegészítőt nem sikerült letölteni (' + GetExceptionMessage + '). A Kheta Tool így is ' +
-          'települ, a hiányzó kiegészítőt később a programból egy kattintással letöltheted.', mbInformation, MB_OK, IDOK);
+          'települ, a hiányzó kiegészítőhöz futtasd újra a telepítőt.', mbInformation, MB_OK, IDOK);
     end;
   finally
     DownloadPage.Hide;
   end;
+end;
+
+function NextButtonClick(CurPageID: Integer): Boolean;
+var
+  O, L, P: Boolean;
+begin
+  Result := True;
+  if CurPageID <> ConsentPage.ID then exit;
+  O := (IdxOrgb >= 0) and ConsentPage.Values[IdxOrgb];
+  L := (IdxLhm >= 0) and ConsentPage.Values[IdxLhm];
+  P := (IdxPawn >= 0) and ConsentPage.Values[IdxPawn];
+  if not (O or L or P) then
+    SuppressibleMsgBox('Letöltés nélkül a Kheta Tool települ, de az RGB-eszközök és a szenzorok csak akkor működnek, ha ' +
+      'később a programból letöltöd a kiegészítőket.', mbInformation, MB_OK, IDOK);
+  DoDownloads(O, L, P);
+end;
+
+{ silent install: downloads only when the command line says so (/DOWNLOADADDONS) - never on its own }
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if (CurStep = ssInstall) and WizardSilent and (Pos('/DOWNLOADADDONS', Uppercase(GetCmdTail)) > 0) then
+    DoDownloads(NeedOpenRGB, NeedLhm, NeedPawnIO);
 end;
 
 { Equalizer APO needs a restart after a fresh install: offered on the last page }

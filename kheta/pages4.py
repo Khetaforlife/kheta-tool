@@ -139,7 +139,6 @@ class SystemPage(Page):
         self.energy_wh, self.energy_s, self.peak_w, self._last_t, self.wall_w = 0.0, 0.0, 0.0, None, None
         self.pool = QThreadPool(self); self.pool.setMaxThreadCount(1)
         self._busy = False
-        self.bridge = _Bridge(); self.bridge.progress.connect(lambda f: self.lhm_btn.setText(f"Letöltés… {int(f * 100)}%"))
 
         # gauges
         top = QFrame(); top.setObjectName("card"); tl = QGridLayout(top); tl.setContentsMargins(20, 14, 20, 14)  # wraps on narrow windows
@@ -523,11 +522,10 @@ class SystemPage(Page):
                                   "töltve). Rendszergazdaként indul (Windows-jóváhagyás); első indításkor felajánlja a "
                                   "PawnIO driver telepítését – fogadd el, enélkül a CPU-hőmérséklet nem olvasható.")
         else:
-            self.lhm_btn.setText("Részletes szenzorok: LibreHardwareMonitor letöltése (6,6 MB)"); self.lhm_btn.setEnabled(True)
+            self.lhm_btn.setText("A LibreHardwareMonitor nincs telepítve"); self.lhm_btn.setEnabled(False)
             self.lhm_info.setText("A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a "
-                                  "lemezek hőmérsékletét a Windows csak driveren keresztül adja ki. Ehhez az ingyenes, "
-                                  "nyílt forrású LibreHardwareMonitor kell (MPL-2.0): egy kattintással letöltöm a hivatalos "
-                                  "GitHub-oldalról (ellenőrzött fájl), és rendszergazdaként elindítom.")
+                                  "lemezek hőmérsékletéhez és a ventilátorokhoz a LibreHardwareMonitor kell, amit a telepítő "
+                                  "tölt le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.")
 
     def _lhm_auto(self, on):
         self.win.cfg["sensors_auto"] = on; self.win.cfg["sensors_off"] = not on; settings.save(self.win.cfg)
@@ -545,11 +543,7 @@ class SystemPage(Page):
                                                                   else "A jogosultság nem sikerült.", error=not ok)))
             return
 
-        def job():
-            if not si.lhm_exe():
-                si.lhm_download(self.bridge.progress.emit)
-            return si.lhm_start()
-        self._lhm_start(job)
+        self._lhm_start(si.lhm_start)
 
     def _lhm_start(self, job=None):
         self.lhm_btn.setText("Indítás… (Windows-jóváhagyás)")

@@ -1236,7 +1236,7 @@ class DevicesPage(Page):
                          "„Alap” szintűek.")
             lab.setWordWrap(True); self.rgb_lay.addWidget(lab)
             b = QPushButton("OpenRGB bekapcsolása" if inst else
-                            "OpenRGB letöltése (21 MB) és bekapcsolása" if plat.IS_WIN else "OpenRGB telepítési útmutató")
+                            "OpenRGB nincs telepítve (futtasd újra a telepítőt)" if plat.IS_WIN else "OpenRGB telepítési útmutató")
             b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda: (self.win.go_page(self.win.rgb), self.win.rgb._action()))
             w = QWidget(); r = QHBoxLayout(w); r.setContentsMargins(0, 0, 0, 0); r.addWidget(b); r.addStretch(1)
