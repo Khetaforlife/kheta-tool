@@ -20,7 +20,7 @@ dxva2 = ctypes.windll.dxva2
 NO_WINDOW = 0x08000000
 IS_SUPPORTED = True
 FEATURES = {"mode", "orient", "scale", "hdr", "sdr", "ddc", "filter", "topology", "primary", "place", "enable", "text",
-            "cleartype", "gpu", "profile", "winpages", "identify"}
+            "cleartype", "gpu", "profile", "identify"}
 
 
 class DEVMODE(ctypes.Structure):
@@ -470,6 +470,23 @@ def _wmi_ps(script):
         return ""
 
 
+def _input_list(p):
+    """Inputs the monitor itself lists in its DDC/CI capabilities string, e.g. 60(01 0F 11) -> (1, 15, 17); () if unknown."""
+    try:
+        n = W.DWORD()
+        dxva2.GetCapabilitiesStringLength.argtypes = [W.HANDLE, P(W.DWORD)]
+        dxva2.CapabilitiesRequestAndCapabilitiesReply.argtypes = [W.HANDLE, ctypes.c_char_p, W.DWORD]
+        if not p.hs or not dxva2.GetCapabilitiesStringLength(p.hs[0].h, ctypes.byref(n)) or n.value < 4:
+            return ()
+        buf = ctypes.create_string_buffer(n.value + 1)
+        if not dxva2.CapabilitiesRequestAndCapabilitiesReply(p.hs[0].h, buf, n.value):
+            return ()
+        m = re.search(r"\b60\(([0-9A-Fa-f ]+)\)", buf.value.decode("latin-1"))
+        return tuple(int(x, 16) for x in m.group(1).split()) if m else ()
+    except (OSError, ValueError):
+        return ()
+
+
 def controls(dev):
     """What the monitor itself lets us change: {name: (current, max)}; 'laptop' key when it is the built-in panel."""
     out = {}
@@ -478,6 +495,8 @@ def controls(dev):
             v = p.vcp(code)
             if v and v[1] > 0:
                 out[k] = v
+        if "input" in out:
+            out["inputs"] = (_input_list(p),)
     if "brightness" not in out:
         v = _wmi_ps("(Get-CimInstance -Namespace root/wmi -ClassName WmiMonitorBrightness | Select -First 1)"
                     ".CurrentBrightness")

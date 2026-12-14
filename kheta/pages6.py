@@ -389,10 +389,12 @@ class MonitorPage(Page):
                     self._slider_row(l, name, "", 0, mx, cur, str,
                                      lambda v, k=key, d=dev: self.run(lambda: dp.set_control(d, k, v)))
             if "input" in ctl:
-                l.addWidget(_title("Bemenet", "Melyik csatlakozóról jöjjön a kép. Ha jel nélküli bemenetre váltasz, a kép eltűnik; a monitor gombjaival válthatsz vissza."))
+                l.addWidget(_title("Bemenet", "Melyik csatlakozóról jöjjön a kép. Csak a monitor által felajánlott bemenetek jelennek meg. A jelet a monitor nem árulja el a gépnek, ezért csak akkor válts, ha tudod, hogy a másik bemeneten van jel."))
                 cb = QComboBox(); cur = ctl["input"][0]
+                avail = ctl.get("inputs", ((),))[0]
                 for k, v in INPUTS.items():
-                    cb.addItem(v, k)
+                    if not avail or k in avail:         # only the inputs the monitor itself lists as available
+                        cb.addItem(v, k)
                 if cb.findData(cur) < 0:
                     cb.addItem(f"Bemenet {cur}", cur)
                 cb.setCurrentIndex(cb.findData(cur)); cb._cur = cur
@@ -400,9 +402,7 @@ class MonitorPage(Page):
                 l.addWidget(cb)
         else:
             l.addWidget(_hint("Ez a monitor nem engedi a kábelen át (DDC/CI) a beállítást. Kapcsold be a monitor saját menüjében a „DDC/CI” "
-                              "opciót, vagy használd a monitor gombjait." + (" Laptopnál a fényerő a Windowsnál állítható." if plat.IS_WIN else "")))
-        if "winpages" in dp.FEATURES:
-            l.addWidget(_btn("Windows kijelzőbeállítások megnyitása", fn=lambda: dp.open_windows_page("display")))
+                              "opciót, vagy használd a monitor gombjait."))
         L.addWidget(c)
 
         if "filter" in dp.FEATURES:
@@ -424,8 +424,6 @@ class MonitorPage(Page):
             row.addWidget(QLabel("Eddig:")); b = QTimeEdit(QTime.fromString(f["to"], "HH:mm")); row.addWidget(b); row.addStretch(1)
             a.timeChanged.connect(lambda t: self._filter("from", t.toString("HH:mm"))); b.timeChanged.connect(lambda t: self._filter("to", t.toString("HH:mm")))
             l.addLayout(row)
-            if "winpages" in dp.FEATURES:
-                l.addWidget(_btn("Windows éjszakai fény megnyitása", fn=lambda: dp.open_windows_page("nightlight")))
             L.addWidget(c)
 
         if "hdr" in dp.FEATURES:
@@ -455,10 +453,6 @@ class MonitorPage(Page):
                 cb.setCurrentIndex(max(0, cb.findData(cur)))
                 cb.activated.connect(lambda _i, mm=m, w=cb: self._profile(mm, w.currentData()))
                 l.addWidget(cb)
-            if "winpages" in dp.FEATURES:
-                r = QHBoxLayout(); r.setSpacing(8)
-                r.addWidget(_btn("HDR-beállítások a Windowsban", fn=lambda: dp.open_windows_page("hdr")))
-                r.addWidget(_btn("Színkalibráció indítása", fn=lambda: dp.run_tool("dccw"))); r.addStretch(1); l.addLayout(r)
             L.addWidget(c)
 
     def _input(self, dev, cb):
@@ -561,14 +555,6 @@ class MonitorPage(Page):
                                     self.sysopts.get("windowed") is not False, lambda on: self._gpu("windowed", on)))
             L.addWidget(card_)
 
-        if "winpages" in dp.FEATURES:
-            card_, l = card("Még több Windows-beállítás")
-            l.addWidget(_hint("Ezek a Windows saját oldalait nyitják meg: dinamikus frissítés, automatikus fényerő, alkalmazásonkénti grafika."))
-            r = QHBoxLayout(); r.setSpacing(8)
-            r.addWidget(_btn("Haladó kijelzőbeállítások", fn=lambda: dp.open_windows_page("advanced")))
-            r.addWidget(_btn("Grafikai beállítások", fn=lambda: dp.open_windows_page("graphics")))
-            r.addWidget(_btn("ClearType-hangolás", fn=lambda: dp.run_tool("cttune"))); r.addStretch(1); l.addLayout(r)
-            L.addWidget(card_)
 
     def _set_mode(self, dev, m, w=None, h=None, hz=None, orient=None):
         c = dict(m["cur"])
