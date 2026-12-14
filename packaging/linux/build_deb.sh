@@ -37,7 +37,7 @@ Architecture: all
 Maintainer: Khetaforlife <353056575+Khetaforlife@users.noreply.github.com>
 Installed-Size: $SIZE
 Depends: python3 (>= 3.10), python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtwidgets, python3-hid, python3-psutil, pulseaudio-utils
-Recommends: openrgb, python3-evdev, python3-bleak, pipewire-bin, wireplumber, lm-sensors, pciutils, usbutils, xdotool | wtype, pkexec | policykit-1
+Recommends: openrgb, x11-xserver-utils, python3-evdev, python3-bleak, pipewire-bin, wireplumber, lm-sensors, pciutils, usbutils, xdotool | wtype, pkexec | policykit-1
 Homepage: https://github.com/Khetaforlife/kheta-tool
 Description: Peripheral controller: lighting, sound, macros and system monitor
  Kheta Tool controls the lighting and settings of supported keyboards, mice and

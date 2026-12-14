@@ -1,4 +1,5 @@
 ﻿import copy
+import json
 import sys
 import traceback
 
@@ -6,7 +7,7 @@ from PySide6.QtCore import QObject, QPointF, QRectF, QRunnable, QSize, Qt, QThre
 from PySide6.QtGui import QColor, QConicalGradient, QFont, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDialog, QComboBox, QFrame, QGridLayout,
                                QDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QPushButton,
-                               QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget)
+                               QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget, QMessageBox)
 
 from . import __version__, combos, icons, plat, preview, responsive, settings
 from .devices import keyboard, mouse
@@ -303,7 +304,33 @@ class Page(QWidget):
         self.sub = QLabel(sub); self.sub.setObjectName("pageSub")
         tbox.addWidget(t); tbox.addWidget(self.sub); head.addLayout(tbox); head.addStretch(1)
         self.pill = QLabel("…"); self.pill.setObjectName("pill"); head.addWidget(self.pill, 0, Qt.AlignVCenter)
+        self.head, self.page_title, self.reset_btn = head, title, None
         self.outer.addLayout(head)
+
+    def enable_reset(self, keys, note, custom=None):
+        """Add the 'Alaphelyzet' button: restores this page's settings (config keys `keys`, reset to the program's
+        defaults; or `custom()` when the page restores something else, e.g. the monitor's original values)."""
+        b = QPushButton("↺  Alaphelyzet"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
+        b.setToolTip("Visszaállítja az oldal beállításait az eredetire")
+        b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 44)
+        b.clicked.connect(lambda: self._ask_reset(keys, note, custom))
+        self.head.addWidget(b, 0, Qt.AlignVCenter); self.reset_btn = b
+
+    def _ask_reset(self, keys, note, custom):
+        tail = "" if custom else "\n\nA program a visszaállítás után újraindul."
+        r = QMessageBox.question(self, "Alaphelyzet", f"Visszaállítod a(z) „{self.page_title}” oldal beállításait az eredetire?\n\n{note}{tail}",
+                                 QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
+        if r != QMessageBox.Yes:
+            return
+        if custom:
+            custom(); return
+        for k in keys:
+            if k in settings.DEFAULTS:
+                self.win.cfg[k] = json.loads(json.dumps(settings.DEFAULTS[k]))
+            else:
+                self.win.cfg.pop(k, None)
+        settings.save(self.win.cfg)
+        self.win.restart()
 
     PILLS = {"full": ("● Teljes támogatás", "background:#123326; color:#5ff0a8;"),
              "openrgb": ("● Teljes támogatás (OpenRGB)", "background:#123326; color:#5ff0a8;"),
@@ -349,10 +376,10 @@ def set_unsupported_text(c, dev, rgb=False):
         c.label.setText(f"Nem találtam {c.what}. Csatlakoztasd, és a Kheta Tool automatikusan felismeri.")
     elif rgb:
         c.label.setText(f"A(z) „{dev.title}” világítását az OpenRGB vezérli: lent állíthatod (effektek, színek és ha az "
-                        "eszköz tudja, billentyűnkénti / LED-enkénti színezés), alatta a Windows beállításai.")
+                        "eszköz tudja, billentyűnkénti / LED-enkénti színezés), alatta a rendszer beállításai.")
     else:
         c.label.setText(f"A(z) „{dev.title}” ({dev.key}) világítását a Kheta Tool nem ismeri, ezért ehhez csak a "
-                        "Windows beállításai érhetők el (lent). Ha az eszközöd egy támogatott típus átnevezett "
+                        "a rendszer beállításai érhetők el (lent). Ha az eszközöd egy támogatott típus átnevezett "
                         "változata, az Eszközök oldalon kézzel hozzárendelheted.")
 
 
@@ -1076,7 +1103,7 @@ class ManualDialog(QDialog):
         for drv_id, drv in self.scan.DRIVERS.items():
             if drv["kind"] == kind:
                 self.driver.addItem(drv["name"], drv_id)
-        self.driver.addItem("Csak Windows beállítások (minden eszközzel biztonságos)", "")
+        self.driver.addItem("Csak rendszerbeállítások (minden eszközzel biztonságos)", "")
         self.driver.blockSignals(False)
         self._info()
 
@@ -1086,7 +1113,7 @@ class ManualDialog(QDialog):
                               "csatornát tartalmazza, amit ez a protokoll használ. Akkor válaszd, ha az eszközöd egy "
                               "támogatott típus átnevezett változata (ugyanaz a gyártó/chip).")
         else:
-            self.info.setText("Az eszköz a Windows beállításaival (érzékenység, gépelés) kezelhető, a Kheta Tool "
+            self.info.setText("Az eszköz a rendszer beállításaival (érzékenység, gépelés) kezelhető, a Kheta Tool "
                               "nem küld rá parancsot.")
         self.err.clear()
 
@@ -1101,7 +1128,7 @@ class ManualDialog(QDialog):
         connected = any(d.key == key for d in self.devices)
         if drv and connected and not self.scan.compatible(vid, pid, drv):
             self.err.setText("Ez az eszköz nem kompatibilis ezzel a vezérlővel (hiányzik a vezérlő csatornája), "
-                             "ezért biztonsági okból nem rendelem hozzá. Válaszd a „Csak Windows beállítások” "
+                             "ezért biztonsági okból nem rendelem hozzá. Válaszd a „Csak rendszerbeállítások” "
                              "lehetőséget."); return
         self.result_binding = (key, {"driver": drv or None, "kind": self.kind.currentData()})
         self.accept()
@@ -1131,7 +1158,7 @@ class DevicesPage(Page):
         c3, l3 = card("Mit jelent?")
         for color, title, text in (
                 ("#5ff0a8", "Teljes támogatás", "a világítás (színek, effektek) és – egérnél – a DPI is állítható."),
-                ("#ffd36b", "Alap támogatás", "a gyártó saját vezérlése nem ismert, de a Windows beállításai "
+                ("#ffd36b", "Alap támogatás", "a gyártó saját vezérlése nem ismert, de a rendszer beállításai "
                                               "(mutató sebesség, görgetés, gépelés, hang) állíthatók."),
                 ("#9d9ab4", "Kézi hozzáadás", "ha egy eszközt nem ismer fel automatikusan (pl. átnevezett típus), "
                                               "itt hozzárendelheted egy vezérlőhöz.")):
@@ -1191,7 +1218,7 @@ class DevicesPage(Page):
             why = QLabel({"full": "Kheta Tool saját vezérlő: világítás, effektek" + (", DPI" if d.kind == "mouse" else ""),
                           "openrgb": f"világítás az OpenRGB-n át ({len(ctrl.leds)} LED"
                                      f"{', billentyűnként' if ctrl and ctrl.keymap else ''})" if ctrl else "",
-                          "basic": "Windows-beállítások működnek; a világítás gyártói vezérlését "
+                          "basic": "a rendszer beállításai működnek; a világítás gyártói vezérlését "
                                    + ("az OpenRGB sem ismeri" if self.win.rgb_shown or openrgb_running() else
                                       "az OpenRGB még nem vizsgálta")}[level])
             why.setObjectName("hint"); t.addWidget(why)
@@ -1301,6 +1328,8 @@ class MainWindow(QMainWindow):
         self.sysp = SystemPage(self)
         from .pages5 import SpeedPage
         self.speed = SpeedPage(self)
+        from .pages6 import MonitorPage
+        self.monitor = MonitorPage(self)
         self.case = CaseCard(self); self.rgb.outer.insertWidget(2, self.case)
         from .pages2 import HeadsetLight, OrgbLight
         for page in (self.kb, self.ms):
@@ -1311,12 +1340,27 @@ class MainWindow(QMainWindow):
         self.kb.outer.insertWidget(1, self.choosers["keyboard"]); self.ms.outer.insertWidget(1, self.choosers["mouse"])
         self.nav = QButtonGroup(self)
         self.nav_btns = []
-        pages = ((self.kb, "keyboard", "Billentyűzet"), (self.ms, "mouse", "Egér"),
+        pages = ((self.monitor, "monitor", "Monitor"), (self.kb, "keyboard", "Billentyűzet"), (self.ms, "mouse", "Egér"),
                  (self.hs, "headset", "Fejhallgató"), (self.sy, "sync", "Szinkron"),      # peripherals + the combos
                  (self.dv, "scan", "Eszközök"),                                               # devices, alone
                  (self.rgb, "rgb", "RGB eszközök"), (self.strips, "strip", "LED-szalagok"),   # other lights
                  (self.mc, "macro", "Makrók"),
                  (self.sysp, "system", "Rendszer"), (self.speed, "speed", "Speedtest"))
+        resets = {self.monitor: None,
+                  self.kb: (("keyboard",), "A billentyűzet világítása (effekt, szín, fényerő, sebesség) az alapértékekre áll."),
+                  self.ms: (("mouse",), "Az egér világítása és beállításai az alapértékekre állnak."),
+                  self.hs: (("headset", "audio", "eq"), "A fejhallgató világítása, a kiválasztott hangeszközök és az equalizer az alapértékekre állnak."),
+                  self.sy: (("unified", "combos"), "A közös (szinkron) világítás és a mentett kombók törlődnek."),
+                  self.dv: (("bindings", "chosen", "scanned_once", "vendor_apps"), "A kézzel hozzáadott eszközök, a választott eszközök és a gyártói programok hivatkozásai törlődnek."),
+                  self.rgb: (("openrgb",), "Az RGB eszközök mentett színei és módjai törlődnek."),
+                  self.strips: (("strips",), "A felvett LED-szalagok listája és színei törlődnek."),
+                  self.mc: (("macros", "macros_on"), "FIGYELEM: az összes makró törlődik."),
+                  self.sysp: (("overlay", "power", "sensors_auto", "sensors_off", "datalog"),
+                              "A képernyő-kijelző, az áramfogyasztás-számoló és az adatnapló beállításai az alapértékekre állnak (a már elmentett naplófájlok megmaradnak)."),
+                  self.speed: (("speedtest",), "A Speedtest beállításai és a mérési előzmények törlődnek.")}
+        for pg, rv in resets.items():
+            if rv:
+                pg.enable_reset(*rv)
         self.page_index = {}
         for i, (page, icon, name) in enumerate(pages):
             self.page_index[page] = i
@@ -1328,7 +1372,7 @@ class MainWindow(QMainWindow):
             b.setIcon(icons.nav_icon(icon)); b.setIconSize(QSize(22, 22))
             b._label = f"  {name}"; b.setToolTip(name)
             self.nav.addButton(b, i); sl.addWidget(b); self.nav_btns.append(b)
-            if i in (3, 4, 6, 7):                # lines: after the peripherals, after Devices, after the lights, after Macros
+            if i in (4, 5, 7, 8):                # lines: after the peripherals, after Devices, after the lights, after Macros
                 sl.addSpacing(10)
                 line = QFrame(); line.setFixedHeight(1); line.setStyleSheet("background:#24212f;"); sl.addWidget(line)
                 sl.addSpacing(10)
@@ -1449,6 +1493,12 @@ class MainWindow(QMainWindow):
 
     def _quit(self):
         self._really_quit = True; self.close()
+
+    def restart(self):
+        """Start the program again (after a reset the pages are rebuilt from the saved defaults)."""
+        from PySide6.QtCore import QProcess
+        QProcess.startDetached(sys.executable, sys.argv[1:] if getattr(sys, "frozen", False) else sys.argv)
+        self._quit()
 
     def closeEvent(self, e):
         if self.tray and self.tray.isVisible() and not getattr(self, "_really_quit", False):

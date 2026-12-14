@@ -100,6 +100,10 @@ def nav_icon(kind, color="#cfcfe0", size=40):
         p.drawArc(QRectF(2.5 * s, 4.5 * s, 19 * s, 19 * s), 25 * 16, -205 * 16)
         p.setPen(QPen(C2, 1.9 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(12 * s, 14 * s), QPointF(17 * s, 8.5 * s))
         p.setPen(Qt.NoPen); p.setBrush(QColor("#8b5cff")); p.drawEllipse(QPointF(12 * s, 14 * s), 1.8 * s, 1.8 * s)
+    elif kind == "monitor":  # screen on a stand
+        p.drawRoundedRect(QRectF(3 * s, 4 * s, 18 * s, 12.5 * s), 2 * s, 2 * s)
+        p.setPen(QPen(C2, 1.9 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(12 * s, 16.5 * s), QPointF(12 * s, 20 * s))
+        p.drawLine(QPointF(8 * s, 20 * s), QPointF(16 * s, 20 * s))
     elif kind == "macro":  # key with a play arrow
         p.drawRoundedRect(QRectF(2.5 * s, 4 * s, 19 * s, 16 * s), 3 * s, 3 * s)
         path = QPainterPath(); path.moveTo(10 * s, 8.5 * s); path.lineTo(16 * s, 12 * s); path.lineTo(10 * s, 15.5 * s)
