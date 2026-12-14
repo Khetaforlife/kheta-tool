@@ -61,7 +61,7 @@ hozzáadhatod**.
   médiavezérlés, program indítása vagy a gomb letiltása – a billentyűkre, a középső és az oldalsó egérgombokra.
 - **Hangszínszabályzó (EQ):** 10 sáv, előbeállítások (Basszus, Játék, Zene, Beszéd, Mozi) az ingyenes
   Equalizer APO-n keresztül. **A telepítő alapból feltelepíti és összekapcsolja** (egy Windows-jóváhagyás, a
-  saját varázslójában jelöld be a fejhallgatódat, utána újraindítás).
+  saját varázslójában jelöld be a fejhallgatódat; gép-újraindítás nem kell, a telepítő a hangszolgáltatást magától újraindítja).
 - **Fejhallgató fénye:** a szkennelés eldönti, hogy a fejhallgatód világítása vezérelhető-e; ha igen, a színét és
   az effektjét közvetlenül a Fejhallgató oldalon állíthatod (az élő kép is követi).
 - **LED-szalagok WiFi-n és Bluetooth-on (2.2):** a telefonos appos szalagokat és lámpákat a Kheta Tool megkeresi és
@@ -110,6 +110,11 @@ További funkciók:
 - **LED-szalagok – minden közeli eszköz:** a szalagkeresés a felismert szalagokat mutatja, de külön kártyán minden Bluetooth-eszköz és a WiFi-hálózat minden eszköze is listázható; bármelyik kézzel hozzáadható, a protokollt automatikusan kitalálja (vagy kiválaszthatod).
 - **Gyári program beolvasása:** a kézzel megadott gyári programot (vagy mappáját) a fájlkezelőből tallózhatod; a Kheta Tool megkeresi a szöveges beállításfájljait (JSON, INI, conf, YAML), és itt átírhatod az értékeket – előtte biztonsági mentés, visszaállítással.
 - **Kevesebb memória:** a program rendszeresen visszaadja a felesleges memóriát (tálcán futva pár MB). **Új oldalsáv-sorrend.**
+- **Monitor oldal (2.9–2.10):** a rendszer kijelzőbeállításai egy helyen, három fülön. *Kép:* fényerő, kontraszt, élesség, hangerő, színmód és RGB-egyensúly a monitor saját menüjéből (DDC/CI), bemenetválasztás a monitor által felsorolt bemenetek közül, Kheta éjszakai szűrő ütemezéssel, HDR + SDR-fényerő, színprofil. *Felbontás és Hz:* felbontás, frissítési frekvencia, méretezés, tájolás, szövegméret, ClearType, VRR. *Több monitor:* elrendezés-kép, kiterjesztés / tükrözés / csak az egyik, fő monitor, elhelyezés, monitoronkénti ki/be, EDID-adatok. A kockázatos módosításokat 15 másodperc alatt megerősítheted, különben magától visszaáll.
+- **Speedtest oldal (2.9):** letöltés, feltöltés, ping, jitter, csomagvesztés, terheléses késleltetés (bufferbloat), DNS- és átjáró-idő, „mire elég” kártya, hálózati adatok, előzmények CSV-exporttal.
+- **↺ Alaphelyzet gomb minden oldalon (2.10):** egy kattintással (megerősítés után) az oldal beállításai visszaállnak az eredetire; a Monitor oldal a legelső látott értékeket állítja vissza. Újraindítás nélkül, a futó programban történik.
+- **Telepítő (2.8–2.10):** tájékoztató oldal a kiegészítőkről (OpenRGB, LibreHardwareMonitor, PawnIO), régi verzió takarítása, és semmilyen gép-újraindítást nem kér.
+- **Takarékosabb (2.10.4):** a láthatatlan újrarajzolások és az állandó elrendezés-számolás kikerült, így a legtöbb oldal nyitva is gyakorlatilag 0 % processzort használ; a teljes program egyetlen forrásfájl (`kheta_tool.py`).
 
 ### Teljes támogatású eszközök
 
@@ -284,7 +289,7 @@ New in 2.1:
 - **Macros and button remapping** for any keyboard and mouse: key combos, text, recorded sequences, media keys,
   launching programs, or disabling a key – on keys and on the middle/side mouse buttons.
 - **Equalizer:** 10 bands with presets (Bass, Gaming, Music, Voice, Movie) through the free Equalizer APO. **The
-  installer sets it up by default** (one Windows approval; tick your headset in its own wizard, then restart).
+  installer sets it up by default** (one Windows approval; tick your headset in its own wizard; no PC restart is needed, the installer restarts the audio service itself).
 - **Headset light:** the scan decides whether your headset's lighting can be controlled; if so, its colour and
   effect are set right on the Headset page (the live picture follows).
 - **WiFi and Bluetooth LED strips (2.2):** strips and lamps normally driven by a phone app are found and connected
@@ -331,6 +336,11 @@ Also:
 - **LED strips – every nearby device:** strip search shows recognised strips, and a separate card lists every Bluetooth device and every device on the WiFi network; any of them can be added by hand, the protocol is guessed automatically (or you pick it).
 - **Reading a vendor program:** browse to a manually added vendor program (or its folder) in the file manager; Kheta Tool finds its plain-text settings files (JSON, INI, conf, YAML) and lets you edit the values – with a backup first and a restore button.
 - **Lower memory use:** free memory is handed back regularly (a few MB when running in the tray). **New side bar order.**
+- **Monitor page (2.9–2.10):** the system's display settings in one place, in three tabs. *Picture:* brightness, contrast, sharpness, volume, colour mode and RGB balance from the monitor's own menu (DDC/CI), input selection among the inputs the monitor lists, a Kheta night filter with schedule, HDR + SDR brightness, colour profile. *Resolution and Hz:* resolution, refresh rate, scaling, orientation, text size, ClearType, VRR. *Multiple monitors:* layout picture, extend / duplicate / only one, main monitor, placement, per-monitor on/off, EDID details. Risky changes ask for confirmation within 15 seconds and revert on their own otherwise.
+- **Speedtest page (2.9):** download, upload, ping, jitter, packet loss, loaded latency (bufferbloat), DNS and gateway time, a "what is it good for" card, network details, history with CSV export.
+- **↺ Reset button on every page (2.10):** one click (after a confirmation) puts the page's settings back to the original; the Monitor page restores the very first values it saw. It happens inside the running program, no restart.
+- **Installer (2.8–2.10):** an information page about the add-ons (OpenRGB, LibreHardwareMonitor, PawnIO), old-version clean-up, and it never asks for a PC restart.
+- **Leaner (2.10.4):** invisible redraws and the constant layout recalculation are gone, so most pages use practically 0 % CPU even when open; the whole program is one source file (`kheta_tool.py`).
 
 ### Fully supported devices
 
