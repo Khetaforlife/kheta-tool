@@ -19,12 +19,13 @@ A **Kheta Server** a Kheta Tool szerver-kiadása: terminálos, ablak nélküli p
 
 | Rendszer | Telepítés | Indítás |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.0.0_all.deb` | magától elindul (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.0.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
-| Windows 11 / Server | `Kheta Server Setup 1.0.0.exe` (rendszergazdaként) | a telepítő feladatként beállítja |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.1.0_all.deb` | magától elindul (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.1.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
+| Windows 11 / Server | `Kheta Server Setup 1.1.0.exe` (rendszergazdaként) | a telepítő feladatként beállítja |
 | Bármi, kézzel | `python kheta_server.py init` majd `python kheta_server.py run` | előtérben fut |
 
 ```
+kheta-server expose tailscale                 # csak a Tailscale-címen érhető el (ajánlott); local = semmi; lan = minden hálózat
 kheta-server key show                         # az API-kulcs (sudo / rendszergazdai terminál)
 kheta-server watch                            # élő nézet: ez a gép + az összes hozzáadott gép
 kheta-server status [--json]                  # egyszeri állapot
@@ -50,7 +51,8 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 
 - Minden adat-végpont API-kulcsot kér (`Authorization: Bearer <kulcs>` vagy `X-API-Key`); a kulcs összehasonlítása időzítés-biztos, 8 hibás próba után 5 percre tiltja a címet (a gép saját, helyi címét nem). A böngészős oldal a kulcsot csak az adott lap memóriájában tartja.
 - Az API **csak olvas** (kivéve a speedtest indítását). Nem fut le rajta parancs, nem lehet fájlt kérni.
-- Alapból **titkosítatlan http** a 8765-ös porton: privát hálózaton vagy VPN-en (WireGuard, Tailscale) használd, internetre ne tedd ki. TLS-hez add meg a tanúsítványt: `config set tls.cert /út/cert.pem`, `config set tls.key /út/key.pem` (önaláírt tanúsítványnál a másik oldalon `peers add ... --insecure`).
+- **Alapból semmi nem érhető el kívülről** (1.1-től): a program csak ezen a gépen (`127.0.0.1`) figyel. Ha a gépen fut a **Tailscale**, az első beállításkor magától csak a Tailscale-címen (`100.x.x.x`) figyel – így nincs nyitott port sem az interneten, sem a helyi hálózaton, és a forgalmat a Tailscale titkosítja, nem kell külön VPN-bajlódás. Váltás: `kheta-server expose tailscale` (ajánlott) / `local` / `lan` (minden hálózaton, nem ajánlott). Ha a Tailscale induláskor később jön fel, a szerver megvárja. Windowson a tűzfalszabály Tailscale esetén csak a `100.64.0.0/10` címekről enged.
+- Más hálózaton TLS-t is állíthatsz: `config set tls.cert /út/cert.pem`, `config set tls.key /út/key.pem` (önaláírt tanúsítványnál a másik oldalon `peers add ... --insecure`).
 - A beállításfájl a kulcsokat tartalmazza: Linuxon `/etc/kheta-server/config.json` (0640, `kheta-server` csoport), Windowson `C:\ProgramData\Kheta Server` (csak rendszergazda). Ezért a `key`, `peers`, `watch` parancsokat `sudo`-val / rendszergazdai terminálból kell futtatni (vagy vedd fel magad a `kheta-server` csoportba Linuxon).
 - A Linux-szolgáltatás külön, jogosultság nélküli felhasználóval fut, megszorított systemd-beállításokkal.
 
@@ -79,12 +81,13 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 
 | System | Install | Start |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.0.0_all.deb` | starts by itself (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.0.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
-| Windows 11 / Server | `Kheta Server Setup 1.0.0.exe` (as administrator) | the installer sets up a scheduled task |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.1.0_all.deb` | starts by itself (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.1.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
+| Windows 11 / Server | `Kheta Server Setup 1.1.0.exe` (as administrator) | the installer sets up a scheduled task |
 | Anything, by hand | `python kheta_server.py init`, then `python kheta_server.py run` | runs in the foreground |
 
 ```
+kheta-server expose tailscale                 # reachable on the Tailscale address only (advised); local = nothing; lan = every network
 kheta-server key show                         # the API key (sudo / administrator terminal)
 kheta-server watch                            # live view: this machine + every linked machine
 kheta-server status [--json]                  # one-off status
@@ -110,7 +113,8 @@ Keys in `watch`: `←` / `→` or `Tab` switch machine, `1`–`9` pick one, `s` 
 
 - Every data endpoint needs an API key (`Authorization: Bearer <key>` or `X-API-Key`); keys are compared in constant time; 8 wrong tries lock an address out for 5 minutes (not the machine's own local address). The browser page keeps the key only in that tab's memory.
 - The API is **read-only** (except starting a speed test). It runs no commands and serves no files.
-- By default **plain http** on port 8765: use it on a private network or VPN (WireGuard, Tailscale), do not expose it to the internet. For TLS set `config set tls.cert /path/cert.pem` and `tls.key /path/key.pem` (for a self-signed certificate use `peers add ... --insecure` on the other side).
+- **Nothing is reachable from outside by default** (since 1.1): the program listens only on this machine (`127.0.0.1`). If **Tailscale** runs on the machine, the first set-up makes it listen on the Tailscale address (`100.x.x.x`) only – no port is open to the internet or the local network, and Tailscale encrypts the traffic, so no separate VPN fuss. Switch with `kheta-server expose tailscale` (advised) / `local` / `lan` (every network, not advised). If Tailscale comes up later at boot, the server waits for it. On Windows the firewall rule allows only `100.64.0.0/10` when Tailscale is used.
+- On other networks you can also set up TLS: set `config set tls.cert /path/cert.pem` and `tls.key /path/key.pem` (for a self-signed certificate use `peers add ... --insecure` on the other side).
 - The config file holds the keys: `/etc/kheta-server/config.json` on Linux (0640, group `kheta-server`), `C:\ProgramData\Kheta Server` on Windows (administrators only). So run `key`, `peers`, `watch` with `sudo` / from an administrator terminal (or add yourself to the `kheta-server` group on Linux).
 - The Linux service runs as its own unprivileged user with hardened systemd settings.
 

@@ -1,7 +1,7 @@
 ; Inno Setup script for Kheta Server (Windows 11 / Server 2019+). Build after the PyInstaller build (kheta_server.spec):
 ;   ISCC.exe /DDistDir=<dist\Kheta Server> /DOutDir=<folder> installer\kheta_server.iss
 #define AppName "Kheta Server"
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 #define AppExe "kheta-server.exe"
 #ifndef DistDir
   #define DistDir "..\dist\Kheta Server"
@@ -41,7 +41,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "service"; Description: "Automatikus indítás a Windows-zal (feladatütemező, rendszerként fut)"; GroupDescription: "Szerver:"
-Name: "firewall"; Description: "A 8765-ös TCP port engedélyezése a tűzfalon (kell, hogy más gépek elérjék; az API-kulcs nélkül senki nem lát semmit)"; GroupDescription: "Szerver:"
+Name: "firewall"; Description: "Tűzfal: a szerver portjának engedélyezése (ha Tailscale van, csak a Tailscale-hálózatból; a program alapból csak a Tailscale-címen figyel, vagy ha nincs, csak ezen a gépen)"; GroupDescription: "Szerver:"
 Name: "addpath"; Description: "A parancs hozzáadása a PATH-hoz (kheta-server parancs bármelyik terminálból)"; GroupDescription: "Szerver:"
 
 [Files]

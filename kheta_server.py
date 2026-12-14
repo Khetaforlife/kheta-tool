@@ -1014,14 +1014,15 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 PRODUCT = "Kheta Server"
 API = "/api/v1"
 DEFAULT_PORT = 8765
 
 DEFAULT_CONFIG = {
     "name": "",                         # shown in the fleet view; empty = the computer's host name
-    "host": "0.0.0.0",                  # address the API listens on ("127.0.0.1" = this machine only)
+    "host": "127.0.0.1",                # where the API listens: "127.0.0.1" = this machine only (nothing exposed),
+                                        # "tailscale" = only on the Tailscale address, "0.0.0.0" = every network (not advised)
     "port": DEFAULT_PORT,
     "keys": [],                         # [{"name": ..., "key": ..., "created": ...}]  (API keys other machines use here)
     "peers": [],                        # [{"name": ..., "url": "http://host:port", "key": ...}]  (machines this one watches)
@@ -1132,6 +1133,27 @@ class Config:
 
     def machine_name(self):
         return self.data["name"] or socket.gethostname()
+
+
+def tailscale_ip():
+    """This machine's Tailscale address (100.64.0.0/10) or None - found from the network interfaces, no tailscale command needed."""
+    import ipaddress
+    net = ipaddress.ip_network("100.64.0.0/10")
+    for addrs in psutil.net_if_addrs().values():
+        for a in addrs:
+            if a.family == socket.AF_INET:
+                try:
+                    if ipaddress.ip_address(a.address) in net:
+                        return a.address
+                except ValueError:
+                    continue
+    return None
+
+
+def listen_address(cfg):
+    """The real address to bind: 'tailscale' -> the Tailscale IP (None while Tailscale is not up yet)."""
+    h = cfg["host"]
+    return tailscale_ip() if h == "tailscale" else h
 
 
 def logs_dir(cfg):
@@ -1841,7 +1863,15 @@ class App:
 
     def serve(self):
         c = self.cfg
-        self.httpd = ThreadingHTTPServer((c["host"], int(c["port"])), Handler)
+        while True:                              # at boot Tailscale may come up after this service: wait for it, never fall back to 0.0.0.0
+            addr = listen_address(c)
+            if addr:
+                break
+            log("Várom a Tailscale-hálózatot (még nincs Tailscale-cím)…")
+            if self.sampler.stop_ev.wait(5):
+                return
+        self.addr = addr
+        self.httpd = ThreadingHTTPServer((addr, int(c["port"])), Handler)
         self.httpd.app = self
         self.httpd.daemon_threads = True
         t = c["tls"]
@@ -2242,14 +2272,47 @@ def cmd_init(cfg, a):
         cfg.data["port"] = a.port; changed = True
     if a.host:
         cfg.data["host"] = a.host; changed = True
+    elif not os.path.exists(cfg.path):
+        # first set-up: expose nothing, unless Tailscale is here - then listen on it only (the safest way to reach other machines)
+        cfg.data["host"] = "tailscale" if tailscale_ip() else "127.0.0.1"; changed = True
     k = ensure_key(cfg)
     if k or changed or not os.path.exists(cfg.path):
         cfg.save()
     print(f"Beállításfájl: {cfg.path}")
-    print(f"Gép neve: {cfg.machine_name()} · figyel: {cfg['host']}:{cfg['port']}")
+    print(f"Gép neve: {cfg.machine_name()} · figyel: {describe_listen(cfg)}")
+    if cfg["host"] == "127.0.0.1":
+        print("Jelenleg semmi nem érhető el kívülről. Más gépek általi eléréshez: kheta-server expose tailscale")
     if k:
         print("\nÚj API-kulcs (ezzel kapcsolhatod ide a többi gépet; most látod egyben, de később is megkapod: kheta-server key show):")
         print("  " + paint(k["key"], BOLD, GREEN))
+    return 0
+
+
+def describe_listen(cfg):
+    h = cfg["host"]
+    if h == "tailscale":
+        ip = tailscale_ip()
+        return f"csak a Tailscale-hálózaton ({ip or 'a Tailscale még nem fut'}):{cfg['port']}"
+    if h in ("127.0.0.1", "localhost", "::1"):
+        return f"csak ezen a gépen ({h}:{cfg['port']}) – kívülről nem érhető el"
+    return f"{h}:{cfg['port']} (minden hálózaton – nem ajánlott)"
+
+
+def cmd_expose(cfg, a):
+    enable_vt()
+    if a.mode:
+        if a.mode == "tailscale":
+            if not tailscale_ip():
+                print(paint("Figyelem: ezen a gépen most nem találok Tailscale-címet; a szerver addig vár, amíg a Tailscale elindul.", YELLOW))
+            cfg.data["host"] = "tailscale"
+        elif a.mode == "local":
+            cfg.data["host"] = "127.0.0.1"
+        else:
+            cfg.data["host"] = "0.0.0.0"
+            print(paint("Figyelem: így a port minden hálózaton nyitva van, az adatok titkosítatlanul (http) utaznak. Csak zárt hálózaton használd.", YELLOW))
+        cfg.save()
+        print("Mentve. A futó szerver újraindítása kell, hogy életbe lépjen (Linux: sudo systemctl restart kheta-server).")
+    print("Most: " + describe_listen(cfg))
     return 0
 
 
@@ -2294,9 +2357,9 @@ def cmd_run(cfg, a):
     except (ValueError, OSError, AttributeError):
         pass
     scheme = "https" if cfg["tls"].get("cert") else "http"
-    log(f"{PRODUCT} {__version__} indul: {scheme}://{cfg['host']}:{cfg['port']}  gép: {cfg.machine_name()}  config: {cfg.path}")
-    if scheme == "http" and cfg["host"] not in ("127.0.0.1", "localhost", "::1"):
-        log("Figyelem: titkosítatlan (http) kapcsolat – az API-kulcs nyíltan utazik. Használd privát hálózaton / VPN-en, vagy állíts be TLS-t.")
+    log(f"{PRODUCT} {__version__} indul ({scheme}): {describe_listen(cfg)}  gép: {cfg.machine_name()}  config: {cfg.path}")
+    if cfg["host"] not in ("127.0.0.1", "localhost", "::1", "tailscale") and scheme == "http":
+        log("Figyelem: a port minden hálózaton nyitva van és titkosítatlan (http). Biztonságosabb: kheta-server expose tailscale")
     try:
         app.serve()
     except OSError as e:
@@ -2479,10 +2542,13 @@ def cmd_service(cfg, a):
                 return die("A feladat létrehozásához rendszergazdai (Futtatás rendszergazdaként) terminál kell.\n" + r.stderr.strip())
             subprocess.run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name={tn}"], capture_output=True)
             if a.firewall:
-                subprocess.run(["netsh", "advfirewall", "firewall", "add", "rule", f"name={tn}", "dir=in", "action=allow", "protocol=TCP",
-                                f"localport={cfg['port']}"], capture_output=True)
+                rule = ["netsh", "advfirewall", "firewall", "add", "rule", f"name={tn}", "dir=in", "action=allow", "protocol=TCP",
+                        f"localport={cfg['port']}"]
+                if cfg["host"] == "tailscale":
+                    rule.append("remoteip=100.64.0.0/10")      # only machines of the Tailscale network may even try
+                subprocess.run(rule, capture_output=True)
             subprocess.run(["schtasks", "/Run", "/TN", tn], capture_output=True)
-            print(f"Telepítve: a(z) '{tn}' feladat indításkor és most elindult" + (f"; a(z) {cfg['port']} TCP-port engedélyezve a tűzfalon." if a.firewall else "."))
+            print(f"Telepítve: a(z) '{tn}' feladat indításkor és most elindult" + (f"; a(z) {cfg['port']} TCP-port engedélyezve a tűzfalon" + (" (csak Tailscale-címekről)." if cfg["host"] == "tailscale" else ".") if a.firewall else "."))
         elif a.action == "uninstall":
             subprocess.run(["schtasks", "/End", "/TN", tn], capture_output=True)
             subprocess.run(["schtasks", "/Delete", "/TN", tn, "/F"], capture_output=True)
@@ -2524,6 +2590,8 @@ def build_parser():
     sp = sub.add_parser("init", parents=[common], help="beállításfájl és API-kulcs létrehozása")
     sp.add_argument("--name"); sp.add_argument("--port", type=int); sp.add_argument("--host")
     sub.add_parser("run", parents=[common], help="szerver indítása (előtérben)")
+    sp = sub.add_parser("expose", parents=[common], help="hol érhető el az API: tailscale (ajánlott) / local / lan")
+    sp.add_argument("mode", nargs="?", choices=["tailscale", "local", "lan"])
     sp = sub.add_parser("status", parents=[common], help="ennek a gépnek az állapota egyszer"); sp.add_argument("--json", action="store_true")
     sub.add_parser("watch", parents=[common], help="élő nézet: ez a gép és az összes hozzáadott gép")
     sp = sub.add_parser("speedtest", parents=[common], help="internetsebesség-mérés (ezen vagy másik gépen)"); sp.add_argument("--peer")
@@ -2550,7 +2618,7 @@ def main(argv=None):
     except PermissionError as e:
         return die(f"Nincs jogosultság a beállításfájlhoz ({e}). Futtasd rendszergazdaként / sudo-val (vagy add a felhasználót a kheta-server csoporthoz).")
     fn = {"init": cmd_init, "run": cmd_run, "status": cmd_status, "watch": cmd_watch, "speedtest": cmd_speedtest, "peers": cmd_peers,
-          "key": cmd_key, "config": cmd_config, "service": cmd_service}[a.cmd]
+          "key": cmd_key, "config": cmd_config, "service": cmd_service, "expose": cmd_expose}[a.cmd]
     try:
         return fn(cfg, a) or 0
     except KeyboardInterrupt:

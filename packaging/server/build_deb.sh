@@ -48,7 +48,7 @@ if [ "$1" = configure ]; then
     systemctl enable kheta-server >/dev/null 2>&1 || true
     systemctl restart kheta-server >/dev/null 2>&1 || true
   fi
-  echo "Kheta Server telepitve es fut (8765-os port, http). API-kulcs: sudo kheta-server key show  |  elo nezet: sudo kheta-server watch"
+  echo "Kheta Server telepitve es fut. Alapbol semmi nem erheto el kivulrol (Tailscale-lel csak a Tailscale-cimen). Mas gepek eleresehez: sudo kheta-server expose tailscale | API-kulcs: sudo kheta-server key show | elo nezet: sudo kheta-server watch"
 fi
 exit 0
 POST

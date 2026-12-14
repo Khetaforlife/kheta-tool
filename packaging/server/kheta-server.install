@@ -9,7 +9,7 @@ post_install() {
   echo ">> Kheta Server telepitve. Inditas:   sudo systemctl enable --now kheta-server"
   echo ">> API-kulcs megtekintese:            sudo kheta-server key show"
   echo ">> Elo nezet:                         sudo kheta-server watch"
-  echo ">> Figyelem: a szerver alapbol a 8765-os porton fut, titkositatlanul (http). Hasznald privat halozaton / VPN-en."
+  echo ">> Alapbol semmi nem erheto el kivulrol (Tailscale-lel csak a Tailscale-cimen). Mas gepek eleresehez: sudo kheta-server expose tailscale"
 }
 
 post_upgrade() {
