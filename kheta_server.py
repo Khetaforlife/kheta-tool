@@ -255,7 +255,7 @@ def _rtt(conn):
 def nettest_ping(count=20, stop=lambda: False, progress=None):
     """-> dict(min, avg, jitter, loss) in ms / percent. Uses one kept-alive connection (no TLS cost in the numbers)."""
     c, samples, lost = None, [], 0
-    count = min(count, 10)                # gentle on the router: never more than 10 pings
+    count = min(count, 6)                 # gentle on the router: never more than 6 pings
     for i in range(count):
         if stop():
             raise Cancelled()
@@ -268,7 +268,7 @@ def nettest_ping(count=20, stop=lambda: False, progress=None):
             lost += 1; c = None
         if progress:
             progress(i + 1, count)
-        time.sleep(0.3)
+        time.sleep(0.5)
     if not samples:
         raise OSError("Nincs internetkapcsolat (a mérőszerver nem érhető el).")
     jit = statistics.mean(abs(a - b) for a, b in zip(samples, samples[1:])) if len(samples) > 1 else 0.0
@@ -331,7 +331,7 @@ def _run(workers, seconds, stop, on_sample, meter, loaded_ping=None, max_bytes=N
                     loaded.append(_rtt(c))
                 except (OSError, http.client.HTTPException):
                     c = None
-                time.sleep(1.0)
+                time.sleep(1.5)
         lp = threading.Thread(target=pinger, daemon=True); lp.start()
     try:
         while time.perf_counter() < deadline:
@@ -341,7 +341,7 @@ def _run(workers, seconds, stop, on_sample, meter, loaded_ping=None, max_bytes=N
             t = meter.sample()
             if on_sample:
                 on_sample(t, meter.mbit(1.0))
-            if meter.refused >= 3 and meter.total == 0:
+            if meter.refused >= 2 and meter.total == 0:
                 raise OSError("A mérőszerver most túl sok kérést kapott tőled (429) – próbáld újra pár perc múlva.")
             if max_bytes and meter.total >= max_bytes:
                 break                     # enough data moved: stop early (saves the user's data and the router)
@@ -350,11 +350,11 @@ def _run(workers, seconds, stop, on_sample, meter, loaded_ping=None, max_bytes=N
     return loaded
 
 
-MAX_DOWN_BYTES = 100_000_000             # a download test never moves more than this
-MAX_UP_BYTES = 30_000_000                # ... and an upload test never more than this
+MAX_DOWN_BYTES = 30_000_000              # a download test never moves more than this
+MAX_UP_BYTES = 10_000_000                # ... and an upload test never more than this
 
 
-def nettest_download(seconds=10, streams=2, stop=lambda: False, on_sample=None, loaded_ping=True):
+def nettest_download(seconds=10, streams=1, stop=lambda: False, on_sample=None, loaded_ping=True):
     """-> (Mbit/s, bytes, loaded-ping samples)."""
     meter = _Meter()
 
@@ -362,7 +362,7 @@ def nettest_download(seconds=10, streams=2, stop=lambda: False, on_sample=None, 
         while not done.is_set():
             try:
                 c = _conn(10)
-                c.request("GET", "/__down?bytes=20000000")
+                c.request("GET", "/__down?bytes=30000000")
                 r = c.getresponse()
                 if r.status != 200:
                     r.read(); c.close(); m.refused += 1
@@ -376,7 +376,7 @@ def nettest_download(seconds=10, streams=2, stop=lambda: False, on_sample=None, 
                 c.close()
             except (OSError, http.client.HTTPException):
                 time.sleep(2.0)           # no reconnect storm when the line or router struggles
-    loaded = _run([worker] * min(streams, 2), seconds, stop, on_sample, meter, loaded_ping, MAX_DOWN_BYTES)
+    loaded = _run([worker] * 1, min(seconds, 6), stop, on_sample, meter, loaded_ping, MAX_DOWN_BYTES)
     return meter.final(), meter.total, loaded
 
 
@@ -400,7 +400,7 @@ def upload(seconds=8, streams=1, stop=lambda: False, on_sample=None, loaded_ping
                 c.close()
             except (OSError, http.client.HTTPException):
                 time.sleep(2.0)
-    loaded = _run([worker] * min(streams, 2), seconds, stop, on_sample, meter, loaded_ping, MAX_UP_BYTES)
+    loaded = _run([worker] * 1, min(seconds, 5), stop, on_sample, meter, loaded_ping, MAX_UP_BYTES)
     return meter.final(), meter.total, loaded
 
 
@@ -1029,7 +1029,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
-__version__ = "1.2.1"
+__version__ = "1.2.2"
 PRODUCT = "Kheta Server"
 API = "/api/v1"
 DEFAULT_PORT = 8765
@@ -1369,6 +1369,9 @@ class Sampler(threading.Thread):
         with self.mx:
             if self.speed["state"] == "running":
                 return False
+            last = (self.speed.get("last") or {}).get("time", 0)
+            if time.time() - last < 60:
+                return False              # at most one test a minute: protects the line, the router and the test server
             self.speed = {"state": "running", "last": self.speed.get("last"), "started": time.time(), "step": "ping"}
         threading.Thread(target=self._speedtest, daemon=True, name="speedtest").start()
         return True
@@ -1377,10 +1380,10 @@ class Sampler(threading.Thread):
         res = {"time": time.time()}
         try:
             self.speed["step"] = "ping"
-            p = nettest_ping(8)
+            p = nettest_ping(6)
             res.update(ping=p["avg"], jitter=p["jitter"], loss=p["loss"])
             self.speed["step"] = "download"
-            down, _b, loaded = nettest_download(6, 2)
+            down, _b, loaded = nettest_download(6, 1)
             res["download"] = down
             self.speed["step"] = "upload"
             up, _b2, loaded2 = upload(5, 1)
