@@ -317,7 +317,7 @@ class Page(QWidget):
         self.head.addWidget(b, 0, Qt.AlignVCenter); self.reset_btn = b
 
     def _ask_reset(self, keys, note, custom):
-        tail = "" if custom else "\n\nA program a visszaállítás után újraindul."
+        tail = ""
         r = QMessageBox.question(self, "Alaphelyzet", f"Visszaállítod a(z) „{self.page_title}” oldal beállításait az eredetire?\n\n{note}{tail}",
                                  QMessageBox.Yes | QMessageBox.No, QMessageBox.No)
         if r != QMessageBox.Yes:
@@ -330,7 +330,7 @@ class Page(QWidget):
             else:
                 self.win.cfg.pop(k, None)
         settings.save(self.win.cfg)
-        self.win.restart()
+        self.win.reload_ui()
 
     PILLS = {"full": ("● Teljes támogatás", "background:#123326; color:#5ff0a8;"),
              "openrgb": ("● Teljes támogatás (OpenRGB)", "background:#123326; color:#5ff0a8;"),
@@ -1300,7 +1300,7 @@ class MainWindow(QMainWindow):
         self.resize(1180, 940); self.setMinimumSize(420, 420)
         # memory: hand back everything that is free, now and then (and 2 s after the window is hidden to the tray)
         self._trim = QTimer(self); self._trim.setInterval(30000); self._trim.timeout.connect(self._trim_now)
-        self._trim.start(); QTimer.singleShot(8000, self._trim_now)
+        self._trim.start(); self._later(8000, self._trim_now)
 
         root = QWidget(); root.setObjectName("root"); self.setCentralWidget(root)
         lay = QHBoxLayout(root); lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(0)
@@ -1410,14 +1410,14 @@ class MainWindow(QMainWindow):
         self._rescan_timer = QTimer(self); self._rescan_timer.setSingleShot(True); self._rescan_timer.setInterval(700)
         self._rescan_timer.timeout.connect(self.rescan)
         self.timer = QTimer(self); self.timer.timeout.connect(self.rescan); self.timer.start(30000)
-        QTimer.singleShot(0, self.rescan)
+        self._later(0, self.rescan)
         self.tray = None
         self.sync_macros()
         # updates: first check shortly after start, then every 6 hours
         self._update_info = None
         self.upd_timer = QTimer(self); self.upd_timer.timeout.connect(lambda: self.check_update(auto=False))
         self.upd_timer.start(6 * 3600 * 1000)
-        QTimer.singleShot(4000, lambda: self.check_update(auto=True))
+        self._later(4000, lambda: self.check_update(auto=True))
 
     # ------------------------------------------------------------------ 2.1 features
     def go_page(self, page):
@@ -1462,9 +1462,9 @@ class MainWindow(QMainWindow):
         def done(ok):
             self.rgb._update_state()
             if ok:
-                QTimer.singleShot(1500, lambda: self.rgb.refresh(quiet=True))
+                self._later(1500, lambda: self.rgb.refresh(quiet=True))
                 if self.cfg.get("apply_on_start", True):
-                    QTimer.singleShot(3500, self.rgb.apply_saved)
+                    self._later(3500, self.rgb.apply_saved)
         j = Job(job); j.setAutoDelete(False); self._orgb_job = j
         j.signals.done.connect(done)
         j.signals.failed.connect(lambda m: self.status(f"OpenRGB: {m}", error=True))
@@ -1494,11 +1494,33 @@ class MainWindow(QMainWindow):
     def _quit(self):
         self._really_quit = True; self.close()
 
-    def restart(self):
-        """Start the program again (after a reset the pages are rebuilt from the saved defaults)."""
-        from PySide6.QtCore import QProcess
-        QProcess.startDetached(sys.executable, sys.argv[1:] if getattr(sys, "frozen", False) else sys.argv)
-        self._quit()
+    def _later(self, ms, fn):
+        """Single-shot timer owned by this window: it disappears with the window (so a replaced window never fires)."""
+        t = QTimer(self); t.setSingleShot(True); t.timeout.connect(fn); t.start(ms)
+
+    def reload_ui(self):
+        """Rebuild every page from the saved settings inside the running program (used after a reset): a fresh main
+        window replaces this one on the same spot and page. No restart, the process keeps running."""
+        from . import macros
+        from .devices import openrgb
+        app = QApplication.instance()
+        geo, cur, shown = self.geometry(), self.stack.currentIndex(), self.isVisible()
+        app.setQuitOnLastWindowClosed(False)
+        self._really_quit = True
+        macros.engine.stop(); openrgb.stop()
+        if getattr(self, "sysp", None) is not None and self.sysp.overlay is not None:
+            self.sysp.overlay.close()
+        if self.tray:
+            self.tray.hide(); self.tray.deleteLater()
+        new = MainWindow()
+        app._kheta_win = new                      # keeps the new window alive
+        new.setGeometry(geo); new._go(cur); new.nav.button(cur).setChecked(True)
+        if shown:
+            new.show()
+        for t in self.findChildren(QTimer):
+            t.stop()
+        self.hide(); self.deleteLater()
+        app.setQuitOnLastWindowClosed(True)
 
     def closeEvent(self, e):
         if self.tray and self.tray.isVisible() and not getattr(self, "_really_quit", False):
@@ -1575,7 +1597,7 @@ class MainWindow(QMainWindow):
 
     def hideEvent(self, e):
         super().hideEvent(e)
-        QTimer.singleShot(2000, self._trim_now)
+        self._later(2000, self._trim_now)
 
     def _compact(self, on):
         if getattr(self, "_is_compact", None) == on or not hasattr(self, "nav_btns"):
@@ -1606,7 +1628,7 @@ class MainWindow(QMainWindow):
 
     def _go(self, i):
         self.stack.setCurrentIndex(i)
-        if i == 1 and not getattr(self, "_dpi_loaded", False) and self.supported("mouse"):
+        if i == self.page_index.get(self.ms) and not getattr(self, "_dpi_loaded", False) and self.supported("mouse"):
             self._dpi_loaded = True
             self.ms.read()
 
