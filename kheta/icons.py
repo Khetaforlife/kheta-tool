@@ -96,6 +96,10 @@ def nav_icon(kind, color="#cfcfe0", size=40):
         p.setPen(Qt.NoPen); p.setBrush(QColor("#ff4d6d"))
         p.drawEllipse(QPointF(18.5 * s, 18.5 * s), 3 * s, 3 * s); p.drawRect(QRectF(17.7 * s, 8 * s, 1.6 * s, 9 * s))
         p.setBrush(QColor("#3dd6ff")); p.drawRect(QRectF(5.5 * s, 9 * s, 5 * s, 5 * s))
+    elif kind == "speed":  # speedometer: arc with a needle
+        p.drawArc(QRectF(2.5 * s, 4.5 * s, 19 * s, 19 * s), 25 * 16, -205 * 16)
+        p.setPen(QPen(C2, 1.9 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(12 * s, 14 * s), QPointF(17 * s, 8.5 * s))
+        p.setPen(Qt.NoPen); p.setBrush(QColor("#8b5cff")); p.drawEllipse(QPointF(12 * s, 14 * s), 1.8 * s, 1.8 * s)
     elif kind == "macro":  # key with a play arrow
         p.drawRoundedRect(QRectF(2.5 * s, 4 * s, 19 * s, 16 * s), 3 * s, 3 * s)
         path = QPainterPath(); path.moveTo(10 * s, 8.5 * s); path.lineTo(16 * s, 12 * s); path.lineTo(10 * s, 15.5 * s)

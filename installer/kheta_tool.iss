@@ -78,6 +78,11 @@ Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: IsAutoUpdat
 ; the add-ons in Program Files and their tasks (one UAC prompt); PawnIO and Equalizer APO stay (system components)
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command ""Get-ScheduledTask -TaskPath '\Kheta Tool\' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false; Get-Process LibreHardwareMonitor,OpenRGB -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -like '*Kheta Tool Addons*' } | Stop-Process -Force; Start-Sleep 1; Remove-Item -LiteralPath (Join-Path $env:ProgramFiles 'Kheta Tool Addons') -Recurse -Force -ErrorAction SilentlyContinue"""; Verb: "runas"; Flags: shellexec waituntilterminated runhidden; RunOnceId: "KhetaAddons"; Check: NeedAdminStep or AddonsInstalled
 
+[InstallDelete]
+; only the newest version stays: files of older versions (renamed / removed in the new one) are removed first
+Type: filesandordirs; Name: "{app}\_internal"
+Type: files; Name: "{app}\{#AppExe}"
+
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
 
@@ -250,8 +255,23 @@ begin
 end;
 
 { silent install: downloads only when the command line says so (/DOWNLOADADDONS) - never on its own }
+{ a per-user copy of Kheta Tool must not stay next to an all-users install: it is removed (only the newest remains) }
+procedure RemoveOtherScopeInstall;
+var
+  Cmd: String;
+  Code: Integer;
+begin
+  if not IsAdminInstallMode then exit;
+  if RegQueryStringValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{6F3C2A41-8B7E-4D2A-9C55-4B1E7E0A5D21}_is1',
+                         'UninstallString', Cmd) then
+    Exec(RemoveQuotes(Cmd), '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART', '', SW_HIDE, ewWaitUntilTerminated, Code);
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
+  if CurStep = ssInstall then RemoveOtherScopeInstall;
+  if CurStep = ssPostInstall then
+    DelTree(ExpandConstant('{%TEMP}\KhetaTool'), True, True, True);   { downloaded installers of earlier runs }
   if (CurStep = ssInstall) and WizardSilent and (Pos('/DOWNLOADADDONS', Uppercase(GetCmdTail)) > 0) then
     DoDownloads(NeedOpenRGB, NeedLhm, NeedPawnIO);
 end;

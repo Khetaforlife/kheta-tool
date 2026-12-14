@@ -1299,6 +1299,8 @@ class MainWindow(QMainWindow):
         self.strips = StripPage(self)
         from .pages4 import SystemPage
         self.sysp = SystemPage(self)
+        from .pages5 import SpeedPage
+        self.speed = SpeedPage(self)
         self.case = CaseCard(self); self.rgb.outer.insertWidget(2, self.case)
         from .pages2 import HeadsetLight, OrgbLight
         for page in (self.kb, self.ms):
@@ -1314,7 +1316,7 @@ class MainWindow(QMainWindow):
                  (self.dv, "scan", "Eszközök"),                                               # devices, alone
                  (self.rgb, "rgb", "RGB eszközök"), (self.strips, "strip", "LED-szalagok"),   # other lights
                  (self.mc, "macro", "Makrók"),
-                 (self.sysp, "system", "Rendszer"))
+                 (self.sysp, "system", "Rendszer"), (self.speed, "speed", "Speedtest"))
         self.page_index = {}
         for i, (page, icon, name) in enumerate(pages):
             self.page_index[page] = i
