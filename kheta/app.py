@@ -1311,9 +1311,10 @@ class MainWindow(QMainWindow):
         self.nav_btns = []
         pages = ((self.kb, "keyboard", "Billentyűzet"), (self.ms, "mouse", "Egér"),
                  (self.hs, "headset", "Fejhallgató"), (self.sy, "sync", "Szinkron"),      # peripherals + the combos
+                 (self.dv, "scan", "Eszközök"),                                               # devices, alone
                  (self.rgb, "rgb", "RGB eszközök"), (self.strips, "strip", "LED-szalagok"),   # other lights
                  (self.mc, "macro", "Makrók"),
-                 (self.sysp, "system", "Rendszer"), (self.dv, "scan", "Eszközök"))
+                 (self.sysp, "system", "Rendszer"))
         self.page_index = {}
         for i, (page, icon, name) in enumerate(pages):
             self.page_index[page] = i
@@ -1325,7 +1326,7 @@ class MainWindow(QMainWindow):
             b.setIcon(icons.nav_icon(icon)); b.setIconSize(QSize(22, 22))
             b._label = f"  {name}"; b.setToolTip(name)
             self.nav.addButton(b, i); sl.addWidget(b); self.nav_btns.append(b)
-            if i in (3, 5, 6):                   # lines: after the peripherals, after the lights, after the macros (alone)
+            if i in (3, 4, 6, 7):                # lines: after the peripherals, after Devices, after the lights, after Macros
                 sl.addSpacing(10)
                 line = QFrame(); line.setFixedHeight(1); line.setStyleSheet("background:#24212f;"); sl.addWidget(line)
                 sl.addSpacing(10)
