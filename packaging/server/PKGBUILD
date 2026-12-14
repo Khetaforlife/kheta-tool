@@ -1,6 +1,6 @@
 # Maintainer: Khetaforlife
 pkgname=kheta-server
-pkgver=1.1.0
+pkgver=1.2.0
 pkgrel=1
 pkgdesc="Kheta Server: server monitoring agent with API keys and a terminal view for several machines"
 arch=('any')

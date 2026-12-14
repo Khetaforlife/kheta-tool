@@ -15,13 +15,15 @@ A **Kheta Server** a Kheta Tool szerver-kiadása: terminálos, ablak nélküli p
 - **Adatnapló:** opcionális CSV, napi fájlokban, beállítható megőrzéssel.
 - **API-kulcs és több gép egy nézetben:** minden gép egy csak-olvasható HTTP API-t ad (`/api/v1/...`), API-kulccsal védve. A gépeket egymáshoz kapcsolhatod (`peers add`), és bármelyik gépen megnézheted **az összeset egyben**: terminálban (`watch`) vagy böngészőben (a gép címe, `http://gép:8765/`, telefonról is).
 
+**Csak írd be: `kheta-server`** – kiírja a gép grafikonjait és állapotát, utána egy `kheta>` parancssor vár. Itt minden parancs szóként megy (`status` / `g` = grafikonok újra, `fleet`, `watch`, `speedtest`, `peers`, `key`, `config`, `expose`, `service`, `help`, `exit`), nem kell közben programot váltani.
+
 ### Gyors indulás
 
 | Rendszer | Telepítés | Indítás |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.1.0_all.deb` | magától elindul (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.1.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
-| Windows 11 / Server | `Kheta Server Setup 1.1.0.exe` (rendszergazdaként) | a telepítő feladatként beállítja |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.2.0_all.deb` | magától elindul (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.2.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
+| Windows 11 / Server | `Kheta Server Setup 1.2.0.exe` (rendszergazdaként) | a telepítő feladatként beállítja |
 | Bármi, kézzel | `python kheta_server.py init` majd `python kheta_server.py run` | előtérben fut |
 
 ```
@@ -77,13 +79,15 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 - **Data log:** optional CSV, one file a day, configurable retention.
 - **API key and several machines in one view:** each machine serves a read-only HTTP API (`/api/v1/...`) protected by API keys. Link machines to each other (`peers add`) and see **all of them at once** from any machine: in the terminal (`watch`) or in a browser (`http://machine:8765/`, phone included).
 
+**Just type `kheta-server`** – it prints this machine's graphs and state, then waits at a `kheta>` prompt. Every command works as a plain word there (`status` / `g` = show the graphs again, `fleet`, `watch`, `speedtest`, `peers`, `key`, `config`, `expose`, `service`, `help`, `exit`), no switching between programs.
+
 ### Quick start
 
 | System | Install | Start |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.1.0_all.deb` | starts by itself (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.1.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
-| Windows 11 / Server | `Kheta Server Setup 1.1.0.exe` (as administrator) | the installer sets up a scheduled task |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.2.0_all.deb` | starts by itself (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.2.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
+| Windows 11 / Server | `Kheta Server Setup 1.2.0.exe` (as administrator) | the installer sets up a scheduled task |
 | Anything, by hand | `python kheta_server.py init`, then `python kheta_server.py run` | runs in the foreground |
 
 ```

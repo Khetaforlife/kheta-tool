@@ -1014,7 +1014,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
-__version__ = "1.1.0"
+__version__ = "1.2.0"
 PRODUCT = "Kheta Server"
 API = "/api/v1"
 DEFAULT_PORT = 8765
@@ -2580,6 +2580,108 @@ def cmd_service(cfg, a):
     return 0
 
 
+def cmd_fleet(cfg, a):
+    enable_vt()
+    snap = snapshot_once(cfg)
+
+    class _Local:
+        def get(self):
+            return snap
+    rows = Fleet(cfg, _Local()).all(0)
+    print("\n".join(render_summary(rows, -1, shutil.get_terminal_size((100, 30)).columns)))
+    return 0
+
+
+def server_running(cfg):
+    """True when something answers /healthz on the configured address (the background service or a foreground 'run')."""
+    addr = listen_address(cfg)
+    if not addr:
+        return False
+    try:
+        c = (http.client.HTTPSConnection if cfg["tls"].get("cert") else http.client.HTTPConnection)(
+            "127.0.0.1" if addr in ("0.0.0.0", "::") else addr, int(cfg["port"]), timeout=1.5, **({"context": ssl._create_unverified_context()} if cfg["tls"].get("cert") else {}))
+        c.request("GET", "/healthz"); ok = c.getresponse().status == 200; c.close()
+        return ok
+    except Exception:
+        return False
+
+
+SHELL_HELP = """Parancsok (a kheta-server után írt szavak ugyanazok, itt csak a szó kell):
+  status            ez a gép: grafikonok és adatok újra       (rövid: g, graf)
+  fleet             az összes hozzáadott gép egy táblázatban
+  watch             élő nézet (q = vissza ide)
+  speedtest [--peer gép]    sebességmérés itt vagy másik gépen
+  peers [add|remove ...]    gépek hozzáadása / listája
+  key [list|add|new|remove|show]   API-kulcsok
+  config [show|set kulcs érték]    beállítások
+  expose [tailscale|local|lan]     hol érhető el az API
+  service [install|uninstall|status]   háttérszolgáltatás
+  run               a szerver futtatása ebben az ablakban (Ctrl+C = vissza)
+  help | exit"""
+
+
+def shell_banner(cfg):
+    enable_vt()
+    snap = snapshot_once(cfg)
+    w = shutil.get_terminal_size((100, 30)).columns
+    print("\n".join(render_machine(snap, w)))
+    up = server_running(cfg)
+    print()
+    print(f"Szerver: {paint('fut', GREEN) if up else paint('nem fut', YELLOW)} · elérhetőség: {describe_listen(cfg)} · figyelt gépek: {len(cfg['peers'])}")
+
+
+def cmd_shell(cfg, a=None):
+    import shlex
+    try:
+        import readline  # noqa: F401  (line editing + history where available)
+    except ImportError:
+        pass
+    parser = build_parser()
+    shell_banner(cfg)
+    print(f"\n{PRODUCT} {__version__} – írd: help (parancsok), status (grafikonok újra), exit")
+    while True:
+        try:
+            line = input(paint("kheta> ", BOLD, GREEN)).strip()
+        except (EOFError, KeyboardInterrupt):
+            print(); return 0
+        if not line:
+            continue
+        try:
+            words = shlex.split(line)
+        except ValueError as e:
+            print(f"Hibás sor: {e}"); continue
+        cmd = words[0].lower()
+        if cmd in ("exit", "quit", "q", "kilep", "kilép"):
+            return 0
+        if cmd in ("help", "?", "sugo", "súgó", "h"):
+            print(SHELL_HELP); continue
+        if cmd in ("g", "graf", "grafikon", "overview", "attekintes", "áttekintés", "clear", "cls") or (cmd == "status" and len(words) == 1):
+            if cmd in ("clear", "cls"):
+                sys.stdout.write("\033[2J\033[H")
+            shell_banner(cfg); continue
+        if cmd in ("fleet", "gepek", "gépek"):
+            words = ["fleet"]
+        try:
+            ns = parser.parse_args(words)
+        except SystemExit:
+            continue                              # argparse already printed the usage / help
+        if ns.cmd == "shell":
+            continue
+        try:
+            fn = COMMANDS[ns.cmd]
+            if not hasattr(ns, "json"):
+                ns.json = False
+            fn(cfg, ns)
+        except KeyboardInterrupt:
+            print()
+        except SystemExit:
+            pass
+        except PermissionError as e:
+            print(f"Nincs jogosultság: {e}")
+        except Exception as e:
+            print(f"Hiba: {e}")
+
+
 def build_parser():
     p = argparse.ArgumentParser(prog="kheta-server", description=f"{PRODUCT} {__version__}: szerver-figyelő és API, több gép egy nézetben.")
     p.add_argument("--config", help="beállításfájl útvonala")
@@ -2590,6 +2692,8 @@ def build_parser():
     sp = sub.add_parser("init", parents=[common], help="beállításfájl és API-kulcs létrehozása")
     sp.add_argument("--name"); sp.add_argument("--port", type=int); sp.add_argument("--host")
     sub.add_parser("run", parents=[common], help="szerver indítása (előtérben)")
+    sub.add_parser("fleet", parents=[common], help="az összes hozzáadott gép egy táblázatban")
+    sub.add_parser("shell", parents=[common], help="interaktív parancssor (alapértelmezett, ha csak a kheta-server-t írod)")
     sp = sub.add_parser("expose", parents=[common], help="hol érhető el az API: tailscale (ajánlott) / local / lan")
     sp.add_argument("mode", nargs="?", choices=["tailscale", "local", "lan"])
     sp = sub.add_parser("status", parents=[common], help="ennek a gépnek az állapota egyszer"); sp.add_argument("--json", action="store_true")
@@ -2608,17 +2712,20 @@ def build_parser():
     return p
 
 
+COMMANDS = {"init": cmd_init, "run": cmd_run, "status": cmd_status, "watch": cmd_watch, "speedtest": cmd_speedtest, "peers": cmd_peers,
+            "key": cmd_key, "config": cmd_config, "service": cmd_service, "expose": cmd_expose, "shell": cmd_shell, "fleet": cmd_fleet}
+
+
 def main(argv=None):
     a = build_parser().parse_args(argv)
     if not a.cmd:
-        a.cmd = "watch" if sys.stdout.isatty() else "status"
+        a.cmd = "shell" if sys.stdout.isatty() and sys.stdin.isatty() else "status"
         a.json = False
     try:
         cfg = Config(config_path(a.config))
     except PermissionError as e:
         return die(f"Nincs jogosultság a beállításfájlhoz ({e}). Futtasd rendszergazdaként / sudo-val (vagy add a felhasználót a kheta-server csoporthoz).")
-    fn = {"init": cmd_init, "run": cmd_run, "status": cmd_status, "watch": cmd_watch, "speedtest": cmd_speedtest, "peers": cmd_peers,
-          "key": cmd_key, "config": cmd_config, "service": cmd_service, "expose": cmd_expose}[a.cmd]
+    fn = COMMANDS[a.cmd]
     try:
         return fn(cfg, a) or 0
     except KeyboardInterrupt:
