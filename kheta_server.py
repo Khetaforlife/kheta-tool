@@ -1404,6 +1404,8 @@ def _disks_now():
     for p in psutil.disk_partitions(all=False):
         if p.fstype.lower() in _SKIP_FS or (IS_WIN and ("cdrom" in p.opts or not p.fstype)):
             continue
+        if not IS_WIN and "ro" in p.opts.split(","):
+            continue                      # read-only mounts (images, WSL system disks) are always "full" and not the admin's concern
         if p.device in seen:
             continue
         seen.add(p.device)
@@ -2516,21 +2518,23 @@ def build_parser():
     p = argparse.ArgumentParser(prog="kheta-server", description=f"{PRODUCT} {__version__}: szerver-figyelő és API, több gép egy nézetben.")
     p.add_argument("--config", help="beállításfájl útvonala")
     p.add_argument("--version", action="version", version=f"{PRODUCT} {__version__}")
+    common = argparse.ArgumentParser(add_help=False)
+    common.add_argument("--config", default=argparse.SUPPRESS, help="beállításfájl útvonala")   # also after the command
     sub = p.add_subparsers(dest="cmd")
-    sp = sub.add_parser("init", help="beállításfájl és API-kulcs létrehozása")
+    sp = sub.add_parser("init", parents=[common], help="beállításfájl és API-kulcs létrehozása")
     sp.add_argument("--name"); sp.add_argument("--port", type=int); sp.add_argument("--host")
-    sub.add_parser("run", help="szerver indítása (előtérben)")
-    sp = sub.add_parser("status", help="ennek a gépnek az állapota egyszer"); sp.add_argument("--json", action="store_true")
-    sub.add_parser("watch", help="élő nézet: ez a gép és az összes hozzáadott gép")
-    sp = sub.add_parser("speedtest", help="internetsebesség-mérés (ezen vagy másik gépen)"); sp.add_argument("--peer")
-    sp = sub.add_parser("peers", help="figyelt gépek"); sp.add_argument("action", nargs="?", default="list", choices=["list", "add", "remove"])
+    sub.add_parser("run", parents=[common], help="szerver indítása (előtérben)")
+    sp = sub.add_parser("status", parents=[common], help="ennek a gépnek az állapota egyszer"); sp.add_argument("--json", action="store_true")
+    sub.add_parser("watch", parents=[common], help="élő nézet: ez a gép és az összes hozzáadott gép")
+    sp = sub.add_parser("speedtest", parents=[common], help="internetsebesség-mérés (ezen vagy másik gépen)"); sp.add_argument("--peer")
+    sp = sub.add_parser("peers", parents=[common], help="figyelt gépek"); sp.add_argument("action", nargs="?", default="list", choices=["list", "add", "remove"])
     sp.add_argument("name", nargs="?"); sp.add_argument("url", nargs="?"); sp.add_argument("key", nargs="?")
     sp.add_argument("--no-check", action="store_true"); sp.add_argument("--insecure", action="store_true", help="önaláírt https tanúsítvány elfogadása")
-    sp = sub.add_parser("key", help="API-kulcsok"); sp.add_argument("action", nargs="?", default="list", choices=["list", "show", "add", "new", "remove"])
+    sp = sub.add_parser("key", parents=[common], help="API-kulcsok"); sp.add_argument("action", nargs="?", default="list", choices=["list", "show", "add", "new", "remove"])
     sp.add_argument("name", nargs="?")
-    sp = sub.add_parser("config", help="beállítások"); sp.add_argument("action", nargs="?", default="show", choices=["show", "set"])
+    sp = sub.add_parser("config", parents=[common], help="beállítások"); sp.add_argument("action", nargs="?", default="show", choices=["show", "set"])
     sp.add_argument("name", nargs="?"); sp.add_argument("value", nargs="?")
-    sp = sub.add_parser("service", help="automatikus indítás (systemd / Windows feladatütemező)")
+    sp = sub.add_parser("service", parents=[common], help="automatikus indítás (systemd / Windows feladatütemező)")
     sp.add_argument("action", nargs="?", default="status", choices=["install", "uninstall", "status"])
     sp.add_argument("--firewall", action="store_true", help="Windows: a port engedélyezése a tűzfalon")
     return p
