@@ -27,7 +27,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.10.6"
+__version__ = "2.10.7"
 
 
 # ==============================================================================
@@ -7748,6 +7748,7 @@ def _rtt(conn):
 def nettest_ping(count=20, stop=lambda: False, progress=None):
     """-> dict(min, avg, jitter, loss) in ms / percent. Uses one kept-alive connection (no TLS cost in the numbers)."""
     c, samples, lost = None, [], 0
+    count = min(count, 10)                # gentle on the router: never more than 10 pings
     for i in range(count):
         if stop():
             raise Cancelled()
@@ -7760,7 +7761,7 @@ def nettest_ping(count=20, stop=lambda: False, progress=None):
             lost += 1; c = None
         if progress:
             progress(i + 1, count)
-        time.sleep(0.05)
+        time.sleep(0.3)
     if not samples:
         raise OSError("Nincs internetkapcsolat (a mérőszerver nem érhető el).")
     jit = statistics.mean(abs(a - b) for a, b in zip(samples, samples[1:])) if len(samples) > 1 else 0.0
@@ -7772,6 +7773,7 @@ class _Meter:
 
     def __init__(self):
         self.lock, self.total, self.t0, self.points = threading.Lock(), 0, time.perf_counter(), []
+        self.refused = 0                  # answers other than 200 (e.g. 429 = the test server is rate-limiting us)
 
     def add(self, n):
         with self.lock:
@@ -7795,8 +7797,9 @@ class _Meter:
 
     def final(self):
         """Mbit/s of the steady state: everything after the first 25 % of the time (min. 1 s)."""
-        if len(self.points) < 3:
-            return self.mbit(10)
+        if len(self.points) < 3 or self.points[-1][0] < 1.5:      # very short run (data cap reached fast): plain average
+            t, n = self.points[-1] if self.points else (0, 0)
+            return n * 8 / 1e6 / max(0.05, t)
         t_end = self.points[-1][0]
         cut = max(1.0, t_end * 0.25)
         pts = [p for p in self.points if p[0] >= cut] or self.points
@@ -7804,7 +7807,7 @@ class _Meter:
         return (b1 - b0) * 8 / 1e6 / max(1e-6, t1 - t0)
 
 
-def _run(workers, seconds, stop, on_sample, meter, loaded_ping=None):
+def _run(workers, seconds, stop, on_sample, meter, loaded_ping=None, max_bytes=None):
     deadline = time.perf_counter() + seconds
     done = threading.Event()
     threads = [threading.Thread(target=w, args=(done, meter), daemon=True) for w in workers]
@@ -7821,7 +7824,7 @@ def _run(workers, seconds, stop, on_sample, meter, loaded_ping=None):
                     loaded.append(_rtt(c))
                 except (OSError, http.client.HTTPException):
                     c = None
-                time.sleep(0.25)
+                time.sleep(1.0)
         lp = threading.Thread(target=pinger, daemon=True); lp.start()
     try:
         while time.perf_counter() < deadline:
@@ -7831,12 +7834,20 @@ def _run(workers, seconds, stop, on_sample, meter, loaded_ping=None):
             t = meter.sample()
             if on_sample:
                 on_sample(t, meter.mbit(1.0))
+            if meter.refused >= 3 and meter.total == 0:
+                raise OSError("A mérőszerver most túl sok kérést kapott tőled (429) – próbáld újra pár perc múlva.")
+            if max_bytes and meter.total >= max_bytes:
+                break                     # enough data moved: stop early (saves the user's data and the router)
     finally:
         done.set()
     return loaded
 
 
-def nettest_download(seconds=10, streams=4, stop=lambda: False, on_sample=None, loaded_ping=True):
+MAX_DOWN_BYTES = 100_000_000             # a download test never moves more than this
+MAX_UP_BYTES = 30_000_000                # ... and an upload test never more than this
+
+
+def nettest_download(seconds=10, streams=2, stop=lambda: False, on_sample=None, loaded_ping=True):
     """-> (Mbit/s, bytes, loaded-ping samples)."""
     meter = _Meter()
 
@@ -7844,8 +7855,12 @@ def nettest_download(seconds=10, streams=4, stop=lambda: False, on_sample=None, 
         while not done.is_set():
             try:
                 c = _conn(10)
-                c.request("GET", "/__down?bytes=50000000")
+                c.request("GET", "/__down?bytes=20000000")
                 r = c.getresponse()
+                if r.status != 200:
+                    r.read(); c.close(); m.refused += 1
+                    done.wait(3.0)        # never hammer a server that says "too many requests"
+                    continue
                 while not done.is_set():
                     chunk = r.read(65536)
                     if not chunk:
@@ -7853,12 +7868,12 @@ def nettest_download(seconds=10, streams=4, stop=lambda: False, on_sample=None, 
                     m.add(len(chunk))
                 c.close()
             except (OSError, http.client.HTTPException):
-                time.sleep(0.3)
-    loaded = _run([worker] * streams, seconds, stop, on_sample, meter, loaded_ping)
+                time.sleep(2.0)           # no reconnect storm when the line or router struggles
+    loaded = _run([worker] * min(streams, 2), seconds, stop, on_sample, meter, loaded_ping, MAX_DOWN_BYTES)
     return meter.final(), meter.total, loaded
 
 
-def upload(seconds=8, streams=3, stop=lambda: False, on_sample=None, loaded_ping=True):
+def upload(seconds=8, streams=1, stop=lambda: False, on_sample=None, loaded_ping=True):
     """-> (Mbit/s, bytes, loaded-ping samples)."""
     meter = _Meter()
     block = os.urandom(65536)
@@ -7867,7 +7882,7 @@ def upload(seconds=8, streams=3, stop=lambda: False, on_sample=None, loaded_ping
         while not done.is_set():
             try:
                 c = _conn(10)
-                size = 25_000_000
+                size = 10_000_000
                 c.putrequest("POST", "/__up"); c.putheader("Content-Length", str(size))
                 c.putheader("Content-Type", "application/octet-stream"); c.endheaders()
                 sent = 0
@@ -7877,8 +7892,8 @@ def upload(seconds=8, streams=3, stop=lambda: False, on_sample=None, loaded_ping
                     c.getresponse().read()
                 c.close()
             except (OSError, http.client.HTTPException):
-                time.sleep(0.3)
-    loaded = _run([worker] * streams, seconds, stop, on_sample, meter, loaded_ping)
+                time.sleep(2.0)
+    loaded = _run([worker] * min(streams, 2), seconds, stop, on_sample, meter, loaded_ping, MAX_UP_BYTES)
     return meter.final(), meter.total, loaded
 
 
@@ -8030,14 +8045,15 @@ def local_info():
     return d
 
 
-def gateway_ping(gw, count=5):
+def gateway_ping(gw, count=3):
     """Average ping of the router in ms (TCP connect to port 80/443/53, no admin rights or ping command needed);
     None if it does not answer on any of them."""
     if not gw:
         return None
-    for port in (80, 443, 53, 8080):
+    for port in (80, 443):
         res = []
         for _ in range(count):
+            time.sleep(0.3)
             t = time.perf_counter()
             try:
                 socket.create_connection((gw, port), timeout=1.0).close()
@@ -11173,9 +11189,9 @@ class SpeedPage(Page):
             b.phase.emit("Ping mérése…")
             pg = nettest_ping(ping_n, stop, lambda i, n: b.sample.emit("ping", float(i), float(n)))
             b.phase.emit("Letöltés mérése…")
-            dl, dbytes, dload = nettest_download(secs_d, 4, stop, lambda t, v: b.sample.emit("down", t, v))
+            dl, dbytes, dload = nettest_download(secs_d, 2, stop, lambda t, v: b.sample.emit("down", t, v))
             b.phase.emit("Feltöltés mérése…")
-            ul, ubytes, uload = upload(secs_u, 3, stop, lambda t, v: b.sample.emit("up", t, v))
+            ul, ubytes, uload = upload(secs_u, 1, stop, lambda t, v: b.sample.emit("up", t, v))
             grade, extra = bufferbloat(pg["avg"], dload + uload)
             rx, tx = traffic_now()
             b.done.emit({"ts": time.time(), "down": dl, "up": ul, "ping": pg["avg"], "ping_min": pg["min"],
