@@ -729,7 +729,7 @@ class EqCard(QFrame):
         if not inst:
             self.state.setText("A Windowsnak nincs beépített hangszínszabályzója. Az ingyenes, nyílt forrású "
                                "Equalizer APO-val bármilyen fejhallgatóhoz és hangszóróhoz lesz 10 sávos EQ. "
-                               "Telepítéskor jelöld be a fejhallgatódat, utána újra kell indítani a gépet.")
+                               "A Kheta Tool telepítője magától telepíti; jelöld be a fejhallgatódat, a hangszolgáltatást pedig újraindítja (gép-újraindítás nem kell).")
             self.action.setText("Equalizer APO nincs telepítve"); self.action.setEnabled(False); self.action.show()
         elif not ok:
             self.state.setText("Az Equalizer APO telepítve van. Egyszeri összekapcsolás kell (a Windows "
@@ -738,7 +738,7 @@ class EqCard(QFrame):
         else:
             self.state.setText("Az EQ az Equalizer APO-n keresztül működik. Ha nem hallod a változást, az "
                                "„Eszközök kiválasztása” gombbal ellenőrizd, hogy a fejhallgatód be van-e jelölve "
-                               "(utána újraindítás kell).")
+                               "(a változás azonnal él, ha nem, kapcsold ki-be a hangeszközt).")
             self.action.hide()
 
     def _action(self):

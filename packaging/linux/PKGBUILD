@@ -1,7 +1,7 @@
 # Maintainer: Khetaforlife <353056575+Khetaforlife@users.noreply.github.com>
 # Kheta Tool - peripheral controller (lighting, sound, macros, system monitor). Hungarian interface.
 pkgname=kheta-tool
-pkgver=2.10.1
+pkgver=2.10.2
 pkgrel=1
 pkgdesc="Peripheral controller: lighting, sound, macros, system monitor and power meter (Hungarian UI) / periféria-vezérlő"
 arch=('any')

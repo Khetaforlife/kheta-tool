@@ -3,7 +3,7 @@
 ; and with installer\vendor\EqualizerAPO-x64-1.4.2.exe present - build.ps1 downloads and checks it)
 
 #define AppName "Kheta Tool"
-#define AppVersion "2.10.1"
+#define AppVersion "2.10.2"
 #define AppExe "Kheta Tool.exe"
 #define ApoSetup "EqualizerAPO-x64-1.4.2.exe"
 #ifndef DistDir
@@ -276,10 +276,10 @@ begin
     DoDownloads(NeedOpenRGB, NeedLhm, NeedPawnIO);
 end;
 
-{ Equalizer APO needs a restart after a fresh install: offered on the last page }
+{ no PC restart: admin_setup.ps1 restarts the Windows audio service, which loads Equalizer APO }
 function NeedRestart: Boolean;
 begin
-  Result := WantEq and (not ApoWasInstalled);
+  Result := False;
 end;
 
 function InitializeSetup: Boolean;

@@ -7,8 +7,8 @@
 #   1. installs Equalizer APO silently if missing (only with -Eq),
 #   2. links it with Kheta Tool right away: adds "Include: kheta_eq.txt" to config.txt and lets the user write that
 #      file, so Kheta Tool can change the EQ later without admin rights,
-#   3. opens APO's device selector (tick your headphones/speakers there). The restart is offered by Kheta Tool's
-#      installer at the end, so nothing can reboot the PC before the link is done.
+#   3. opens APO's device selector (tick your headphones/speakers there), then restarts the Windows audio service so
+#      APO is active at once (no PC restart).
 param([string]$Installer, [string]$User, [switch]$Eq, [string]$PawnIO, [string]$LhmZip, [string]$OrgbZip,
       [string]$LhmConfig)
 $ErrorActionPreference = 'Stop'
@@ -87,5 +87,9 @@ $hasDevice = @(Get-ChildItem -LiteralPath $apo -Filter 'backup_*.reg' -ErrorActi
 if ((Test-Path -LiteralPath $sel) -and ($fresh -or -not $hasDevice)) {
     $d = Start-Process -FilePath $sel -PassThru
     $d.WaitForExit()
+    # Equalizer APO is loaded by the Windows audio service: restarting that service (a second of silence) replaces the
+    # PC restart the APO installer asks for
+    Restart-Service -Name AudioEndpointBuilder -Force -ErrorAction SilentlyContinue
+    Start-Service -Name audiosrv -ErrorAction SilentlyContinue
 }
 exit 0
