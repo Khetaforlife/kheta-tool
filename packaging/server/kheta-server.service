@@ -1,0 +1,25 @@
+[Unit]
+Description=Kheta Server (monitoring API and fleet view)
+Documentation=https://github.com/Khetaforlife/kheta-tool
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=kheta-server
+Group=kheta-server
+ExecStart=/usr/bin/kheta-server run --config /etc/kheta-server/config.json
+Restart=on-failure
+RestartSec=5
+LogsDirectory=kheta-server
+# read-only monitor: it needs no privileges and writes only its own files
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/etc/kheta-server
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+
+[Install]
+WantedBy=multi-user.target

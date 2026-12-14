@@ -1,0 +1,21 @@
+post_install() {
+  systemd-sysusers kheta-server.conf >/dev/null 2>&1 || true
+  install -d -m 750 -o kheta-server -g kheta-server /etc/kheta-server
+  if [ ! -f /etc/kheta-server/config.json ]; then
+    su -s /bin/sh kheta-server -c "/usr/bin/kheta-server --config /etc/kheta-server/config.json init" >/dev/null 2>&1 || true
+    /usr/bin/kheta-server --config /etc/kheta-server/config.json config set log_dir /var/log/kheta-server >/dev/null 2>&1 || true
+    chown kheta-server:kheta-server /etc/kheta-server/config.json 2>/dev/null || true
+  fi
+  echo ">> Kheta Server telepitve. Inditas:   sudo systemctl enable --now kheta-server"
+  echo ">> API-kulcs megtekintese:            sudo kheta-server key show"
+  echo ">> Elo nezet:                         sudo kheta-server watch"
+  echo ">> Figyelem: a szerver alapbol a 8765-os porton fut, titkositatlanul (http). Hasznald privat halozaton / VPN-en."
+}
+
+post_upgrade() {
+  systemctl try-restart kheta-server >/dev/null 2>&1 || true
+}
+
+pre_remove() {
+  systemctl disable --now kheta-server >/dev/null 2>&1 || true
+}

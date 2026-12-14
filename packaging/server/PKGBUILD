@@ -1,0 +1,22 @@
+# Maintainer: Khetaforlife
+pkgname=kheta-server
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Kheta Server: server monitoring agent with API keys and a terminal view for several machines"
+arch=('any')
+url="https://github.com/Khetaforlife/kheta-tool"
+license=('MIT')
+depends=('python' 'python-psutil')
+optdepends=('docker: container status' 'pacman-contrib: pending-update check (checkupdates)' 'nvidia-utils: NVIDIA GPU status')
+install=kheta-server.install
+source=("kheta_server.py" "kheta-server" "kheta-server.service" "kheta-server.sysusers" "LICENSE")
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm644 kheta_server.py "$pkgdir/usr/lib/kheta-server/kheta_server.py"
+  install -Dm755 kheta-server "$pkgdir/usr/bin/kheta-server"
+  install -Dm644 kheta-server.service "$pkgdir/usr/lib/systemd/system/kheta-server.service"
+  install -Dm644 kheta-server.sysusers "$pkgdir/usr/lib/sysusers.d/kheta-server.conf"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  python -m compileall -q -d "/usr/lib/$pkgname" "$pkgdir/usr/lib/$pkgname"
+}

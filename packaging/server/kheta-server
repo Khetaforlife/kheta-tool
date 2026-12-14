@@ -1,0 +1,3 @@
+#!/bin/sh
+# Kheta Server launcher: runs the monitor with the system Python.
+exec python3 /usr/lib/kheta-server/kheta_server.py "$@"

@@ -1,0 +1,77 @@
+; Inno Setup script for Kheta Server (Windows 11 / Server 2019+). Build after the PyInstaller build (kheta_server.spec):
+;   ISCC.exe /DDistDir=<dist\Kheta Server> /DOutDir=<folder> installer\kheta_server.iss
+#define AppName "Kheta Server"
+#define AppVersion "1.0.0"
+#define AppExe "kheta-server.exe"
+#ifndef DistDir
+  #define DistDir "..\dist\Kheta Server"
+#endif
+#ifndef OutDir
+  #define OutDir "..\dist"
+#endif
+
+[Setup]
+AppId={{B7D2E9A4-5C61-4F0B-8E3A-7A1D4C9F2E60}
+AppName={#AppName}
+AppVersion={#AppVersion}
+AppVerName={#AppName} {#AppVersion}
+AppPublisher=Kheta
+DefaultDirName={autopf}\{#AppName}
+DisableProgramGroupPage=yes
+; the service runs as SYSTEM and the config lives in ProgramData: administrator rights are needed
+PrivilegesRequired=admin
+OutputDir={#OutDir}
+OutputBaseFilename=Kheta Server Setup {#AppVersion}
+SetupIconFile=..\kheta.ico
+UninstallDisplayIcon={app}\{#AppExe}
+Compression=lzma2/ultra64
+SolidCompression=yes
+WizardStyle=modern
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0
+ChangesEnvironment=yes
+CloseApplications=yes
+RestartApplications=no
+RestartIfNeededByRun=no
+
+[Languages]
+Name: "hungarian"; MessagesFile: "compiler:Languages\Hungarian.isl"
+Name: "english"; MessagesFile: "compiler:Default.isl"
+
+[Tasks]
+Name: "service"; Description: "Automatikus indítás a Windows-zal (feladatütemező, rendszerként fut)"; GroupDescription: "Szerver:"
+Name: "firewall"; Description: "A 8765-ös TCP port engedélyezése a tűzfalon (kell, hogy más gépek elérjék; az API-kulcs nélkül senki nem lát semmit)"; GroupDescription: "Szerver:"
+Name: "addpath"; Description: "A parancs hozzáadása a PATH-hoz (kheta-server parancs bármelyik terminálból)"; GroupDescription: "Szerver:"
+
+[Files]
+Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+
+[Dirs]
+Name: "{commonappdata}\Kheta Server"; Permissions: admins-full system-full
+
+[Icons]
+Name: "{autoprograms}\Kheta Server (élő nézet)"; Filename: "{sys}\cmd.exe"; Parameters: "/k """"{app}\{#AppExe}"" watch"""; WorkingDir: "{app}"; IconFilename: "{app}\{#AppExe}"
+
+[Run]
+; first-time set-up: config + API key; then the scheduled task (+ firewall rule); then show the key once
+Filename: "{sys}\icacls.exe"; Parameters: """{commonappdata}\Kheta Server"" /inheritance:r /grant:r *S-1-5-32-544:(OI)(CI)F *S-1-5-18:(OI)(CI)F"; Flags: runhidden waituntilterminated
+Filename: "{app}\{#AppExe}"; Parameters: "init"; Flags: runhidden waituntilterminated; StatusMsg: "Beállításfájl és API-kulcs létrehozása…"
+Filename: "{app}\{#AppExe}"; Parameters: "service install --firewall"; Flags: runhidden waituntilterminated; Tasks: service and firewall; StatusMsg: "Szolgáltatás telepítése…"
+Filename: "{app}\{#AppExe}"; Parameters: "service install"; Flags: runhidden waituntilterminated; Tasks: service and not firewall; StatusMsg: "Szolgáltatás telepítése…"
+Filename: "{sys}\cmd.exe"; Parameters: "/k """"{app}\{#AppExe}"" key show"""; Description: "Az API-kulcs megmutatása (más gépekhez ezt add meg)"; Flags: postinstall nowait skipifsilent
+
+[UninstallRun]
+Filename: "{app}\{#AppExe}"; Parameters: "service uninstall"; Flags: runhidden; RunOnceId: "KhetaServerService"
+
+[Registry]
+Root: HKLM; Subkey: "SYSTEM\CurrentControlSet\Control\Session Manager\Environment"; ValueType: expandsz; ValueName: "Path"; ValueData: "{olddata};{app}"; Check: NeedsPath(ExpandConstant('{app}')); Tasks: addpath
+
+[Code]
+function NeedsPath(Dir: string): Boolean;
+var Cur: string;
+begin
+  if not RegQueryStringValue(HKLM, 'SYSTEM\CurrentControlSet\Control\Session Manager\Environment', 'Path', Cur) then
+  begin Result := True; Exit; end;
+  Result := Pos(';' + Uppercase(Dir) + ';', ';' + Uppercase(Cur) + ';') = 0;
+end;
