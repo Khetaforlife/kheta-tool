@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QColorDial
                                QDialog, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QMainWindow, QMenu, QPushButton,
                                QScrollArea, QSlider, QStackedWidget, QVBoxLayout, QWidget)
 
-from . import __version__, combos, icons, plat, preview, settings
+from . import __version__, combos, icons, plat, preview, responsive, settings
 from .devices import keyboard, mouse
 
 ACCENT = "#8b5cff"
@@ -727,7 +727,7 @@ class HeadsetPage(Page):
         self.light.changed.connect(self._light_changed); lr.addWidget(self.light)
         multi = Swatch("multi", 26, pickable=False); multi.setToolTip("Színváltó")
         multi.clicked.connect(lambda: (self.light.set_color("multi"), self._light_changed("multi"))); lr.addWidget(multi)
-        pl.addLayout(lr); pc.setFixedWidth(300)
+        pl.addLayout(lr); pc.setMaximumWidth(300); pc.setMinimumWidth(1)
         right = QVBoxLayout(); right.setSpacing(16); right.addWidget(c1); right.addWidget(c2)
         row = QHBoxLayout(); row.setSpacing(16); row.addWidget(pc); row.addLayout(right, 1)
         self.outer.addLayout(row)
@@ -1270,18 +1270,20 @@ class MainWindow(QMainWindow):
         self.pool = QThreadPool.globalInstance(); self.pool.setMaxThreadCount(1)
         self.setWindowTitle("Kheta Tool")
         self.setWindowIcon(icons.logo_icon())
-        self.resize(1180, 940); self.setMinimumSize(1000, 680)
+        self.resize(1180, 940); self.setMinimumSize(420, 420)
 
         root = QWidget(); root.setObjectName("root"); self.setCentralWidget(root)
         lay = QHBoxLayout(root); lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(0)
 
         side = QFrame(); side.setObjectName("sidebar"); side.setFixedWidth(236)
-        sl = QVBoxLayout(side); sl.setContentsMargins(16, 22, 16, 16); sl.setSpacing(6)
+        self.side, self._sl = side, None
+        sl = QVBoxLayout(side); sl.setContentsMargins(16, 22, 16, 16); sl.setSpacing(6); self._sl = sl
         brand_row = QHBoxLayout(); brand_row.setSpacing(10)
         logo = QLabel(); logo.setPixmap(icons.logo_pixmap(44)); brand_row.addWidget(logo)
         bt = QVBoxLayout(); bt.setSpacing(0)
         b1 = QLabel("Kheta Tool"); b1.setObjectName("brand"); b2 = QLabel("Perifériavezérlő"); b2.setObjectName("brandSub")
         bt.addWidget(b1); bt.addWidget(b2); brand_row.addLayout(bt); brand_row.addStretch(1)
+        self._brand_txt = [b1, b2]
         sl.addLayout(brand_row); sl.addSpacing(18)
 
         self.stack = QStackedWidget()
@@ -1313,9 +1315,11 @@ class MainWindow(QMainWindow):
             self.page_index[page] = i
             sc = QScrollArea(); sc.setWidget(page); sc.setWidgetResizable(True); sc.setFrameShape(QFrame.NoFrame)
             sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+            responsive.attach(sc, page)
             self.stack.addWidget(sc)
             b = QPushButton(f"  {name}"); b.setObjectName("nav"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
             b.setIcon(icons.nav_icon(icon)); b.setIconSize(QSize(22, 22))
+            b._label = f"  {name}"; b.setToolTip(name)
             self.nav.addButton(b, i); sl.addWidget(b); self.nav_btns.append(b)
             if i == 2:
                 sl.addSpacing(10)
@@ -1421,11 +1425,12 @@ class MainWindow(QMainWindow):
         macros.engine.set_macros(self.cfg.get("macros", []) if on else [])
         macros_on = on and any(m.get("enabled") for m in self.cfg.get("macros", []))
         overlay_on = bool((self.cfg.get("overlay") or {}).get("enabled"))
-        active = macros_on or overlay_on
+        log_on = bool((self.cfg.get("datalog") or {}).get("enabled"))
+        active = macros_on or overlay_on or log_on
         if active and not self.tray:
             from PySide6.QtWidgets import QSystemTrayIcon
             self.tray = QSystemTrayIcon(icons.logo_icon(), self)
-            self.tray.setToolTip("Kheta Tool – a háttérben fut (makrók / képernyő-kijelző)")
+            self.tray.setToolTip("Kheta Tool – a háttérben fut (makrók / képernyő-kijelző / adatnapló)")
             menu = QMenu(); menu.addAction("Megnyitás", self._restore); menu.addAction("Kilépés", self._quit)
             self.tray.setContextMenu(menu); self._tray_menu = menu
             self.tray.activated.connect(lambda r: self._restore() if r == QSystemTrayIcon.Trigger else None)
@@ -1443,7 +1448,7 @@ class MainWindow(QMainWindow):
             e.ignore(); self.hide()
             if not getattr(self, "_tray_told", False):
                 self._tray_told = True
-                self.tray.showMessage("Kheta Tool", "A makrók vagy a képernyő-kijelző miatt a tálcán fut tovább. "
+                self.tray.showMessage("Kheta Tool", "A makrók, a képernyő-kijelző vagy az adatnapló miatt a tálcán fut tovább. "
                                                     "Kilépés: jobb klikk az ikonon.")
             return
         from . import macros
@@ -1500,6 +1505,27 @@ class MainWindow(QMainWindow):
         job = Job(job); job.setAutoDelete(False); self._upd_dl = job
         job.signals.done.connect(done); job.signals.failed.connect(failed)
         self.poll_pool.start(job)
+
+    COMPACT_W = 820   # window width below which the side bar shows only icons
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        self._compact(e.size().width() < self.COMPACT_W)
+
+    def _compact(self, on):
+        if getattr(self, "_is_compact", None) == on or not hasattr(self, "nav_btns"):
+            return
+        self._is_compact = on
+        self.side.setFixedWidth(60 if on else 236)
+        m = (8, 16, 8, 10) if on else (16, 22, 16, 16)
+        self._sl.setContentsMargins(*m)
+        for b in self._brand_txt:
+            b.setVisible(not on)
+        for cb in (self.auto, self.upd, getattr(self, "login", None)):
+            if cb is not None:
+                cb.setVisible(not on)
+        for b in self.nav_btns:
+            b.setText("" if on else b._label)
 
     def nativeEvent(self, event_type, message):
         if event_type == b"windows_generic_MSG":
@@ -1663,6 +1689,7 @@ def main():
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Kheta.Tool")  # own taskbar icon
     app = QApplication(sys.argv)
     app.setApplicationName("Kheta Tool")
+    responsive.install(app)
     if plat.IS_LINUX:
         app.setDesktopFileName("kheta-tool")  # matches kheta-tool.desktop: icon and name in the task bar (Wayland too)
     app.setWindowIcon(icons.logo_icon())

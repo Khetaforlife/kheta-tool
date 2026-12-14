@@ -142,12 +142,12 @@ class SystemPage(Page):
         self.bridge = _Bridge(); self.bridge.progress.connect(lambda f: self.lhm_btn.setText(f"Letöltés… {int(f * 100)}%"))
 
         # gauges
-        top = QFrame(); top.setObjectName("card"); tl = QHBoxLayout(top); tl.setContentsMargins(20, 14, 20, 14)
+        top = QFrame(); top.setObjectName("card"); tl = QGridLayout(top); tl.setContentsMargins(20, 14, 20, 14)  # wraps on narrow windows
         self.g_cpu, self.g_gpu, self.g_ram, self.g_disk = Ring("PROCESSZOR"), Ring("VIDEÓKÁRTYA"), Ring("MEMÓRIA"), Ring("C: MEGHAJTÓ")
         self.g_ctemp, self.g_gtemp = Ring("CPU HŐMÉRSÉKLET"), Ring("GPU HŐMÉRSÉKLET")
-        for g, mid in ((self.g_cpu, "cpu"), (self.g_ctemp, "cpu_temp"), (self.g_gpu, "gpu"), (self.g_gtemp, "gpu_temp"),
-                       (self.g_ram, "ram"), (self.g_disk, "disk")):
-            tl.addWidget(g, 1, Qt.AlignCenter)
+        for gi, (g, mid) in enumerate(((self.g_cpu, "cpu"), (self.g_ctemp, "cpu_temp"), (self.g_gpu, "gpu"),
+                                       (self.g_gtemp, "gpu_temp"), (self.g_ram, "ram"), (self.g_disk, "disk"))):
+            tl.addWidget(g, 0, gi, Qt.AlignCenter); tl.setColumnStretch(gi, 1)
             Pin(self, mid, g).move(g.width() - 24, 0)
         self.outer.addWidget(top)
 
@@ -184,6 +184,8 @@ class SystemPage(Page):
 
         # on-screen display
         self._build_overlay_card()
+        from .logcard import LogCard   # imported here: logcard imports this package's helpers
+        self.logcard = LogCard(self); self.outer.addWidget(self.logcard)
 
         # temperatures + fans
         c, l = card("Hőmérsékletek")
@@ -218,8 +220,8 @@ class SystemPage(Page):
             # installed by the setup with its no-prompt task: detailed sensors start by themselves (until turned off)
             QTimer.singleShot(2500, lambda: self._job(si.lhm_no_prompt, self._auto_sensors))
         QTimer.singleShot(0, self._register_hotkey)
-        if self.ov.get("enabled"):
-            QTimer.singleShot(1200, self._start_overlay)
+        if self.ov.get("enabled") or self.logcard.enabled():
+            QTimer.singleShot(1200, self._start_overlay)   # starts the measuring (overlay and / or data log)
 
     # -- background jobs (own thread: never waits for device jobs)
     def _job(self, fn, done, *a):
@@ -238,14 +240,18 @@ class SystemPage(Page):
 
     def _timer_update(self):
         """Measures while this page is open, or all the time while the on-screen display is on."""
+        from math import gcd
         vis, ov = self.isVisible(), bool(self.ov.get("enabled"))
-        if not vis and not ov:
+        lg = getattr(self, "logcard", None) is not None and self.logcard.enabled()
+        if not vis and not ov and not lg:
             self.timer.stop(); self._last_t = None
             return
-        iv = 2000 if vis else 10 ** 8
-        if ov:
-            iv = min(iv, int(self.ov.get("interval", 2)) * 1000)
-        self.timer.setInterval(iv)
+        secs = ([2] if vis else []) + ([int(self.ov.get("interval", 2))] if ov else []) + \
+               ([self.logcard.interval_s()] if lg else [])
+        iv = 0
+        for s in secs:
+            iv = gcd(iv, s)               # one tick that lines up with every consumer (e.g. 2 s and 5 s -> 1 s)
+        self.timer.setInterval(max(1, iv) * 1000)
         if not self.timer.isActive():
             self.timer.start()
 
@@ -416,7 +422,7 @@ class SystemPage(Page):
         self.ov_on.setChecked(not self.ov_on.isChecked())
 
     def _start_overlay(self):
-        self._timer_update(); self._push_overlay(); self.tick()
+        self._timer_update(); self._push_overlay(); self.tick()   # also used to start measuring for the data log
 
     def _push_overlay(self):
         if not self.ov.get("enabled"):
@@ -763,6 +769,7 @@ class SystemPage(Page):
         self._render_ov_list()
         if self.ov.get("enabled"):
             self._push_overlay()
+        self.logcard.tick(self.metrics, self.mnames)
 
     def _rows(self, box, items, empty):
         """items: [{id, name, short, text, color, pct or None, extra}]. Rebuilt only when the set of rows changes;

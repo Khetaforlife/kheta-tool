@@ -695,7 +695,7 @@ class EqCard(QFrame):
             b = QPushButton(name); b.setObjectName("chip"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
             b.setChecked(name == self.cfg.get("preset")); self.presets.addButton(b, i); pr.addWidget(b)
         self.presets.idClicked.connect(self._preset); pr.addStretch(1); bl.addLayout(pr)
-        g = QGridLayout(); g.setHorizontalSpacing(6)
+        g = QGridLayout(); g.setHorizontalSpacing(2)
         self.sliders, self.vals = [], []
         for i, f in enumerate(eq.BANDS):
             s = QSlider(Qt.Vertical); s.setRange(-12, 12); s.setValue(int(self.cfg["gains"][i])); s.setMinimumHeight(140)

@@ -93,6 +93,9 @@ További funkciók:
 - Opcionális indítás a Windows-zal (a telepítőben).
 - Gyors és takarékos: kb. 1 mp alatt indul, minimalizálva nem animál.
 
+- **Adatnapló szövegfájlba (Windows és Linux):** a Rendszer oldalon bekapcsolható, hogy a program folyamatosan, soronként egy mintával fájlba írja a kiválasztott értékeket (fogyasztás, terhelés, hőmérsékletek, ventilátorok…). Naponta új fájl készül, a régieket törli. A kritikus értéket (állítható határok) kiemeli a fájlban (`!!! KRITIKUS`, kezdet/vége jelzéssel), és üzenetet is küld. Az ablak bezárása után a tálcán tovább naplóz.
+- **Reszponzív felület:** az ablak 420 px szélességig összehúzható; a kártyák, rácsok és a hangszínszabályzó átrendeződnek, a bal oldali sáv ikonosra szűkül, vízszintes görgetés nélkül.
+
 ### Teljes támogatású eszközök
 
 | Eszköz | USB azonosító | Vezérlő |
@@ -296,6 +299,9 @@ Also:
 - Saved lighting is restored automatically at start-up and when a device is re-plugged.
 - Optional start with Windows (in the installer).
 - Fast and light: starts in about 1 s, animations stop when minimised.
+
+- **Data log to a text file (Windows and Linux):** on the System page you can switch on continuous logging of the values you choose (power, load, temperatures, fans…), one line per sample. A new file is made every day and old ones are deleted. Critical values (adjustable limits) are flagged in the file (`!!! KRITIKUS`, with start/end markers) and a notification is shown. Logging continues from the tray after the window is closed.
+- **Responsive UI:** the window can be shrunk down to 420 px wide; cards, grids and the equalizer re-flow and the side bar collapses to icons, with no horizontal scrolling.
 
 ### Fully supported devices
 
