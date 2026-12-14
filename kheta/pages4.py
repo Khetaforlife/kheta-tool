@@ -190,6 +190,10 @@ class SystemPage(Page):
         # temperatures + fans
         c, l = card("Hőmérsékletek")
         self.temp_box = QVBoxLayout(); self.temp_box.setSpacing(4); l.addLayout(self.temp_box)
+        self.temp_more_w = QWidget(); self.temp_more = QVBoxLayout(self.temp_more_w)
+        self.temp_more.setContentsMargins(0, 0, 0, 0); self.temp_more.setSpacing(4); self.temp_more_w.setVisible(False)
+        self.temp_more_btn = _btn("", fn=self._toggle_temp_more); self._temp_more_n = 0
+        l.addWidget(self.temp_more_btn); l.addWidget(self.temp_more_w)
         self.lhm_info = _hint(""); l.addWidget(self.lhm_info)
         r = QHBoxLayout(); self.lhm_btn = _btn("", "primary", self._lhm_action); r.addWidget(self.lhm_btn)
         self.lhm_auto = QCheckBox("Bekapcsolás a Kheta Toollal együtt")
@@ -198,6 +202,10 @@ class SystemPage(Page):
         l.addLayout(r)
         c2, l2 = card("Ventilátorok és feszültségek")
         self.fan_box = QVBoxLayout(); self.fan_box.setSpacing(4); l2.addLayout(self.fan_box)
+        self.fan_more_w = QWidget(); self.fan_more = QVBoxLayout(self.fan_more_w)
+        self.fan_more.setContentsMargins(0, 0, 0, 0); self.fan_more.setSpacing(4); self.fan_more_w.setVisible(False)
+        self.fan_more_btn = _btn("", fn=self._toggle_fan_more); self._fan_more_n = 0
+        l2.addWidget(self.fan_more_btn); l2.addWidget(self.fan_more_w)
         self.outer.addWidget(c); self.outer.addWidget(c2)
 
         # hardware cards (filled when the static info arrives)
@@ -784,6 +792,8 @@ class SystemPage(Page):
             for it in items:
                 r = QHBoxLayout(); r.setSpacing(10)
                 n = QLabel(it["name"]); n.setMinimumWidth(200); r.addWidget(n)
+                if it.get("tip"):
+                    n.setToolTip(it["tip"])
                 b = None
                 if it["pct"] is not None:
                     b = Bar(6); r.addWidget(b, 1)
@@ -812,11 +822,81 @@ class SystemPage(Page):
             return f"{(hw.split() or ['Lemez'])[0]} {name.replace('Temperature', '').strip() or 'hő'}".strip()
         return name
 
+    def _toggle_temp_more(self):
+        self.temp_more_w.setVisible(not self.temp_more_w.isVisible()); self._temp_more_label()
+
+    def _toggle_fan_more(self):
+        self.fan_more_w.setVisible(not self.fan_more_w.isVisible()); self._fan_more_label()
+
+    def _fan_more_label(self):
+        n = self._fan_more_n
+        self.fan_more_btn.setVisible(n > 0)
+        self.fan_more_btn.setText("▲  Részletek elrejtése" if self.fan_more_w.isVisible()
+                                  else f"▼  Álló ventilátorok és feszültségek mutatása ({n})")
+
+    @staticmethod
+    def _fan_name(name):
+        m = re.match(r"(.*?)(?:system )?fan\s*#?(\d+)?$", name.strip(), re.I)
+        low = name.lower()
+        if "cpu fan" in low: return "Ventilátor – processzor"
+        if "pump" in low: return "Ventilátor – vízpumpa"
+        if m and "fan" in low:
+            return f"Ventilátor – {'gépház' if 'system' in low else 'egyéb'} {m.group(2) or ''}".strip()
+        return name
+
+    def _temp_more_label(self):
+        n = self._temp_more_n
+        self.temp_more_btn.setVisible(n > 0)
+        self.temp_more_btn.setText(("▲  Részletek elrejtése" if self.temp_more_w.isVisible()
+                                    else f"▼  További szenzorok mutatása ({n}): CPU-magok, alaplap, lemezek…"))
+
+    @staticmethod
+    def _disk_kind(hw):
+        u = hw.upper()
+        if re.match(r"ST\d|WDC|WD\d|HDD|TOSHIBA|HGST|MQ|DT0", u):
+            return "HDD"
+        if any(k in u for k in ("SSD", "NVME", "M.2", "SNV", "WDS", "SAMSUNG", "CRUCIAL", "KINGSTON", "SA400", "MZ-")):
+            return "SSD"
+        return "Lemez"
+
+    @classmethod
+    def _friendly(cls, kind, hw, name):
+        """(readable name, is it a main value?) – the full sensor name stays in the tooltip."""
+        n, low = name, name.lower()
+        if kind == "cpu":
+            m = re.search(r"core #?(\d+)", low)
+            if "package" in low or "tctl" in low:
+                return "Processzor (CPU)", True
+            if "max" in low:
+                return "CPU – legmelegebb mag", False
+            if "average" in low:
+                return "CPU – átlag", False
+            if m:
+                return f"CPU – {m.group(1)}. mag", False
+            return f"CPU – {n}", False
+        if kind == "gpu":
+            if "hot spot" in low:
+                return "Videókártya (GPU) – hotspot", True
+            if "memory" in low:
+                return "Videókártya (GPU) – memória", False
+            return "Videókártya (GPU)", True
+        if kind == "disk":
+            model = re.sub(r"\s+", " ", hw).strip()
+            first = "composite" in low or low.strip() in ("temperature", "temperature 1", "assembly")
+            return f"{cls._disk_kind(hw)} · {model}" + ("" if first else f" ({n.replace('Temperature', 'szenzor').strip()})"), first
+        if kind == "board":
+            names = {"cpu": "Alaplap – CPU-hőmérséklet", "system": "Alaplap", "vrm mos": "Alaplap – tápellátás (VRM)",
+                     "pch": "Alaplap – lapkakészlet (PCH)", "cpu socket": "Alaplap – CPU-foglalat",
+                     "m2 #1": "Alaplap – M.2 foglalat"}
+            return names.get(low, f"Alaplap – {n}"), low in ("system", "vrm mos", "cpu")
+        return f"{hw} · {n}", False
+
     def _fill_sensor_lists(self, x, temps, sens):
-        t_items = []
+        t_items, more = [], []
         for g in x["gpus"]:
             if g["temp"] is not None:
-                t_items.append({"id": "t:nv|" + g["name"], "name": f"{g['name']} · GPU", "short": "GPU",
+                t_items.append({"id": "t:nv|" + g["name"], "name": f"Videókártya (GPU) – {re.sub('NVIDIA |GeForce |AMD |Radeon ', '', g['name']).strip()}",
+                                "tip": g["name"], "short": "GPU",
                                 "text": fmt(g["temp"], "°C"), "color": temp_color(g["temp"]), "pct": min(100, g["temp"]),
                                 "extra": ""})
         seen = set()
@@ -829,28 +909,34 @@ class SystemPage(Page):
                 continue
             seen.add(key)
             t = s["value"]
-            extra = f"min {fmt(s['min'])} / max {fmt(s['max'])}" if s["max"] is not None else ""
-            t_items.append({"id": f"t:{s['hw']}|{s['name']}", "name": f"{s['hw']} · {s['name']}",
+            extra = f"max {fmt(s['max'])}" if s["max"] else ""
+            label, main = self._friendly(s["kind"], s["hw"], s["name"])
+            (t_items if main else more).append({"id": f"t:{s['hw']}|{s['name']}", "name": label, "tip": f"{s['hw']} · {s['name']}",
                             "short": self._short(s["kind"], s["hw"], s["name"]), "text": fmt(t, "°C", 1 if t % 1 else 0),
                             "color": temp_color(t), "pct": max(0, min(100, t)), "extra": extra})
         self._rows(self.temp_box, t_items, "Nincs olvasható hőmérséklet-szenzor.")
+        self._rows(self.temp_more, more, "")
+        self._temp_more_n = len(more); self._temp_more_label()
 
-        f_items = []
+        f_items, f_more = [], []
         for s in sens:
             if s["type"].lower().startswith("fan") and s["value"] is not None:
-                f_items.append({"id": f"f:{s['hw']}|{s['name']}", "name": f"{s['hw']} · {s['name']}", "short": s["name"],
+                (f_items if s["value"] > 0 else f_more).append({"id": f"f:{s['hw']}|{s['name']}", "name": self._fan_name(s["name"]),
+                                "tip": f"{s['hw']} · {s['name']}", "short": s["name"],
                                 "text": fmt(s["value"], "RPM"), "color": "#3dd6ff" if s["value"] > 0 else "#75728c",
                                 "pct": min(100, s["value"] / 30), "extra": ""})
         for g in x["gpus"]:
             if g["fan"] is not None:
-                f_items.append({"id": "f:nv|" + g["name"], "name": f"{g['name']} · ventilátor", "short": "GPU vent.",
+                f_items.append({"id": "f:nv|" + g["name"], "name": "Ventilátor – videókártya", "tip": g["name"], "short": "GPU vent.",
                                 "text": fmt(g["fan"], "%"), "color": "#3dd6ff", "pct": g["fan"], "extra": ""})
         volts = [s for s in sens if s["type"].lower().startswith("volt") and s["kind"] in ("cpu", "board") and s["value"]]
         for s in volts[:12]:
-            f_items.append({"id": f"v:{s['hw']}|{s['name']}", "name": f"{s['hw']} · {s['name']}", "short": s["name"],
+            f_more.append({"id": f"v:{s['hw']}|{s['name']}", "name": f"Feszültség – {s['name']}", "tip": f"{s['hw']} · {s['name']}", "short": s["name"],
                             "text": fmt(s["value"], "V", 3), "color": "#cfcfe0", "pct": None, "extra": ""})
         self._rows(self.fan_box, f_items, "A ventilátorok fordulatszámához és a feszültségekhez kapcsold be a részletes "
                                           "szenzorokat (fent, a Hőmérsékletek alatt).")
+        self._rows(self.fan_more, f_more, "")
+        self._fan_more_n = len(f_more); self._fan_more_label()
 
     # -- report
     def copy_report(self):
@@ -858,7 +944,7 @@ class SystemPage(Page):
         lines = ["Kheta Tool – rendszerjelentés", ""]
         for lab in self.v.values():
             lines.append(f"{lab.property('key')}: {lab.text().replace('<br>', '; ')}")
-        for title, box in (("Fogyasztás", self.pw_box), ("Hőmérsékletek", self.temp_box),
+        for title, box in (("Fogyasztás", self.pw_box), ("Hőmérsékletek", self.temp_box), ("További hőmérsékletek", self.temp_more), ("További ventilátorok, feszültségek", self.fan_more),
                            ("Ventilátorok, feszültségek", self.fan_box)):
             lines += ["", title]
             for n, _b, v in self._row_cache.get(id(box), {}).get("w", []):

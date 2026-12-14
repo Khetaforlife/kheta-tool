@@ -26,7 +26,7 @@ DEFAULTS = {
     "dir": "",                # empty = the default folder
     "items": ["cpu", "cpu_temp", "gpu", "gpu_temp", "ram", "pw_wall", "pw_dc", "pw_energy"],
     "all": False,             # log every measured value instead of the chosen ones
-    "keep_days": 30,
+    "keep_days": 14,
     "limits": {"cpu_temp": 90, "gpu_temp": 85, "temp": 90, "cpu": 98, "ram": 95, "pw_wall": 0},   # 0 = no limit
 }
 INTERVALS = {1: "1 mp", 2: "2 mp", 5: "5 mp", 10: "10 mp", 30: "30 mp", 60: "1 perc", 300: "5 perc"}
@@ -41,6 +41,8 @@ _NUM = re.compile(r"-?\d+(?:[.,]\d+)?")
 def cfg_of(cfg):
     o = dict(DEFAULTS); o.update(cfg.get("datalog") or {})
     o["limits"] = {**DEFAULTS["limits"], **(o.get("limits") or {})}
+    if o.get("keep_days") == 30:        # the old default (2.6.0) -> 14 days
+        o["keep_days"] = 14
     return o
 
 
@@ -74,6 +76,7 @@ class DataLog:
         self._crit = {}                # id -> (start time, peak value) while critical
         self.error = None
         self.lines = 0
+        self._pruned = None
 
     def configure(self, cfg):
         self.cfg = cfg
@@ -93,15 +96,18 @@ class DataLog:
             n += 1
 
     def _prune(self, now):
+        """Deletes only the daily files whose date (in the file name) is more than `keep_days` days old."""
         keep = int(self.cfg.get("keep_days") or 0)
         if keep <= 0:
             return
+        limit = time.strftime("%Y-%m-%d", time.localtime(now - keep * 86400))
         for p in glob.glob(os.path.join(self.folder(), "kheta-*.txt")):
-            try:
-                if now - os.path.getmtime(p) > keep * 86400:
+            m = re.match(r"kheta-(\d{4}-\d{2}-\d{2})(?:-\d+)?\.txt$", os.path.basename(p))
+            if m and m.group(1) < limit:
+                try:
                     os.remove(p)
-            except OSError:
-                pass
+                except OSError:
+                    pass
 
     def _write(self, now, lines, header):
         path = self._file(now)
@@ -110,9 +116,12 @@ class DataLog:
         with open(path, "a", encoding="utf-8") as f:
             if new:
                 f.write(header)
-                self._prune(now)
             f.write("\n".join(lines) + "\n")
         self.path = path
+        day = time.strftime("%Y-%m-%d", time.localtime(now))
+        if day != self._pruned:            # once a day (and at the first write after start-up)
+            self._pruned = day
+            self._prune(now)
 
     def _header(self, names, now):
         from . import __version__
