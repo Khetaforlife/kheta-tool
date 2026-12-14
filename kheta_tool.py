@@ -27,7 +27,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.10.5"
+__version__ = "2.10.6"
 
 
 # ==============================================================================
@@ -3228,6 +3228,83 @@ class MainWindow(QMainWindow):
         self.pool.start(job)
 
 
+from PySide6.QtGui import QCursor
+from PySide6.QtWidgets import QToolTip
+import re
+
+
+class TextZoom(QObject):
+    """Ctrl + mouse wheel (or Ctrl +, Ctrl -, Ctrl 0) zooms only the TEXT of the program, 10-500 % in 10 % steps,
+    default 100 %. Windows and layouts keep their size. Saved as settings["text_zoom"]."""
+    MIN, MAX, STEP = 10, 500, 10
+    _px = re.compile(r"font-size:\s*(\d+(?:\.\d+)?)px")
+
+    def __init__(self, app, percent=100):
+        super().__init__(app)
+        self.app, self.percent = app, int(percent)
+        self.base_pt = app.font().pointSizeF() if app.font().pointSizeF() > 0 else 9.0
+        self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.setInterval(70); self._timer.timeout.connect(self.apply)
+        self._save_timer = QTimer(self); self._save_timer.setSingleShot(True); self._save_timer.setInterval(600); self._save_timer.timeout.connect(self.save)
+        orig = QWidget.setStyleSheet
+        me = self
+
+        def setStyleSheet(w, sheet):                      # every inline "font-size:Npx" follows the zoom
+            if "font-size" in sheet:
+                w._ks_sheet = sheet
+                sheet = me.scale_css(sheet)
+            elif hasattr(w, "_ks_sheet"):
+                del w._ks_sheet
+            orig(w, sheet)
+        QWidget.setStyleSheet = setStyleSheet
+        self._orig = orig
+        app.installEventFilter(self)
+
+    def scale_css(self, css):
+        k = self.percent / 100.0
+        return self._px.sub(lambda m: "font-size:%dpx" % max(1, round(float(m.group(1)) * k)), css)
+
+    def apply(self):
+        app = self.app
+        app.setStyleSheet(self.scale_css(STYLE))
+        f = app.font(); f.setPointSizeF(max(1.0, self.base_pt * self.percent / 100.0)); app.setFont(f)
+        for w in app.allWidgets():
+            sh = getattr(w, "_ks_sheet", None)
+            if sh is not None:
+                self._orig(w, self.scale_css(sh))
+
+    def set_percent(self, v, show=True):
+        v = max(self.MIN, min(self.MAX, int(round(v / self.STEP)) * self.STEP))
+        if v == self.percent:
+            return
+        self.percent = v
+        self._timer.start(); self._save_timer.start()
+        if show:
+            QToolTip.showText(QCursor.pos(), f"Szöveg: {v}%")
+
+    def save(self):
+        d = settings_load(); d["text_zoom"] = self.percent; settings_save(d)
+        for w in self.app.topLevelWidgets():
+            if isinstance(w, MainWindow):
+                w.cfg["text_zoom"] = self.percent
+
+    def eventFilter(self, obj, ev):
+        t = ev.type()
+        if t == QEvent.Wheel and ev.modifiers() & Qt.ControlModifier:
+            d = ev.angleDelta().y()
+            if d:
+                self.set_percent(self.percent + (self.STEP if d > 0 else -self.STEP))
+            return True
+        if t == QEvent.KeyPress and ev.modifiers() & Qt.ControlModifier:
+            k = ev.key()
+            if k in (Qt.Key_Plus, Qt.Key_Equal):
+                self.set_percent(self.percent + self.STEP); return True
+            if k in (Qt.Key_Minus, Qt.Key_Underscore):
+                self.set_percent(self.percent - self.STEP); return True
+            if k == Qt.Key_0:
+                self.set_percent(100); return True
+        return False
+
+
 def main():
     if sys.platform == "win32":
         import ctypes
@@ -3238,7 +3315,8 @@ def main():
     if IS_LINUX:
         app.setDesktopFileName("kheta-tool")  # matches kheta-tool.desktop: icon and name in the task bar (Wayland too)
     app.setWindowIcon(logo_icon())
-    app.setStyleSheet(STYLE)
+    app._kheta_zoom = TextZoom(app, int((settings_load().get("text_zoom") or 100)))
+    app._kheta_zoom.apply()
     w = MainWindow()
     if "--minimized" in sys.argv:  # started with Windows: restore the lighting quietly on the taskbar
         w.showMinimized()
