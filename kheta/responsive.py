@@ -107,7 +107,10 @@ def _apply(lay, avail, narrow):
                  and (it.widget() is not None or it.layout() is not None)]
         need = sum(_min_w(it) for it in shown) + lay.spacing() * max(0, len(shown) - 1)
         # a row of one thing or only spacers never needs to flip
-        horizontal = (need <= avail and lay.minimumSize().width() <= avail + m.left() + m.right()) or len(shown) < 2
+        if lay.direction() == QBoxLayout.LeftToRight:
+            lay._kheta_hmin = lay.minimumSize().width()      # the real width of the row laid out horizontally
+        hmin = getattr(lay, "_kheta_hmin", 0)                # (remembered, so a flipped row does not flip back and forth)
+        horizontal = (need <= avail and hmin <= avail + m.left() + m.right()) or len(shown) < 2
         want = QBoxLayout.LeftToRight if horizontal else QBoxLayout.TopToBottom
         if lay.direction() != want:
             lay.setDirection(want)
@@ -176,7 +179,7 @@ class _Wrap(QObject):
                     obj.setWordWrap(True)
         elif ev.type() == QEvent.Polish and isinstance(obj, QPushButton):
             if obj.objectName() != "nav" and obj.minimumWidth() == 0 and obj.maximumWidth() > 1000:
-                obj.setMinimumWidth(min(obj.sizeHint().width(), 140))   # long captions may be clipped, never overflow
+                obj.setMinimumWidth(min(obj.sizeHint().width(), 200))   # long captions may be clipped, never overflow
         elif ev.type() == QEvent.Polish and isinstance(obj, QComboBox):
             obj.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
             obj.setMinimumContentsLength(8)

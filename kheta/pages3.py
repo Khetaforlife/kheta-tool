@@ -146,6 +146,23 @@ class StripPage(Page):
         self.results = QVBoxLayout(); self.results.setSpacing(6); l.addLayout(self.results)
         self.outer.addWidget(c)
 
+        ca, la = card("Minden közeli eszköz (szűrés nélkül)")
+        la.addWidget(_hint("A fenti keresés csak a felismert szalagokat mutatja. Itt minden Bluetooth-eszköz és minden "
+                           "eszköz látszik a WiFi-hálózaton (a tévék, telefonok is) – ha a szalagod olyan telefonos appot "
+                           "kér, amit nem ismerünk, itt kiválaszthatod, és kipróbálhatod vele a vezérlést."))
+        ra = QHBoxLayout()
+        self.allb_btn = _btn("Minden Bluetooth", fn=self.scan_all_ble); ra.addWidget(self.allb_btn)
+        self.allw_btn = _btn("Minden WiFi-eszköz", fn=self.scan_all_lan); ra.addWidget(self.allw_btn)
+        if not strips.ble_available():
+            self.allb_btn.setEnabled(False)
+        ra.addWidget(QLabel("Hozzáadás ezzel:"))
+        self.all_proto = QComboBox(); self.all_proto.addItem("Automatikus felismerés", None)
+        for k, v in strips.PROTOCOLS.items():
+            self.all_proto.addItem(v, k)
+        ra.addWidget(self.all_proto); ra.addStretch(1); la.addLayout(ra)
+        self.all_results = QVBoxLayout(); self.all_results.setSpacing(4); la.addLayout(self.all_results)
+        self.outer.addWidget(ca)
+
         c2, l2 = card("Kézi hozzáadás")
         l2.addWidget(_hint("Ha a keresés nem találja (pl. másik hálózatrészen van), add meg a címét: WiFi-nél az IP-címét "
                            "(a routerben vagy az appban látod), Bluetooth-nál a címét (pl. BE:58:00:12:34:56)."))
@@ -181,8 +198,59 @@ class StripPage(Page):
             found, self.other = res
             self.found = [f for f in self.found if f.kind != "Bluetooth"] + found
             self._show_results("Bluetooth", found)
+            if self.other:
+                self._show_all(found + self.other, "Bluetooth")
         self.win.run(strips.discover_ble, done=done)
         self.win.status("Bluetooth-keresés…")
+
+    def scan_all_ble(self):
+        self.allb_btn.setEnabled(False); self.allb_btn.setText("Keresés… (8 mp)")
+
+        def done(res):
+            self.allb_btn.setEnabled(True); self.allb_btn.setText("Minden Bluetooth")
+            found, self.other = res
+            self._show_all(found + self.other, "Bluetooth")
+        self.win.run(strips.discover_ble, 8.0, done=done)
+
+    def scan_all_lan(self):
+        self.allw_btn.setEnabled(False); self.allw_btn.setText("Keresés…")
+
+        def done(res):
+            self.allw_btn.setEnabled(True); self.allw_btn.setText("Minden WiFi-eszköz")
+            self._show_all(res, "WiFi")
+        self.win.run(strips.discover_lan, done=done)
+
+    def _show_all(self, devs, kind):
+        _clear(self.all_results)
+        if not devs:
+            self.all_results.addWidget(_hint(f"Nem találtam {kind}-eszközt. " + (
+                "Be van kapcsolva a Bluetooth?" if kind == "Bluetooth" else "Csatlakozik a gép a hálózathoz?")))
+            return
+        self.all_results.addWidget(_hint(f"{len(devs)} {kind}-eszköz található:"))
+        for d in devs[:80]:
+            r = QHBoxLayout()
+            tag = f"  <span style='color:#3dd6ff'>LED-szalag: {strips.PROTOCOLS.get(d.proto, '')}</span>" if d.proto else ""
+            lab = QLabel(f"<b>{d.name}</b>  <span style='color:#8f8aa8'>{d.address} · {d.info}</span>{tag}")
+            r.addWidget(lab, 1)
+            r.addWidget(_btn("Hozzáadás", "primary" if d.proto else "ghost", lambda d=d: self._add_any(d)))
+            self.all_results.addLayout(r)
+
+    def _add_any(self, d):
+        """Adds a device from the full list: with the chosen protocol, or guesses it (automatic)."""
+        proto = d.proto or self.all_proto.currentData()
+        if proto:
+            self.add(strips.Strip(proto, d.address, d.name)); return
+        self.win.status(f"„{d.name}” vezérlésének felismerése…")
+        wifi = d.kind == "WiFi"
+
+        def done(res):
+            p, note = (res, "") if wifi else res
+            if p:
+                self.add(strips.Strip(p, d.address, d.name))
+            else:
+                self.win.status(note or "Nem ismerem fel a vezérlését – válassz protokollt a „Hozzáadás ezzel” listában.",
+                                error=True)
+        self.win.run(strips.probe_wifi if wifi else strips.probe_ble, d.address, done=done)
 
     def _show_results(self, kind, found):
         _clear(self.results)
@@ -196,16 +264,8 @@ class StripPage(Page):
         if self.found and not new:
             self.results.addWidget(_hint("A talált szalagok már mind hozzá vannak adva."))
         if self.other and kind == "Bluetooth":
-            r = QHBoxLayout(); r.addWidget(QLabel("Más Bluetooth-eszköz:"))
-            self.o_dev = QComboBox()
-            for o in self.other:
-                self.o_dev.addItem(f"{o.name} ({o.address})", o)
-            self.o_proto = QComboBox()
-            for k, v in strips.PROTOCOLS.items():
-                if k.startswith("ble"):
-                    self.o_proto.addItem(v, k)
-            r.addWidget(self.o_dev, 1); r.addWidget(self.o_proto)
-            r.addWidget(_btn("Kipróbálom ezzel", fn=self._add_other)); self.results.addLayout(r)
+            self.results.addWidget(_hint(f"Mellette még {len(self.other)} másik Bluetooth-eszköz van a közelben – "
+                                         "azokat lent, a „Minden közeli eszköz” kártyán látod, és kézzel is hozzáadhatod."))
         n = len(new)
         self.win.status(f"{n} új szalag található – kattints a „Csatlakozás”-ra." if n else f"{kind}-keresés kész.")
 
@@ -214,10 +274,6 @@ class StripPage(Page):
         lab = QLabel(f"<b>{f.name}</b>  <span style='color:#8f8aa8'>{f.kind} · {strips.PROTOCOLS[f.proto]} · {f.address}</span>")
         r.addWidget(lab, 1); r.addWidget(_btn("Csatlakozás", "primary", lambda f=f: self.add(f)))
         return r
-
-    def _add_other(self):
-        o = self.o_dev.currentData()
-        self.add(strips.Strip(self.o_proto.currentData(), o.address, o.name))
 
     def _manual(self):
         addr, name = self.m_addr.text().strip(), self.m_name.text().strip()

@@ -1271,6 +1271,9 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Kheta Tool")
         self.setWindowIcon(icons.logo_icon())
         self.resize(1180, 940); self.setMinimumSize(420, 420)
+        # memory: hand back everything that is free, now and then (and 2 s after the window is hidden to the tray)
+        self._trim = QTimer(self); self._trim.setInterval(30000); self._trim.timeout.connect(self._trim_now)
+        self._trim.start(); QTimer.singleShot(8000, self._trim_now)
 
         root = QWidget(); root.setObjectName("root"); self.setCentralWidget(root)
         lay = QHBoxLayout(root); lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(0)
@@ -1511,6 +1514,14 @@ class MainWindow(QMainWindow):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self._compact(e.size().width() < self.COMPACT_W)
+
+    def _trim_now(self):
+        import gc
+        gc.collect(); plat.trim_memory()
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        QTimer.singleShot(2000, self._trim_now)
 
     def _compact(self, on):
         if getattr(self, "_is_compact", None) == on or not hasattr(self, "nav_btns"):

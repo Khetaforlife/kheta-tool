@@ -22,11 +22,14 @@ PROTOCOLS = {
     "yeelight": "Yeelight (WiFi)",
     "ble_elk": "ELK-BLEDOM / duoCo / Lotus Lantern (Bluetooth)",
     "ble_triones": "Triones / Happy Lighting (Bluetooth)",
+    "ble_magic": "Magic Home BLE / FFE5-FFE9 (Bluetooth)",
 }
 BLE_NAMES = {"ble_elk": ("ELK-", "BLEDOM", "MELK", "ELK_", "DUOCO", "LEDNETWF"),
              "ble_triones": ("TRIONES", "LEDBLE", "QHM-", "HAPPY", "DREAM")}
 ELK_CHAR = "0000fff3-0000-1000-8000-00805f9b34fb"
 TRIONES_CHAR = "0000ffd9-0000-1000-8000-00805f9b34fb"
+MAGIC_CHAR = "0000ffe9-0000-1000-8000-00805f9b34fb"
+BLE_CHARS = {"ble_elk": ELK_CHAR, "ble_triones": TRIONES_CHAR, "ble_magic": MAGIC_CHAR}
 
 
 @dataclass
@@ -35,6 +38,7 @@ class Strip:
     address: str        # IP address or Bluetooth address
     name: str
     model: str = ""
+    info: str = ""      # e.g. signal strength / MAC of a device found by the "everything nearby" scans
 
     @property
     def id(self):
@@ -178,11 +182,13 @@ def discover_ble(t=6.0):
     try:
         res = asyncio.run(scan())
     except Exception as e:  # noqa: BLE001 - BleakError, OSError, WinRT errors: Bluetooth off or missing
-        raise RuntimeError("A Bluetooth nem érhető el: kapcsold be a Windows Bluetooth-beállításaiban "
+        raise RuntimeError("A Bluetooth nem érhető el: kapcsold be a rendszer Bluetooth-beállításaiban "
                            "(vagy ennek a gépnek nincs Bluetooth-adaptere).") from e
     strips, other = [], []
     for addr, (dev, adv) in res.items():
         name = (adv.local_name or dev.name or "").strip()
+        rssi = getattr(adv, "rssi", None)
+        info = f"jel: {rssi} dBm" if rssi is not None else ""
         uuids = " ".join(adv.service_uuids or []).lower()
         up = name.upper()
         proto = None
@@ -191,10 +197,113 @@ def discover_ble(t=6.0):
         elif "0000ffd5" in uuids or "0000ffd0" in uuids or any(up.startswith(p) for p in BLE_NAMES["ble_triones"]):
             proto = "ble_triones"
         if proto:
-            strips.append(Strip(proto, addr, name or "Bluetooth LED", ""))
-        elif name:
-            other.append(Strip(None, addr, name, ""))
-    return strips, sorted(other, key=lambda s: s.name.lower())
+            strips.append(Strip(proto, addr, name or "Bluetooth LED", "", info))
+        else:  # everything else nearby is listed too (also nameless ones): it can still be tried by hand
+            other.append(Strip(None, addr, name or "Névtelen Bluetooth-eszköz", "", info))
+    return strips, sorted(other, key=lambda s: (s.name.startswith("Névtelen"), s.name.lower()))
+
+
+def probe_ble(address):
+    """Connects and looks at the GATT services to guess the protocol. Returns (proto or None, text for the user)."""
+    from bleak import BleakClient
+
+    async def go():
+        async with BleakClient(address, timeout=12) as c:
+            chars = {ch.uuid.lower() for sv in c.services for ch in sv.characteristics}
+            return chars, sorted({sv.uuid.lower()[4:8] for sv in c.services})
+    try:
+        chars, svcs = asyncio.run(go())
+    except Exception as e:  # noqa: BLE001
+        return None, f"Nem sikerült csatlakozni ({e}). Ha a telefonos app épp csatlakozik hozzá, azt zárd be."
+    for proto, ch in BLE_CHARS.items():
+        if ch in chars:
+            return proto, ""
+    return None, "Nem ismerem fel a vezérlését (szolgáltatások: " + (", ".join(svcs) or "nincs") + \
+                 "). Válassz protokollt kézzel – kipróbálhatod egyiket a másik után."
+
+
+def probe_wifi(host):
+    """Guesses the protocol of a WiFi device by asking its usual ports. Returns proto or None."""
+    host = host.split(":")[0]
+
+    def tcp(port, t=1.0):
+        try:
+            socket.create_connection((host, port), timeout=t).close()
+            return True
+        except OSError:
+            return False
+    try:
+        with urllib.request.urlopen(f"http://{host}/json/info", timeout=1.5) as r:
+            if "ver" in json.loads(r.read()):
+                return "wled"
+    except Exception:  # noqa: BLE001
+        pass
+    if tcp(55443):
+        return "yeelight"
+    if tcp(5577):
+        return "magichome"
+    return None
+
+
+# --------------------------------------------------------------------------- every device of the LAN (no filtering)
+def _arp_table():
+    import re
+    import subprocess
+    import sys
+    out = ""
+    try:
+        if sys.platform.startswith("win"):
+            out = subprocess.run(["arp", "-a"], capture_output=True, text=True, timeout=6,
+                                 creationflags=0x08000000).stdout
+        else:
+            out = subprocess.run(["ip", "neigh"], capture_output=True, text=True, timeout=6).stdout
+            if not out.strip():
+                out = open("/proc/net/arp", encoding="utf-8", errors="replace").read()
+    except (OSError, subprocess.SubprocessError):
+        return {}
+    res = {}
+    for m in re.finditer(r"(\d+\.\d+\.\d+\.\d+)\D+?((?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2})", out):
+        ip, mac = m.group(1), m.group(2).replace("-", ":").upper()
+        if mac not in ("FF:FF:FF:FF:FF:FF", "00:00:00:00:00:00") and not ip.startswith(("224.", "239.", "255.")) \
+                and not ip.endswith(".255"):
+            res[ip] = mac
+    return res
+
+
+def discover_lan(timeout=1.0):
+    """Every device that answers on the local network (ping-sweep of the own /24 + ARP table), not only strips.
+    Returns [Strip(proto None, ip, name, info)] with the host name and MAC when known."""
+    import ipaddress
+    from concurrent.futures import ThreadPoolExecutor
+    import psutil
+    hosts = []
+    for addrs in psutil.net_if_addrs().values():
+        for a in addrs:
+            if a.family == socket.AF_INET and a.address and not a.address.startswith(("127.", "169.254.")) and a.netmask:
+                net = ipaddress.ip_network(f"{a.address}/{a.netmask}", strict=False)
+                if net.prefixlen < 24:
+                    net = ipaddress.ip_network(f"{a.address}/24", strict=False)
+                hosts += [str(h) for h in net.hosts() if str(h) != a.address]
+
+    def poke(ip):
+        try:                      # any attempt makes the host answer ARP, which is all that is needed
+            socket.create_connection((ip, 80), timeout=timeout * 0.35).close()
+        except OSError:
+            pass
+    with ThreadPoolExecutor(128) as ex:
+        list(ex.map(poke, hosts[:1024]))
+    table = _arp_table()
+
+    def name_of(ip):
+        try:
+            socket.setdefaulttimeout(1.0)
+            return socket.gethostbyaddr(ip)[0].split(".")[0]
+        except OSError:
+            return ""
+    with ThreadPoolExecutor(32) as ex:
+        names = dict(zip(table, ex.map(name_of, table)))
+    out = [Strip(None, ip, names.get(ip) or f"Eszköz {ip}", "", f"MAC: {mac}") for ip, mac in table.items()]
+    return sorted(out, key=lambda s: tuple(int(x) for x in s.address.split(".")))
 
 
 # --------------------------------------------------------------------------- control
@@ -261,12 +370,12 @@ def set_state(strip, color=(255, 255, 255), brightness=100, on=True, effect="sta
         if on:
             pk += [[0x7E, 0x00, 0x05, 0x03, r, g, b, 0x00, 0xEF], [0x7E, 0x00, 0x01, bri, 0x00, 0x00, 0x00, 0x00, 0xEF]]
         _ble_write(a, ELK_CHAR, pk)
-    elif p == "ble_triones":
+    elif p in ("ble_triones", "ble_magic"):
         k = bri / 100
         pk = [[0xCC, 0x23 if on else 0x24, 0x33]]
         if on:
             pk.append([0x56, round(r * k), round(g * k), round(b * k), 0x00, 0xF0, 0xAA])
-        _ble_write(a, TRIONES_CHAR, pk)
+        _ble_write(a, BLE_CHARS[p], pk)
     else:
         raise RuntimeError("Ismeretlen protokoll – add hozzá kézzel egy protokollal.")
 

@@ -114,3 +114,19 @@ def set_autostart(on):
     with open(path, "w", encoding="utf-8") as f:
         f.write("[Desktop Entry]\nType=Application\nName=Kheta Tool\nComment=Peripheral controller\n"
                 "Exec=kheta-tool --minimized\nIcon=kheta-tool\nTerminal=false\nX-GNOME-Autostart-enabled=true\n")
+
+
+def trim_memory():
+    """Gives free memory back to the OS (the working set shrinks to what is actually in use). Cheap, safe to call
+    often; Windows: SetProcessWorkingSetSize(-1, -1), Linux: malloc_trim."""
+    try:
+        if IS_WIN:
+            import ctypes
+            k = ctypes.windll.kernel32
+            k.GetCurrentProcess.restype = ctypes.c_void_p
+            k.SetProcessWorkingSetSize(ctypes.c_void_p(k.GetCurrentProcess()), ctypes.c_size_t(-1), ctypes.c_size_t(-1))
+        else:
+            import ctypes
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except Exception:  # noqa: BLE001 - an optimisation only
+        pass
