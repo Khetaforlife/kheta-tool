@@ -114,6 +114,7 @@ További funkciók:
 - **Speedtest oldal (2.9):** letöltés, feltöltés, ping, jitter, csomagvesztés, terheléses késleltetés (bufferbloat), DNS- és átjáró-idő, „mire elég” kártya, hálózati adatok, előzmények CSV-exporttal.
 - **↺ Alaphelyzet gomb minden oldalon (2.10):** egy kattintással (megerősítés után) az oldal beállításai visszaállnak az eredetire; a Monitor oldal a legelső látott értékeket állítja vissza. Újraindítás nélkül, a futó programban történik.
 - **Telepítő (2.8–2.10):** tájékoztató oldal a kiegészítőkről (OpenRGB, LibreHardwareMonitor, PawnIO), régi verzió takarítása, és semmilyen gép-újraindítást nem kér.
+- **Szövegnagyítás (2.10.6):** Ctrl + egérgörgővel (vagy Ctrl +, Ctrl -, Ctrl 0) a program szövege 10 % és 500 % között nagyítható, az alap 100 %; csak a szöveg változik, az ablak és az elrendezés nem. Az érték megmarad. Az egérgörgő 2.10.5 óta nem állít át véletlenül csúszkát, számmezőt vagy legördülőt.
 - **Takarékosabb (2.10.4):** a láthatatlan újrarajzolások és az állandó elrendezés-számolás kikerült, így a legtöbb oldal nyitva is gyakorlatilag 0 % processzort használ; a teljes program egyetlen forrásfájl (`kheta_tool.py`).
 
 ### Teljes támogatású eszközök
@@ -340,6 +341,7 @@ Also:
 - **Speedtest page (2.9):** download, upload, ping, jitter, packet loss, loaded latency (bufferbloat), DNS and gateway time, a "what is it good for" card, network details, history with CSV export.
 - **↺ Reset button on every page (2.10):** one click (after a confirmation) puts the page's settings back to the original; the Monitor page restores the very first values it saw. It happens inside the running program, no restart.
 - **Installer (2.8–2.10):** an information page about the add-ons (OpenRGB, LibreHardwareMonitor, PawnIO), old-version clean-up, and it never asks for a PC restart.
+- **Text zoom (2.10.6):** Ctrl + mouse wheel (or Ctrl +, Ctrl -, Ctrl 0) zooms the program's text between 10 % and 500 %, default 100 %; only the text changes, not the window or layout. The value is remembered. Since 2.10.5 the wheel no longer changes a slider, spin box or drop-down by accident.
 - **Leaner (2.10.4):** invisible redraws and the constant layout recalculation are gone, so most pages use practically 0 % CPU even when open; the whole program is one source file (`kheta_tool.py`).
 
 ### Fully supported devices
