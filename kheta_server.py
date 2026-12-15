@@ -1022,6 +1022,7 @@ import hashlib
 import hmac
 import secrets
 import threading
+import tempfile
 import urllib.parse
 import urllib.error
 import urllib.request
@@ -1030,7 +1031,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
-__version__ = "1.4.1"
+__version__ = "1.4.2"
 PRODUCT = "Kheta Server"
 API = "/api/v1"
 DEFAULT_PORT = 8765
@@ -1181,9 +1182,16 @@ def listen_address(cfg):
 
 
 def logs_dir(cfg):
-    d = cfg["log_dir"] or os.path.join(os.path.dirname(cfg.path), "logs")
-    os.makedirs(d, exist_ok=True)
-    return d
+    """The log folder; when it cannot be created or written (e.g. started by hand without systemd), the folder beside the config, then /tmp."""
+    first = cfg["log_dir"] or os.path.join(os.path.dirname(cfg.path), "logs")
+    for d in (first, os.path.join(os.path.dirname(cfg.path), "logs"), os.path.join(tempfile.gettempdir(), "kheta-server-logs")):
+        try:
+            os.makedirs(d, exist_ok=True)
+            if os.access(d, os.W_OK):
+                return d
+        except OSError:
+            continue
+    raise OSError("nincs írható naplómappa")
 
 
 def new_key():
@@ -2071,6 +2079,18 @@ class Handler(BaseHTTPRequestHandler):
 
     # -- routes
     def do_GET(self):
+        try:
+            self._get()
+        except (BrokenPipeError, ConnectionError, TimeoutError):
+            pass
+        except Exception as e:  # noqa: BLE001 - a failing probe must give an error answer, never a stack trace or a dead thread
+            log(f"kérés hiba: {e.__class__.__name__}: {e}")
+            try:
+                self._send(500, {"error": "internal error"})
+            except OSError:
+                pass
+
+    def _get(self):
         S = self.server.app
         path, _, query = self.path.partition("?")
         if path in ("/", "/index.html"):
@@ -2118,6 +2138,18 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, {"error": "not found"})
 
     def do_POST(self):
+        try:
+            self._post()
+        except (BrokenPipeError, ConnectionError, TimeoutError):
+            pass
+        except Exception as e:  # noqa: BLE001
+            log(f"kérés hiba: {e.__class__.__name__}: {e}")
+            try:
+                self._send(500, {"error": "internal error"})
+            except OSError:
+                pass
+
+    def _post(self):
         S = self.server.app
         path = self.path.partition("?")[0]
         who = self._auth()
