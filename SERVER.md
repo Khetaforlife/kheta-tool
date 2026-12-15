@@ -4,15 +4,18 @@
 
 ## 🇭🇺 Magyar
 
-A **Kheta Server** a Kheta Tool szerver-kiadása: terminálos, ablak nélküli program **Debianra, Archra és Windows 11-re** (Windows Serverre is). Egyetlen fájl (`kheta_server.py`), csak a Python és a `psutil` kell hozzá.
+A **Kheta Server** a Kheta Tool szerver-kiadása: terminálos, ablak nélküli program **Debianra és Archra** (Linux). Egyetlen fájl (`kheta_server.py`), csak a Python és a `psutil` kell hozzá.
 
 ### Mit tud?
 
 - **Mérés:** processzor (magonként, load), memória + swap, lemezek (foglaltság, inode, I/O), hálózat (sebesség, kapcsolatok, hibák), hőmérsékletek és ventilátorok (Linuxon), NVIDIA videókártya, legnagyobb folyamatok, nyitott portok, belépett felhasználók.
-- **Szerver-funkciók:** figyelt szolgáltatások (systemd / Windows-szolgáltatás), hibás systemd egységek, Docker-konténerek állapota, várakozó csomagfrissítések (apt / pacman), üzemidő.
+- **Szerver-funkciók:** figyelt szolgáltatások (systemd), hibás systemd egységek, Docker-konténerek állapota, várakozó csomagfrissítések (apt / pacman), üzemidő.
 - **Speedtest:** letöltés, feltöltés, ping, jitter, csomagvesztés, bufferbloat – kérésre vagy ütemezve (`speedtest_every_hours`).
 - **Riasztás:** küszöbök (CPU, RAM, swap, lemez, hőmérséklet, load, leállt szolgáltatás, hibás konténer), amit egy érték egy ideig túllép; naplóba és – ha megadod – **webhookra** (Discord / Slack / ntfy-kompatibilis JSON) megy.
 - **Adatnapló:** opcionális CSV, napi fájlokban, beállítható megőrzéssel.
+- **Hosszú előzmény (opcionális):** `config set history.enabled true` – percenként egy minta (CPU, RAM, hálózat, hőmérséklet), alapból 14 napig (`history.keep_days`, legfeljebb 90), összesen legfeljebb ~200 MB. `kheta-server history --hours 24` vagy `/api/v1/history?hours=24`.
+- **Elérhetőség-ellenőrzés:** `kheta-server checks add web https://pelda.hu` / `checks add db 10.0.0.5:5432 --every 30`. Két egymás utáni hiba után riaszt (naplóba és webhookra). Célpontot csak a parancssorral lehet megadni, az API-n át nem; átirányítást nem követ, a kulcsot nem küldi el.
+- **Állapotoldal:** `http://gép:8765/status` – az elérhetőség-ellenőrzések és a legutóbbi kiesések; csak API-kulccsal látszik bármi (a lap maga üres váz), ugyanazon a hálózati korláton, mint az API.
 - **API-kulcs és több gép egy nézetben:** minden gép egy csak-olvasható HTTP API-t ad (`/api/v1/...`), API-kulccsal védve. A gépeket egymáshoz kapcsolhatod (`peers add`), és bármelyik gépen megnézheted **az összeset egyben**: terminálban (`watch`) vagy böngészőben (a gép címe, `http://gép:8765/`, telefonról is).
 
 **Csak írd be: `kheta-server`** – kiírja a gép grafikonjait és állapotát, utána egy `kheta>` parancssor vár. Itt minden parancs szóként megy (`status` / `g` = grafikonok újra, `fleet`, `watch`, `speedtest`, `peers`, `key`, `config`, `expose`, `service`, `help`, `exit`), nem kell közben programot váltani.
@@ -21,9 +24,8 @@ A **Kheta Server** a Kheta Tool szerver-kiadása: terminálos, ablak nélküli p
 
 | Rendszer | Telepítés | Indítás |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.2.0_all.deb` | magától elindul (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.2.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
-| Windows 11 / Server | `Kheta Server Setup 1.3.0.exe` (rendszergazdaként) | a telepítő feladatként beállítja |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.0_all.deb` | magától elindul (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
 | Bármi, kézzel | `python kheta_server.py init` majd `python kheta_server.py run` | előtérben fut |
 
 ```
@@ -48,20 +50,20 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 
 1. Mindkét gépen telepítsd a Kheta Servert; a `kheta-server key show` kiírja az adott gép kulcsát.
 2. Az **A** gépen: `kheta-server peers add gepB 10.0.0.12 <B kulcsa>`. Innentől az A gép nézete (terminál, böngésző, `/api/v1/fleet`) B-t is mutatja.
-3. Fordítva is megteheted, vagy hozzáadhatsz mindenkit mindenkihez. Nem kell, hogy mindkét gép szerver legyen: egy asztali Windows is futtathatja ugyanezt a programot (a Kheta Tool mellett), és úgy ő is bekapcsolódik.
+3. Fordítva is megteheted, vagy hozzáadhatsz mindenkit mindenkihez.
 
 ### Biztonság
 
 - Minden adat-végpont API-kulcsot kér (`Authorization: Bearer <kulcs>` vagy `X-API-Key`); a kulcs összehasonlítása időzítés-biztos, 8 hibás próba után 5 percre tiltja a címet (a gép saját, helyi címét nem). A böngészős oldal a kulcsot csak az adott lap memóriájában tartja.
 - Az API **csak olvas** (kivéve a speedtest indítását). Nem fut le rajta parancs, nem lehet fájlt kérni.
-- **Alapból semmi nem érhető el kívülről** (1.1-től): a program csak ezen a gépen (`127.0.0.1`) figyel. Ha a gépen fut a **Tailscale**, az első beállításkor magától csak a Tailscale-címen (`100.x.x.x`) figyel – így nincs nyitott port sem az interneten, sem a helyi hálózaton, és a forgalmat a Tailscale titkosítja, nem kell külön VPN-bajlódás. Váltás: `kheta-server expose tailscale` (ajánlott) / `local` / `lan` (minden hálózaton, nem ajánlott). Ha a Tailscale induláskor később jön fel, a szerver megvárja. Windowson a tűzfalszabály Tailscale esetén csak a `100.64.0.0/10` címekről enged.
+- **Alapból semmi nem érhető el kívülről** (1.1-től): a program csak ezen a gépen (`127.0.0.1`) figyel. Ha a gépen fut a **Tailscale**, az első beállításkor magától csak a Tailscale-címen (`100.x.x.x`) figyel – így nincs nyitott port sem az interneten, sem a helyi hálózaton, és a forgalmat a Tailscale titkosítja, nem kell külön VPN-bajlódás. Váltás: `kheta-server expose tailscale` (ajánlott) / `local` / `lan` (minden hálózaton, nem ajánlott). Ha a Tailscale induláskor később jön fel, a szerver megvárja.64.0.0/10` címekről enged.
 - Más hálózaton TLS-t is állíthatsz: `config set tls.cert /út/cert.pem`, `config set tls.key /út/key.pem` (önaláírt tanúsítványnál a másik oldalon `peers add ... --insecure`).
-- A beállításfájl a kulcsokat tartalmazza: Linuxon `/etc/kheta-server/config.json` (0640, `kheta-server` csoport), Windowson `C:\ProgramData\Kheta Server` (csak rendszergazda). Ezért a `key`, `peers`, `watch` parancsokat `sudo`-val / rendszergazdai terminálból kell futtatni (vagy vedd fel magad a `kheta-server` csoportba Linuxon).
+- A beállításfájl a kulcsokat tartalmazza: Linuxon `/etc/kheta-server/config.json` (0640, `kheta-server` csoport). Ezért a `key`, `peers`, `watch` parancsokat `sudo`-val kell futtatni (vagy vedd fel magad a `kheta-server` csoportba Linuxon).
 - A Linux-szolgáltatás külön, jogosultság nélküli felhasználóval fut, megszorított systemd-beállításokkal.
+- Megerősítés (1.4): a tétlen kapcsolatot 15 mp után lezárja; egyszerre legfeljebb 64 kapcsolat és címenként 8; a más gépektől kapott szövegeket a weboldalak kikódolják; az `expose lan` csak TLS-sel megy; az `update` ellenőrző összeg (SHA-256) nélküli fájlt nem telepít; fordított proxy mögött a valódi kliens címét (`X-Forwarded-For`) tiltja, nem a proxyét; a `config set share_details false` elrejti az API-ból a felhasználóneveket, a belépett felhasználókat és a nyitott portokat.
 
 ### Korlátok
 
-- Windowson hőmérséklet / ventilátor nincs (ehhez külön szenzor-kiolvasó kellene); a csomagfrissítés-ellenőrzés csak Linuxon van.
 - Linuxon a Docker-állapothoz a futtató felhasználónak el kell érnie a Docker-socketet.
 - Fejlesztés alatt: valódi gépek közötti hosszú üzemet még nem teszteltem.
 
@@ -69,15 +71,18 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 
 ## 🇬🇧 English
 
-**Kheta Server** is the server edition of Kheta Tool: a terminal, windowless program for **Debian, Arch and Windows 11** (Windows Server too). One file (`kheta_server.py`); it needs only Python and `psutil`.
+**Kheta Server** is the server edition of Kheta Tool: a terminal, windowless program for **Debian and Arch** (Linux). One file (`kheta_server.py`); it needs only Python and `psutil`.
 
 ### Features
 
 - **Measuring:** CPU (per core, load), memory + swap, disks (usage, inodes, I/O), network (rates, connections, errors), temperatures and fans (Linux), NVIDIA GPU, top processes, listening ports, logged-in users.
-- **Server features:** watched services (systemd / Windows services), failed systemd units, Docker container status, pending package updates (apt / pacman), uptime.
+- **Server features:** watched services (systemd), failed systemd units, Docker container status, pending package updates (apt / pacman), uptime.
 - **Speed test:** download, upload, ping, jitter, packet loss, bufferbloat – on request or scheduled (`speedtest_every_hours`).
 - **Alerts:** thresholds (CPU, RAM, swap, disk, temperature, load, a stopped service, an unhealthy container) that a value must exceed for a while; sent to the log and, if set, to a **webhook** (Discord / Slack / ntfy-compatible JSON).
 - **Data log:** optional CSV, one file a day, configurable retention.
+- **Long history (optional):** `config set history.enabled true` – one sample a minute (CPU, RAM, network, temperature), 14 days by default (`history.keep_days`, up to 90), at most ~200 MB in total. `kheta-server history --hours 24` or `/api/v1/history?hours=24`.
+- **Availability checks:** `kheta-server checks add web https://example.com` / `checks add db 10.0.0.5:5432 --every 30`. Two failures in a row raise an alert (log and webhook). Targets can be set only from the command line, never through the API; redirects are not followed and the key is never sent.
+- **Status page:** `http://machine:8765/status` – the checks and the latest outages; nothing shows without an API key (the page itself is an empty shell), behind the same network limit as the API.
 - **API key and several machines in one view:** each machine serves a read-only HTTP API (`/api/v1/...`) protected by API keys. Link machines to each other (`peers add`) and see **all of them at once** from any machine: in the terminal (`watch`) or in a browser (`http://machine:8765/`, phone included).
 
 **Just type `kheta-server`** – it prints this machine's graphs and state, then waits at a `kheta>` prompt. Every command works as a plain word there (`status` / `g` = show the graphs again, `fleet`, `watch`, `speedtest`, `peers`, `key`, `config`, `expose`, `service`, `help`, `exit`), no switching between programs.
@@ -86,9 +91,8 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 
 | System | Install | Start |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.2.0_all.deb` | starts by itself (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.2.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
-| Windows 11 / Server | `Kheta Server Setup 1.3.0.exe` (as administrator) | the installer sets up a scheduled task |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.0_all.deb` | starts by itself (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
 | Anything, by hand | `python kheta_server.py init`, then `python kheta_server.py run` | runs in the foreground |
 
 ```
@@ -113,19 +117,19 @@ Keys in `watch`: `←` / `→` or `Tab` switch machine, `1`–`9` pick one, `s` 
 
 1. Install Kheta Server on both; `kheta-server key show` prints that machine's key.
 2. On machine **A**: `kheta-server peers add machineB 10.0.0.12 <B's key>`. From then on A's view (terminal, browser, `/api/v1/fleet`) shows B too.
-3. You can do the reverse as well, or add everyone to everyone. Both machines need not be servers: a Windows desktop can run the same program (next to Kheta Tool) and join in.
+3. You can do the reverse as well, or add everyone to everyone.
 
 ### Security
 
 - Every data endpoint needs an API key (`Authorization: Bearer <key>` or `X-API-Key`); keys are compared in constant time; 8 wrong tries lock an address out for 5 minutes (not the machine's own local address). The browser page keeps the key only in that tab's memory.
 - The API is **read-only** (except starting a speed test). It runs no commands and serves no files.
-- **Nothing is reachable from outside by default** (since 1.1): the program listens only on this machine (`127.0.0.1`). If **Tailscale** runs on the machine, the first set-up makes it listen on the Tailscale address (`100.x.x.x`) only – no port is open to the internet or the local network, and Tailscale encrypts the traffic, so no separate VPN fuss. Switch with `kheta-server expose tailscale` (advised) / `local` / `lan` (every network, not advised). If Tailscale comes up later at boot, the server waits for it. On Windows the firewall rule allows only `100.64.0.0/10` when Tailscale is used.
+- **Nothing is reachable from outside by default** (since 1.1): the program listens only on this machine (`127.0.0.1`). If **Tailscale** runs on the machine, the first set-up makes it listen on the Tailscale address (`100.x.x.x`) only – no port is open to the internet or the local network, and Tailscale encrypts the traffic, so no separate VPN fuss. Switch with `kheta-server expose tailscale` (advised) / `local` / `lan` (every network, not advised). If Tailscale comes up later at boot, the server waits for it.64.0.0/10` when Tailscale is used.
 - On other networks you can also set up TLS: set `config set tls.cert /path/cert.pem` and `tls.key /path/key.pem` (for a self-signed certificate use `peers add ... --insecure` on the other side).
-- The config file holds the keys: `/etc/kheta-server/config.json` on Linux (0640, group `kheta-server`), `C:\ProgramData\Kheta Server` on Windows (administrators only). So run `key`, `peers`, `watch` with `sudo` / from an administrator terminal (or add yourself to the `kheta-server` group on Linux).
+- The config file holds the keys: `/etc/kheta-server/config.json` on Linux (0640, group `kheta-server`). So run `key`, `peers`, `watch` with `sudo` (or add yourself to the `kheta-server` group on Linux).
 - The Linux service runs as its own unprivileged user with hardened systemd settings.
+- Hardening (1.4): idle connections are closed after 15 s; at most 64 connections at once and 8 per address; every text from other machines is escaped in the web pages; `expose lan` works only with TLS; `update` refuses a file without a SHA-256 checksum; behind a reverse proxy the real client address (`X-Forwarded-For`) is locked out, not the proxy; `config set share_details false` hides user names, logged-in users and open ports from the API.
 
 ### Limits
 
-- No temperatures / fans on Windows (that would need a separate sensor reader); the package-update check is Linux only.
 - On Linux, Docker status needs the service user to reach the Docker socket.
 - Work in progress: long-running use between real machines is not tested yet.

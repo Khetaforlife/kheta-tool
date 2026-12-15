@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Kheta Server - monitoring agent, API and terminal view for servers (Debian, Arch, Windows 11 / Server).
+# Kheta Server - monitoring agent, API and terminal view for Linux servers (Debian, Arch).
 # One file: this machine's load, memory, disks, network, temperatures, services, Docker, pending updates and an
 # internet speed test; an API (with API keys) other machines use; a terminal dashboard (`kheta-server watch`) and a
 # small web page that show this machine and every machine you linked in one place.
@@ -1022,6 +1022,7 @@ import hashlib
 import hmac
 import secrets
 import threading
+import urllib.parse
 import urllib.error
 import urllib.request
 from collections import deque
@@ -1029,7 +1030,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
-__version__ = "1.3.0"
+__version__ = "1.4.0"
 PRODUCT = "Kheta Server"
 API = "/api/v1"
 DEFAULT_PORT = 8765
@@ -1042,7 +1043,7 @@ DEFAULT_CONFIG = {
     "keys": [],                         # [{"name": ..., "key": ..., "created": ...}]  (API keys other machines use here)
     "peers": [],                        # [{"name": ..., "url": "http://host:port", "key": ...}]  (machines this one watches)
     "tls": {"cert": "", "key": ""},     # optional: PEM files -> https
-    "services": [],                     # service names to watch (systemd units / Windows services)
+    "services": [],                     # service names to watch (systemd units)
     "docker": True,                     # report containers when Docker is installed
     "updates": True,                    # report pending package updates (apt / pacman)
     "log_dir": "",                      # where server.log and the CSV data log go; empty = a "logs" folder beside this file
@@ -1055,6 +1056,9 @@ DEFAULT_CONFIG = {
         "webhook": "",                  # URL that receives a JSON POST ({"text", "content", "machine", "alert", ...})
     },
     "datalog": {"enabled": False, "every_seconds": 60, "keep_days": 30},
+    "share_details": True,                              # false: the API leaves out user names, logged-in users and open ports
+    "history": {"enabled": False, "keep_days": 14},     # long history (a sample a minute, small files): off by default
+    "checks": [],                                       # availability checks, set with "kheta-server checks add" only
 }
 
 
@@ -1072,12 +1076,8 @@ def config_path(override=None):
     p = override or os.environ.get("KHETA_SERVER_CONFIG")
     if p:
         return os.path.abspath(p)
-    if IS_WIN:
-        system = os.path.join(os.environ.get("ProgramData", r"C:\ProgramData"), "Kheta Server", "config.json")
-        user = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "Kheta Server", "config.json")
-    else:
-        system, user = "/etc/kheta-server/config.json", os.path.join(
-            os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "kheta-server", "config.json")
+    system, user = "/etc/kheta-server/config.json", os.path.join(
+        os.environ.get("XDG_CONFIG_HOME", os.path.expanduser("~/.config")), "kheta-server", "config.json")
     def there(path):
         try:
             os.stat(path)
@@ -1268,6 +1268,7 @@ class Sampler(threading.Thread):
         self.prev_net = self.prev_disk = None
         self.speed = {"state": "idle", "last": None, "started": 0}
         self.alerts = AlertEngine(cfg, self)
+        self.checker = CheckRunner(cfg)
         psutil.cpu_percent(None, percpu=True)
 
     # ---- expensive probes, cached
@@ -1310,18 +1311,14 @@ class Sampler(threading.Thread):
     # ---- the snapshot
     def collect(self):
         now = time.time()
+        boot = self.cached("boot", 300, psutil.boot_time)
         vm, sw = psutil.virtual_memory(), psutil.swap_memory()
         cores = psutil.cpu_count() or 1
         try:
             load = list(os.getloadavg())
         except (AttributeError, OSError):
             load = None
-        freq = None
-        try:
-            f = psutil.cpu_freq()
-            freq = f.current if f else None
-        except Exception:  # noqa: BLE001
-            pass
+        freq = self.cached("cpu_freq", 5, _cpu_freq_now)
         per = psutil.cpu_percent(None, percpu=True)
         cpu = {"percent": round(sum(per) / len(per), 1) if per else 0.0, "per_core": [round(x, 1) for x in per],
                "cores": cores, "threads": cores, "physical": psutil.cpu_count(logical=False), "load": load, "freq": freq,
@@ -1330,18 +1327,19 @@ class Sampler(threading.Thread):
                   "swap_total": sw.total, "swap_used": sw.used, "swap_percent": round(sw.percent, 1)}
         return {
             "machine": {"name": self.cfg.machine_name(), "version": __version__, "product": PRODUCT, "os": self.cached("os", 3600, _os_text),
-                        "kernel": platform.release(), "arch": platform.machine(), "boot": psutil.boot_time(),
-                        "uptime": now - psutil.boot_time(), "users": self.cached("users", 20, _users)},
+                        "kernel": platform.release(), "arch": platform.machine(), "boot": boot,
+                        "uptime": now - boot, "users": (self.cached("users", 20, _users) if self.cfg["share_details"] else [])},
             "time": now, "cpu": cpu, "memory": memory,
-            "disks": self.cached("disks", 15, _disks_now) or [],
+            "disks": self.cached("disks", 30, _disks_now) or [],
             "disk_io": self.disk_io(now),
             "network": self.network(now),
             "sensors": self.cached("sensors", 10, _sensors_now) or {"temps": [], "fans": []},
             "gpus": self.cached("gpus", 5, _nvidia_gpus) or [],
-            "processes": self.cached("procs", 5, lambda: _top_processes(8)) or {"cpu": [], "mem": [], "count": 0},
-            "ports": self.cached("ports", 30, _listening) or [],
+            "processes": self.cached("procs", 20 if os.name == "nt" else 6, lambda: _top_processes(8, self.cfg["share_details"])) or {"cpu": [], "mem": [], "count": 0},
+            "ports": (self.cached("ports", 60, _listening) or []) if self.cfg["share_details"] else [],
             "services": self.cached("services", 10, lambda: _services(self.cfg["services"])) or [],
             "failed_units": self.cached("failed", 30, _failed_units),
+            "checks": self.checker.results(),
             "docker": self.cached("docker", 20, _docker) if self.cfg["docker"] else None,
             "updates": self.cached("updates", 3600, _pending_updates) if self.cfg["updates"] else None,
         }
@@ -1371,7 +1369,7 @@ class Sampler(threading.Thread):
         return {"rx_rate": rx, "tx_rate": tx, "rx_total": io.bytes_recv, "tx_total": io.bytes_sent,
                 "errors": io.errin + io.errout, "drops": io.dropin + io.dropout,
                 "addresses": self.cached("addrs", 60, _addresses) or [],
-                "connections": self.cached("conns", 15, _connection_count)}
+                "connections": self.cached("conns", 30, _connection_count)}
 
     # ---- speed test (runs in its own thread, one at a time)
     def start_speedtest(self):
@@ -1517,25 +1515,45 @@ def _nvidia_gpus():
     return gpus
 
 
-def _top_processes(n):
+def _cpu_freq_now():
+    f = psutil.cpu_freq()
+    return f.current if f else None
+
+
+def _top_processes(n, share=True):
     rows = []
+    ncpu = psutil.cpu_count() or 1
     for p in psutil.process_iter(["pid", "name", "cpu_percent", "memory_info", "username"]):
         try:
             i = p.info
             if i["pid"] == 0:
                 continue                      # Windows "System Idle Process" is not a program
-            rows.append({"pid": i["pid"], "name": i["name"] or "?", "cpu": (i["cpu_percent"] or 0.0) / (psutil.cpu_count() or 1),
-                         "rss": i["memory_info"].rss if i["memory_info"] else 0, "user": i["username"] or ""})
+            rows.append({"pid": i["pid"], "name": i["name"] or "?", "cpu": (i["cpu_percent"] or 0.0) / ncpu,
+                         "rss": i["memory_info"].rss if i["memory_info"] else 0, "user": (i["username"] or "") if share else ""})
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
     return {"cpu": sorted(rows, key=lambda r: -r["cpu"])[:n], "mem": sorted(rows, key=lambda r: -r["rss"])[:n], "count": len(rows)}
 
 
+_conn_cache = [0.0, None]
+
+
+def _inet_conns():
+    """One socket-table read shared by the listening-ports and the connection-count probes (it is the costliest call)."""
+    now = time.time()
+    if _conn_cache[1] is None or now - _conn_cache[0] > 5:
+        try:
+            _conn_cache[1] = psutil.net_connections(kind="inet")
+        except (psutil.AccessDenied, OSError):
+            _conn_cache[1] = None
+        _conn_cache[0] = now
+    return _conn_cache[1]
+
+
 def _listening():
     seen, out = set(), []
-    try:
-        conns = psutil.net_connections(kind="inet")
-    except (psutil.AccessDenied, OSError):
+    conns = _inet_conns()
+    if conns is None:
         return []
     for c in conns:
         if c.status != psutil.CONN_LISTEN or not c.laddr:
@@ -1555,10 +1573,8 @@ def _listening():
 
 
 def _connection_count():
-    try:
-        return sum(1 for c in psutil.net_connections(kind="inet") if c.status == psutil.CONN_ESTABLISHED)
-    except (psutil.AccessDenied, OSError):
-        return None
+    conns = _inet_conns()
+    return None if conns is None else sum(1 for c in conns if c.status == psutil.CONN_ESTABLISHED)
 
 
 def _addresses():
@@ -1573,19 +1589,13 @@ def _addresses():
 def _services(names):
     out = []
     for n in names:
-        if IS_WIN:
-            txt = _cmd(["sc", "query", n], 5)
-            m = re.search(r"STATE\s*:\s*\d+\s+(\w+)", txt)
-            state = (m.group(1).lower() if m else "missing")
-            out.append({"name": n, "state": "active" if state == "running" else state, "ok": state == "running"})
-        else:
-            txt = _cmd(["systemctl", "is-active", n], 5).strip() or "unknown"
-            out.append({"name": n, "state": txt, "ok": txt == "active"})
+        txt = _cmd(["systemctl", "is-active", n], 5).strip() or "unknown"
+        out.append({"name": n, "state": txt, "ok": txt == "active"})
     return out
 
 
 def _failed_units():
-    if IS_WIN or not which("systemctl"):
+    if not which("systemctl"):
         return None
     txt = _cmd(["systemctl", "--failed", "--no-legend", "--plain"], 6)
     return [ln.split()[0] for ln in txt.splitlines() if ln.strip()]
@@ -1608,8 +1618,6 @@ def _docker():
 
 
 def _pending_updates():
-    if IS_WIN:
-        return None
     if which("apt-get"):
         txt = _cmd(["apt-get", "-s", "upgrade"], 30)
         n = sum(1 for ln in txt.splitlines() if ln.startswith("Inst "))
@@ -1620,6 +1628,164 @@ def _pending_updates():
     if which("pacman"):
         return {"manager": "pacman", "count": len(_cmd(["pacman", "-Qu"], 20).splitlines()), "security": 0}
     return None
+
+
+# ==============================================================================
+# Kheta Server: availability checks (HTTP / TCP port)
+# ==============================================================================
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a, **k):          # a redirect is an answer too: never follow it somewhere else
+        return None
+
+
+def parse_check_target(text):
+    """'https://host/path' -> ("http", url); 'host:port' -> ("tcp", 'host:port'). Raises ValueError with a message for people."""
+    t = (text or "").strip()
+    if re.match(r"^[a-z][a-z0-9+.-]*://", t, re.I):
+        if not t.lower().startswith(("http://", "https://")):
+            raise ValueError("csak http:// és https:// cím adható meg")
+        u = urllib.parse.urlsplit(t)
+        if not u.hostname:
+            raise ValueError("hiányzik a gépnév")
+        if u.username or u.password:
+            raise ValueError("a címben nem lehet felhasználónév / jelszó")
+        return "http", t
+    host, _, port = t.rpartition(":")
+    if not host or not port.isdigit() or not 0 < int(port) < 65536 or not re.match(r"^[A-Za-z0-9._\-\[\]:]+$", host):
+        raise ValueError("adj meg https://cím-et vagy gép:port-ot (pl. 10.0.0.5:5432)")
+    return "tcp", f"{host}:{int(port)}"
+
+
+def run_check(c):
+    """One probe. Never reads a page body, never sends the API key or anything else of this machine."""
+    t0 = time.time()
+    timeout = max(1.0, min(15.0, float(c.get("timeout") or 5)))
+    out = {"ok": False, "ms": None, "status": None, "error": ""}
+    try:
+        if c["type"] == "tcp":
+            host, _, port = c["target"].rpartition(":")
+            with socket.create_connection((host.strip("[]"), int(port)), timeout=timeout):
+                pass
+            out["ok"] = True
+        else:
+            opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+            req = urllib.request.Request(c["target"], headers={"User-Agent": f"kheta-server/{__version__}"})
+            try:
+                r = opener.open(req, timeout=timeout)
+                out["status"] = r.status
+                r.close()
+            except urllib.error.HTTPError as e:
+                out["status"] = e.code
+                e.close()
+            out["ok"] = out["status"] is not None and out["status"] < 400
+            if not out["ok"]:
+                out["error"] = f"HTTP {out['status']}"
+    except Exception as e:  # noqa: BLE001
+        out["error"] = str(getattr(e, "reason", e))[:80] or e.__class__.__name__
+    out["ms"] = round((time.time() - t0) * 1000)
+    return out
+
+
+class CheckRunner(threading.Thread):
+    """Runs the configured checks on their own schedule; a check counts as down after two failed tries in a row."""
+
+    def __init__(self, cfg):
+        super().__init__(daemon=True, name="checks")
+        self.cfg, self.mx, self.stop_ev = cfg, threading.Lock(), threading.Event()
+        self.state, self.due, self.busy = {}, {}, set()
+
+    def _probe(self, c, oneshot=False):
+        r = run_check(c)
+        now = time.time()
+        with self.mx:
+            old = self.state.get(c["name"])
+            fails = 0 if r["ok"] else (2 if oneshot else (old["fails"] + 1 if old else 1))
+            up = fails < 2
+            since = old["since"] if old and old["up"] == up else now
+            n, nok = (old["n"], old["nok"]) if old else (0, 0)
+            self.state[c["name"]] = {"fails": fails, "up": up, "since": since, "last": now, "n": n + 1, "nok": nok + (1 if r["ok"] else 0), **r}
+            self.due[c["name"]] = now + (max(10, int(c.get("every") or 60)) if r["ok"] or fails >= 2 else 10)
+            self.busy.discard(c["name"])
+
+    def _list(self):
+        return [c for c in (self.cfg["checks"] or []) if isinstance(c, dict) and c.get("name") and c.get("type") in ("http", "tcp")][:50]
+
+    def run_all(self):
+        ths = [threading.Thread(target=self._probe, args=(c, True)) for c in self._list()]
+        for t in ths:
+            t.start()
+        for t in ths:
+            t.join(20)
+
+    def run(self):
+        while not self.stop_ev.wait(2):
+            try:
+                self.cfg.fresh()
+                now = time.time()
+                for c in self._list():
+                    with self.mx:
+                        if c["name"] in self.busy or self.due.get(c["name"], 0) > now:
+                            continue
+                        self.busy.add(c["name"])
+                    threading.Thread(target=self._probe, args=(c,), daemon=True).start()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def results(self):
+        out = []
+        with self.mx:
+            for c in self._list():
+                st = self.state.get(c["name"])
+                row = {"name": c["name"], "type": c["type"], "target": c["target"]}
+                if st:
+                    row.update(ok=True if st["up"] else False, ms=st["ms"], status=st["status"], error=st["error"] if not st["up"] or not st["ok"] else "",
+                               since=st["since"], last=st["last"], uptime=round(100.0 * st["nok"] / st["n"], 2))
+                else:
+                    row.update(ok=None, ms=None, status=None, error="", since=None, last=None)
+                out.append(row)
+        return out
+
+
+# ==============================================================================
+# Kheta Server: long history (optional)
+# ==============================================================================
+def _hist_path(cfg, day):
+    return os.path.join(logs_dir(cfg), f"history-{day}.jsonl")
+
+
+def read_history(cfg, hours, points=480):
+    """Samples of the last `hours` hours from the history files, averaged down to at most `points` points."""
+    now = time.time()
+    cut = now - hours * 3600
+    rows = []
+    day = cut - cut % 86400 - 86400
+    while day <= now + 86400:
+        path = _hist_path(cfg, time.strftime("%Y-%m-%d", time.localtime(day)))
+        day += 86400
+        if not os.path.exists(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            for line in f:
+                try:
+                    r = json.loads(line)
+                except ValueError:
+                    continue
+                if isinstance(r, dict) and r.get("t", 0) >= cut:
+                    rows.append(r)
+    rows.sort(key=lambda r: r["t"])
+    step = -(-len(rows) // points) if rows else 1
+    out = []
+    for i in range(0, len(rows), step):
+        g = rows[i:i + step]
+        def avg(k):
+            v = [x[k] for x in g if x.get(k) is not None]
+            return round(sum(v) / len(v), 1) if v else None
+        def top(k):
+            v = [x[k] for x in g if x.get(k) is not None]
+            return max(v) if v else None
+        out.append({"t": g[len(g) // 2]["t"], "cpu": avg("cpu"), "cpu_max": top("cpu"), "ram": avg("ram"), "ram_max": top("ram"),
+                    "rx": avg("rx"), "tx": avg("tx"), "temp": top("temp")})
+    return out
 
 
 # ==============================================================================
@@ -1653,6 +1819,9 @@ class AlertEngine:
             yield f"svc:{sv['name']}", f"Szolgáltatás {sv['name']} ({sv['state']})", 0 if sv["ok"] else 1, 0.5, ""
         if s.get("failed_units"):
             yield "failed", f"Hibás systemd egységek: {', '.join(s['failed_units'][:5])}", len(s["failed_units"]), 0.5, ""
+        for c in s.get("checks") or []:
+            if c.get("ok") is False:
+                yield f"chk:{c['name']}", f"Elérhetőség: {c['name']} ({c.get('error') or 'nem válaszol'})", 1, 0.5, ""
         dk = s.get("docker")
         if dk and dk.get("unhealthy"):
             yield "docker", f"Docker: gond a(z) {', '.join(dk['unhealthy'][:4])} konténerrel", len(dk["unhealthy"]), 0.5, ""
@@ -1666,7 +1835,7 @@ class AlertEngine:
             present.add(key)
             if value >= limit:
                 t0 = self.since.setdefault(key, now)
-                instant = key.startswith(("svc:", "failed", "docker"))
+                instant = key.startswith(("svc:", "failed", "docker", "chk:"))
                 if (instant or now - t0 >= a["for_seconds"]) and key not in self.active:
                     self._raise(key, label, value, limit, unit, now)
                 elif key in self.active:
@@ -1797,9 +1966,45 @@ class Fleet:
         return out
 
 
+class LimitedServer(ThreadingHTTPServer):
+    """At most 64 connections at once and 8 per address (the machine itself excepted), so slow or flooding clients cannot use up the threads."""
+    MAX_ALL, MAX_PER_IP = 64, 8
+
+    def __init__(self, *a, **k):
+        super().__init__(*a, **k)
+        self._cm, self._all, self._ips = threading.Lock(), 0, {}
+
+    def process_request(self, request, client_address):
+        ip = client_address[0]
+        with self._cm:
+            if self._all >= self.MAX_ALL or (ip not in ("127.0.0.1", "::1") and self._ips.get(ip, 0) >= self.MAX_PER_IP):
+                full = True
+            else:
+                full = False
+                self._all += 1; self._ips[ip] = self._ips.get(ip, 0) + 1
+        if full:
+            self.shutdown_request(request)
+            return
+        super().process_request(request, client_address)
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            ip = client_address[0]
+            with self._cm:
+                self._all -= 1
+                n = self._ips.get(ip, 1) - 1
+                if n > 0:
+                    self._ips[ip] = n
+                else:
+                    self._ips.pop(ip, None)
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = f"KhetaServer/{__version__}"
     protocol_version = "HTTP/1.1"
+    timeout = 15                                  # a connection that says nothing for 15 s is closed (no slow-client attack)
 
     def log_message(self, fmt, *args):           # the request log would only hold noise
         pass
@@ -1817,6 +2022,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def _auth(self):
         ip = self.client_address[0]
+        fwd = self.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        if fwd and ip in ("127.0.0.1", "::1"):
+            ip = fwd[:64]                         # behind a proxy on this machine: lock out the real client, not the proxy
         S = self.server.app
         S.cfg.fresh()
         if S.throttle.blocked(ip):
@@ -1836,6 +2044,8 @@ class Handler(BaseHTTPRequestHandler):
         path, _, query = self.path.partition("?")
         if path in ("/", "/index.html"):
             self._send(200, DASHBOARD_HTML.encode("utf-8"), "text/html"); return
+        if path == "/status":                   # the page itself holds no data: it asks the key-protected API for it
+            self._send(200, STATUS_HTML.encode("utf-8"), "text/html"); return
         if path == "/healthz":                  # for load balancers / uptime checks: no data, no key
             self._send(200, {"ok": True}); return
         who = self._auth()
@@ -1845,12 +2055,24 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"product": PRODUCT, "version": __version__, "name": S.cfg.machine_name(), "key": who})
         elif path == API + "/status":
             self._send(200, S.sampler.get())
+        elif path == API + "/checks":
+            ev = [e for e in S.sampler.alerts.recent() if "Elérhetőség" in e["message"] or e["type"] == "cleared"]
+            self._send(200, {"checks": S.sampler.checker.results(), "events": ev[-20:], "machine": S.cfg.machine_name()})
         elif path == API + "/fleet":
             self._send(200, S.fleet.all())
         elif path == API + "/history":
+            q = dict(p.split("=", 1) for p in query.split("&") if "=" in p)
+            if "hours" in q:
+                hc = S.cfg["history"]
+                if not hc["enabled"]:
+                    self._send(409, {"error": "long history is off (kheta-server config set history.enabled true)"}); return
+                try:
+                    hours = max(1, min(int(hc["keep_days"]) * 24, int(q["hours"])))
+                except ValueError:
+                    hours = 24
+                self._send(200, read_history(S.cfg, hours)); return
             with S.sampler.mx:
                 h = list(S.sampler.history)
-            q = dict(p.split("=", 1) for p in query.split("&") if "=" in p)
             try:
                 minutes = max(1, min(60, int(q.get("minutes", "10"))))
             except ValueError:
@@ -1898,7 +2120,7 @@ class App:
             if self.sampler.stop_ev.wait(5):
                 return
         self.addr = addr
-        self.httpd = ThreadingHTTPServer((addr, int(c["port"])), Handler)
+        self.httpd = LimitedServer((addr, int(c["port"])), Handler)
         self.httpd.app = self
         self.httpd.daemon_threads = True
         t = c["tls"]
@@ -1907,12 +2129,14 @@ class App:
             ctx.load_cert_chain(t["cert"], t["key"])
             self.httpd.socket = ctx.wrap_socket(self.httpd.socket, server_side=True)
         self.sampler.start()
+        self.sampler.checker.start()
         threading.Thread(target=self.background, daemon=True, name="background").start()
         self.httpd.serve_forever(poll_interval=0.5)
 
     def background(self):
         """Scheduled speed test and the optional CSV data log."""
         last_speed = last_log = time.time()
+        last_hist, last_clean = 0.0, 0.0
         last_upd, self.notified = 0.0, None
         while not self.sampler.stop_ev.wait(5):
             h = float(self.cfg["speedtest_every_hours"] or 0)
@@ -1924,9 +2148,44 @@ class App:
                 if info and info["version"] != self.notified:
                     self.notified = info["version"]
                     log(f"Új verzió érhető el: {info['version']} (most: {__version__}) – {info['page']}  (frissítés: kheta-server update)")
+            hc = self.cfg["history"]
+            if hc["enabled"] and time.time() - last_hist >= 60:
+                last_hist = time.time()
+                try:
+                    self.write_history()
+                    if time.time() - last_clean >= 6 * 3600:
+                        last_clean = time.time(); self.clean_history()
+                except OSError as e:
+                    log(f"előzmény-írás hiba: {e}")
             d = self.cfg["datalog"]
             if d["enabled"] and time.time() - last_log >= max(5, int(d["every_seconds"])):
                 last_log = time.time(); self.write_datalog()
+
+    def write_history(self):
+        s = self.sampler.get()
+        if not s.get("cpu"):
+            return
+        temps = [t["value"] for t in s["sensors"]["temps"]]
+        row = {"t": int(s["time"]), "cpu": s["cpu"]["percent"], "ram": s["memory"]["percent"], "rx": int(s["network"]["rx_rate"]),
+               "tx": int(s["network"]["tx_rate"]), "temp": max(temps) if temps else None}
+        with open(_hist_path(self.cfg, time.strftime("%Y-%m-%d")), "a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+
+    def clean_history(self):
+        keep = max(1, min(90, int(self.cfg["history"]["keep_days"])))
+        folder = logs_dir(self.cfg)
+        files = sorted(fn for fn in os.listdir(folder) if fn.startswith("history-") and fn.endswith(".jsonl"))
+        total = sum(os.path.getsize(os.path.join(folder, fn)) for fn in files)
+        while files and total > 200_000_000:          # never more than ~200 MB of history, oldest day goes first
+            old = os.path.join(folder, files.pop(0))
+            total -= os.path.getsize(old); os.remove(old)
+        for fn in os.listdir(folder):
+            fp = os.path.join(folder, fn)
+            if fn.startswith("history-") and fn.endswith(".jsonl") and time.time() - os.path.getmtime(fp) > keep * 86400:
+                try:
+                    os.remove(fp)
+                except OSError:
+                    pass
 
     def write_datalog(self):
         s = self.sampler.get()
@@ -1979,22 +2238,52 @@ function go(){key=$('#k').value.trim();sessionStorage.setItem('k',key);load()}
 const hb=n=>{n=+n||0;const u=['B','KB','MB','GB','TB'];let i=0;while(n>=1024&&i<4){n/=1024;i++}return n.toFixed(i?1:0)+' '+u[i]};
 const cls=v=>v>=90?'b':v>=75?'w':'';const bar=(l,v,t)=>`<div class="row"><span>${l}</span><div class="bar"><i class="${cls(v)}" style="width:${Math.min(100,v)}%"></i></div><span class="val">${t||v.toFixed(0)+'%'}</span></div>`;
 const up=s=>{s=Math.floor(s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+' nap ':'')+h+' ó '+m+' p'};
-function card(f){if(!f.ok)return `<div class="card"><h2>${f.name}</h2><div class="sub bad">${f.error}</div></div>`;const s=f.status,c=s.cpu,m=s.memory;
-let h=`<div class="card"><h2>${s.machine.name}</h2><div class="sub">${s.machine.os} · üzemidő ${up(s.machine.uptime)}</div>`;
-for(const a of s.alerts)h+=`<div class="alert">⚠ ${a.message}</div>`;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function card(f){if(!f.ok)return `<div class="card"><h2>${esc(f.name)}</h2><div class="sub bad">${esc(f.error)}</div></div>`;const s=f.status,c=s.cpu,m=s.memory;
+let h=`<div class="card"><h2>${esc(s.machine.name)}</h2><div class="sub">${esc(s.machine.os)} · üzemidő ${up(s.machine.uptime)}</div>`;
+for(const a of s.alerts)h+=`<div class="alert">⚠ ${esc(a.message)}</div>`;
 h+=bar('CPU',c.percent)+bar('Memória',m.percent,hb(m.used)+'/'+hb(m.total));
-for(const d of s.disks.slice(0,4))h+=bar(d.mount.length>9?'…'+d.mount.slice(-8):d.mount,d.percent);
+for(const d of s.disks.slice(0,4))h+=bar(esc(d.mount.length>9?'…'+d.mount.slice(-8):d.mount),d.percent);
 h+=`<div class="row"><span>Hálózat</span><span>↓ ${hb(s.network.rx_rate)}/s &nbsp; ↑ ${hb(s.network.tx_rate)}/s</span></div>`;
 if(c.load)h+=`<div class="row"><span>Load</span><span>${c.load.map(x=>x.toFixed(2)).join(' · ')}</span></div>`;
 const t=s.sensors.temps.map(x=>x.value);if(t.length)h+=`<div class="row"><span>Hőm.</span><span>${Math.max(...t).toFixed(0)} °C</span></div>`;
-for(const v of s.services)h+=`<div class="row"><span>${v.name}</span><span class="${v.ok?'ok':'bad'}">${v.state}</span></div>`;
+for(const v of s.services)h+=`<div class="row"><span>${esc(v.name)}</span><span class="${v.ok?'ok':'bad'}">${esc(v.state)}</span></div>`;
+for(const c of (s.checks||[]))h+=`<div class="row"><span>${esc(c.name)}</span><span class="${c.ok===false?'bad':c.ok?'ok':''}">${c.ok===false?esc(c.error||'nem válaszol'):c.ok?(c.ms+' ms'):'…'}</span></div>`;
 if(s.updates)h+=`<div class="row"><span>Frissítés</span><span>${s.updates.count} várakozik</span></div>`;
-const sp=s.speedtest.last;if(sp&&sp.state=='ok')h+=`<div class="row"><span>Speedtest</span><span>↓ ${sp.download.toFixed(0)} ↑ ${sp.upload.toFixed(0)} Mbit/s · ${sp.ping.toFixed(0)} ms</span></div>`;
-return h+`<small>${s.machine.product} ${s.machine.version}</small></div>`}
+const sp=s.speedtest.last;if(sp&&sp.state=='ok')h+=`<div class="row"><span>Speedtest</span><span>↓ ${(+sp.download).toFixed(0)} ↑ ${(+sp.upload).toFixed(0)} Mbit/s · ${(+sp.ping).toFixed(0)} ms</span></div>`;
+return h+`<small>${esc(s.machine.product)} ${esc(s.machine.version)}</small></div>`}
 async function load(){if(!key)return;try{const r=await fetch('/api/v1/fleet',{headers:{Authorization:'Bearer '+key}});
 if(r.status==401){$('#m').innerHTML='<div class="card bad">Rossz API-kulcs.</div>';return}
 const j=await r.json();$('#m').innerHTML=j.map(card).join('')}catch(e){$('#m').innerHTML='<div class="card bad">Nem érem el a szervert.</div>'}}
 load();setInterval(load,4000);</script></body></html>
+"""
+
+
+STATUS_HTML = """<!doctype html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>Kheta Server – állapot</title><style>
+:root{color-scheme:dark}body{margin:0;font:15px/1.4 system-ui,Segoe UI,sans-serif;background:#0e0d14;color:#e8e6f2}
+header{display:flex;gap:12px;align-items:center;padding:12px 18px;background:#15141d;border-bottom:1px solid #2a2739}
+h1{font-size:17px;margin:0;flex:1}h1 b{color:#8b5cff}input,button{font:inherit;padding:6px 10px;border-radius:8px;border:1px solid #2a2739;background:#1d1b2a;color:inherit}
+button{cursor:pointer;background:#8b5cff;border:0}main{max-width:760px;margin:0 auto;padding:16px}
+.top{border-radius:14px;padding:16px;margin-bottom:14px;font-size:18px;font-weight:600}.top.good{background:#12281d;border:1px solid #1f5a3a}.top.down{background:#2a1520;border:1px solid #5a2236}
+.row{display:flex;align-items:center;gap:10px;background:#15141d;border:1px solid #2a2739;border-radius:12px;padding:12px 14px;margin:8px 0}
+.dot{width:12px;height:12px;border-radius:50%;background:#555}.dot.ok{background:#5cf0a0}.dot.bad{background:#ff5c7a}.name{flex:1}.sub{color:#8e8aa6;font-size:12px}
+.r{text-align:right;font-size:13px}h2{font-size:14px;color:#a9a5c0;margin:22px 0 6px}.ev{font-size:13px;color:#a9a5c0;margin:3px 0}
+</style></head><body><header><h1><b>Kheta</b> Server · állapot</h1><input id="k" type="password" placeholder="API-kulcs" size="30"><button onclick="go()">Mutasd</button></header>
+<main id="m"><div class="sub">Add meg az API-kulcsot. Az oldal csak ezen a lapon tartja meg, és semmilyen adat nincs benne, amíg a kulcs nem stimmel.</div></main><script>
+const $=s=>document.querySelector(s);let key=sessionStorage.getItem('k')||'';$('#k').value=key;
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function go(){key=$('#k').value.trim();sessionStorage.setItem('k',key);load()}
+const dur=s=>{s=Math.max(0,Math.floor(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+' nap '+h+' ó':h?h+' ó '+m+' p':m+' p'};
+async function load(){if(!key)return;try{const r=await fetch('/api/v1/checks',{headers:{Authorization:'Bearer '+key}});
+if(r.status==401){$('#m').innerHTML='<div class="top down">Rossz API-kulcs.</div>';return}
+if(r.status==429){$('#m').innerHTML='<div class="top down">Túl sok hibás kulcs, később próbáld.</div>';return}
+const j=await r.json(),c=j.checks,now=Date.now()/1000,down=c.filter(x=>x.ok===false).length;
+let h=!c.length?'<div class="top good">Nincs beállított ellenőrzés (kheta-server checks add …).</div>':down?`<div class="top down">${down} szolgáltatás nem elérhető</div>`:'<div class="top good">Minden elérhető</div>';
+for(const x of c)h+=`<div class="row"><span class="dot ${x.ok===false?'bad':x.ok?'ok':''}"></span><div class="name">${esc(x.name)}<div class="sub">${esc(x.target)}</div></div><div class="r">${x.ok===false?'<span style="color:#ff5c7a">'+esc(x.error||'nem válaszol')+'</span>':x.ok?x.ms+' ms':'…'}<div class="sub">${x.since?(x.ok===false?'kiesett: ':'elérhető: ')+dur(now-x.since)+' · ':''}${x.uptime!=null?x.uptime+' %':''}</div></div></div>`;
+if(j.events.length){h+='<h2>Legutóbbi események</h2>';for(const e of j.events.slice().reverse())h+=`<div class="ev">${new Date(e.time*1000).toLocaleString('hu-HU')} · ${e.type=='raised'?'⚠':'✔'} ${esc(e.message)}</div>`}
+$('#m').innerHTML=h+'<div class="sub" style="margin-top:18px">'+esc(j.machine)+' · a százalék a szerver indulása óta mért</div>'}catch(e){$('#m').innerHTML='<div class="top down">Nem érem el a szervert.</div>'}}
+load();setInterval(load,5000);</script></body></html>
 """
 
 
@@ -2013,7 +2302,7 @@ def paint(text, *codes):
 
 
 def enable_vt():
-    """ANSI colours / cursor control on the Windows console; plain output when it is not available."""
+    """ANSI colours; plain output when stdout is not a terminal."""
     global USE_COLOR
     try:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -2022,18 +2311,6 @@ def enable_vt():
     if not sys.stdout.isatty() or os.environ.get("NO_COLOR"):
         USE_COLOR = False
         return False
-    if IS_WIN:
-        try:
-            import ctypes
-            k = ctypes.windll.kernel32
-            h = k.GetStdHandle(-11)
-            mode = ctypes.c_ulong()
-            if not k.GetConsoleMode(h, ctypes.byref(mode)) or not k.SetConsoleMode(h, mode.value | 0x0004):
-                USE_COLOR = False
-                return False
-        except Exception:  # noqa: BLE001
-            USE_COLOR = False
-            return False
     return True
 
 
@@ -2124,6 +2401,11 @@ def render_machine(s, width=100, selected_name=None):
     if s["services"]:
         L.append(f"{'Szolgáltatás':<13}" + "   ".join(paint("● ", GREEN if v["ok"] else RED) + v["name"] + ("" if v["ok"] else paint(f" ({v['state']})", RED))
                                                    for v in s["services"]))
+    if s.get("checks"):
+        L.append(f"{'Elérhetőség':<13}" + "   ".join(
+            paint("● ", GREEN if c["ok"] else (RED if c["ok"] is False else GREY)) + c["name"]
+            + (paint(f" {c['ms']} ms", GREY) if c["ok"] and c["ms"] is not None else "")
+            + (paint(f" ({c['error']})", RED) if c["ok"] is False and c["error"] else "") for c in s["checks"]))
     if s.get("failed_units"):
         L.append(f"{'Hibás egység':<13}" + paint(", ".join(s["failed_units"][:6]), RED))
     dk = s.get("docker")
@@ -2190,17 +2472,6 @@ def render_summary(rows, sel, width):
 
 def read_key(timeout):
     """Next key press (str) or None after `timeout` seconds. Arrow keys come back as 'left' / 'right' / 'up' / 'down'."""
-    if IS_WIN:
-        import msvcrt
-        end = time.time() + timeout
-        while time.time() < end:
-            if msvcrt.kbhit():
-                ch = msvcrt.getwch()
-                if ch in ("\x00", "\xe0"):
-                    return {"K": "left", "M": "right", "H": "up", "P": "down"}.get(msvcrt.getwch())
-                return {"\t": "tab", "\x03": "q"}.get(ch, ch)
-            time.sleep(0.03)
-        return None
     import select
     r, _, _ = select.select([sys.stdin], [], [], timeout)
     if not r:
@@ -2232,11 +2503,9 @@ def cmd_watch(cfg, args):
             print("\n".join(render_machine(r["status"], 100)) if r["ok"] else f"{r['name']}: {r['error']}"); print()
         app.sampler.stop(); return 0
     sel, note, note_until = 0, "", 0
-    old = None
-    if not IS_WIN:
-        import termios
-        import tty
-        old = termios.tcgetattr(sys.stdin.fileno()); tty.setcbreak(sys.stdin.fileno())
+    import termios
+    import tty
+    old = termios.tcgetattr(sys.stdin.fileno()); tty.setcbreak(sys.stdin.fileno())
     sys.stdout.write("\x1b[?1049h\x1b[?25l"); sys.stdout.flush()
     try:
         while True:
@@ -2342,8 +2611,11 @@ def cmd_expose(cfg, a):
         elif a.mode == "local":
             cfg.data["host"] = "127.0.0.1"
         else:
+            if not (cfg["tls"].get("cert") and cfg["tls"].get("key")):
+                return die("Minden hálózaton csak titkosítva (https) érhető el. Előbb: kheta-server config set tls.cert /út/cert.pem  és  tls.key /út/key.pem, "
+                           "vagy használd: kheta-server expose tailscale")
             cfg.data["host"] = "0.0.0.0"
-            print(paint("Figyelem: így a port minden hálózaton nyitva van, az adatok titkosítatlanul (http) utaznak. Csak zárt hálózaton használd.", YELLOW))
+            print(paint("Figyelem: így a port minden hálózaton nyitva van (https). Tűzfallal korlátozd, hogy kik érhetik el.", YELLOW))
         cfg.save()
         print("Mentve. A futó szerver újraindítása kell, hogy életbe lépjen (Linux: sudo systemctl restart kheta-server).")
     print("Most: " + describe_listen(cfg))
@@ -2352,6 +2624,7 @@ def cmd_expose(cfg, a):
 
 def snapshot_once(cfg):
     s = Sampler(cfg)
+    s.checker.run_all()
     s.collect(); time.sleep(1.2)
     s.slow.pop("procs", None)
     snap = s.collect()
@@ -2396,7 +2669,7 @@ def cmd_run(cfg, a):
     scheme = "https" if cfg["tls"].get("cert") else "http"
     log(f"{PRODUCT} {__version__} indul ({scheme}): {describe_listen(cfg)}  gép: {cfg.machine_name()}  config: {cfg.path}")
     if cfg["host"] not in ("127.0.0.1", "localhost", "::1", "tailscale") and scheme == "http":
-        log("Figyelem: a port minden hálózaton nyitva van és titkosítatlan (http). Biztonságosabb: kheta-server expose tailscale")
+        log("Figyelem: a port nem csak ezen a gépen figyel, és titkosítatlan (http): az API-kulcs lehallgatható. Biztonságosabb: kheta-server expose tailscale")
     try:
         app.serve()
     except OSError as e:
@@ -2459,6 +2732,7 @@ def cmd_peers(cfg, a):
         peer = {"name": a.name, "url": norm_url(a.url), "key": a.key}
         if a.insecure:
             peer["insecure"] = True
+            print(paint("Figyelem: a tanúsítvány ellenőrzése ki van kapcsolva ennél a gépnél; csak megbízható, zárt hálózaton használd.", YELLOW))
         if not a.no_check:
             try:
                 h = peer_request(peer, API + "/hello", timeout=6)
@@ -2534,6 +2808,56 @@ def _coerce(old, text):
     return text
 
 
+def cmd_checks(cfg, a):
+    enable_vt()
+    if a.action == "add":
+        if not a.name or not a.target:
+            return die("Használat: kheta-server checks add <név> <https://cím | gép:port> [--every mp]")
+        try:
+            kind, target = parse_check_target(a.target)
+        except ValueError as e:
+            return die(str(e))
+        if not re.match(r"^[\w .-]{1,40}$", a.name):
+            return die("A név legfeljebb 40 betű / szám / szóköz / pont / kötőjel lehet.")
+        if any(c.get("name") == a.name for c in cfg["checks"]):
+            return die(f"Már van ilyen nevű ellenőrzés: {a.name}")
+        if len(cfg["checks"]) >= 50:
+            return die("Legfeljebb 50 ellenőrzés adható meg.")
+        cfg["checks"].append({"name": a.name, "type": kind, "target": target, "every": max(10, int(a.every)), "timeout": 5})
+        cfg.save(); print(f"Hozzáadva: {a.name} ({kind}: {target}), {max(10, int(a.every))} mp-enként. A futó szerver magától átveszi.")
+    elif a.action == "remove":
+        n = len(cfg["checks"])
+        cfg.data["checks"] = [c for c in cfg["checks"] if c.get("name") != a.name]
+        if len(cfg["checks"]) == n:
+            return die(f"Nincs ilyen ellenőrzés: {a.name}")
+        cfg.save(); print("Törölve.")
+    else:
+        if not cfg["checks"]:
+            print("Nincs ellenőrzés. Hozzáadás: kheta-server checks add <név> <https://cím | gép:port>"); return 0
+        r = CheckRunner(cfg); r.run_all()
+        for c in r.results():
+            now_ok = r.state[c["name"]]["ok"]
+            print(f"{paint('●', GREEN if now_ok else RED)} {c['name']:<22} {c['target']:<40} "
+                  + (f"{c['ms']} ms" if now_ok else paint(r.state[c["name"]]["error"] or "nem válaszol", RED)))
+    return 0
+
+
+def cmd_history(cfg, a):
+    enable_vt()
+    if not cfg["history"]["enabled"]:
+        print("A hosszú előzmény ki van kapcsolva. Bekapcsolás: kheta-server config set history.enabled true  (percenként egy mintát ír, "
+              f"{cfg['history']['keep_days']} napig őrzi)"); return 0
+    hours = max(1, min(int(cfg["history"]["keep_days"]) * 24, int(a.hours)))
+    rows = read_history(cfg, hours, points=12)
+    if not rows:
+        print("Még nincs adat (a szerver percenként ír egy mintát)."); return 0
+    print(f"{'Idő':<17}{'CPU átl/max':>13}{'RAM átl/max':>13}{'Le':>11}{'Fel':>11}{'Hőm. max':>10}")
+    for r in rows:
+        print(f"{time.strftime('%m-%d %H:%M', time.localtime(r['t'])):<17}{r['cpu']:>7.0f}/{r['cpu_max']:<4.0f}{r['ram']:>7.0f}/{r['ram_max']:<4.0f}"
+              f"{hb(r['rx'] or 0) + '/s':>11}{hb(r['tx'] or 0) + '/s':>11}{(str(round(r['temp'])) + ' °C') if r['temp'] is not None else '-':>10}")
+    return 0
+
+
 def cmd_config(cfg, a):
     if a.action == "set":
         if not a.name or a.value is None:
@@ -2543,7 +2867,7 @@ def cmd_config(cfg, a):
             if not isinstance(d.get(p), dict):
                 return die(f"Ismeretlen beállítás: {a.name}")
             d = d[p]
-        if parts[-1] not in d or parts[-1] in ("keys", "peers"):
+        if parts[-1] not in d or parts[-1] in ("keys", "peers", "checks"):
             return die(f"Ismeretlen vagy külön paranccsal kezelt beállítás: {a.name}")
         try:
             d[parts[-1]] = _coerce(d[parts[-1]], a.value)
@@ -2569,32 +2893,6 @@ def _self_command():
 
 def cmd_service(cfg, a):
     cmd = _self_command() + ["run", "--config", cfg.path]
-    if IS_WIN:
-        tn = "Kheta Server"
-        if a.action == "install":
-            cl = subprocess.list2cmdline(cmd)
-            r = subprocess.run(["schtasks", "/Create", "/TN", tn, "/SC", "ONSTART", "/RU", "SYSTEM", "/RL", "HIGHEST", "/F", "/TR", cl],
-                               capture_output=True, text=True, errors="replace")
-            if r.returncode:
-                return die("A feladat létrehozásához rendszergazdai (Futtatás rendszergazdaként) terminál kell.\n" + r.stderr.strip())
-            subprocess.run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name={tn}"], capture_output=True)
-            if a.firewall:
-                rule = ["netsh", "advfirewall", "firewall", "add", "rule", f"name={tn}", "dir=in", "action=allow", "protocol=TCP",
-                        f"localport={cfg['port']}"]
-                if cfg["host"] == "tailscale":
-                    rule.append("remoteip=100.64.0.0/10")      # only machines of the Tailscale network may even try
-                subprocess.run(rule, capture_output=True)
-            subprocess.run(["schtasks", "/Run", "/TN", tn], capture_output=True)
-            print(f"Telepítve: a(z) '{tn}' feladat indításkor és most elindult" + (f"; a(z) {cfg['port']} TCP-port engedélyezve a tűzfalon" + (" (csak Tailscale-címekről)." if cfg["host"] == "tailscale" else ".") if a.firewall else "."))
-        elif a.action == "uninstall":
-            subprocess.run(["schtasks", "/End", "/TN", tn], capture_output=True)
-            subprocess.run(["schtasks", "/Delete", "/TN", tn, "/F"], capture_output=True)
-            subprocess.run(["netsh", "advfirewall", "firewall", "delete", "rule", f"name={tn}"], capture_output=True)
-            print("Eltávolítva.")
-        else:
-            r = subprocess.run(["schtasks", "/Query", "/TN", tn], capture_output=True, text=True, errors="replace")
-            print("Telepítve." if r.returncode == 0 else "Nincs telepítve.")
-        return 0
     unit = "/etc/systemd/system/kheta-server.service"
     if a.action == "install":
         if os.geteuid() != 0:
@@ -2651,6 +2949,8 @@ SHELL_HELP = """Parancsok (a kheta-server után írt szavak ugyanazok, itt csak 
   peers [add|remove ...]    gépek hozzáadása / listája
   key [list|add|new|remove|show]   API-kulcsok
   config [show|set kulcs érték]    beállítások
+  checks [add|remove ...]   elérhetőség-ellenőrzés (https://cím vagy gép:port)
+  history [--hours N]       hosszú előzmény (be: config set history.enabled true)
   update            új verzió keresése és telepítése (a program magától is jelzi)
   expose [tailscale|local|lan]     hol érhető el az API
   service [install|uninstall|status]   háttérszolgáltatás
@@ -2712,7 +3012,7 @@ def cmd_update(cfg, a):
         return 0
     print(update_line(info))
     print(info["page"])
-    pat = "setup" if IS_WIN else (".pkg.tar.zst" if shutil.which("pacman") else ".deb")
+    pat = ".pkg.tar.zst" if shutil.which("pacman") else ".deb"
     asset = next((x for x in info["assets"] if pat in x["name"].lower()), None)
     if not asset:
         print("Ehhez a rendszerhez nem találtam csomagot a kiadáson; töltsd le a fenti oldalról.")
@@ -2735,13 +3035,12 @@ def cmd_update(cfg, a):
             if not chunk:
                 break
             h.update(chunk); f.write(chunk)
-    if asset["sha256"] and h.hexdigest().lower() != asset["sha256"].lower():
+    if not asset["sha256"]:
+        os.remove(dest)
+        print(paint("A kiadáshoz nincs ellenőrző összeg (SHA-256), ezért nem telepítem. Töltsd le kézzel a kiadás oldaláról és ellenőrizd.", RED)); return 1
+    if h.hexdigest().lower() != asset["sha256"].lower():
         print(paint("Az ellenőrző összeg nem egyezik, a letöltést eldobtam.", RED)); os.remove(dest); return 1
     print(f"Letöltve: {dest}")
-    if IS_WIN:
-        print("A telepítő elindul (rendszergazdai jóváhagyás kellhet); a szolgáltatást magától újraindítja.")
-        subprocess.Popen([dest, "/VERYSILENT", "/NORESTART", "/SUPPRESSMSGBOXES"])
-        return 0
     cmd = ["pacman", "-U", "--noconfirm", dest] if dest.endswith(".zst") else ["apt-get", "install", "-y", dest]
     if hasattr(os, "geteuid") and os.geteuid() != 0:
         print("Telepítés (rendszergazdaként):  sudo " + " ".join(cmd)); return 0
@@ -2839,14 +3138,17 @@ def build_parser():
     sp.add_argument("name", nargs="?")
     sp = sub.add_parser("config", parents=[common], help="beállítások"); sp.add_argument("action", nargs="?", default="show", choices=["show", "set"])
     sp.add_argument("name", nargs="?"); sp.add_argument("value", nargs="?")
-    sp = sub.add_parser("service", parents=[common], help="automatikus indítás (systemd / Windows feladatütemező)")
+    sp = sub.add_parser("checks", parents=[common], help="elérhetőség-ellenőrzések (HTTP / port)"); sp.add_argument("action", nargs="?", default="list", choices=["list", "add", "remove"])
+    sp.add_argument("name", nargs="?"); sp.add_argument("target", nargs="?"); sp.add_argument("--every", type=int, default=60, help="mp-enként (legalább 10)")
+    sp = sub.add_parser("history", parents=[common], help="hosszú előzmény összefoglalója"); sp.add_argument("--hours", type=int, default=24)
+    sp = sub.add_parser("service", parents=[common], help="automatikus indítás (systemd)")
     sp.add_argument("action", nargs="?", default="status", choices=["install", "uninstall", "status"])
-    sp.add_argument("--firewall", action="store_true", help="Windows: a port engedélyezése a tűzfalon")
     return p
 
 
 COMMANDS = {"init": cmd_init, "run": cmd_run, "status": cmd_status, "watch": cmd_watch, "speedtest": cmd_speedtest, "peers": cmd_peers,
-            "key": cmd_key, "config": cmd_config, "service": cmd_service, "expose": cmd_expose, "shell": cmd_shell, "fleet": cmd_fleet, "update": cmd_update}
+            "key": cmd_key, "config": cmd_config, "service": cmd_service, "expose": cmd_expose, "shell": cmd_shell, "fleet": cmd_fleet, "update": cmd_update,
+            "checks": cmd_checks, "history": cmd_history}
 
 
 def main(argv=None):
@@ -2858,8 +3160,7 @@ def main(argv=None):
     try:
         cfg = Config(config_path(a.config))
     except PermissionError as e:
-        return die(f"Nincs jogosultság a beállításfájlhoz ({e}). " + ("Nyiss rendszergazdai terminált (jobb klikk a Start gombon → Terminál (rendszergazda))."
-                                                              if IS_WIN else "Futtasd sudo-val (vagy add a felhasználót a kheta-server csoporthoz)."))
+        return die(f"Nincs jogosultság a beállításfájlhoz ({e}). Futtasd sudo-val (vagy add a felhasználót a kheta-server csoporthoz).")
     fn = COMMANDS[a.cmd]
     try:
         return fn(cfg, a) or 0
