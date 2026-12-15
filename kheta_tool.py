@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.12.0"
+__version__ = "2.13.0"
 
 
 # ==============================================================================
@@ -352,6 +352,7 @@ EN_TEXT = {
     'A fő monitor megváltozott.': 'The main monitor changed.',
     'A fő monitorhoz képest hol legyen ez a monitor.': 'Where this monitor should be relative to the main monitor.',
     'A gomb semmit nem csinál, amíg a Kheta Tool fut (pl. a Windows / Super gomb letiltása játékhoz).': 'The button does nothing while Kheta Tool is running (e.g. disabling the Windows / Super key for gaming).',
+    'A gép adatait (terhelés, memória, hőmérséklet, hálózat) egy telefon vagy másik gép böngészője is mutathatja ugyanazon a hálózaton. Csak olvasható, alapból ki van kapcsolva, a cím egy véletlen titkot tartalmaz. A Windows tűzfala egyszer engedélyt kérhet.': "A phone or another computer's browser on the same network can show the computer's data (load, memory, temperature, network). It is read-only, off by default, and the address contains a random secret. Windows Firewall may ask for permission once.",
     'A görgetés soronkénti beállítása Linuxon nem létezik.': 'Setting the scroll lines does not exist on Linux.',
     'A hangszerver nem fogadta el a hangerőt.': 'The sound server did not accept the volume.',
     'A hangszerver nem fogadta el az eszközt.': 'The sound server did not accept the device.',
@@ -370,6 +371,7 @@ EN_TEXT = {
     'A kijelző átlátszó, nem vesz el kattintást. X11 alatt (és XWaylanden) a játék felett marad; tiszta Waylanden a kompozitor dönti el, ezért ott a játékot keret nélküli ablakos módban futtasd. A gyorsbillentyű mindkét esetben működik (a bemeneti eszközöket olvassa).': 'The display is transparent and does not take clicks. On X11 (and XWayland) it stays above the game; on pure Wayland the compositor decides, so run the game in borderless windowed mode there. The hotkey works in both cases (it reads the input devices).',
     'A kijelzők módja megváltozott.': 'The display mode changed.',
     'A kijelölt szint az aktív. A DPI gombbal az egéren ezek között lépkedsz.': 'The selected level is the active one. The DPI button on the mouse steps through these.',
+    'A kisebb szám sötétebbé, a nagyobb világosabbá teszi ezt a monitort.': 'A lower number makes this monitor darker, a higher one brighter.',
     'A kombó neve:': 'Name of the combo:',
     'A kombók és a Szinkron is állítsák': 'Combos and Sync also control it',
     'A konnektorból (egész gép)': 'From the wall (whole computer)',
@@ -386,13 +388,16 @@ EN_TEXT = {
     'A makrók, a képernyő-kijelző vagy az adatnapló miatt a tálcán fut tovább. Kilépés: jobb klikk az ikonon.': 'Because of the macros, the on-screen display or the data log it keeps running in the tray. Quit: right-click the icon.',
     'A makrókhoz a python-evdev csomag kell (Debian: python3-evdev, Arch: python-evdev).': 'Macros need the python-evdev package (Debian: python3-evdev, Arch: python-evdev).',
     'A mappa nem nyílt meg.': 'The folder did not open.',
+    'A mentett beállítások visszaálltak': 'The saved settings are back',
     'A monitor adatai': 'Monitor details',
     'A monitor beállításai visszaálltak az eredetire.': 'The monitor settings returned to the original.',
     'A monitor beépített hangszórója (ha van).': "The monitor's built-in speaker (if it has one).",
     'A monitor helye megváltozott.': "The monitor's position changed.",
     'A monitor ki lett kapcsolva.': 'The monitor was turned off.',
     'A monitor menüjében lévő színhőmérséklet-előbeállítások.': "The colour-temperature presets in the monitor's menu.",
+    'A monitor nem engedi a beállítást': 'The monitor does not allow this setting',
     'A monitor nem olvasható.': 'The monitor cannot be read.',
+    'A monitort a program ablaka nélkül, bárhonnan állíthatod: Fel / Le nyíl: fényerő (minden monitoron), PageUp / PageDown: a monitor hangereje, N: éjszakai szűrő be/ki.': "You can adjust the monitor from anywhere, without the program window: Up / Down arrow: brightness (on every monitor), PageUp / PageDown: the monitor's volume, N: night filter on/off.",
     'A mérés nem sikerült (nincs internetkapcsolat?).': 'The test failed (no internet connection?).',
     'A mérés után itt látod, melyik feladathoz elég a sebesség és a késés.': 'After the test you see here which tasks your speed and latency are enough for.',
     'A mérést megállítottad.': 'You stopped the test.',
@@ -428,8 +433,10 @@ EN_TEXT = {
     'A weboldal nem nyílt meg.': 'The website did not open.',
     'A „szenzor” értékeket a gép méri, a „becsült” értékek az adott alkatrész szokásos fogyasztása. A konnektorból felvett teljesítmény = alkatrészek ÷ tápegység-hatásfok (80 Plus Bronze ≈ 85 %, Gold ≈ 90 %). A monitor fogyasztása nincs benne. Az energia és a költség addig számolódik, amíg a Kheta Tool mér (ez az oldal nyitva van, vagy be van kapcsolva a képernyő-kijelző).': 'The "sensor" values are measured by the computer, the "estimated" values are the typical consumption of that component. Power drawn from the wall = components ÷ power supply efficiency (80 Plus Bronze ≈ 85 %, Gold ≈ 90 %). The monitor\'s consumption is not included. Energy and cost are counted as long as Kheta Tool is measuring (this page is open, or the on-screen display is on).',
     'ADATNAPLÓ (SZÖVEGFÁJLBA)': 'DATA LOG (TO A TEXT FILE)',
+    'Add meg a program nevét (pl. game.exe).': 'Enter the program name (e.g. game.exe).',
     'Add meg a szalag címét.': "Enter the strip's address.",
     'Add meg az értéket.': 'Enter the value.',
+    'Adj meg egy programot (pl. egy játékot), és hogy ilyenkor mi változzon: a világítás, a monitor fényereje és kontrasztja, az éjszakai szűrő, a hangszínszabályzó. Amint a program elindul, ezek érvényesülnek; amikor kilép, minden visszaáll arra, ami előtte volt (a mentett beállításra).': 'Pick a program (e.g. a game) and what should change then: the lighting, the monitor brightness and contrast, the night filter, the equalizer. As soon as the program starts these apply; when it quits everything goes back to what it was before (the saved settings).',
     'Adj meg egy programot vagy egy weboldal címét.': 'Enter a program or a website address.',
     'Akkumulátor': 'Battery',
     'Alap': 'Basic',
@@ -449,6 +456,7 @@ EN_TEXT = {
     'Alkalmazás mindenre': 'Apply to everything',
     'Alkatrészek': 'Components',
     'Alkatrészek összesen': 'Components in total',
+    'Amikor ez a program elindul, a profil érvényesül; amikor kilép, minden visszaáll.': 'The profile applies when this program starts; everything is restored when it quits.',
     'Automatikus HDR': 'Automatic HDR',
     'Automatikus felismerés': 'Automatic detection',
     'Automatikus frissítés': 'Automatic update',
@@ -488,6 +496,8 @@ EN_TEXT = {
     'Az xrandr elutasította.': 'xrandr rejected it.',
     'Az érték nem lehet több soros.': 'The value cannot be multi-line.',
     'Az értékek az első mérés után jelennek meg (nyisd meg a Rendszer oldalt, vagy várj egy kicsit).': 'The values appear after the first measurement (open the System page, or wait a moment).',
+    'Az összes programprofil törlődik.': 'Every program profile is deleted.',
+    'Azok a programok, amelyeknek most nyitott hálózati kapcsolata van, adatforgalom szerint rendezve. Becsült érték: a Windows programonként csak a teljes (hálózati és lemez-) forgalmat adja meg.': 'Programs that have an open network connection right now, sorted by data rate. Estimated value: Windows reports only the total (network and disk) traffic per program.',
     'Azonnal érvényesül.': 'Takes effect at once.',
     'Azonosítás': 'Identify',
     'Azonosító': 'ID',
@@ -556,11 +566,14 @@ EN_TEXT = {
     'Dupla katt. idő': 'Double-click time',
     'EQ bekapcsolva': 'EQ on',
     'EQ összekapcsolva.': 'EQ linked up.',
+    'EQ: kikapcsolva': 'EQ: off',
     'EVision / Sonix billentyűzet-protokoll (világítás; pl. Trust GXT 864, Redragon, Glorious, Ajazz)': 'EVision / Sonix keyboard protocol (lighting; e.g. Trust GXT 864, Redragon, Glorious, Ajazz)',
     'Eddig:': 'Until:',
     'Effekt': 'Effect',
     'Egy kattintás: megméri a letöltést, a feltöltést és a pinget, és elmondja, mire elég a kapcsolatod. A mérés a Cloudflare nyilvános mérőszervereit használja, fiók nem kell.': "One click: it measures download, upload and ping, and tells you what your connection is good for. The test uses Cloudflare's public test servers, no account needed.",
+    'Egy mentett vagy beépített kombó kerül az eszközökre (billentyűzet, egér, RGB, szalagok).': 'A saved or built-in combo is sent to the devices (keyboard, mouse, RGB, strips).',
     'Egy monitor van csatlakoztatva.': 'One monitor is connected.',
+    'Egy programhoz kötött beállítások: indulásakor érvényesülnek, kilépésekor minden visszaáll': 'Settings tied to a program: they apply when it starts, everything is restored when it quits',
     'Egy sorban': 'In one row',
     'Egy szín vagy kombó minden eszközre egyszerre': 'One colour or combo for every device at once',
     'Egyik sem': 'None',
@@ -629,7 +642,7 @@ EN_TEXT = {
     'Felismert perifériák és a támogatásuk': 'Detected peripherals and their support',
     'Felismerés bekapcsolása (RGB eszközök)': 'Turn on detection (RGB devices)',
     'Felismerés…': 'Detecting…',
-    'Feltöltés': 'Charge',
+    'Feltöltés': 'Upload',
     'Feltöltés (Mbit/s)': 'Upload (Mbit/s)',
     'Feltöltés mérése…': 'Measuring upload…',
     'Felvett billentyűsorozat': 'Recorded key sequence',
@@ -660,7 +673,9 @@ EN_TEXT = {
     'Fény színe a képen': 'Light colour in the picture',
     'Fényerő': 'Brightness',
     'Fényerő (szoftveres)': 'Brightness (software)',
+    'Fényerő minden monitoron': 'Brightness on every monitor',
     'Fényerő és kép': 'Brightness and picture',
+    'Fényerő-kiegyenlítés': 'Brightness balance',
     'Fölötte': 'Above',
     'Fő monitor': 'Main monitor',
     'GPU HŐMÉRSÉKLET': 'GPU TEMPERATURE',
@@ -675,6 +690,8 @@ EN_TEXT = {
     'Gombnevek: ctrl, shift, alt, win, enter, esc, tab, space, f1–f24, nyilak (up/down/left/right), betűk és számok. Pl. a Discord némítás gyorsgombjához.': 'Key names: ctrl, shift, alt, win, enter, esc, tab, space, f1–f24, arrows (up/down/left/right), letters and digits. E.g. for the Discord mute hotkey.',
     'Gyors (kb. 15 mp)': 'Fast (about 15 s)',
     'Gyors ötletek': 'Quick ideas',
+    'Gyorsbillentyűk': 'Hotkeys',
+    'Gyorsbillentyűk bekapcsolva': 'Hotkeys on',
     'Gyorsítótár': 'Cache',
     'Gyári RGB-programot (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…) nem találtam.': 'I found no factory RGB program (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…).',
     'Gyári program beolvasása': 'Read in the factory program',
@@ -689,6 +706,7 @@ EN_TEXT = {
     'Gyártó (kód)': 'Manufacturer (code)',
     'GÉPHÁZ RGB (ALAPLAP, VENTILÁTOROK, MEMÓRIA, VIDEÓKÁRTYA)': 'CASE RGB (MOTHERBOARD, FANS, MEMORY, GRAPHICS CARD)',
     'Gép': 'Machine',
+    'Gép működik': 'Uptime',
     'Gép neve': 'Computer name',
     'Gépház': 'Case',
     'Görgetés (sor)': 'Scroll (lines)',
@@ -699,6 +717,7 @@ EN_TEXT = {
     'Ha a Kheta Tool ezt az eszközt nem tudja teljesen vezérelni, itt megadhatod a gyártó saját programját vagy a letöltési oldalát. Utána egy gombbal megnyithatod innen. A Kheta Tool csak azt nyitja meg, amit itt megadsz; magától semmit nem tölt le és nem futtat.': "If Kheta Tool cannot fully control this device, you can enter the manufacturer's own program or download page here. Then you can open it from here with one button. Kheta Tool opens only what you enter here; it never downloads or runs anything on its own.",
     'Ha a keresés nem találja (pl. másik hálózatrészen van), add meg a címét: WiFi-nél az IP-címét (a routerben vagy az appban látod), Bluetooth-nál a címét (pl. BE:58:00:12:34:56).': 'If the search does not find it (e.g. it is on another network segment), enter its address: for WiFi its IP address (see it in the router or the app), for Bluetooth its address (e.g. BE:58:00:12:34:56).',
     'Ha a kép túl sárgás vagy kékes, itt finomíthatod. Középen (50) a gyári.': 'If the picture is too yellowish or bluish you can fine-tune it here. In the middle (50) is the factory setting.',
+    'Ha két monitor ugyanazon az értéken más fényes, itt korrigálhatod. A korrekció minden olyan fényerő-állításnál érvényesül, amit a Kheta Tool az összes monitoron egyszerre végez (az alábbi csúszka, a programprofilok). A gyorsbillentyűk mindegyik monitoron a saját szintjéhez képest lépnek.': 'If two monitors look different at the same value, you can correct it here. The correction applies to every brightness change Kheta Tool makes on all monitors at once (the slider below, the program profiles). The hotkeys step each monitor from its own level.',
     'Hagyományos (SDR) tartalom fényereje': 'Brightness of traditional (SDR) content',
     'Hang': 'Sound',
     'Hangbeállítások megnyitása': 'Open sound settings',
@@ -706,12 +725,14 @@ EN_TEXT = {
     'Hangerő fel': 'Volume up',
     'Hangerő le': 'Volume down',
     'Hangeszközök': 'Sound devices',
+    'Hangszínszabályzó (EQ)': 'Equalizer (EQ)',
     'Hangszóró': 'Speaker',
     'Használt': 'Used',
     'Hely:': 'Position:',
     'Helyed (a szolgáltató szerint)': 'Your location (according to the provider)',
     'Helyi IP-cím': 'Local IP address',
     'Hibás': 'Faulty',
+    'Hogyan működik?': 'How does it work?',
     'Hozzáadás': 'Add',
     'Hozzáadás ezzel:': 'Add with:',
     'Hozzárendelés…': 'Assign…',
@@ -725,6 +746,7 @@ EN_TEXT = {
     'Hálózat felmérése…': 'Surveying the network…',
     'Hálózat típusa': 'Network type',
     'Hálózat és kijelzők': 'Network and displays',
+    'Hálózathasználat programonként': 'Network use by program',
     'Hálózati forgalom': 'Network traffic',
     'Háttér:': 'Background:',
     'Hó': 'Snow',
@@ -810,6 +832,7 @@ EN_TEXT = {
     'Lapozó': 'Page file',
     'Lapozófájl': 'Page file',
     'Lejátszás / szünet': 'Play / pause',
+    'Lemez olvasás / írás': 'Disk read / write',
     'Lemezforgalom': 'Disk traffic',
     'Letöltés': 'Download',
     'Letöltés (Mbit/s)': 'Download (Mbit/s)',
@@ -862,7 +885,11 @@ EN_TEXT = {
     'Minél több Hz, annál simább a mozgás (játékhoz és görgetéshez a legnagyobb a legjobb). Nagyobb Hz több áramot fogyaszthat.': 'The more Hz, the smoother the motion (for games and scrolling the highest is best). Higher Hz may use more power.',
     'Mire elég a kapcsolatod?': 'What is your connection good for?',
     'Mit jelent?': 'What does it mean?',
+    'Monitor fényereje': 'Monitor brightness',
+    'Monitor kontrasztja': 'Monitor contrast',
     'Monitorok': 'Monitors',
+    'Most egy program sem használja a hálózatot.': 'No program is using the network right now.',
+    'Most nincs aktív profil.': 'No profile is active now.',
     'Mozi': 'Movie',
     'Mutató pontosítása (gyorsítás)': 'Enhance pointer precision (acceleration)',
     'Mutató sebesség': 'Pointer speed',
@@ -876,6 +903,7 @@ EN_TEXT = {
     'Még nincs makró. Kattints az „Új makró” gombra, vagy válassz egy ötletet lent.': 'There is no macro yet. Click "New macro", or choose an idea below.',
     'Még nincs mentett eredeti állapot ehhez a monitorhoz.': 'There is no saved original state for this monitor yet.',
     'Még nincs mentett mérés.': 'There is no saved test yet.',
+    'Még nincs profil. Kattints az „Új profil” gombra.': 'No profile yet. Click "New profile".',
     'Mégse': 'Cancel',
     'Méret (nagyítás)': 'Size (scaling)',
     'Méret:': 'Size:',
@@ -904,6 +932,7 @@ EN_TEXT = {
     'Nem találom a támogatott egeret.': 'I cannot find a supported mouse.',
     'Nem találtam billentyűzetet vagy egeret.': 'I found no keyboard or mouse.',
     'Nem találtam csatlakoztatott monitort.': 'I found no connected monitor.',
+    'Nem változik': 'No change',
     'Neon lila': 'Neon purple',
     'Nincs': 'None',
     'Nincs a listán – azonosító megadása…': 'Not in the list – enter an ID…',
@@ -918,6 +947,7 @@ EN_TEXT = {
     'Nincs olvasható hőmérséklet-szenzor.': 'No readable temperature sensor.',
     'Nincs tipp: a kapcsolatod rendben van.': 'No tips: your connection is fine.',
     'Nincs támogatott világítású eszköz csatlakoztatva.': 'No device with supported lighting is connected.',
+    'Nincs változtatás megadva.': 'No change specified.',
     'Normál': 'Normal',
     'Normál (kb. 30 mp)': 'Normal (about 30 s)',
     'Nullázás': 'Reset',
@@ -926,6 +956,7 @@ EN_TEXT = {
     'Nyilvános IP-cím': 'Public IP address',
     'Nyomd meg a Felvétel gombot, gépeld be a sorozatot (az időzítést is rögzíti), majd Stop.': 'Press Record, type the sequence (the timing is recorded too), then Stop.',
     'Nyomd meg a gombot (billentyű, középső vagy oldalsó egérgomb)…': 'Press the button (key, middle or side mouse button)…',
+    'Néhány gyorsbillentyű foglalt (másik program használja), válassz másik módosítót.': 'Some hotkeys are taken (another program uses them), choose a different modifier.',
     'Némítás': 'Mute',
     'Név': 'Name',
     'Név (pl. Asztal alatti szalag)': 'Name (e.g. Under-desk strip)',
@@ -957,12 +988,17 @@ EN_TEXT = {
     'Processzor terhelés': 'CPU load',
     'Processzor terhelése': 'CPU load',
     'Processzor órajel': 'CPU clock',
+    'Profil törlése': 'Delete profile',
+    'Program': 'Program',
     'Program / weboldal megnyitása': 'Open a program / website',
     'Program kiválasztása': 'Choose a program',
     'Program megnyitása': 'Open program',
     'Programok (*.exe *.lnk *.bat);;Minden fájl (*)': 'Programs (*.exe *.lnk *.bat);;All files (*)',
     'Programok (*.exe *.lnk *.url);;Minden fájl (*)': 'Programs (*.exe *.lnk *.url);;All files (*)',
+    'Programok (*.exe);;Minden fájl (*)': 'Programs (*.exe);;All files (*)',
     'Programok és indítók (*.desktop *.AppImage *.appimage);;Minden fájl (*)': 'Programs and launchers (*.desktop *.AppImage *.appimage);;All files (*)',
+    'Programprofil': 'Program profile',
+    'Programprofilok': 'Program profiles',
     'RGB eszköz': 'RGB device',
     'RGB eszközök': 'RGB devices',
     'RGB eszközök (OpenRGB – minden márka)': 'RGB devices (OpenRGB – every brand)',
@@ -1017,6 +1053,8 @@ EN_TEXT = {
     'Tájolás': 'Orientation',
     'Tápegység hatásfoka:': 'Power supply efficiency:',
     'Tárolók': 'Storage',
+    'Távoli nézet (böngészőből)': 'Remote view (from a browser)',
+    'Távoli nézet bekapcsolva': 'Remote view on',
     'Téma': 'Theme',
     'Típus': 'Type',
     'Több ': 'More ',
@@ -1025,6 +1063,7 @@ EN_TEXT = {
     'Többi hőmérséklet (alaplap, lemez, ...)': 'Other temperatures (motherboard, disk, ...)',
     'Többszínű': 'Multicolour',
     'Törlés': 'Delete',
+    'Törlöd ezt a profilt?': 'Delete this profile?',
     'Tűz': 'Fire',
     'VID:PID, pl. 30FA:1040 (Eszközkezelő → Hardverazonosítók)': 'VID:PID, e.g. 30FA:1040 (Device Manager → Hardware IDs)',
     'VIDEÓKÁRTYA': 'GRAPHICS CARD',
@@ -1046,6 +1085,7 @@ EN_TEXT = {
     'Videókártya (GPU)': 'Graphics card (GPU)',
     'Videókártya (GPU) – hotspot': 'Graphics card (GPU) – hotspot',
     'Videókártya (GPU) – memória': 'Graphics card (GPU) – memory',
+    'Videókártya fogyasztás': 'Graphics card power',
     'Videókártya hőmérséklet': 'Graphics card temperature',
     'Videókártya hőmérséklete': 'Graphics card temperature',
     'Videókártya terhelés': 'Graphics card load',
@@ -1123,6 +1163,7 @@ EN_TEXT = {
     'pl. /usr/bin/steam vagy https://…': 'e.g. /usr/bin/steam or https://…',
     'pl. C:\\\\Games\\\\game.exe vagy https://…': 'e.g. C:\\\\Games\\\\game.exe or https://…',
     'pl. Discord némítás': 'e.g. Discord mute',
+    'pl. Játék': 'e.g. Game',
     'pl. ctrl+shift+m  vagy  alt+f4  vagy  f13': 'e.g. ctrl+shift+m  or  alt+f4  or  f13',
     'processzor': 'processor',
     'saját': 'custom',
@@ -1140,7 +1181,10 @@ EN_TEXT = {
     'Álló, fordított': 'Portrait, flipped',
     'Áram ára:': 'Electricity price:',
     'ÉLŐ ELŐNÉZET · AZ ASZTALOD': 'LIVE PREVIEW · YOUR DESK',
+    'Éjszakai szűrő': 'Night filter',
     'Éjszakai szűrő és színhőmérséklet': 'Night filter and colour temperature',
+    'Éjszakai szűrő: bekapcsolva': 'Night filter: on',
+    'Éjszakai szűrő: kikapcsolva': 'Night filter: off',
     'Élesség': 'Sharpness',
     'Élénkebb fények és színek HDR-es tartalomnál (filmek, játékok).': 'Livelier lights and colours in HDR content (films, games).',
     'Élő előnézet': 'Live preview',
@@ -1179,6 +1223,7 @@ EN_TEXT = {
     '＋  Eszköz hozzáadása kézzel': '＋  Add a device manually',
     '＋  Jelenlegi mentése kombóként': '＋  Save current as combo',
     '＋  Új makró': '＋  New macro',
+    '＋  Új profil': '＋  New profile',
 }
 EN_FMT = [
     ('„{}”: nem találtam módosítható beállítás-fájlt (JSON, INI, conf, YAML, XML). A program valószínűleg zárt formátumban tárolja a beállításait – ezt csak a saját felületén lehet állítani; a „Program megnyitása” gombbal indíthatod innen.', '"{}": I found no editable config file (JSON, INI, conf, YAML, XML). The program probably stores its settings in a closed format – these can be changed only in its own interface; you can start it from here with the "Open program" button.'),
@@ -1244,6 +1289,7 @@ EN_FMT = [
     ('{}  Egyéb USB eszközök ({})', '{}  Other USB devices ({})'),
     (' – gyártói fényrendszer: {}', ' – manufacturer lighting system: {}'),
     ('A program nem indult el: {}', 'The program did not start: {}'),
+    ('Nem sikerült elindítani: {}', 'Could not start: {}'),
     ('Új verzió: v{} – frissítés', 'New version: v{} – update'),
     ('„{}” világítása beállítva.', 'The lighting of "{}" was set.'),
     ('30 Mbit/s kell · nálad {}', '30 Mbit/s needed · you have {}'),
@@ -1256,14 +1302,17 @@ EN_FMT = [
     ('Érvénytelen DPI kód: {}', 'Invalid DPI code: {}'),
     ('{} {}-eszköz található:', '{} {} devices found:'),
     ('+{} ms, ha tele a vonal', '+{} ms when the line is full'),
+    ('{}. monitor korrekciója', 'Monitor {} correction'),
     ('Fejhallgató fénye · {}', 'Headset light · {}'),
     ('Videókártya (GPU) – {}', 'Graphics card (GPU) – {}'),
     ('{} mérés elmentve: {}', '{} tests saved: {}'),
+    ('Cím a böngészőben: {}', 'Address in the browser: {}'),
     ('olvasás {} · írás {}', 'read {} · write {}'),
     ('{}-beállítás mentve.', '{} setting saved.'),
     ('„{}” kombó elmentve.', 'Combo "{}" saved.'),
     ('Sorozat ({} leütés)', 'Sequence ({} keystrokes)'),
     ('{} {} (határ {} {})', '{} {} (limit {} {})'),
+    ('{}  ·  {} kapcsolat', '{}  ·  {} connection(s)'),
     ('  ⚠ Nem írható: {}', '  ⚠ Not writable: {}'),
     ('Gyári program – {}', 'Factory program – {}'),
     ('becsült · {} modul', 'estimated · {} modules'),
@@ -1291,6 +1340,8 @@ EN_FMT = [
     ('Fogyasztás: {}', 'Power: {}'),
     ('{} (korlát {})', '{} (limit {})'),
     ('legjobb: {} ms', 'best: {} ms'),
+    ('Most aktív: {}', 'Active now: {}'),
+    ('Kontraszt: {}%', 'Contrast: {}%'),
     ('Megnyitás: {}', 'Open: {}'),
     ('Letöltés… {}%', 'Downloading… {}%'),
     ('letöltés · {}', 'download · {}'),
@@ -1298,12 +1349,16 @@ EN_FMT = [
     ('{} hozzáadva.', '{} added.'),
     ('„{}” nem szám', '"{}" is not a number'),
     ('CPU – {}. mag', 'CPU – core {}'),
+    ('Világítás: {}', 'Lighting: {}'),
     ('Gépelés ({})', 'Typing ({})'),
+    ('Fényerő: {}%', 'Brightness: {}%'),
+    ('Hangerő: {}%', 'Volume: {}%'),
     ('{} MEGHAJTÓ', 'DRIVE {}'),
     ('Szöveg: {}%', 'Text: {}%'),
     ('{} meghajtó', '{} drive'),
     ('Fájl: {}{}', 'File: {}{}'),
     ('{} hüvelyk', '{} inches'),
+    ('Profil: {}', 'Profile: {}'),
     ('{} ó {} p', '{} h {} min'),
     ('Eszköz {}', 'Device {}'),
     ('{}. szint', 'Level {}'),
@@ -1312,6 +1367,7 @@ EN_FMT = [
     ('{} nap ', '{} d '),
     ('{} perc', '{} min'),
     ('A(z) {}', 'The {}'),
+    ('EQ: {}', 'EQ: {}'),
 ]
 
 
@@ -1393,6 +1449,8 @@ def tr(s):
     r = _tr_cache.get(s)
     if r is None:
         r = _tr_calc(s)
+        if "," in r:                                  # decimal commas -> points
+            r = _re.sub(r"(?<=\d),(?=\d)", ".", r)
         if "," in r:                                  # decimal commas -> points
             r = _re.sub(r"(?<=\d),(?=\d)", ".", r)
         if "," in r:                                  # decimal commas -> points
@@ -2048,6 +2106,11 @@ def nav_icon(kind, color="#cfcfe0", size=40):
     elif kind == "macro":  # key with a play arrow
         p.drawRoundedRect(QRectF(2.5 * s, 4 * s, 19 * s, 16 * s), 3 * s, 3 * s)
         path = QPainterPath(); path.moveTo(10 * s, 8.5 * s); path.lineTo(16 * s, 12 * s); path.lineTo(10 * s, 15.5 * s)
+        path.closeSubpath(); p.setBrush(C2); p.setPen(Qt.NoPen); p.drawPath(path)
+    elif kind == "profiles":  # window with a bolt: settings that follow a program
+        p.drawRoundedRect(QRectF(2.5 * s, 4 * s, 19 * s, 16 * s), 3 * s, 3 * s); p.drawLine(QPointF(2.5 * s, 8.5 * s), QPointF(21.5 * s, 8.5 * s))
+        path = QPainterPath(); path.moveTo(13 * s, 10.5 * s); path.lineTo(9.5 * s, 14.5 * s); path.lineTo(12.5 * s, 14.5 * s)
+        path.lineTo(11 * s, 18.5 * s); path.lineTo(15 * s, 13.5 * s); path.lineTo(12 * s, 13.5 * s)
         path.closeSubpath(); p.setBrush(C2); p.setPen(Qt.NoPen); p.drawPath(path)
     p.end()
     return QIcon(pm)
@@ -4389,6 +4452,9 @@ class MainWindow(QMainWindow):
         self.strips = StripPage(self)
         self.sysp = SystemPage(self)
         self.speed = SpeedPage(self)
+        self.prof = ProfilePage(self)
+        self.speed.outer.insertWidget(self.speed.outer.count() - 1, NetAppsCard(self))
+        self.sysp.outer.addWidget(WebCard(self))
         self.monitor = MonitorPage(self)
         self.case = CaseCard(self); self.rgb.outer.insertWidget(2, self.case)
         for page in (self.kb, self.ms):
@@ -4400,7 +4466,7 @@ class MainWindow(QMainWindow):
         self.nav = QButtonGroup(self)
         self.nav_btns = []
         pages = ((self.monitor, "monitor", "Monitor"), (self.kb, "keyboard", "Billentyűzet"), (self.ms, "mouse", "Egér"),
-                 (self.hs, "headset", "Fejhallgató"), (self.sy, "sync", "Szinkron"),      # peripherals + the combos
+                 (self.hs, "headset", "Fejhallgató"), (self.sy, "sync", "Szinkron"), (self.prof, "profiles", "Programprofilok"),      # peripherals + the combos
                  (self.dv, "scan", "Eszközök"),                                               # devices, alone
                  (self.rgb, "rgb", "RGB eszközök"), (self.strips, "strip", "LED-szalagok"),   # other lights
                  (self.mc, "macro", "Makrók"),
@@ -4432,7 +4498,7 @@ class MainWindow(QMainWindow):
             b.setIcon(nav_icon(icon)); b.setIconSize(QSize(22, 22))
             b._label = f"  {name}"; b.setToolTip(name)
             self.nav.addButton(b, i); sl.addWidget(b); self.nav_btns.append(b)
-            if i in (0, 4, 5, 7, 8):                # lines: after the peripherals, after Devices, after the lights, after Macros
+            if i in (0, 5, 6, 8, 9):                # lines: after the peripherals, after Devices, after the lights, after Macros
                 sl.addSpacing(10)
                 line = QFrame(); line.setFixedHeight(1); line.setStyleSheet("background:#24212f;"); sl.addWidget(line)
                 sl.addSpacing(10)
@@ -4481,6 +4547,7 @@ class MainWindow(QMainWindow):
         self.timer = QTimer(self); self.timer.timeout.connect(self._safety_rescan); self.timer.start(30000)
         self._later(0, self.rescan)
         self.tray = None
+        self.pmgr = ProfileManager(self)
         if LANG == "en" or THEME == "light":
             translate_tree(self)
         self._restore_state()
@@ -4749,6 +4816,11 @@ class MainWindow(QMainWindow):
         for b in self.nav_btns:
             b.setText("" if on else b._label)
 
+    def toast_text(self, text):
+        if getattr(self, "_toast", None) is None:
+            self._toast = Toast()
+        self._toast.show_text(tr(text))
+
     def nativeEvent(self, event_type, message):
         if event_type == b"windows_generic_MSG":
             import ctypes.wintypes
@@ -4758,6 +4830,8 @@ class MainWindow(QMainWindow):
             elif msg.message == 0x0312:  # WM_HOTKEY: the on-screen display's on/off key
                 if msg.wParam == HOTKEY_ID and hasattr(self, "sysp"):
                     self.sysp.toggle_overlay()
+                elif msg.wParam in MON_HK and hasattr(self, "monitor"):
+                    self.monitor.on_hotkey(int(msg.wParam))
         return super().nativeEvent(event_type, message)
 
     def _go(self, i):
@@ -13245,6 +13319,7 @@ class MonitorPage(Page):
         self.profiles, self.cur_profile = [], {}
         self._loaded_at, self._busy, self._undo, self._left = 0.0, False, None, 0
         self._timers = []
+        self._ov = None            # a program profile may force the night filter on / off while it runs
 
         # confirmation bar (shown after a risky change)
         self.bar = QFrame(); self.bar.setObjectName("card"); self.bar.setStyleSheet("#card{border:1px solid #ffd36b;}")
@@ -13278,6 +13353,7 @@ class MonitorPage(Page):
         self._tab(int(self.cfg.get("tab", 0)))
         self.ftimer = QTimer(self); self.ftimer.setInterval(60000); self.ftimer.timeout.connect(self.apply_filter)
         self.ftimer.start(); QTimer.singleShot(4000, self.apply_filter)
+        QTimer.singleShot(2500, self.register_hotkeys)
         self.enable_reset((), "A fényerő, a kontraszt, a színek, a felbontás, a frissítés, a méret, a HDR és a többi beállítás "
                               "visszaáll arra, amit a program az első megnyitáskor a monitoron talált. A Kheta éjszakai szűrője kikapcsol.",
                           custom=self.reset_original)
@@ -13575,6 +13651,8 @@ class MonitorPage(Page):
                 cb.activated.connect(lambda _i, mm=m, w=cb: self._profile(mm, w.currentData()))
                 l.addWidget(cb)
             L.addWidget(c)
+        if IS_WIN:
+            self._hk_card(L)
 
     def _input(self, dev, cb):
         if QMessageBox.question(self, "Bemenet váltása", f"Átváltod a monitort erre: {cb.currentText()}?\nHa nincs rajta jel, a kép eltűnik.") \
@@ -13601,11 +13679,15 @@ class MonitorPage(Page):
         settings_save(self.win.cfg); self.apply_filter()
 
     def apply_filter(self):
-        f = self.cfg.get("filter")
-        if not f or not f.get("touched") or "filter" not in display_FEATURES:
+        f, ov = self.cfg.get("filter"), self._ov
+        if "filter" not in display_FEATURES or (ov is None and (not f or not (f.get("touched") or f.get("applied")))):
             return
+        if f is None:
+            f = self.cfg["filter"] = {"on": False, "kelvin": 4500, "gamma": 100, "dim": 100, "auto": False, "from": "21:00", "to": "07:00"}
         on = f.get("on")
-        if f.get("auto"):
+        if ov is not None:
+            on = ov
+        elif f.get("auto"):
             now = QTime.currentTime(); a = QTime.fromString(f["from"], "HH:mm"); b = QTime.fromString(f["to"], "HH:mm")
             on = (a <= now or now < b) if a > b else (a <= now < b)
         k, g, d = (f["kelvin"], f["gamma"] / 100, f["dim"] / 100) if on else (6500, 1.0, 1.0)
@@ -13613,6 +13695,90 @@ class MonitorPage(Page):
             return
         f["applied"] = bool(on)
         self.run(lambda: [display_set_color_filter(x["dev"], k, g, d) for x in display_monitors()])
+
+    # ---------------------------------------------------------------- all monitors at once, hotkeys, equalising
+    def set_all_brightness(self, value=None, delta=None, key="brightness"):
+        """Job for every monitor: `value` = absolute percent (plus the monitor's own correction), `delta` = percent step
+        from each monitor's own level. Returns the last level set (percent) or None."""
+        offs = self.cfg.get("offsets", {})
+
+        def work():
+            out = None
+            for m in display_monitors():
+                ctl = display_controls(m["dev"])
+                if key not in ctl:
+                    continue
+                cur, mx = ctl[key]
+                new = round((value + (offs.get(m["dev"], 0) if key == "brightness" else 0)) * mx / 100) if value is not None else cur + round(delta * mx / 100)
+                new = max(0, min(mx, new))
+                display_set_control(m["dev"], key, new, "laptop" in ctl)
+                out = round(new * 100 / max(1, mx))
+            return out
+        return work
+
+    def register_hotkeys(self):
+        if not IS_WIN:
+            return
+        u, hwnd = ctypes.windll.user32, ctypes.c_void_p(int(self.win.winId()))
+        for i in MON_HK:
+            u.UnregisterHotKey(hwnd, i)
+        h = self.cfg.get("hk") or {}
+        if not h.get("on"):
+            return
+        mod = MON_MODS.get(h.get("mods"), 0x3) | MOD_NOREPEAT
+        bad = [i for i, (_k, _d, vk) in MON_HK.items() if not u.RegisterHotKey(hwnd, i, mod, vk)]
+        if bad:
+            self.say("Néhány gyorsbillentyű foglalt (másik program használja), válassz másik módosítót.", True)
+
+    def on_hotkey(self, hid):
+        k, d, _vk = MON_HK[hid]
+        if k == "filter":
+            f = self.cfg.setdefault("filter", {"on": False, "kelvin": 4500, "gamma": 100, "dim": 100, "auto": False, "from": "21:00", "to": "07:00"})
+            new = not f.get("on"); f["auto"] = False; self._filter("on", new)
+            self.win.toast_text("Éjszakai szűrő: bekapcsolva" if new else "Éjszakai szűrő: kikapcsolva"); return
+        name = "Fényerő" if k == "bright" else "Hangerő"
+        self.run(self.set_all_brightness(delta=d, key="brightness" if k == "bright" else "volume"),
+                 lambda r: self.win.toast_text(f"{name}: {r}%" if isinstance(r, int) else "A monitor nem engedi a beállítást"))
+
+    def _hk_card(self, L):
+        h = self.cfg.setdefault("hk", {"on": False, "mods": "Ctrl+Alt"})
+        c, l = card("Gyorsbillentyűk")
+        l.addWidget(_hint("A monitort a program ablaka nélkül, bárhonnan állíthatod: Fel / Le nyíl: fényerő (minden monitoron), "
+                          "PageUp / PageDown: a monitor hangereje, N: éjszakai szűrő be/ki."))
+        l.addWidget(_switch("Gyorsbillentyűk bekapcsolva", "", h.get("on"), self._hk_on))
+        cb = QComboBox()
+        for k in MON_MODS:
+            cb.addItem(k, k)
+        cb.setCurrentIndex(max(0, cb.findData(h.get("mods", "Ctrl+Alt"))))
+        cb.activated.connect(lambda _i, w=cb: (h.__setitem__("mods", w.currentData()), settings_save(self.win.cfg), self.register_hotkeys()))
+        l.addWidget(cb); L.addWidget(c)
+
+    def _hk_on(self, on):
+        self.cfg["hk"]["on"] = on; settings_save(self.win.cfg); self.register_hotkeys()
+
+    def _eq_card(self, L):
+        have = [(i, m) for i, m in enumerate(self.mons) if "brightness" in self.ctrl.get(m["dev"], {})]
+        if len(have) < 2:
+            return
+        offs = self.cfg.setdefault("offsets", {})
+        c, l = card("Fényerő-kiegyenlítés")
+        l.addWidget(_hint("Ha két monitor ugyanazon az értéken más fényes, itt korrigálhatod. A korrekció minden olyan fényerő-állításnál érvényesül, "
+                          "amit a Kheta Tool az összes monitoron egyszerre végez (az alábbi csúszka, a programprofilok). A gyorsbillentyűk "
+                          "mindegyik monitoron a saját szintjéhez képest lépnek."))
+        cur, mx = self.ctrl[have[0][1]["dev"]]["brightness"]
+        self.cfg.setdefault("master", round(cur * 100 / max(1, mx)))
+        self._slider_row(l, "Fényerő minden monitoron", "", 0, 100, self.cfg["master"], lambda v: f"{v}%", self._master)
+        for i, m in have:
+            self._slider_row(l, f"{i + 1}. monitor korrekciója", "A kisebb szám sötétebbé, a nagyobb világosabbá teszi ezt a monitort.", -30, 30,
+                             offs.get(m["dev"], 0), lambda v: f"{v:+d}%", lambda v, d=m["dev"]: self._offset(d, v))
+        L.addWidget(c)
+
+    def _master(self, v):
+        self.cfg["master"] = v; settings_save(self.win.cfg); self.run(self.set_all_brightness(value=v))
+
+    def _offset(self, dev, v):
+        self.cfg.setdefault("offsets", {})[dev] = v; settings_save(self.win.cfg)
+        self.run(self.set_all_brightness(value=self.cfg.get("master", 50)))
 
     # ---------------------------------------------------------------- tab 2: resolution and refresh
     def _tab_mode(self, m):
@@ -13729,6 +13895,7 @@ class MonitorPage(Page):
                                     lambda on, d=dev, x=ox, y=oy: on or self._risky("A monitor ki lett kapcsolva.", lambda: display_set_enabled(d, False),
                                                                                     lambda: display_set_enabled(d, True, x, y))))
                 L.addWidget(card_)
+        self._eq_card(L)
         card_, l = card("A monitor adatai")
         g = QGridLayout(); g.setHorizontalSpacing(18); g.setVerticalSpacing(6)
         rows = [("Típus", m.get("model") or m["name"]), ("Gyártó (kód)", m.get("maker")),
@@ -13755,6 +13922,469 @@ class MonitorPage(Page):
             g = scr.geometry() if scr else None
             lab.move(*((g.x() + 40, g.y() + 40) if g else (m["x"] + 40, m["y"] + 40))); lab.show(); self._labels.append(lab)
         QTimer.singleShot(2500, lambda: [x.close() for x in self._labels])
+
+
+# ==============================================================================
+# profiles.py  (program profiles, monitor hotkeys, toast)
+# ==============================================================================
+import http.server
+import secrets
+import socketserver
+
+from PySide6.QtWidgets import QDialog, QFileDialog, QLineEdit
+
+MON_HK = {0xB0B1: ("bright", 10, 0x26), 0xB0B2: ("bright", -10, 0x28), 0xB0B3: ("vol", 10, 0x21),
+          0xB0B4: ("vol", -10, 0x22), 0xB0B5: ("filter", 0, ord("N"))}
+MON_MODS = {"Ctrl+Alt": 0x3, "Ctrl+Shift": 0x6, "Alt+Shift": 0x5}
+
+
+class Toast(QLabel):
+    """Small message at the bottom of the screen (hotkey feedback, profile switches); never takes focus or clicks."""
+    def __init__(self):
+        super().__init__()
+        self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.WindowTransparentForInput
+                            | Qt.WindowDoesNotAcceptFocus)
+        self.setAttribute(Qt.WA_ShowWithoutActivating)
+        self.setStyleSheet("background:#15141d;color:#ffffff;border:1px solid #8b5cff;border-radius:12px;"
+                           "padding:10px 18px;font-size:16px;font-weight:600;")
+        self._t = QTimer(self); self._t.setSingleShot(True); self._t.timeout.connect(self.hide)
+
+    def show_text(self, text, ms=1600):
+        self.setText(text); self.adjustSize()
+        g = QApplication.primaryScreen().geometry()
+        self.move(g.center().x() - self.width() // 2, g.bottom() - self.height() - 90); self.show(); self._t.start(ms)
+
+
+def _eq_apply(eq_cfg, gains, enabled):
+    if not eq_linked():
+        return
+    dev = None
+    if eq_cfg.get("device_only"):
+        try:
+            dev = audio_short(headset_mod().names().get("out"))
+        except Exception:  # noqa: BLE001
+            dev = None
+    eq_write(gains, enabled, dev)
+
+
+class ProfileManager(QObject):
+    """Watches the running programs. A profile starts with its program and ends with it: what the profile changed
+    goes back to what was saved before. The saved state is kept in the settings (`profile_base`) while a profile is
+    active, so even a crash or a restart during a game ends with the right settings."""
+    scanned = Signal(object)
+
+    def __init__(self, win):
+        super().__init__(win)
+        self.win, self.stack, self.active, self._busy, self._first = win, [], None, False, True
+        self.scanned.connect(self._on_scan)
+        self.timer = QTimer(self); self.timer.setInterval(3000); self.timer.timeout.connect(self._poll)
+        QTimer.singleShot(7000, self.timer.start)
+
+    def profiles(self):
+        return [p for p in self.win.cfg.get("app_profiles", []) if p.get("on", True) and p.get("exe")]
+
+    def _poll(self):
+        if self._busy or not (self.profiles() or self.stack or "profile_base" in self.win.cfg):
+            return
+        self._busy = True
+
+        def work():
+            try:
+                names = {(p.info["name"] or "").lower() for p in psutil.process_iter(["name"])}
+            except Exception:  # noqa: BLE001
+                names = None
+            self._busy = False; self.scanned.emit(names)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _on_scan(self, names):
+        if names is None:
+            return
+        want = [p for p in self.profiles() if p["exe"].lower() in names]
+        keys = [p["exe"].lower() for p in want]
+        stack = [k for k in self.stack if k in keys] + [k for k in keys if k not in self.stack]
+        first, self._first = self._first, False
+        old = self.stack[-1] if self.stack else None
+        self.stack = stack
+        top = stack[-1] if stack else None
+        if top == old and not first:
+            return
+        if top is None:
+            self.restore()
+        else:
+            self.apply(next(p for p in want if p["exe"].lower() == top))
+
+    def apply(self, p):
+        w, cfg = self.win, self.win.cfg
+        if self.active and self.active != p["exe"].lower():
+            self.restore(quiet=True)
+        base = cfg.get("profile_base")
+        if base is None:
+            base = cfg["profile_base"] = {"keyboard": copy.deepcopy(cfg["keyboard"]), "mouse": copy.deepcopy(cfg["mouse"]),
+                                          "orgb": copy.deepcopy(cfg["openrgb"].get("devices", {})),
+                                          "strips": copy.deepcopy(cfg.get("strips", [])), "mon": {}, "light": False,
+                                          "filter": False, "eq": False}
+        settings_save(cfg)
+        self.active = p["exe"].lower()
+        combo = next((c for c in list(combos_PRESETS) + list(cfg.get("combos", [])) if c.get("name") == p.get("combo")), None)
+        if combo:
+            base["light"] = True; settings_save(cfg)
+            w.apply_combo(combo)
+        mp = w.monitor
+        if p.get("brightness") is not None or p.get("contrast") is not None:
+            def mon():
+                offs = cfg.get("display", {}).get("offsets", {})
+                for m in display_monitors():
+                    ctl = display_controls(m["dev"])
+                    for key in ("brightness", "contrast"):
+                        val = p.get(key)
+                        if val is None or key not in ctl:
+                            continue
+                        base["mon"].setdefault(m["dev"], {}).setdefault(key, ctl[key][0])
+                        settings_save(cfg)
+                        new = round((val + (offs.get(m["dev"], 0) if key == "brightness" else 0)) * ctl[key][1] / 100)
+                        display_set_control(m["dev"], key, max(0, min(ctl[key][1], new)), "laptop" in ctl)
+            mp.run(mon)
+        if p.get("filter") in ("on", "off"):
+            base["filter"] = True; mp._ov = p["filter"] == "on"; mp.apply_filter()
+        if p.get("eq") is not None:
+            base["eq"] = True
+            eq = cfg["eq"]
+            gains = [0] * len(eq["gains"]) if p["eq"] == "off" else eq_PRESETS.get(p["eq"], eq["gains"])
+            w.run(_eq_apply, eq, gains, p["eq"] != "off")
+        settings_save(cfg)
+        w.toast_text(f"Profil: {p.get('name') or p['exe']}")
+
+    def restore(self, quiet=False):
+        w, cfg = self.win, self.win.cfg
+        base = cfg.pop("profile_base", None)
+        self.active = None
+        if not base:
+            return
+        if base.get("light"):
+            cfg["keyboard"], cfg["mouse"] = base["keyboard"], base["mouse"]
+            cfg["openrgb"]["devices"], cfg["strips"] = base["orgb"], base["strips"]
+        settings_save(cfg)
+        if base.get("light"):
+            w.kb.load(cfg["keyboard"]); w.ms.load(cfg["mouse"])
+            w.apply_saved(); w.strips.render(); w.strips.apply_saved(); w.rgb.apply_saved()
+        mp = w.monitor
+        if base.get("mon"):
+            def mon():
+                for dev, vals in base["mon"].items():
+                    ctl = display_controls(dev)
+                    for key, v in vals.items():
+                        display_set_control(dev, key, v, "laptop" in ctl)
+            mp.run(mon)
+        if base.get("filter"):
+            mp._ov = None; mp.apply_filter()
+        if base.get("eq"):
+            w.run(_eq_apply, cfg["eq"], cfg["eq"].get("gains"), cfg["eq"].get("enabled"))
+        if not quiet:
+            w.toast_text("A mentett beállítások visszaálltak")
+
+
+class ProfileDialog(QDialog):
+    def __init__(self, win, p=None):
+        super().__init__(win)
+        p = p or {}
+        self.setWindowTitle("Programprofil"); self.setMinimumWidth(480)
+        lay = QVBoxLayout(self); lay.setSpacing(8)
+        lay.addWidget(_title("Név"))
+        self.name = QLineEdit(p.get("name", "")); self.name.setPlaceholderText("pl. Játék"); lay.addWidget(self.name)
+        lay.addWidget(_title("Program", "Amikor ez a program elindul, a profil érvényesül; amikor kilép, minden visszaáll."))
+        row = QHBoxLayout(); self.exe = QComboBox(); self.exe.setEditable(True)
+        skip = {"system", "registry", "svchost.exe", "conhost.exe", "dwm.exe", "csrss.exe", "wininit.exe", "services.exe",
+                "lsass.exe", "smss.exe", "fontdrvhost.exe", "system idle process", "memory compression", "kheta tool.exe"}
+        try:
+            names = sorted({(x.info["name"] or "") for x in psutil.process_iter(["name"])} - skip - {""}, key=str.lower)
+        except Exception:  # noqa: BLE001
+            names = []
+        self.exe.addItems(names)
+        self.exe.setCurrentText(p.get("exe", ""))
+        row.addWidget(self.exe, 1)
+        row.addWidget(_btn("Tallózás…", fn=self._browse)); lay.addLayout(row)
+        lay.addWidget(_title("Világítás", "Egy mentett vagy beépített kombó kerül az eszközökre (billentyűzet, egér, RGB, szalagok)."))
+        self.combo = QComboBox(); self.combo.addItem("Nem változik", None)
+        for c in list(combos_PRESETS) + list(win.cfg.get("combos", [])):
+            self.combo.addItem(c["name"], c["name"])
+        self.combo.setCurrentIndex(max(0, self.combo.findData(p.get("combo")))); lay.addWidget(self.combo)
+        self.sl = {}
+        for key, title in (("brightness", "Monitor fényereje"), ("contrast", "Monitor kontrasztja")):
+            r = QHBoxLayout(); ck = QCheckBox(title); ck.setChecked(p.get(key) is not None); r.addWidget(ck)
+            s = QSlider(Qt.Horizontal); s.setRange(0, 100); s.setValue(p.get(key) if p.get(key) is not None else 70); s.setEnabled(ck.isChecked())
+            v = QLabel(f"{s.value()}%"); v.setMinimumWidth(44)
+            s.valueChanged.connect(lambda x, v=v: v.setText(f"{x}%")); ck.toggled.connect(s.setEnabled)
+            r.addWidget(s, 1); r.addWidget(v); lay.addLayout(r); self.sl[key] = (ck, s)
+        lay.addWidget(_title("Éjszakai szűrő"))
+        self.flt = QComboBox(); self.flt.addItem("Nem változik", None); self.flt.addItem("Bekapcsolva", "on"); self.flt.addItem("Kikapcsolva", "off")
+        self.flt.setCurrentIndex(max(0, self.flt.findData(p.get("filter")))); lay.addWidget(self.flt)
+        lay.addWidget(_title("Hangszínszabályzó (EQ)"))
+        self.eq = QComboBox(); self.eq.addItem("Nem változik", None); self.eq.addItem("Kikapcsolva", "off")
+        for n in eq_PRESETS:
+            self.eq.addItem(n, n)
+        self.eq.setCurrentIndex(max(0, self.eq.findData(p.get("eq")))); lay.addWidget(self.eq)
+        bb = QHBoxLayout(); bb.addStretch(1)
+        bb.addWidget(_btn("Mégse", fn=self.reject)); bb.addWidget(_btn("Mentés", "primary", self._ok)); lay.addLayout(bb)
+
+    def _browse(self):
+        f, _ = QFileDialog.getOpenFileName(self, "Program kiválasztása", "", "Programok (*.exe);;Minden fájl (*)" if IS_WIN else "")
+        if f:
+            self.exe.setCurrentText(os.path.basename(f))
+
+    def _ok(self):
+        if not self.exe.currentText().strip():
+            QMessageBox.information(self, "Programprofil", "Add meg a program nevét (pl. game.exe)."); return
+        self.accept()
+
+    def result_profile(self, old=None):
+        exe = self.exe.currentText().strip()
+        d = {"name": self.name.text().strip() or exe, "exe": exe, "on": (old or {}).get("on", True), "combo": self.combo.currentData(),
+             "filter": self.flt.currentData(), "eq": self.eq.currentData()}
+        for key, (ck, s) in self.sl.items():
+            d[key] = s.value() if ck.isChecked() else None
+        return d
+
+
+class ProfilePage(Page):
+    def __init__(self, win):
+        super().__init__(win, "profiles", "Programprofilok", "Egy programhoz kötött beállítások: indulásakor érvényesülnek, kilépésekor minden visszaáll")
+        self.pill.hide()
+        c, l = card("Hogyan működik?")
+        l.addWidget(_hint("Adj meg egy programot (pl. egy játékot), és hogy ilyenkor mi változzon: a világítás, a monitor fényereje és kontrasztja, "
+                          "az éjszakai szűrő, a hangszínszabályzó. Amint a program elindul, ezek érvényesülnek; amikor kilép, minden "
+                          "visszaáll arra, ami előtte volt (a mentett beállításra)."))
+        self.state = QLabel(""); self.state.setStyleSheet("font-size:14px;font-weight:600;"); l.addWidget(self.state)
+        self.outer.addWidget(c)
+        self.list = QVBoxLayout(); self.list.setSpacing(12); self.outer.addLayout(self.list)
+        r = QHBoxLayout(); r.addWidget(_btn("＋  Új profil", "primary", self.add)); r.addStretch(1); self.outer.addLayout(r)
+        self.outer.addStretch(1)
+        self.enable_reset(("app_profiles",), "Az összes programprofil törlődik.")
+        self.render()
+        self.tm = QTimer(self); self.tm.setInterval(1500); self.tm.timeout.connect(self._state); self.tm.start()
+
+    def _state(self):
+        a = self.win.pmgr.active if hasattr(self.win, "pmgr") else None
+        p = next((x for x in self.win.cfg.get("app_profiles", []) if x.get("exe", "").lower() == a), None) if a else None
+        self.state.setText(f"Most aktív: {p.get('name') or p['exe']}" if p else "Most nincs aktív profil.")
+
+    def summary(self, p):
+        bits = []
+        if p.get("combo"):
+            bits.append(f"Világítás: {p['combo']}")
+        if p.get("brightness") is not None:
+            bits.append(f"Fényerő: {p['brightness']}%")
+        if p.get("contrast") is not None:
+            bits.append(f"Kontraszt: {p['contrast']}%")
+        if p.get("filter"):
+            bits.append("Éjszakai szűrő: bekapcsolva" if p["filter"] == "on" else "Éjszakai szűrő: kikapcsolva")
+        if p.get("eq"):
+            bits.append("EQ: kikapcsolva" if p["eq"] == "off" else f"EQ: {p['eq']}")
+        return " · ".join(bits) or "Nincs változtatás megadva."
+
+    def render(self):
+        _clear(self.list)
+        lst = self.win.cfg.setdefault("app_profiles", [])
+        if not lst:
+            self.list.addWidget(_hint("Még nincs profil. Kattints az „Új profil” gombra."))
+        for i, p in enumerate(lst):
+            c, l = card()
+            row = QHBoxLayout()
+            t = QLabel(f"{p.get('name') or p['exe']}  ·  {p['exe']}"); t.setStyleSheet("font-size:14px;font-weight:600;"); t.setWordWrap(True)
+            row.addWidget(t, 1)
+            ck = QCheckBox("Bekapcsolva"); ck.setChecked(p.get("on", True)); ck.toggled.connect(lambda on, n=i: self.toggle(n, on)); row.addWidget(ck)
+            row.addWidget(_btn("Szerkesztés", fn=lambda _=False, n=i: self.edit(n))); row.addWidget(_btn("Törlés", fn=lambda _=False, n=i: self.delete(n)))
+            l.addLayout(row); l.addWidget(_hint(self.summary(p)))
+            self.list.addWidget(c)
+
+    def _save(self):
+        settings_save(self.win.cfg); self.render()
+
+    def add(self):
+        d = ProfileDialog(self.win)
+        if d.exec():
+            self.win.cfg.setdefault("app_profiles", []).append(d.result_profile()); self._save()
+
+    def edit(self, i):
+        old = self.win.cfg["app_profiles"][i]
+        d = ProfileDialog(self.win, old)
+        if d.exec():
+            self.win.cfg["app_profiles"][i] = d.result_profile(old); self._save()
+
+    def delete(self, i):
+        if QMessageBox.question(self, "Profil törlése", "Törlöd ezt a profilt?") == QMessageBox.Yes:
+            del self.win.cfg["app_profiles"][i]; self._save()
+
+    def toggle(self, i, on):
+        self.win.cfg["app_profiles"][i]["on"] = on; settings_save(self.win.cfg)
+
+
+# ------------------------------------------------------------------ program network use (estimate)
+class NetAppsCard(QFrame):
+    """Which programs talk to the network right now: programs with an open connection, ordered by their data rate."""
+    bridge_sig = Signal(object)
+
+    def __init__(self, win):
+        super().__init__()
+        self.win, self.prev, self.busy = win, {}, False
+        self.setObjectName("card")
+        lay = QVBoxLayout(self); lay.setContentsMargins(20, 16, 20, 18); lay.setSpacing(8)
+        t = QLabel("HÁLÓZATHASZNÁLAT PROGRAMONKÉNT"); t.setObjectName("cardTitle"); lay.addWidget(t)
+        lay.addWidget(_hint("Azok a programok, amelyeknek most nyitott hálózati kapcsolata van, adatforgalom szerint rendezve. "
+                            "Becsült érték: a Windows programonként csak a teljes (hálózati és lemez-) forgalmat adja meg."))
+        self.rows = QVBoxLayout(); self.rows.setSpacing(4); lay.addLayout(self.rows)
+        self.bridge_sig.connect(self._show)
+        self.tm = QTimer(self); self.tm.setInterval(2000); self.tm.timeout.connect(self._poll)
+
+    def showEvent(self, e):
+        super().showEvent(e); self.tm.start(); self._poll()
+
+    def hideEvent(self, e):
+        super().hideEvent(e); self.tm.stop(); self.prev = {}
+
+    def _poll(self):
+        if self.busy:
+            return
+        self.busy = True
+
+        def work():
+            out = []
+            try:
+                conns = {}
+                for c in psutil.net_connections(kind="inet"):
+                    if c.pid and c.raddr and c.status == "ESTABLISHED":
+                        conns[c.pid] = conns.get(c.pid, 0) + 1
+                now = time.time(); cur = {}
+                for pid, n in conns.items():
+                    try:
+                        p = psutil.Process(pid); io = p.io_counters()
+                        cur[pid] = (p.name(), io.read_bytes + io.write_bytes + getattr(io, "other_bytes", 0), n)
+                    except (psutil.Error, OSError):
+                        continue
+                dt = now - self.prev.get("t", now)
+                for pid, (name, tot, n) in cur.items():
+                    old = self.prev.get(pid)
+                    rate = (tot - old) / dt if old is not None and dt > 0.5 else 0
+                    out.append((name, max(0, rate), n))
+                self.prev = {"t": now, **{pid: v[1] for pid, v in cur.items()}}
+            except Exception:  # noqa: BLE001
+                out = []
+            self.busy = False; self.bridge_sig.emit(out)
+        threading.Thread(target=work, daemon=True).start()
+
+    def _show(self, rows):
+        agg = {}
+        for name, rate, n in rows:
+            a = agg.setdefault(name, [0, 0]); a[0] += rate; a[1] += n
+        top = sorted(agg.items(), key=lambda kv: -kv[1][0])[:8]
+        _clear(self.rows)
+        for name, (rate, n) in top:
+            r = QHBoxLayout(); a = QLabel(name); r.addWidget(a, 1)
+            b = QLabel(f"{human_rate(rate)}  ·  {n} kapcsolat"); b.setObjectName("hint"); b.setMinimumWidth(210); b.setAlignment(Qt.AlignRight); r.addWidget(b)
+            w = QWidget(); w.setLayout(r); self.rows.addWidget(w)
+        if not top:
+            self.rows.addWidget(_hint("Most egy program sem használja a hálózatot."))
+
+
+# ------------------------------------------------------------------ remote view (browser on the same network)
+class WebCard(QFrame):
+    """Read-only page with the computer's live values for a phone or another computer on the local network.
+    Off by default; the address contains a random secret."""
+    PAGE = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+            "<title>Kheta Tool</title><body style='background:#0d0d12;color:#eee;font:18px system-ui;margin:0;padding:18px'>"
+            "<h2 style='margin:0 0 12px'>Kheta Tool</h2><div id=d></div><script>"
+            "async function t(){try{const r=await fetch('data');const j=await r.json();let h='';"
+            "for(const [k,v] of j){h+='<div style=\"display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #24212f\">"
+            "<span style=color:#9a97b0>'+k+'</span><b>'+v+'</b></div>'}d.innerHTML=h}catch(e){d.textContent='...'}}t();setInterval(t,2000)"
+            "</script>")
+
+    def __init__(self, win):
+        super().__init__()
+        self.win = win
+        self.cfg = win.cfg.setdefault("webview", {})
+        self.srv, self.data = None, []
+        self.setObjectName("card")
+        lay = QVBoxLayout(self); lay.setContentsMargins(20, 16, 20, 18); lay.setSpacing(8)
+        t = QLabel("TÁVOLI NÉZET (BÖNGÉSZŐBŐL)"); t.setObjectName("cardTitle"); lay.addWidget(t)
+        lay.addWidget(_hint("A gép adatait (terhelés, memória, hőmérséklet, hálózat) egy telefon vagy másik gép böngészője is mutathatja ugyanazon a "
+                            "hálózaton. Csak olvasható, alapból ki van kapcsolva, a cím egy véletlen titkot tartalmaz. A Windows tűzfala "
+                            "egyszer engedélyt kérhet."))
+        self.sw = _switch("Távoli nézet bekapcsolva", "", self.cfg.get("on", False), self._toggle); lay.addWidget(self.sw)
+        self.url = QLabel(""); self.url.setTextInteractionFlags(Qt.TextSelectableByMouse); self.url.setWordWrap(True); lay.addWidget(self.url)
+        self.tm = QTimer(self); self.tm.setInterval(2000); self.tm.timeout.connect(self._collect)
+        if self.cfg.get("on"):
+            QTimer.singleShot(3000, self._start)
+
+    def _collect(self):
+        def work():
+            try:
+                io = psutil.net_io_counters(); dio = psutil.disk_io_counters(); now = time.time()
+                old, self._last = getattr(self, "_last", None), (now, io.bytes_recv, io.bytes_sent, dio.read_bytes, dio.write_bytes)
+                dt = (now - old[0]) if old else 0
+                r = [max(0, (x - y) / dt) if dt > 0.3 else 0 for x, y in zip(self._last[1:], old[1:])] if old else [0, 0, 0, 0]
+                vm = psutil.virtual_memory()
+                rows = [("Processzor", f"{psutil.cpu_percent():.0f} %"), ("Memória", f"{vm.percent:.0f} %  ({human_bytes(vm.total - vm.available)})"),
+                        ("Letöltés", human_rate(r[0])), ("Feltöltés", human_rate(r[1])),
+                        ("Lemez olvasás / írás", f"{human_rate(r[2])} / {human_rate(r[3])}")]
+                g = (nvidia() or [{}])[0]
+                if g.get("load") is not None:
+                    rows.insert(1, ("Videókártya", f"{g['load']:.0f} %" + (f"  ·  {g['temp']:.0f} °C" if g.get("temp") is not None else "")))
+                    if g.get("power") is not None:
+                        rows.append(("Videókártya fogyasztás", f"{g['power']:.0f} W"))
+                rows.append(("Gép működik", human_uptime(time.time() - psutil.boot_time())))
+                self.data = [[tr(k), v] for k, v in rows]
+            except Exception:  # noqa: BLE001
+                pass
+        threading.Thread(target=work, daemon=True).start()
+
+    def _start(self):
+        if self.srv:
+            return
+        token = self.cfg.setdefault("token", secrets.token_urlsafe(9)); card_ = self
+        port = int(self.cfg.get("port", 8765))
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                p = self.path.split("?")[0]
+                if p == f"/{token}/data":
+                    body, ct = json.dumps(card_.data).encode(), "application/json"
+                elif p in (f"/{token}", f"/{token}/"):
+                    body, ct = card_.PAGE.encode(), "text/html; charset=utf-8"
+                    if not p.endswith("/"):
+                        self.send_response(301); self.send_header("Location", f"/{token}/"); self.end_headers(); return
+                else:
+                    self.send_error(404); return
+                self.send_response(200); self.send_header("Content-Type", ct); self.send_header("Content-Length", str(len(body)))
+                self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(body)
+
+            def log_message(self, *a):
+                pass
+
+        class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
+            daemon_threads = True
+            allow_reuse_address = True
+        try:
+            self.srv = S(("0.0.0.0", port), H)
+        except OSError as e:
+            self.url.setText(f"Nem sikerült elindítani: {e}"); return
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+        self.tm.start(); self._collect()
+        import socket
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as so:
+                so.connect(("10.255.255.255", 1)); ip = so.getsockname()[0]
+        except OSError:
+            ip = "…"
+        self.url.setText(f"Cím a böngészőben: http://{ip}:{port}/{token}/")
+
+    def _toggle(self, on):
+        self.cfg["on"] = on; settings_save(self.win.cfg)
+        if on:
+            self._start()
+        else:
+            if self.srv:
+                srv, self.srv = self.srv, None
+                threading.Thread(target=lambda: (srv.shutdown(), srv.server_close()), daemon=True).start()
+            self.tm.stop(); self.url.setText("")
 
 
 # ==============================================================================
