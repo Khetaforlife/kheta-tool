@@ -3,7 +3,7 @@
 pkgname=kheta-tool
 pkgver=2.10.6
 pkgrel=1
-pkgdesc="Peripheral controller: lighting, sound, macros, system monitor and power meter (Hungarian UI) / periféria-vezérlő"
+pkgdesc="Peripheral controller: lighting, sound, macros, system monitor and power meter (Hungarian + English UI) / periféria-vezérlő"
 arch=('any')
 url="https://github.com/Khetaforlife/kheta-tool"
 license=('MIT')

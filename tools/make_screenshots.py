@@ -22,7 +22,7 @@ pages3 = A  # noqa: E402
 
 A.MainWindow.apply_saved = lambda self: None          # never touch real devices
 pages3.StripPage.apply_saved = lambda self: None
-qa = QApplication(sys.argv); qa.setStyleSheet(A.STYLE); A.responsive_install(qa)
+qa = QApplication(sys.argv); A.set_look(); qa.setStyleSheet(A.theme_css(A.STYLE)); A.responsive_install(qa)
 w = A.MainWindow(); w.resize(1180, 780); w.show()
 
 
