@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.10.9"
+__version__ = "2.11.0"
 
 
 # ==============================================================================
@@ -179,6 +179,7 @@ def trim_memory():
 # ==============================================================================
 import json
 import os
+import time
 from pathlib import Path
 
 
@@ -209,26 +210,50 @@ settings_DEFAULTS = {
 }
 
 
+def _settings_read():
+    """The stored settings: the file itself, or - when it is missing / damaged (power cut while writing) - its backup."""
+    for f in (FILE, FILE.with_name(FILE.name + ".bak")):
+        try:
+            stored = json.loads(f.read_text(encoding="utf-8"))
+            if isinstance(stored, dict):
+                return stored
+        except (OSError, ValueError):
+            continue
+    return {}
+
+
 def settings_load():
     data = json.loads(json.dumps(settings_DEFAULTS))
-    try:
-        stored = json.loads(FILE.read_text(encoding="utf-8"))
-        for k, v in stored.items():
-            if isinstance(v, dict) and isinstance(data.get(k), dict):
-                data[k].update(v)
-            else:
-                data[k] = v
-    except (OSError, ValueError):
-        pass
+    stored = _settings_read()
+    for k, v in stored.items():
+        if isinstance(v, dict) and isinstance(data.get(k), dict):
+            data[k].update(v)
+        else:
+            data[k] = v
     m = data["mouse"]
     if "colors" in m:  # older versions stored one colour per DPI level
         m.setdefault("color", (m.pop("colors") or [settings_DEFAULTS["mouse"]["color"]])[0])
     return data
 
 
+_settings_lock = __import__("threading").RLock()
+
+
 def settings_save(data):
-    DIR.mkdir(parents=True, exist_ok=True)
-    FILE.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
+    """Atomic: the new content is written beside the file and swapped in, so a crash or a power cut never leaves a
+    half-written settings file; the previous good version is kept as settings.json.bak."""
+    text = json.dumps(data, indent=2, ensure_ascii=False)
+    with _settings_lock:
+        DIR.mkdir(parents=True, exist_ok=True)
+        tmp = FILE.with_name(FILE.name + ".tmp")
+        tmp.write_text(text, encoding="utf-8")
+        bak = FILE.with_name(FILE.name + ".bak")
+        try:
+            if FILE.exists() and (not bak.exists() or time.time() - bak.stat().st_mtime > 30):
+                shutil.copy2(FILE, bak)
+        except OSError:
+            pass
+        os.replace(tmp, FILE)
 
 
 # ==============================================================================
@@ -2955,6 +2980,7 @@ class MainWindow(QMainWindow):
             if rv:
                 pg.enable_reset(*rv)
         self.page_index = {}
+        self.page_keys = [icon for _p, icon, _n in pages]
         for i, (page, icon, name) in enumerate(pages):
             self.page_index[page] = i
             sc = QScrollArea(); sc.setWidget(page); sc.setWidgetResizable(True); sc.setFrameShape(QFrame.NoFrame)
@@ -3006,6 +3032,9 @@ class MainWindow(QMainWindow):
         self.timer = QTimer(self); self.timer.timeout.connect(self._safety_rescan); self.timer.start(30000)
         self._later(0, self.rescan)
         self.tray = None
+        self._restore_state()
+        self._saved_dump = json.dumps(self.cfg, sort_keys=True, ensure_ascii=False)
+        self.autosave = QTimer(self); self.autosave.timeout.connect(self.save_state); self.autosave.start(45000)
         self.sync_macros()
         # updates: first check shortly after start, then every 30 minutes (one small request to GitHub); a new version is offered
         self._update_info = None
@@ -3079,7 +3108,52 @@ class MainWindow(QMainWindow):
             self.tray.setVisible(active)
 
     def _restore(self):
-        self.showNormal(); self.raise_(); self.activateWindow()
+        self.setWindowState(self.windowState() & ~Qt.WindowMinimized)
+        self.show(); self.raise_(); self.activateWindow()
+
+    def _restore_state(self):
+        """Size, position, maximised state and the open page come back exactly as they were left."""
+        w = self.cfg.get("window") or {}
+        try:
+            key = w.get("page")
+            if key in self.page_keys:
+                i = self.page_keys.index(key)
+                self.nav.button(i).setChecked(True); self._go(i)
+            ww, hh = max(420, int(w.get("w", 0))), max(420, int(w.get("h", 0)))
+            if w.get("w") and w.get("h"):
+                from PySide6.QtCore import QRect
+                from PySide6.QtGui import QGuiApplication
+                rect = QRect(int(w.get("x", 0)), int(w.get("y", 0)), ww, hh)
+                screens = [s.availableGeometry() for s in QGuiApplication.screens()]
+                if any(r.intersected(rect).width() >= 120 and r.intersected(rect).height() >= 80 for r in screens):
+                    self.setGeometry(rect)                    # still on a connected screen
+                elif screens:
+                    self.resize(min(ww, screens[0].width()), min(hh, screens[0].height()))
+            self._want_max = bool(w.get("max"))
+        except (TypeError, ValueError):
+            self._want_max = False
+
+    def save_state(self):
+        """Writes every setting to disk (window layout and open page included) if anything changed since the last write.
+        Runs when the program quits, when the session ends, and every 45 s as a safety net."""
+        try:
+            g = self.normalGeometry()
+            if g.isValid() and g.width() > 0:
+                self.cfg["window"] = {"x": g.x(), "y": g.y(), "w": g.width(), "h": g.height(),
+                                      "max": bool(self.windowState() & Qt.WindowMaximized),
+                                      "page": self.page_keys[self.stack.currentIndex()]}
+            if not self._first_scan:                       # chosen sound devices (kept after the scan has configured them)
+                ids = headset_mod().current_ids()
+                a = self.cfg.setdefault("audio", {})
+                a["out"], a["in"] = ids["out"], ids["in"]
+            dump = json.dumps(self.cfg, sort_keys=True, ensure_ascii=False)
+            if dump != self._saved_dump:
+                settings_save(self.cfg); self._saved_dump = dump
+        except Exception:  # noqa: BLE001 - saving must never take the program down
+            try:
+                settings_save(self.cfg)
+            except Exception:  # noqa: BLE001
+                pass
 
     def _quit(self):
         self._really_quit = True; self.close()
@@ -3092,6 +3166,7 @@ class MainWindow(QMainWindow):
         """Rebuild every page from the saved settings inside the running program (used after a reset): a fresh main
         window replaces this one on the same spot and page. No restart, the process keeps running."""
         app = QApplication.instance()
+        self.save_state()
         geo, cur, shown = self.geometry(), self.stack.currentIndex(), self.isVisible()
         app.setQuitOnLastWindowClosed(False)
         self._really_quit = True
@@ -3111,6 +3186,7 @@ class MainWindow(QMainWindow):
         app.setQuitOnLastWindowClosed(True)
 
     def closeEvent(self, e):
+        self.save_state()
         if self.tray and self.tray.isVisible() and not getattr(self, "_really_quit", False):
             e.ignore(); self.hide()
             if not getattr(self, "_tray_told", False):
@@ -3302,6 +3378,7 @@ class MainWindow(QMainWindow):
             if not self.cfg.get("scanned_once"):
                 self.cfg["scanned_once"] = True; settings_save(self.cfg)
                 self.go_devices()  # first start: show what was found
+            self._go(self.stack.currentIndex())   # the page restored from last time may need the device (mouse DPI levels)
             if self.cfg.get("apply_on_start", True):
                 self.apply_saved()
                 self.strips.apply_saved()
@@ -3471,8 +3548,22 @@ def main():
     app._kheta_zoom = TextZoom(app, int((settings_load().get("text_zoom") or 100)))
     app._kheta_zoom.apply()
     w = MainWindow()
+    app._kheta_win = w
+
+    def save_everything(*_a):
+        try:
+            app._kheta_win.save_state()
+        except Exception:  # noqa: BLE001
+            pass
+    app.aboutToQuit.connect(save_everything)
+    try:
+        app.commitDataRequest.connect(save_everything)   # Windows sign-out / shutdown: write before the session ends
+    except (AttributeError, RuntimeError):
+        pass
     if "--minimized" in sys.argv:  # started with Windows: restore the lighting quietly on the taskbar
         w.showMinimized()
+    elif getattr(w, "_want_max", False):
+        w.showMaximized()
     else:
         w.show()
     sys.exit(app.exec())
