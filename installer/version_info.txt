@@ -5,11 +5,11 @@ VSVersionInfo(
     StringFileInfo([StringTable('040E04B0', [
       StringStruct('CompanyName', 'Kheta'),
       StringStruct('FileDescription', 'Kheta Tool - perifériavezérlő'),
-      StringStruct('FileVersion', '2.11.0'),
+      StringStruct('FileVersion', '2.12.0'),
       StringStruct('InternalName', 'Kheta Tool'),
       StringStruct('OriginalFilename', 'Kheta Tool.exe'),
       StringStruct('ProductName', 'Kheta Tool'),
-      StringStruct('ProductVersion', '2.11.0')])]),
+      StringStruct('ProductVersion', '2.12.0')])]),
     VarFileInfo([VarStruct('Translation', [0x040E, 1200])])
   ]
 )

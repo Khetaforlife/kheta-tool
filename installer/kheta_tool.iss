@@ -3,7 +3,7 @@
 ; and with installer\vendor\EqualizerAPO-x64-1.4.2.exe present - build.ps1 downloads and checks it)
 
 #define AppName "Kheta Tool"
-#define AppVersion "2.11.0"
+#define AppVersion "2.12.0"
 #define AppExe "Kheta Tool.exe"
 #define ApoSetup "EqualizerAPO-x64-1.4.2.exe"
 #ifndef DistDir
@@ -51,7 +51,7 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
-Name: "autostart"; Description: "Indítás a Windows-zal (a mentett világítás automatikusan visszaáll)"; GroupDescription: "Egyéb:"; Flags: unchecked
+Name: "autostart"; Description: "{cm:AutostartTask}"; GroupDescription: "{cm:OtherGroup}"; Flags: unchecked
 
 [Files]
 Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
@@ -65,12 +65,14 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
+; the language chosen in the wizard: the program starts in it (a later choice inside the program wins until the next install)
+Root: HKCU; Subkey: "Software\Kheta Tool"; ValueType: string; ValueName: "Language"; ValueData: "{language}"; Flags: uninsdeletekey; Check: not WizardSilent
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExe}"" --minimized"; Flags: uninsdeletevalue; Tasks: autostart
 
 [Run]
 ; every add-on in one elevated run (one UAC prompt): LibreHardwareMonitor + OpenRGB (Program Files, no-prompt tasks),
 ; PawnIO driver, Equalizer APO + link with Kheta Tool
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{tmp}\admin_setup.ps1"" -Installer ""{tmp}\{#ApoSetup}"" -User ""{username}""{code:AdminArgs}"; Verb: "runas"; Flags: shellexec waituntilterminated runhidden; StatusMsg: "Kiegészítők, driverek és a hangszínszabályzó telepítése..."; Check: NeedAdminStep
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ""{tmp}\admin_setup.ps1"" -Installer ""{tmp}\{#ApoSetup}"" -User ""{username}""{code:AdminArgs}"; Verb: "runas"; Flags: shellexec waituntilterminated runhidden; StatusMsg: "{cm:AddonsStatus}"; Check: NeedAdminStep
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
 ; automatic update from inside Kheta Tool (silent install with /AUTOUPDATE): start the new version again
 Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: IsAutoUpdate
@@ -86,6 +88,32 @@ Type: files; Name: "{app}\{#AppExe}"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
+[CustomMessages]
+hungarian.AutostartTask=Indítás a Windows-zal (a mentett világítás automatikusan visszaáll)
+english.AutostartTask=Start with Windows (the saved lighting is restored automatically)
+hungarian.OtherGroup=Egyéb:
+english.OtherGroup=Other:
+hungarian.AddonsStatus=Kiegészítők, driverek és a hangszínszabályzó telepítése...
+english.AddonsStatus=Installing add-ons, drivers and the equalizer…
+hungarian.DownloadingAddons=Kiegészítők letöltése (ellenőrzőkóddal)...
+english.DownloadingAddons=Downloading add-ons (checksum verified)...
+hungarian.ConsentTitle=Kiegészítők letöltése
+english.ConsentTitle=Downloading add-ons
+hungarian.ConsentSubtitle=A Kheta Tool minden funkciójához kellenek az alábbi kiegészítők
+english.ConsentSubtitle=Kheta Tool needs these add-ons for all of its functions
+hungarian.ConsentText=A telepítő most, az elején letölti őket, így később semmit nem kell külön letöltened. Csak ezeket tölti le, mindegyiket ellenőrzőkóddal (SHA-256) ellenőrzi, és csak az általad bejelöltet. Az egyenlítő (Equalizer APO) már a telepítőben van, ahhoz nincs letöltés.
+english.ConsentText=The installer downloads them now, at the start, so you never have to download anything separately later. It downloads only these, checks each with a checksum (SHA-256) and fetches only what you tick. The equalizer (Equalizer APO) is already inside the installer, it needs no download.
+hungarian.AddonOpenRGB=OpenRGB – RGB-eszközök (gépház, RAM, alaplap) vezérlése · kb. 21 MB · codeberg.org
+english.AddonOpenRGB=OpenRGB – control of RGB devices (case, RAM, motherboard) · about 21 MB · codeberg.org
+hungarian.AddonLhm=LibreHardwareMonitor – hőmérséklet-, ventilátor- és feszültségszenzorok · kb. 6 MB · github.com
+english.AddonLhm=LibreHardwareMonitor – temperature, fan and voltage sensors · about 6 MB · github.com
+hungarian.AddonPawn=PawnIO – az alaplapi szenzorokhoz szükséges meghajtó · kb. 3 MB · github.com
+english.AddonPawn=PawnIO – the driver needed for the motherboard sensors · about 3 MB · github.com
+hungarian.DownloadFailed=Egy kiegészítőt nem sikerült letölteni (%1). A Kheta Tool így is települ, a hiányzó kiegészítőhöz futtasd újra a telepítőt.
+english.DownloadFailed=An add-on could not be downloaded (%1). Kheta Tool is installed anyway; run the installer again for the missing add-on.
+hungarian.NoDownload=Letöltés nélkül a Kheta Tool települ, de az RGB-eszközök és a szenzorok csak akkor működnek, ha később a programból letöltöd a kiegészítőket.
+english.NoDownload=Without the download Kheta Tool is installed, but the RGB devices and the sensors work only if you download the add-ons later from inside the program.
 
 [Code]
 const
@@ -191,24 +219,22 @@ end;
 
 procedure InitializeWizard;
 begin
-  DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), 'Kiegészítők letöltése (ellenőrzőkóddal)...', nil);
+  DownloadPage := CreateDownloadPage(SetupMessage(msgWizardPreparing), CustomMessage('DownloadingAddons'), nil);
   IdxOrgb := -1; IdxLhm := -1; IdxPawn := -1;
   { right after the welcome page: ONE place that asks permission for everything that is downloaded }
-  ConsentPage := CreateInputOptionPage(wpWelcome, 'Kiegészítők letöltése',
-    'A Kheta Tool minden funkciójához kellenek az alábbi kiegészítők',
-    'A telepítő most, az elején letölti őket, így később semmit nem kell külön letöltened. Csak ezeket tölti le, ' +
-    'mindegyiket ellenőrzőkóddal (SHA-256) ellenőrzi, és csak az általad bejelöltet. Az egyenlítő (Equalizer APO) ' +
-    'már a telepítőben van, ahhoz nincs letöltés.', False, False);
+  ConsentPage := CreateInputOptionPage(wpWelcome, CustomMessage('ConsentTitle'),
+    CustomMessage('ConsentSubtitle'),
+    CustomMessage('ConsentText'), False, False);
   if NeedOpenRGB then begin
-    IdxOrgb := ConsentPage.Add('OpenRGB – RGB-eszközök (gépház, RAM, alaplap) vezérlése · kb. 21 MB · codeberg.org');
+    IdxOrgb := ConsentPage.Add(CustomMessage('AddonOpenRGB'));
     ConsentPage.Values[IdxOrgb] := True;
   end;
   if NeedLhm then begin
-    IdxLhm := ConsentPage.Add('LibreHardwareMonitor – hőmérséklet-, ventilátor- és feszültségszenzorok · kb. 6 MB · github.com');
+    IdxLhm := ConsentPage.Add(CustomMessage('AddonLhm'));
     ConsentPage.Values[IdxLhm] := True;
   end;
   if NeedPawnIO then begin
-    IdxPawn := ConsentPage.Add('PawnIO – az alaplapi szenzorokhoz szükséges meghajtó · kb. 3 MB · github.com');
+    IdxPawn := ConsentPage.Add(CustomMessage('AddonPawn'));
     ConsentPage.Values[IdxPawn] := True;
   end;
 end;
@@ -232,8 +258,7 @@ begin
       DownloadPage.Download;
     except
       if not DownloadPage.AbortedByUser then
-        SuppressibleMsgBox('Egy kiegészítőt nem sikerült letölteni (' + GetExceptionMessage + '). A Kheta Tool így is ' +
-          'települ, a hiányzó kiegészítőhöz futtasd újra a telepítőt.', mbInformation, MB_OK, IDOK);
+        SuppressibleMsgBox(FmtMessage(CustomMessage('DownloadFailed'), [GetExceptionMessage]), mbInformation, MB_OK, IDOK);
     end;
   finally
     DownloadPage.Hide;
@@ -250,8 +275,7 @@ begin
   L := (IdxLhm >= 0) and ConsentPage.Values[IdxLhm];
   P := (IdxPawn >= 0) and ConsentPage.Values[IdxPawn];
   if not (O or L or P) then
-    SuppressibleMsgBox('Letöltés nélkül a Kheta Tool települ, de az RGB-eszközök és a szenzorok csak akkor működnek, ha ' +
-      'később a programból letöltöd a kiegészítőket.', mbInformation, MB_OK, IDOK);
+    SuppressibleMsgBox(CustomMessage('NoDownload'), mbInformation, MB_OK, IDOK);
   DoDownloads(O, L, P);
 end;
 

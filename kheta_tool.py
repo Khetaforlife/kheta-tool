@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.11.0"
+__version__ = "2.12.0"
 
 
 # ==============================================================================
@@ -207,6 +207,8 @@ settings_DEFAULTS = {
     "power": {"price": 36.0, "eff": 87},  # power meter: electricity price (Ft/kWh), power supply efficiency (%)
     "sensors_auto": False,  # start LibreHardwareMonitor (detailed temperatures) together with Kheta Tool
     "last_update_check": 0,
+    "language": None,  # "hu" / "en"; None = from the installer / the system
+    "theme": "dark",  # "dark" / "light"
 }
 
 
@@ -214,7 +216,7 @@ def _settings_read():
     """The stored settings: the file itself, or - when it is missing / damaged (power cut while writing) - its backup."""
     for f in (FILE, FILE.with_name(FILE.name + ".bak")):
         try:
-            stored = json.loads(f.read_text(encoding="utf-8"))
+            stored = json.loads(f.read_text(encoding="utf-8-sig"))
             if isinstance(stored, dict):
                 return stored
         except (OSError, ValueError):
@@ -254,6 +256,1445 @@ def settings_save(data):
         except OSError:
             pass
         os.replace(tmp, FILE)
+
+
+# ==============================================================================
+# i18n.py - language (Hungarian / English) and theme (dark / light)
+# ==============================================================================
+# The program's own texts are Hungarian. English is a display-time translation: every text that reaches the screen
+# goes through tr() (Qt setters are wrapped once, widgets get a pass when they are polished), so the Hungarian text
+# stays the key everywhere in the code and in the saved settings. The light theme maps the dark palette's colours.
+import re as _re
+
+import PySide6.QtGui as _qg
+
+LANG = "hu"
+THEME = "dark"
+
+
+EN_TEXT = {
+    '  · ajánlott': '  · recommended',
+    '  · natív': '  · native',
+    '  · teljes támogatás': '  · full support',
+    '  · vezérelve': '  · controlled',
+    ' (fő)': ' (main)',
+    ' (áll – kis terhelésnél normális)': ' (stopped – normal at low load)',
+    ' A Windows saját éjszakai fénye külön működik, a kettő együtt is használható.': " Windows' own night light works separately; the two can be used together.",
+    ' A makrók minden márkájú billentyűzettel és egérrel működnek, amíg a Kheta Tool fut (a tálcán is). Egyes játékok csalásvédelme tilthatja a makrókat.': ' Macros work with keyboards and mice of any brand while Kheta Tool is running (also in the tray). The anti-cheat of some games may forbid macros.',
+    ' A processzor fogyasztását a kernel csak rendszergazdának engedi olvasni; az alábbi gombbal megadhatod a jogot magadnak (újraindításig érvényes).': ' The kernel lets only an administrator read the CPU power; use the button below to grant yourself the right (valid until restart).',
+    ' Egy kattintással megadhatod: a Kheta Tool beír egy udev-szabályt, ami a bejelentkezett felhasználónak hozzáférést ad a billentyűzet- és egéresemények olvasásához (és egy virtuális billentyűzet írásához). Bármikor visszavonható: kheta-tool --remove-input.': ' You can grant it with one click: Kheta Tool writes a udev rule that gives the signed-in user access to read keyboard and mouse events (and to write a virtual keyboard). It can be revoked any time: kheta-tool --remove-input.',
+    ' gomb letiltása (játék)': ' button disabled (gaming)',
+    ' nap': ' days',
+    ' van csatlakoztatva. Ezt állítod:': ' is connected. You are setting:',
+    ' · billentyűnként színezhető': ' · can be coloured per key',
+    ' · fő': ' · main',
+    ' · jobb klikk: törlés': ' · right-click: delete',
+    '(kábel vagy túlterhelt router).': '(a cable or an overloaded router).',
+    '(most nem mérhető)': '(cannot be measured now)',
+    '). Válassz protokollt kézzel – kipróbálhatod egyiket a másik után.': '). Choose a protocol manually – you can try one after the other.',
+    ', billentyűnként': ', per key',
+    '1 mp': '1 s',
+    '1 perc': '1 min',
+    '10 mp': '10 s',
+    '2 mp': '2 s',
+    '30 mp': '30 s',
+    '4K videó': '4K video',
+    '5 mp': '5 s',
+    '5 perc': '5 min',
+    '6500 K (normál)': '6500 K (normal)',
+    "<br><span style='color:#75728c'>A Fejhallgató oldalon bármely hangeszközt kiválaszthatod.</span>": "<br><span style='color:#75728c'>On the Headset page you can choose any sound device.</span>",
+    "<span style='color:#5ff0a8'>elérhető</span>": "<span style='color:#5ff0a8'>reachable</span>",
+    "<span style='color:#5ff0a8'>telepítve</span>": "<span style='color:#5ff0a8'>installed</span>",
+    "<span style='color:#ff7b93'>nem elérhető</span>": "<span style='color:#ff7b93'>not reachable</span>",
+    "<span style='color:#ff7b93'>nincs telepítve</span>": "<span style='color:#ff7b93'>not installed</span>",
+    'A /dev/input nem olvasható.': '/dev/input cannot be read.',
+    'A /dev/uinput nem létezik: töltsd be az uinput modult (sudo modprobe uinput).': '/dev/uinput does not exist: load the uinput module (sudo modprobe uinput).',
+    'A Bluetooth nem érhető el: kapcsold be a rendszer Bluetooth-beállításaiban (vagy ennek a gépnek nincs Bluetooth-adaptere).': "Bluetooth is not available: turn it on in the system's Bluetooth settings (or this computer has no Bluetooth adapter).",
+    'A Bluetooth-modul hiányzik ebből a változatból.': 'The Bluetooth module is missing from this version.',
+    'A CPU, az alaplap, a memória és a lemezek szenzorait a LibreHardwareMonitor olvassa (a tálcán fut, rendszergazdaként).': 'The sensors of the CPU, motherboard, memory and disks are read by LibreHardwareMonitor (it runs in the tray, as administrator).',
+    'A DNS-kiszolgáló lassú: állíts be gyorsabbat (pl. 1.1.1.1 vagy 8.8.8.8) a hálózati beállításokban.': 'The DNS server is slow: set a faster one (e.g. 1.1.1.1 or 8.8.8.8) in the network settings.',
+    'A HDR-t nem sikerült átkapcsolni.': 'HDR could not be switched.',
+    'A Kheta Tool EQ kimenet nem jelent meg a PipeWire újraindítása után. Nézd meg: journalctl --user -u pipewire': 'The Kheta Tool EQ output did not appear after PipeWire restarted. Check: journalctl --user -u pipewire',
+    'A Kheta Tool a helyi hálózaton és Bluetooth-on keresi a szalagokat, nem kell hozzá fiók. Ismeri: WLED, Magic Home / Zengge, Govee (az appban kapcsold be a „LAN Control”-t), Yeelight („LAN vezérlés”), ELK-BLEDOM / duoCo / Lotus Lantern és Triones / Happy Lighting Bluetooth-os szalagok. Bluetooth-nál a telefonos app ne legyen épp csatlakozva a szalaghoz.': 'Kheta Tool looks for the strips on the local network and over Bluetooth, no account needed. It knows: WLED, Magic Home / Zengge, Govee (turn on "LAN Control" in the app), Yeelight ("LAN control"), ELK-BLEDOM / duoCo / Lotus Lantern and Triones / Happy Lighting Bluetooth strips. With Bluetooth the phone app must not be connected to the strip at the moment.',
+    'A Kheta saját szűrője minden monitoron: melegebb, kevésbé fárasztó színek este.': "Kheta's own filter on every monitor: warmer, less tiring colours in the evening.",
+    'A LibreHardwareMonitor nem indult el (a Windows-jóváhagyás elmaradt?).': 'LibreHardwareMonitor did not start (was the Windows approval missed?).',
+    'A LibreHardwareMonitor nincs telepítve': 'LibreHardwareMonitor is not installed',
+    'A Linux képernyő-beállításai egy helyen, átláthatóan': 'Linux screen settings in one place, at a glance',
+    'A PipeWire megvan. Egyszeri összekapcsolás kell: a Kheta Tool beír egy kis beállításfájlt a saját mappádba, és újraindítja a hangszervert (egy másodpercnyi csend). Nem kell hozzá rendszergazdai jog.': 'PipeWire is installed. A one-time link-up is needed: Kheta Tool writes a small config file into your own folder and restarts the sound server (a second of silence). No administrator rights needed.',
+    'A PipeWire nem indult újra (systemctl --user). Jelentkezz ki és be újra.': 'PipeWire did not restart (systemctl --user). Sign out and back in.',
+    'A Speedtest beállításai és a mérési előzmények törlődnek.': 'The Speedtest settings and the test history are deleted.',
+    'A Windows a régi játékokat is HDR-ré alakítja.': 'Windows also turns old games into HDR.',
+    'A Windows beállítás nem olvasható.': 'The Windows setting cannot be read.',
+    'A Windows kijelzőbeállításai egy helyen, átláthatóan': 'Windows display settings in one place, at a glance',
+    'A Windows nem fogadta el a beállítást.': 'Windows did not accept the setting.',
+    'A Windows nem fogadta el a dupla kattintás sebességét.': 'Windows did not accept the double-click speed.',
+    'A Windows nem hajtotta végre a mikrofon némítását.': 'Windows did not carry out the microphone mute.',
+    'A Windows nem hajtotta végre a némítást.': 'Windows did not carry out the mute.',
+    'A Windowsnak nincs beépített hangszínszabályzója. Az ingyenes, nyílt forrású Equalizer APO-val bármilyen fejhallgatóhoz és hangszóróhoz lesz 10 sávos EQ. A Kheta Tool telepítője magától telepíti; jelöld be a fejhallgatódat, a hangszolgáltatást pedig újraindítja (gép-újraindítás nem kell).': 'Windows has no built-in equalizer. With the free, open-source Equalizer APO any headset or speaker gets a 10-band EQ. The Kheta Tool installer installs it by itself; tick your headset, and the audio service is restarted (no computer restart needed).',
+    'A beolvasás megkeresi a program beállítás-fájljait (a telepítési mappájában és a szokásos adatmappákban), és itt át tudod írni az értékeket – a Kheta Tool minden fájlról előbb biztonsági mentést készít, amit bármikor visszaállíthatsz. Csak szöveges beállítás-fájlokat (JSON, INI, conf, YAML) lehet így módosítani; ami zárt formátumban tárol, azt a program saját felületén kell állítani.': "Reading in finds the program's config files (in its install folder and the usual data folders), and here you can change the values – Kheta Tool first makes a backup of every file, which you can restore any time. Only plain-text config files (JSON, INI, conf, YAML) can be edited this way; what is stored in a closed format must be changed in the program's own interface.",
+    'A betűk szélének élesítése, olvashatóbb szöveg.': 'Sharpens the edges of letters for more readable text.',
+    'A beállítás megmaradt.': 'The setting was kept.',
+    'A beállítás nem olvasható (gsettings).': 'The setting cannot be read (gsettings).',
+    'A beállítást megszakítottad (rendszergazdai jóváhagyás kellett volna).': 'The setup was cancelled (administrator approval was needed).',
+    'A billentyű-ismétlés itt nem olvasható (nincs GSettings, nincs X11 xset).': 'Key repeat cannot be read here (no GSettings, no X11 xset).',
+    'A billentyűzet nem fogadta a parancsot.': 'The keyboard did not accept the command.',
+    'A billentyűzet világítása (effekt, szín, fényerő, sebesség) az alapértékekre áll.': 'The keyboard lighting (effect, colour, brightness, speed) returns to the defaults.',
+    'A cím formája: 127.0.0.1:6742': 'The address format: 127.0.0.1:6742',
+    'A fejhallgató világítása, a kiválasztott hangeszközök és az equalizer az alapértékekre állnak.': 'The headset lighting, the chosen sound devices and the equalizer return to the defaults.',
+    'A fejhallgatók fényét az OpenRGB-n keresztül ismeri fel a Kheta Tool. Kapcsold be, és a szkennelés eldönti, hogy a tiéd vezérelhető-e – ha igen, itt állíthatod a színét.': 'Kheta Tool recognises headset lighting through OpenRGB. Turn it on, and the scan decides whether yours can be controlled – if so, you can set its colour here.',
+    'A felbontás megváltozott.': 'The resolution changed.',
+    'A felbontás és a frissítés visszaállt az eredetire.': 'The resolution and refresh rate returned to the original.',
+    'A felvett LED-szalagok listája és színei törlődnek.': 'The list of added LED strips and their colours are deleted.',
+    'A fenti keresés csak a felismert szalagokat mutatja. Itt minden Bluetooth-eszköz és minden eszköz látszik a WiFi-hálózaton (a tévék, telefonok is) – ha a szalagod olyan telefonos appot kér, amit nem ismerünk, itt kiválaszthatod, és kipróbálhatod vele a vezérlést.': 'The search above shows only recognised strips. Here every Bluetooth device and every device on the WiFi network is listed (TVs and phones too) – if your strip needs a phone app we do not know, you can select it here and try controlling it.',
+    'A frissítés megváltozott.': 'The refresh rate changed.',
+    'A futó gyári RGB-programok átállíthatják a színeket, amit a Kheta Tool beállít. Ha a Kheta Toollal vezérled a gépházat, zárd be őket (vagy kapcsold ki bennük a világítás vezérlését).': 'Running factory RGB programs may change the colours Kheta Tool sets. If you control the case with Kheta Tool, close them (or turn off their lighting control).',
+    'A fényerő, a kontraszt, a színek, a felbontás, a frissítés, a méret, a HDR és a többi beállítás visszaáll arra, amit a program az első megnyitáskor a monitoron talált. A Kheta éjszakai szűrője kikapcsol.': "Brightness, contrast, colours, resolution, refresh rate, size, HDR and the other settings return to what the program found on the monitor when first opened. Kheta's night filter turns off.",
+    'A fő monitor megváltozott.': 'The main monitor changed.',
+    'A fő monitorhoz képest hol legyen ez a monitor.': 'Where this monitor should be relative to the main monitor.',
+    'A gomb semmit nem csinál, amíg a Kheta Tool fut (pl. a Windows / Super gomb letiltása játékhoz).': 'The button does nothing while Kheta Tool is running (e.g. disabling the Windows / Super key for gaming).',
+    'A görgetés soronkénti beállítása Linuxon nem létezik.': 'Setting the scroll lines does not exist on Linux.',
+    'A hangszerver nem fogadta el a hangerőt.': 'The sound server did not accept the volume.',
+    'A hangszerver nem fogadta el az eszközt.': 'The sound server did not accept the device.',
+    'A hangszerver nem hajtotta végre a némítást.': 'The sound server did not carry out the mute.',
+    'A hangszerver nem érhető el (pactl). Telepítsd a pulseaudio-utils csomagot, és ellenőrizd, hogy fut a PipeWire vagy a PulseAudio.': 'The sound server cannot be reached (pactl). Install the pulseaudio-utils package and check that PipeWire or PulseAudio is running.',
+    'A hangszerver nem érhető el (pw-cli).': 'The sound server cannot be reached (pw-cli).',
+    'A hangszínszabályzóhoz a PipeWire hangszerver kell (a mai Debian, Ubuntu, Mint és Arch asztalok alapból ezt használják). Telepítsd: Debian/Ubuntu: sudo apt install pipewire pipewire-pulse wireplumber – Arch: sudo pacman -S pipewire pipewire-pulse wireplumber.': "The equalizer needs the PipeWire sound server (today's Debian, Ubuntu, Mint and Arch desktops use it by default). Install it: Debian/Ubuntu: sudo apt install pipewire pipewire-pulse wireplumber – Arch: sudo pacman -S pipewire pipewire-pulse wireplumber.",
+    'A hozzáférés be van állítva. Jelentkezz ki és be újra (vagy indítsd újra a gépet), utána a makrók és a képernyő-kijelző gyorsbillentyűje működik.': 'Access is set up. Sign out and back in (or restart the computer); then macros and the on-screen display hotkey will work.',
+    'A hőmérsékleteket, ventilátorokat, feszültségeket és a teljesítményt közvetlenül a Linux kernel (hwmon) adja – nincs szükség külön programra. Ha egy érték hiányzik, a kernelmodulja nincs betöltve (pl. az alaplap chipjéhez: sudo sensors-detect, lm-sensors csomag).': 'Temperatures, fans, voltages and power come straight from the Linux kernel (hwmon) – no extra program is needed. If a value is missing, its kernel module is not loaded (e.g. for the motherboard chip: sudo sensors-detect, lm-sensors package).',
+    'A jogosultság megadása nem sikerült (megszakítottad a jelszókérést?).': 'Granting the permission failed (did you cancel the password prompt?).',
+    'A jogosultság megadása nem sikerült (megszakítottad, vagy hiányzik a pkexec / setfacl).': 'Granting the permission failed (you cancelled, or pkexec / setfacl is missing).',
+    'A jogosultság nem sikerült.': 'The permission failed.',
+    'A játék és a monitor szinkronban frissít (kevesebb szaggatás), ha a monitor támogatja.': 'The game and the monitor refresh in sync (less stutter) if the monitor supports it.',
+    'A kapcsolatod adatai': 'Your connection details',
+    'A kijelző gyorsbillentyűje nem működik: ': 'The display hotkey does not work: ',
+    'A kijelző átlátszó, nem vesz el kattintást. X11 alatt (és XWaylanden) a játék felett marad; tiszta Waylanden a kompozitor dönti el, ezért ott a játékot keret nélküli ablakos módban futtasd. A gyorsbillentyű mindkét esetben működik (a bemeneti eszközöket olvassa).': 'The display is transparent and does not take clicks. On X11 (and XWayland) it stays above the game; on pure Wayland the compositor decides, so run the game in borderless windowed mode there. The hotkey works in both cases (it reads the input devices).',
+    'A kijelzők módja megváltozott.': 'The display mode changed.',
+    'A kijelölt szint az aktív. A DPI gombbal az egéren ezek között lépkedsz.': 'The selected level is the active one. The DPI button on the mouse steps through these.',
+    'A kombó neve:': 'Name of the combo:',
+    'A kombók és a Szinkron is állítsák': 'Combos and Sync also control it',
+    'A konnektorból (egész gép)': 'From the wall (whole computer)',
+    'A kép élessége a monitor saját beállításában.': "The picture sharpness in the monitor's own setting.",
+    'A képernyő-kijelző, az áramfogyasztás-számoló és az adatnapló beállításai az alapértékekre állnak (a már elmentett naplófájlok megmaradnak).': 'The on-screen display, the power meter and the data log settings return to the defaults (already saved log files are kept).',
+    'A képet sötétebbé teszi akkor is, ha a monitor már a legkisebbre van állítva.': 'Makes the picture darker even when the monitor is already set to the lowest.',
+    'A késés ingadozik (nagy jitter): más is használja a hálózatot, vagy gyenge a Wi-Fi.': 'Latency fluctuates (high jitter): someone else is using the network, or the Wi-Fi is weak.',
+    'A kézzel hozzáadott eszközök, a választott eszközök és a gyártói programok hivatkozásai törlődnek.': 'The manually added devices, the chosen devices and the links to manufacturer programs are deleted.',
+    'A középtónusok világossága. 1,0 a normál.': 'The lightness of the midtones. 1.0 is normal.',
+    'A közös (szinkron) világítás és a mentett kombók törlődnek.': 'The shared (sync) lighting and the saved combos are deleted.',
+    'A letöltési oldalon vagy a csomagkezelővel frissíthetsz.': 'You can update on the download page or with the package manager.',
+    'A letöltött fájl ellenőrzőkódja nem egyezik, ezért töröltem.': "The downloaded file's checksum does not match, so I deleted it.",
+    'A makró-hozzáférés beállítva – jelentkezz ki és be.': 'Macro access is set up – sign out and back in.',
+    'A makrók, a képernyő-kijelző vagy az adatnapló miatt a tálcán fut tovább. Kilépés: jobb klikk az ikonon.': 'Because of the macros, the on-screen display or the data log it keeps running in the tray. Quit: right-click the icon.',
+    'A makrókhoz a python-evdev csomag kell (Debian: python3-evdev, Arch: python-evdev).': 'Macros need the python-evdev package (Debian: python3-evdev, Arch: python-evdev).',
+    'A mappa nem nyílt meg.': 'The folder did not open.',
+    'A monitor adatai': 'Monitor details',
+    'A monitor beállításai visszaálltak az eredetire.': 'The monitor settings returned to the original.',
+    'A monitor beépített hangszórója (ha van).': "The monitor's built-in speaker (if it has one).",
+    'A monitor helye megváltozott.': "The monitor's position changed.",
+    'A monitor ki lett kapcsolva.': 'The monitor was turned off.',
+    'A monitor menüjében lévő színhőmérséklet-előbeállítások.': "The colour-temperature presets in the monitor's menu.",
+    'A monitor nem olvasható.': 'The monitor cannot be read.',
+    'A mérés nem sikerült (nincs internetkapcsolat?).': 'The test failed (no internet connection?).',
+    'A mérés után itt látod, melyik feladathoz elég a sebesség és a késés.': 'After the test you see here which tasks your speed and latency are enough for.',
+    'A mérést megállítottad.': 'You stopped the test.',
+    'A mérőszerver most túl sok kérést kapott tőled (429) – próbáld újra pár perc múlva.': 'The test server got too many requests from you (429) – try again in a few minutes.',
+    'A módosítás nem sikerült.': 'The change failed.',
+    'A nyelv és a téma váltásához a program újratölti magát.': 'The program reloads itself to change the language or theme.',
+    'A nyilvános IP-címet és a szolgáltatót a mérőszerver adja vissza; semmi más nem megy ki rólad.': 'The public IP address and provider are returned by the test server; nothing else leaves your computer.',
+    'A pkexec nem található (polkit csomag). Futtasd ezt rendszergazdaként: kheta-tool --setup-input': 'pkexec was not found (polkit package). Run this as administrator: kheta-tool --setup-input',
+    'A processzor fogyasztása olvasható.': 'The CPU power can be read.',
+    'A processzor és a memória terhelése akkor számít kritikusnak, ha 3 mintán át a határ fölött marad (egy rövid kiugrás nem). A hőmérséklet azonnal kritikus. A határt figyeli akkor is, ha az adott érték nincs kijelölve a naplóba.': 'CPU and memory load count as critical if they stay above the limit for 3 samples (a short spike does not). Temperature is critical at once. The limit is watched even if the value is not selected for the log.',
+    'A program mappájának kiválasztása': "Choose the program's folder",
+    'A program most fut. Zárd be mentés előtt, különben kilépéskor felülírhatja a módosításokat.': 'The program is running now. Close it before saving, otherwise it may overwrite the changes when it exits.',
+    'A program teljes elérési útját add meg (pl. /usr/bin/program), vagy egy https:// linket.': 'Enter the full path of the program (e.g. /usr/bin/program), or an https:// link.',
+    'A program teljes elérési útját add meg (pl. C:\\Program Files\\…\\program.exe), vagy egy https:// linket.': 'Enter the full path of the program (e.g. C:\\\\Program Files\\\\…\\\\program.exe), or an https:// link.',
+    'A router nem válaszol erre': 'The router does not answer this',
+    'A routered válaszideje': "Your router's response time",
+    'A szkennelés alapján a fejhallgatód fénye nem vezérelhető (sem a Kheta Tool, sem az OpenRGB nem ismeri a vezérlését). A bal oldali kép színét kézzel állíthatod be, hogy hasonlítson a valódira.': "According to the scan, your headset's light cannot be controlled (neither Kheta Tool nor OpenRGB knows its control). You can set the colour of the picture on the left by hand so it resembles the real one.",
+    'A szín minden támogatott világítású eszközre kerül (billentyűzet, egér). A billentyűzet a Lélegzés effektnél a hozzá legközelebbi beépített színt használja.': 'The colour goes to every device with supported lighting (keyboard, mouse). With the Breathing effect the keyboard uses the nearest built-in colour.',
+    'A színprofilt nem sikerült beállítani.': 'The colour profile could not be set.',
+    'A szöveg mérete beállítva.': 'The text size was set.',
+    'A szövegek, ikonok és ablakok mérete. Egyes programok csak újraindítás után igazodnak.': 'The size of text, icons and windows. Some programs adjust only after a restart.',
+    'A szűrő magától be- és kikapcsol a megadott időpontokban.': 'The filter turns on and off by itself at the given times.',
+    'A talált szalagok már mind hozzá vannak adva.': 'All the strips found are already added.',
+    'A tájolás megváltozott.': 'The orientation changed.',
+    'A tálca és a legtöbb új ablak a fő monitoron jelenik meg.': 'The taskbar and most new windows appear on the main monitor.',
+    'A ventilátor-, szalag- és videókártya-vezérlőket (Corsair, NZXT, Lian Li, Thermaltake, ASUS/MSI/Gigabyte USB-s vezérlők) az OpenRGB magától látja – fent, az eszközlistában jelennek meg. Az alaplapon és a memórián lévő fényhez az OpenRGB-nek rendszergazdaként kell futnia, és kell hozzá a PawnIO driver.': 'Fan, strip and graphics-card controllers (Corsair, NZXT, Lian Li, Thermaltake, ASUS/MSI/Gigabyte USB controllers) are seen by OpenRGB on its own – they appear above, in the device list. For the lighting on the motherboard and memory OpenRGB must run as administrator and needs the PawnIO driver.',
+    'A ventilátor-, szalag- és videókártya-vezérlőket az OpenRGB magától látja – fent, az eszközlistában jelennek meg. Az alaplapon és a memórián lévő fényhez a Linux i2c-dev modulja és az openrgb udev-szabályai kellenek (a Kheta Tool csomag ezeket beállítja; utána jelentkezz ki és be, majd nyomj Újrafelismerést).': 'Fan, strip and graphics-card controllers are seen by OpenRGB on its own – they appear above, in the device list. For the lighting on the motherboard and memory Linux needs the i2c-dev module and the openrgb udev rules (the Kheta Tool package sets these up; then sign out and back in and press Detect again).',
+    'A ventilátorok fordulatszámához és a feszültségekhez kapcsold be a részletes szenzorokat (fent, a Hőmérsékletek alatt).': 'For fan speeds and voltages, turn on the detailed sensors (above, under Temperatures).',
+    'A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a lemezek hőmérsékletéhez és a ventilátorokhoz a LibreHardwareMonitor kell (le van töltve). Rendszergazdaként indul (Windows-jóváhagyás); első indításkor felajánlja a PawnIO driver telepítését – fogadd el, enélkül a CPU-hőmérséklet nem olvasható.': 'The graphics card temperature is always shown. For the CPU, motherboard, memory and disk temperatures and for the fans LibreHardwareMonitor is needed (it is downloaded). It starts as administrator (Windows approval); on first start it offers to install the PawnIO driver – accept it, without it the CPU temperature cannot be read.',
+    'A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a lemezek hőmérsékletéhez és a ventilátorokhoz a LibreHardwareMonitor kell, amit a telepítő tölt le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.': 'The graphics card temperature is always shown. For the CPU, motherboard, memory and disk temperatures and for the fans LibreHardwareMonitor is needed, which the installer downloads. Run the installer again (Kheta Tool Setup) and allow the add-on download at the start.',
+    'A világos és a sötét részek közti különbség.': 'The difference between the light and dark parts.',
+    'A világítás-vezérlőt csak akkor rendelem hozzá, ha az eszköz ugyanazt a vezérlő csatornát tartalmazza, amit ez a protokoll használ. Akkor válaszd, ha az eszközöd egy támogatott típus átnevezett változata (ugyanaz a gyártó/chip).': 'The lighting controller is only assigned if the device has the same control channel this protocol uses. Choose it if your device is a renamed version of a supported type (same manufacturer/chip).',
+    'A weboldal nem nyílt meg.': 'The website did not open.',
+    'A „szenzor” értékeket a gép méri, a „becsült” értékek az adott alkatrész szokásos fogyasztása. A konnektorból felvett teljesítmény = alkatrészek ÷ tápegység-hatásfok (80 Plus Bronze ≈ 85 %, Gold ≈ 90 %). A monitor fogyasztása nincs benne. Az energia és a költség addig számolódik, amíg a Kheta Tool mér (ez az oldal nyitva van, vagy be van kapcsolva a képernyő-kijelző).': 'The "sensor" values are measured by the computer, the "estimated" values are the typical consumption of that component. Power drawn from the wall = components ÷ power supply efficiency (80 Plus Bronze ≈ 85 %, Gold ≈ 90 %). The monitor\'s consumption is not included. Energy and cost are counted as long as Kheta Tool is measuring (this page is open, or the on-screen display is on).',
+    'ADATNAPLÓ (SZÖVEGFÁJLBA)': 'DATA LOG (TO A TEXT FILE)',
+    'Add meg a szalag címét.': "Enter the strip's address.",
+    'Add meg az értéket.': 'Enter the value.',
+    'Adj meg egy programot vagy egy weboldal címét.': 'Enter a program or a website address.',
+    'Akkumulátor': 'Battery',
+    'Alap': 'Basic',
+    'Alap támogatás': 'Basic support',
+    'Alaphelyzet': 'Defaults',
+    'Alaplap': 'Motherboard',
+    'Alaplap és BIOS': 'Motherboard and BIOS',
+    'Alaplap – CPU-foglalat': 'Motherboard – CPU socket',
+    'Alaplap – CPU-hőmérséklet': 'Motherboard – CPU temperature',
+    'Alaplap – M.2 foglalat': 'Motherboard – M.2 slot',
+    'Alaplap – PCIe x1': 'Motherboard – PCIe x1',
+    'Alaplap – lapkakészlet (PCH)': 'Motherboard – chipset (PCH)',
+    'Alaplap – tápellátás (VRM)': 'Motherboard – power delivery (VRM)',
+    'Alaplap, chipset, USB': 'Motherboard, chipset, USB',
+    'Alapos (kb. 1 perc)': 'Thorough (about 1 min)',
+    'Alkalmazás': 'Apply',
+    'Alkalmazás mindenre': 'Apply to everything',
+    'Alkatrészek': 'Components',
+    'Alkatrészek összesen': 'Components in total',
+    'Automatikus HDR': 'Automatic HDR',
+    'Automatikus felismerés': 'Automatic detection',
+    'Automatikus frissítés': 'Automatic update',
+    'Automatikus ütemezés': 'Automatic schedule',
+    'Az EQ a PipeWire beépített szűrőláncán keresztül működik. Bekapcsolva a „Kheta Tool EQ” lesz az alapértelmezett kimenet, és az a kiválasztott hangeszközre játszik; kikapcsolva az eredeti kimenet áll vissza.': 'The EQ works through PipeWire\'s built-in filter chain. When on, "Kheta Tool EQ" becomes the default output and plays on the selected sound device; when off, the original output is restored.',
+    'Az EQ az Equalizer APO-n keresztül működik. Ha nem hallod a változást, az „Eszközök kiválasztása” gombbal ellenőrizd, hogy a fejhallgatód be van-e jelölve (a változás azonnal él, ha nem, kapcsold ki-be a hangeszközt).': 'The EQ works through Equalizer APO. If you do not hear the change, use "Choose devices" to check that your headset is ticked (the change applies at once; if not, switch the sound device off and on).',
+    'Az Equalizer APO nincs telepítve.': 'Equalizer APO is not installed.',
+    'Az Equalizer APO nincs telepítve: futtasd újra a telepítőt.': 'Equalizer APO is not installed: run the installer again.',
+    'Az Equalizer APO telepítve van. Egyszeri összekapcsolás kell (a Windows rendszergazdai jóváhagyást kér), utána a Kheta Tool állítja az EQ-t.': 'Equalizer APO is installed. A one-time link-up is needed (Windows asks for administrator approval), after which Kheta Tool sets the EQ.',
+    'Az ICC-profil, amit a Windows ehhez a monitorhoz használ.': 'The ICC profile Windows uses for this monitor.',
+    'Az OpenRGB fut, de nem talált általa ismert RGB eszközt ezen a gépen.': 'OpenRGB is running but found no RGB device it knows on this computer.',
+    'Az OpenRGB fut, de nem talált általa vezérelhető további eszközt.': 'OpenRGB is running but found no further device it can control.',
+    'Az OpenRGB ingyenes, nyílt forrású program (openrgb.org, GPL-2.0), több mint 500 eszköz világítását ismeri (Logitech, Razer, Corsair, SteelSeries, HyperX, Redragon, ASUS, MSI…). A Kheta Tool a háttérben, ablak nélkül futtatja. Ha egy eszközöd itt sem jelenik meg, annak a vezérlését még senki nem fejtette vissza. Ha az OpenRGB-t magad futtatod (SDK szerver bekapcsolva), a kézi kapcsolattal is csatlakozhatsz.': 'OpenRGB is a free, open-source program (openrgb.org, GPL-2.0) that knows the lighting of over 500 devices (Logitech, Razer, Corsair, SteelSeries, HyperX, Redragon, ASUS, MSI…). Kheta Tool runs it in the background, without a window. If your device does not appear here either, nobody has reverse-engineered its control yet. If you run OpenRGB yourself (SDK server on), you can also connect with the manual connection.',
+    'Az OpenRGB le van töltve, de nem fut.': 'OpenRGB is downloaded but not running.',
+    'Az OpenRGB nem fut.': 'OpenRGB is not running.',
+    'Az OpenRGB nem indult el.': 'OpenRGB did not start.',
+    'Az OpenRGB nincs bekapcsolva. Bekapcsolva a Kheta Tool több mint 500 márkás eszköz világítását is felismeri és állítja – azoknál az eszközöknél is teljes támogatást adhat, amelyek most „Alap” szintűek.': 'OpenRGB is not turned on. When on, Kheta Tool also recognises and controls the lighting of over 500 branded devices – it can give full support even to devices that are now "Basic".',
+    'Az OpenRGB nincs telepítve – a telepítő tölti le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.': 'OpenRGB is not installed – the installer downloads it. Run the installer again (Kheta Tool Setup) and allow the add-on download at the start.',
+    'Az OpenRGB nincs telepítve. Arch: sudo pacman -S openrgb. Debian / Ubuntu / Mint: a https://openrgb.org oldalról a hozzád való .deb csomag (sudo apt install ./fájl.deb). Telepítés után jelentkezz ki és be (udev-szabályok), majd nyomd meg újra ezt a gombot.': 'OpenRGB is not installed. Arch: sudo pacman -S openrgb. Debian / Ubuntu / Mint: the .deb package for your system from https://openrgb.org (sudo apt install ./file.deb). After installing, sign out and back in (udev rules), then press this button again.',
+    'Az OpenRGB nincs telepítve: futtasd újra a telepítőt, és engedélyezd a letöltést.': 'OpenRGB is not installed: run the installer again and allow the download.',
+    'Az OpenRGB nincs telepítve: futtasd újra a telepítőt.': 'OpenRGB is not installed: run the installer again.',
+    'Az RGB eszközök mentett színei és módjai törlődnek.': 'The saved colours and modes of the RGB devices are deleted.',
+    'Az X11 nem fogadta el a billentyű-ismétlést (xset).': 'X11 did not accept the key repeat (xset).',
+    'Az ablakban futó játékok is a modern, gyorsabb módot használják.': 'Games running in a window also use the modern, faster mode.',
+    'Az asztali környezet nem fogadta el a beállítást.': 'The desktop environment did not accept the setting.',
+    'Az egér': 'The mouse',
+    'Az egér nem fogadta a parancsot.': 'The mouse did not accept the command.',
+    'Az egér nem mentette el az aktív szintet, visszaállítottam.': 'The mouse did not save the active level, so I restored it.',
+    'Az egér nem mentette el jól a DPI-t, visszaállítottam az előzőt.': 'The mouse did not save the DPI correctly, so I restored the previous one.',
+    'Az egér világítása és beállításai az alapértékekre állnak.': 'The mouse lighting and settings return to the defaults.',
+    'Az előzmények törölve.': 'The history was deleted.',
+    'Az eredeti gomb funkciója ne működjön (átállítás)': 'The original function of the button should not work (remap)',
+    'Az eredeti tartalom visszaállítva.': 'The original content was restored.',
+    'Az eredmény a vágólapra másolva.': 'The result was copied to the clipboard.',
+    'Az erős némítás kikapcsolja a mikrofont a rendszerben, így a Discord és a játékok biztosan nem hallanak. A jelszint méréséhez az oldal megnyitja a mikrofont (nem rögzít semmit), ezért közben a rendszer használatban lévőnek jelzi.': 'Hard mute turns the microphone off in the system, so Discord and games certainly cannot hear it. To measure the level the page opens the microphone (it records nothing), so the system shows it as in use meanwhile.',
+    'Az eszköz a rendszer beállításaival (érzékenység, gépelés) kezelhető, a Kheta Tool nem küld rá parancsot.': 'The device can be managed with the system settings (sensitivity, typing); Kheta Tool sends it no commands.',
+    'Az xrandr elutasította.': 'xrandr rejected it.',
+    'Az érték nem lehet több soros.': 'The value cannot be multi-line.',
+    'Az értékek az első mérés után jelennek meg (nyisd meg a Rendszer oldalt, vagy várj egy kicsit).': 'The values appear after the first measurement (open the System page, or wait a moment).',
+    'Azonnal érvényesül.': 'Takes effect at once.',
+    'Azonosítás': 'Identify',
+    'Azonosító': 'ID',
+    'Bal alul': 'Bottom left',
+    'Bal felül': 'Top left',
+    'Bal és jobb gomb csere': 'Swap left and right button',
+    'Balra melegebb (narancsos), jobbra hidegebb (kékesebb).': 'Left is warmer (orange), right is cooler (bluish).',
+    'Basszus': 'Bass',
+    'Be van kapcsolva a Bluetooth?': 'Is Bluetooth turned on?',
+    'Bekapcsolva': 'On',
+    'Bekapcsolva óta': 'Uptime',
+    'Bekapcsolás a Kheta Toollal együtt': 'Start together with Kheta Tool',
+    'Belső panel': 'Internal panel',
+    'Bemenet': 'Input',
+    'Bemenet váltása': 'Switch input',
+    'Beolvasás és módosítás a Kheta Toolban…': 'Read in and edit in Kheta Tool…',
+    'Beolvasás…': 'Read in…',
+    'Beszéd': 'Speech',
+    'Bezárás': 'Close',
+    'Beállítva.': 'Set.',
+    'Beállítás': 'Set',
+    'Beállítások': 'Settings',
+    'Beállítások betöltése indításkor': 'Load settings at start',
+    'Billentyűkombináció': 'Key combination',
+    'Billentyűnkénti / LED-enkénti színezés': 'Per-key / per-LED colouring',
+    'Billentyűzet': 'Keyboard',
+    'Billentyűzet (kicsi)': 'Keyboard (small)',
+    'Billentyűzet beállítva.': 'Keyboard set.',
+    'Bluetooth-keresés…': 'Bluetooth scan…',
+    'Bluetooth-os szalagok keresése': 'Scan for Bluetooth strips',
+    'Bármely billentyűhöz, a középső és az oldalsó egérgombokhoz rendelhetsz billentyűkombinációt, szöveget, felvett sorozatot, médiavezérlést, program indítását, vagy letilthatod a gombot. Módosítóval (Ctrl/Shift/Alt) együtt külön makró adható. Ha a makrók be vannak kapcsolva, az ablak bezárásakor a Kheta Tool a tálcán (az óra mellett) fut tovább.': 'To any key, the middle and the side mouse buttons you can assign a key combination, text, a recorded sequence, a media control, launching a program, or you can disable the button. With a modifier (Ctrl/Shift/Alt) a separate macro can be set. When macros are on, closing the window keeps Kheta Tool running in the tray (next to the clock).',
+    'Bármelyik értéket a mellette lévő kis képernyő gombbal teheted ki vagy veheted le – a mérőórákon, a fogyasztásmérőben, a hőmérsékleteknél, a ventilátoroknál és a kártyákon is. A kijelző átlátszó, nem vesz el kattintást, és a játék felett marad ablakos vagy keret nélküli (borderless) teljes képernyős módban. Kizárólagos teljes képernyős (exclusive fullscreen) módban a Windows nem enged más ablakot a játék fölé – ott állítsd a játékot keret nélkülire.': 'You can put any value on or take it off with the small screen button next to it – on the gauges, in the power meter, at the temperatures, the fans and the cards too. The display is transparent, does not take clicks, and stays above the game in windowed or borderless fullscreen mode. In exclusive fullscreen Windows lets no other window over the game – set the game to borderless there.',
+    'C: MEGHAJTÓ': 'DRIVE C:',
+    'C:\\Program Files\\Gyártó\\program.exe   vagy   https://gyarto.hu/letoltes': 'C:\\\\Program Files\\\\Manufacturer\\\\program.exe   or   https://manufacturer.com/download',
+    'CPU HŐMÉRSÉKLET': 'CPU TEMPERATURE',
+    'CPU hő': 'CPU temp',
+    'CPU órajel': 'CPU clock',
+    'CPU – legmelegebb mag': 'CPU – hottest core',
+    'CPU – átlag': 'CPU – average',
+    'CPU-fogyasztás engedélyezése (jelszót kér)': 'Allow CPU power reading (asks for a password)',
+    'Csak .exe programot, parancsikont (.lnk / .url) vagy https:// linket adhatsz meg.': 'You can only enter an .exe program, a shortcut (.lnk / .url) or an https:// link.',
+    'Csak a 2. monitor': 'Only monitor 2',
+    'Csak a DPI és az aktív szint blokk írható.': 'Only the DPI and the active-level block can be written.',
+    'Csak a kiválasztott kimeneten': 'Only on the selected output',
+    'Csak a szöveg nagysága, a többit nem változtatja (Windows: Kisegítő lehetőségek).': 'Only the size of the text, nothing else changes (Windows: Accessibility).',
+    'Csak az 1. monitor': 'Only monitor 1',
+    'Csak futtatható programot, .desktop indítót, AppImage-et vagy https:// linket adhatsz meg.': 'You can only enter an executable program, a .desktop launcher, an AppImage or an https:// link.',
+    'Csak rendszerbeállítások (minden eszközzel biztonságos)': 'System settings only (safe with every device)',
+    'Csatlakozik a gép a hálózathoz?': 'Is the computer connected to the network?',
+    'Csatlakozás': 'Connect',
+    'Csatlakozó': 'Connector',
+    'Csatolók': 'Drivers',
+    'Csillagok': 'Stars',
+    'Csomagvesztés': 'Packet loss',
+    'Csomagvesztés (%)': 'Packet loss (%)',
+    'Csomagvesztés van: gyenge Wi-Fi-jel, rossz kábel vagy túlterhelt vonal okozhatja. Mérj kábelen, és próbáld újra.': 'There is packet loss: a weak Wi-Fi signal, a bad cable or an overloaded line can cause it. Test over a cable and try again.',
+    'Csúcs (mérés óta)': 'Peak (since measuring began)',
+    'Címkék': 'Labels',
+    'DNS-keresés': 'DNS lookup',
+    'DNS-kiszolgálók': 'DNS servers',
+    'DPI beolvasva az egérből.': 'DPI read from the mouse.',
+    'DPI beolvasása': 'Read DPI',
+    'DPI elmentve az egérbe.': 'DPI saved to the mouse.',
+    'DPI mentése az egérbe': 'Save DPI to the mouse',
+    'DPI szintek': 'DPI levels',
+    'Dupla katt. idő': 'Double-click time',
+    'EQ bekapcsolva': 'EQ on',
+    'EQ összekapcsolva.': 'EQ linked up.',
+    'EVision / Sonix billentyűzet-protokoll (világítás; pl. Trust GXT 864, Redragon, Glorious, Ajazz)': 'EVision / Sonix keyboard protocol (lighting; e.g. Trust GXT 864, Redragon, Glorious, Ajazz)',
+    'Eddig:': 'Until:',
+    'Effekt': 'Effect',
+    'Egy kattintás: megméri a letöltést, a feltöltést és a pinget, és elmondja, mire elég a kapcsolatod. A mérés a Cloudflare nyilvános mérőszervereit használja, fiók nem kell.': "One click: it measures download, upload and ping, and tells you what your connection is good for. The test uses Cloudflare's public test servers, no account needed.",
+    'Egy monitor van csatlakoztatva.': 'One monitor is connected.',
+    'Egy sorban': 'In one row',
+    'Egy szín vagy kombó minden eszközre egyszerre': 'One colour or combo for every device at once',
+    'Egyik sem': 'None',
+    'Egyszínű reakció': 'Single-colour reactive',
+    'Egységes szín': 'Uniform colour',
+    'Egyéb': 'Other',
+    'Egyéb HID eszköz': 'Other HID device',
+    'Egyéni szín': 'Custom colour',
+    'Egyéni szín választása': 'Choose a custom colour',
+    'Egér': 'Mouse',
+    'Egér csatlakoztatva, világítás visszaállítva.': 'Mouse connected, lighting restored.',
+    'Egér oldalgomb (előre)': 'Mouse side button (forward)',
+    'Egér oldalgomb (hátra)': 'Mouse side button (back)',
+    'Egér világítás beállítva.': 'Mouse lighting set.',
+    'Egérpad': 'Mouse pad',
+    'Egészséges': 'Healthy',
+    'Eldobod a nem mentett módosításokat?': 'Discard the unsaved changes?',
+    'Elhasznált adat': 'Data used',
+    'Elrendezés': 'Layout',
+    'Eltávolítás': 'Remove',
+    'Elveszett kérések': 'Lost requests',
+    'Előbb tallózd be a programot (vagy a mappáját) – weboldalt nem lehet beolvasni.': 'First browse to the program (or its folder) – a website cannot be read in.',
+    'Előzmények': 'History',
+    'Előzmények mentése': 'Save history',
+    'Előzmények törlése': 'Delete history',
+    'Előző szám': 'Previous track',
+    'Energiaállapot': 'Power state',
+    'Ennél a típusnál csak állandó szín állítható.': 'Only a steady colour can be set for this type.',
+    'Ennél régebbi napi fájlokat törli (csak azokat).': 'Deletes daily files older than this (only those).',
+    'Equalizer APO nincs telepítve': 'Equalizer APO is not installed',
+    'Eredeti visszaállítása': 'Restore the original',
+    'Eredmény másolása': 'Copy result',
+    'Eredmények': 'Results',
+    'Erős némítás': 'Hard mute',
+    'Eszköz': 'Device',
+    'Eszköz hozzáadása kézzel': 'Add a device manually',
+    'Eszközök': 'Devices',
+    'Eszközök kiválasztása (Equalizer APO)': 'Choose devices (Equalizer APO)',
+    'Esőcseppek': 'Raindrops',
+    'Ettől:': 'From:',
+    'Extázis': 'Ecstasy',
+    'Ez a fájl nem létezik.': 'This file does not exist.',
+    'Ez a fájltípus csak olvasható itt – megnyithatod az alapértelmezett szerkesztőben.': 'This file type is read-only here – you can open it in the default editor.',
+    'Ez a fájltípus nem módosítható itt.': 'This file type cannot be edited here.',
+    'Ez a monitor': 'This monitor',
+    'Ez a monitor (vagy a kábel / a videókártya) nem támogatja a HDR-t.': 'This monitor (or the cable / graphics card) does not support HDR.',
+    'Ez a monitor nem engedi a kábelen át (DDC/CI) a beállítást. Kapcsold be a monitor saját menüjében a „DDC/CI” opciót, vagy használd a monitor gombjait.': 'This monitor does not allow setting through the cable (DDC/CI). Turn on the "DDC/CI" option in the monitor\'s own menu, or use the monitor\'s buttons.',
+    'Ez a mód saját színeket használ, a választott szín nem hat rá.': 'This mode uses its own colours, the chosen colour has no effect.',
+    'Ez a processzor nem ad energiaszámlálót (RAPL).': 'This processor provides no energy counter (RAPL).',
+    'Ez az asztali környezet nem GNOME-kompatibilis (GSettings): állítsd a rendszerbeállításokban (KDE: Rendszerbeállítások → Egér / Billentyűzet).': 'This desktop environment is not GNOME-compatible (GSettings): set it in the system settings (KDE: System Settings → Mouse / Keyboard).',
+    'Ez az effekt saját színeket használ.': 'This effect uses its own colours.',
+    'Ez az eszköz nem kompatibilis ezzel a vezérlővel (hiányzik a vezérlő csatornája), ezért biztonsági okból nem rendelem hozzá. Válaszd a „Csak rendszerbeállítások” lehetőséget.': 'This device is not compatible with this controller (its control channel is missing), so for safety I do not assign it. Choose "System settings only".',
+    'Ezt a monitor vagy a videókártya nem támogatja ebben a kombinációban.': 'The monitor or graphics card does not support this in this combination.',
+    'Ezt állítsd': 'Set this',
+    'FIGYELEM: az összes makró törlődik.': 'WARNING: all macros are deleted.',
+    'Fejhallgató': 'Headset',
+    'Fejhallgató fénye': 'Headset light',
+    'Fejhallgató-tartó': 'Headset stand',
+    'Fekvő': 'Landscape',
+    'Fekvő, fordított': 'Landscape, flipped',
+    'Felbontás': 'Resolution',
+    'Felbontás és Hz': 'Resolution and Hz',
+    'Felhasználói': 'Custom',
+    'Felhőmentés, nagy fájlok küldése': 'Cloud backup, sending large files',
+    'Felismert billentyűzetek és egerek': 'Detected keyboards and mice',
+    'Felismert perifériák és a támogatásuk': 'Detected peripherals and their support',
+    'Felismerés bekapcsolása (RGB eszközök)': 'Turn on detection (RGB devices)',
+    'Felismerés…': 'Detecting…',
+    'Feltöltés': 'Charge',
+    'Feltöltés (Mbit/s)': 'Upload (Mbit/s)',
+    'Feltöltés mérése…': 'Measuring upload…',
+    'Felvett billentyűsorozat': 'Recorded key sequence',
+    'Figyelem: a mérés néhány száz megabájt adatot használ el (mobilnetnél vagy korlátos csomagnál érdemes a „Gyors” hosszt választani). Közben ne töltsön semmi más a gépen.': 'Note: the test uses a few hundred megabytes of data (on mobile data or a limited plan choose the "Fast" length). Do not download anything else meanwhile.',
+    'Figyelmeztetés': 'Warning',
+    'Fizikai méret': 'Physical size',
+    'Foglalat': 'Socket',
+    'Foglalatok': 'Sockets',
+    'Fogyasztás': 'Power draw',
+    'Fogyasztás a konnektorból (0 = nincs határ)': 'Power draw from the wall (0 = no limit)',
+    'Fogyasztás: alkatrészek összesen': 'Power: components in total',
+    'Fogyasztás: egész gép (konnektorból)': 'Power: whole computer (from the wall)',
+    'Fogyasztás: energia és költség a mérés óta': 'Power: energy and cost since measuring began',
+    'Fogyasztásmérő': 'Power meter',
+    'Folyamatban…': 'In progress…',
+    'Folyamatosan fájlba írja a kiválasztott értékeket (fogyasztás, terhelés, hőmérsékletek, ventilátorok…), soronként egy mintát. A kritikus értéket külön kiemeli a fájlban („!!! KRITIKUS”), és üzenetet is küld. Naponta új fájl készül; a régieket törli.': 'Continuously writes the selected values (power, load, temperatures, fans…) to a file, one sample per line. A critical value is highlighted in the file ("!!! CRITICAL") and a message is sent. A new file is made every day; old ones are deleted.',
+    'Fordított irány': 'Reverse direction',
+    'Forgalom': 'Traffic',
+    'Forgás (ellentétes)': 'Spin (counter-clockwise)',
+    'Forgás (óramutató)': 'Spin (clockwise)',
+    'Frissítés letöltése…': 'Downloading update…',
+    'Frissítés most': 'Update now',
+    'Frissítés:': 'Refresh:',
+    'Frissítési frekvencia': 'Refresh rate',
+    'Fut ✓ (LibreHardwareMonitor)': 'Running ✓ (LibreHardwareMonitor)',
+    'Futó folyamatok': 'Running processes',
+    'Fájl megnyitása': 'Open file',
+    'Fény színe a képen': 'Light colour in the picture',
+    'Fényerő': 'Brightness',
+    'Fényerő (szoftveres)': 'Brightness (software)',
+    'Fényerő és kép': 'Brightness and picture',
+    'Fölötte': 'Above',
+    'Fő monitor': 'Main monitor',
+    'GPU HŐMÉRSÉKLET': 'GPU TEMPERATURE',
+    'GPU hő': 'GPU temp',
+    'GPU ventilátor': 'GPU fan',
+    'GPU órajel': 'GPU clock',
+    'Genesis Thor 303 (fehér)': 'Genesis Thor 303 (white)',
+    'Genesis Thor 303 protokoll (világítás, 19 effekt)': 'Genesis Thor 303 protocol (lighting, 19 effects)',
+    'Gomb felvétele…': 'Record a button…',
+    'Gomb letiltása': 'Disable the button',
+    'Gombkiosztás és makrók – bármilyen billentyűzethez és egérhez': 'Button mapping and macros – for any keyboard and mouse',
+    'Gombnevek: ctrl, shift, alt, win, enter, esc, tab, space, f1–f24, nyilak (up/down/left/right), betűk és számok. Pl. a Discord némítás gyorsgombjához.': 'Key names: ctrl, shift, alt, win, enter, esc, tab, space, f1–f24, arrows (up/down/left/right), letters and digits. E.g. for the Discord mute hotkey.',
+    'Gyors (kb. 15 mp)': 'Fast (about 15 s)',
+    'Gyors ötletek': 'Quick ideas',
+    'Gyorsítótár': 'Cache',
+    'Gyári RGB-programot (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…) nem találtam.': 'I found no factory RGB program (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…).',
+    'Gyári program beolvasása': 'Read in the factory program',
+    'Gyári program elmentve.': 'Factory program saved.',
+    'Gyári program kiválasztása': 'Choose the factory program',
+    'Gyári program megnyitva.': 'Factory program opened.',
+    'Gyári program törölve.': 'Factory program removed.',
+    'Gyári program vagy letöltési oldal megadása': 'Enter the factory program or download page',
+    'Gyári program ▸': 'Factory program ▸',
+    'Gyári program…': 'Factory program…',
+    'Gyártás éve': 'Year of manufacture',
+    'Gyártó (kód)': 'Manufacturer (code)',
+    'GÉPHÁZ RGB (ALAPLAP, VENTILÁTOROK, MEMÓRIA, VIDEÓKÁRTYA)': 'CASE RGB (MOTHERBOARD, FANS, MEMORY, GRAPHICS CARD)',
+    'Gép': 'Machine',
+    'Gép neve': 'Computer name',
+    'Gépház': 'Case',
+    'Görgetés (sor)': 'Scroll (lines)',
+    'HANGSZÍNSZABÁLYZÓ (EQ)': 'EQUALIZER (EQ)',
+    'HD videó (YouTube, Netflix)': 'HD video (YouTube, Netflix)',
+    'HDR bekapcsolva ennyire fényes a hagyományos kép.': 'With HDR on, this is how bright the traditional picture is.',
+    'HDR és színek': 'HDR and colours',
+    'Ha a Kheta Tool ezt az eszközt nem tudja teljesen vezérelni, itt megadhatod a gyártó saját programját vagy a letöltési oldalát. Utána egy gombbal megnyithatod innen. A Kheta Tool csak azt nyitja meg, amit itt megadsz; magától semmit nem tölt le és nem futtat.': "If Kheta Tool cannot fully control this device, you can enter the manufacturer's own program or download page here. Then you can open it from here with one button. Kheta Tool opens only what you enter here; it never downloads or runs anything on its own.",
+    'Ha a keresés nem találja (pl. másik hálózatrészen van), add meg a címét: WiFi-nél az IP-címét (a routerben vagy az appban látod), Bluetooth-nál a címét (pl. BE:58:00:12:34:56).': 'If the search does not find it (e.g. it is on another network segment), enter its address: for WiFi its IP address (see it in the router or the app), for Bluetooth its address (e.g. BE:58:00:12:34:56).',
+    'Ha a kép túl sárgás vagy kékes, itt finomíthatod. Középen (50) a gyári.': 'If the picture is too yellowish or bluish you can fine-tune it here. In the middle (50) is the factory setting.',
+    'Hagyományos (SDR) tartalom fényereje': 'Brightness of traditional (SDR) content',
+    'Hang': 'Sound',
+    'Hangbeállítások megnyitása': 'Open sound settings',
+    'Hangerő': 'Volume',
+    'Hangerő fel': 'Volume up',
+    'Hangerő le': 'Volume down',
+    'Hangeszközök': 'Sound devices',
+    'Hangszóró': 'Speaker',
+    'Használt': 'Used',
+    'Hely:': 'Position:',
+    'Helyed (a szolgáltató szerint)': 'Your location (according to the provider)',
+    'Helyi IP-cím': 'Local IP address',
+    'Hibás': 'Faulty',
+    'Hozzáadás': 'Add',
+    'Hozzáadás ezzel:': 'Add with:',
+    'Hozzárendelés…': 'Assign…',
+    'Hullám 2': 'Wave 2',
+    'Hullám 3': 'Wave 3',
+    'Hullám 4': 'Wave 4',
+    'Hullám 5': 'Wave 5',
+    'Hullám balról jobbra': 'Wave left to right',
+    'Hullámzás': 'Ripple',
+    'Hálózat': 'Network',
+    'Hálózat felmérése…': 'Surveying the network…',
+    'Hálózat típusa': 'Network type',
+    'Hálózat és kijelzők': 'Network and displays',
+    'Hálózati forgalom': 'Network traffic',
+    'Háttér:': 'Background:',
+    'Hó': 'Snow',
+    'Hőmérsékletek': 'Temperatures',
+    'Hűtő': 'Cooler',
+    'IP-cím vagy Bluetooth-cím': 'IP address or Bluetooth address',
+    'Idő': 'Time',
+    'Igen, elérhető': 'Yes, reachable',
+    'Indirect (kábeles)': 'Indirect (wired)',
+    'Indirect (vezetéknélküli)': 'Indirect (wireless)',
+    'Indítsd újra a hangszervert (vagy jelentkezz ki és be), hogy az EQ betöltődjön.': 'Restart the sound server (or sign out and back in) so the EQ loads.',
+    'Indítás bejelentkezéskor': 'Start at sign-in',
+    'Indítás…': 'Starting…',
+    'Indítás… (Windows-jóváhagyás)': 'Starting… (Windows approval)',
+    'Indító gomb': 'Trigger button',
+    'Instant chipes egér protokoll (világítás + DPI, pl. ISY IGM-4000/4500)': 'Instant-chip mouse protocol (lighting + DPI, e.g. ISY IGM-4000/4500)',
+    'Internetsebesség mérése': 'INTERNET SPEED TEST',
+    'Internetsebesség, ping és a hálózatod minden adata': 'Internet speed, ping and everything about your network',
+    'Internetszolgáltató': 'Internet provider',
+    'Ismeretlen eszköz': 'Unknown device',
+    'Ismeretlen protokoll – add hozzá kézzel egy protokollal.': 'Unknown protocol – add it manually with a protocol.',
+    'Ismétlés késl.': 'Repeat delay',
+    'Ismétlés sebes.': 'Repeat speed',
+    'Jelentés másolása a vágólapra': 'Copy report to the clipboard',
+    'Jelszint': 'Level',
+    'Jitter (ingadozás)': 'Jitter (variation)',
+    'Jobb alul': 'Bottom right',
+    'Jobb felül': 'Top right',
+    'Játék (lépések)': 'Gaming (steps)',
+    'Jó kapcsolat': 'Good connection',
+    'Kapcsolati sebesség': 'Link speed',
+    'Kapcsolódva ✓': 'Connected ✓',
+    'Kapcsolódás': 'Connect',
+    'Kattints a gombokra/LED-ekre az ecset színével festéshez, majd nyomd meg az Alkalmaz gombot.': 'Click the keys/LEDs to paint them with the brush colour, then press Apply.',
+    'Kattints az alkalmazáshoz': 'Click to apply',
+    'Kattints egy monitorra a kiválasztásához. A számok a monitorok sorszámai (az „Azonosítás” gomb mutatja a képernyőn).': 'Click a monitor to select it. The numbers are the monitors\' serial numbers (the "Identify" button shows them on screen).',
+    'Keresés': 'Scan',
+    'Keresés az értékek között…': 'Search among the values…',
+    'Keresés…': 'Search…',
+    'Keresés… (6 mp)': 'Scanning… (6 s)',
+    'Keresés… (8 mp)': 'Scanning… (8 s)',
+    'Kheta Tool saját vezérlő: világítás, effektek': "Kheta Tool's own controller: lighting, effects",
+    'Kheta Tool – a háttérben fut (makrók / képernyő-kijelző / adatnapló)': 'Kheta Tool – running in the background (macros / on-screen display / data log)',
+    'Kheta Tool – kritikus érték': 'Kheta Tool – critical value',
+    'Kheta Tool – képernyő-kijelző': 'Kheta Tool – on-screen display',
+    'Kheta Tool – rendszerjelentés': 'Kheta Tool – system report',
+    'Ki/be gyorsbillentyű:': 'On/off hotkey:',
+    'Kiber': 'Cyber',
+    'Kicsi': 'Small',
+    'Kijelző': 'Display',
+    'Kikapcsolva': 'Off',
+    'Kikapcsolva a Windows nem használja, de a kábel marad. Legalább egy monitornak be kell maradnia.': 'When off, Windows does not use it but the cable stays. At least one monitor must stay on.',
+    'Kilépés': 'Quit',
+    'Kimenet': 'Output',
+    'Kimenetek megnyitása': 'Open outputs',
+    'Kiterjesztés (két külön képernyő)': 'Extend (two separate screens)',
+    'Kiváló kapcsolat': 'Excellent connection',
+    'Kombó törlése': 'Delete combo',
+    'Kombók': 'Combos',
+    'Kontraszt': 'Contrast',
+    'Kritikus határok (ennél nagyobb értéknél kiemeli)': 'Critical limits (values above are highlighted)',
+    'Kék': 'Blue',
+    'Kép': 'Picture',
+    'Képernyő-kijelző (játék közben)': 'On-screen display (while gaming)',
+    'Képernyő-kijelző bekapcsolva': 'On-screen display on',
+    'Képátló': 'Screen size',
+    'Kész színösszeállítások: kattintásra a billentyűzet, az egér, a fejhallgató, a gépház és a LED-szalagok is átváltanak (amelyiknél be van jelölve: „A kombók és a Szinkron is állítsák”). A jelenlegi beállítást elmentheted saját kombóként.': 'Ready-made colour schemes: with one click the keyboard, mouse, headset, case and LED strips all switch (those that have "Combos and Sync also control it" ticked). You can save the current setup as your own combo.',
+    'Kész! Itt vannak az eredményeid.': 'Done! Here are your results.',
+    'Kész.': 'Ready.',
+    'Kész. Jelentkezz ki és be újra (vagy indítsd újra a gépet), hogy a változás érvényesüljön.': 'Done. Sign out and back in (or restart the computer) for the change to take effect.',
+    'Készen áll a mérésre.': 'Ready to measure.',
+    'Később': 'Later',
+    'Kézi hozzáadás': 'Add manually',
+    'Kézi kapcsolat (cím:port)': 'Manual connection (address:port)',
+    'Kígyó': 'Snake',
+    'Körbefutás': 'Chase',
+    'Következő szám': 'Next track',
+    'Közepes': 'Medium',
+    'Közepes kapcsolat': 'Average connection',
+    'Középső egérgomb': 'Middle mouse button',
+    'Középső gomb → Lejátszás/szünet': 'Middle button → Play/pause',
+    'LED-szalagok': 'LED strips',
+    'Lapozó': 'Page file',
+    'Lapozófájl': 'Page file',
+    'Lejátszás / szünet': 'Play / pause',
+    'Lemezforgalom': 'Disk traffic',
+    'Letöltés': 'Download',
+    'Letöltés (Mbit/s)': 'Download (Mbit/s)',
+    'Letöltés mérése…': 'Measuring download…',
+    'Leállítás': 'Stop',
+    'Lopakodó': 'Stealth',
+    'Lélegzés': 'Breathing',
+    'Lélegzés (többszínű)': 'Breathing (multicolour)',
+    'MAC-cím': 'MAC address',
+    'MB/s (ennyi a fájlletöltés sebessége)': 'MB/s (the speed of a file download)',
+    'MEMÓRIA': 'MEMORY',
+    'Magok / szálak': 'Cores / threads',
+    'Makró': 'Macro',
+    'Makró / gombkiosztás': 'Macro / button mapping',
+    'Makró mentve.': 'Macro saved.',
+    'Makró törölve.': 'Macro deleted.',
+    'Makró-hozzáférés engedélyezése (jelszót kér)': 'Allow macro access (asks for a password)',
+    'Makrók': 'Macros',
+    'Makrók bekapcsolva': 'Macros on',
+    'Mappa megnyitása': 'Open the folder',
+    'Mappa módosítása…': 'Change the folder…',
+    'Mappát adtál meg – programot nem lehet indítani.': 'You entered a folder – a program cannot be started.',
+    'Mbit/s (az internetszolgáltatók így adják meg)': 'Mbit/s (how internet providers state it)',
+    'Megjelenített értékek (sorrendben)': 'Values shown (in order)',
+    'Megjelenítés a képernyőn (játék közben is)': 'Show on screen (also while gaming)',
+    'Megnyitás': 'Open',
+    'Megtartom': 'Keep',
+    'Megállítás…': 'Stopping…',
+    'Megőrzés:': 'Keep:',
+    'Melyik csatlakozóról jöjjön a kép. Csak a monitor által felajánlott bemenetek jelennek meg. A jelet a monitor nem árulja el a gépnek, ezért csak akkor válts, ha tudod, hogy a másik bemeneten van jel.': 'Which connector the picture should come from. Only the inputs the monitor offers are shown. The monitor does not tell the computer which has a signal, so switch only if you know the other input has one.',
+    'Memória': 'Memory',
+    'Memória használat': 'Memory usage',
+    'Memória használata': 'Memory usage',
+    'Mennyi idő után és milyen gyorsan ismétlődik egy lenyomva tartott billentyű. Minden billentyűzetre érvényes.': 'How long a held key waits and how fast it repeats. Applies to every keyboard.',
+    'Mennyire világít a kép.': 'How bright the picture is.',
+    'Mentés': 'Save',
+    'Mentés CSV-fájlba': 'Save to CSV file',
+    'Mi kerüljön a naplóba': 'What goes into the log',
+    'Mikrofon': 'Microphone',
+    'Mikrofon némítása': 'Mute microphone',
+    'Minden Bluetooth': 'Every Bluetooth',
+    'Minden WiFi-eszköz': 'Every WiFi device',
+    'Minden a gépedről: hőmérsékletek, terhelés, alkatrészek': 'Everything about your computer: temperatures, load, components',
+    'Minden fájl (*)': 'All files (*)',
+    'Minden közeli eszköz (szűrés nélkül)': 'Every nearby device (no filter)',
+    'Minden márka világítása az OpenRGB-n keresztül': "Every brand's lighting through OpenRGB",
+    'Minden mért érték': 'Every measured value',
+    'Mintavétel:': 'Sampling:',
+    'Minél nagyobb a felbontás, annál élesebb a kép, de annál kisebb a szöveg. A legnagyobb a monitor saját (natív) felbontása.': "The higher the resolution, the sharper the picture but the smaller the text. The largest is the monitor's own (native) resolution.",
+    'Minél több Hz, annál simább a mozgás (játékhoz és görgetéshez a legnagyobb a legjobb). Nagyobb Hz több áramot fogyaszthat.': 'The more Hz, the smoother the motion (for games and scrolling the highest is best). Higher Hz may use more power.',
+    'Mire elég a kapcsolatod?': 'What is your connection good for?',
+    'Mit jelent?': 'What does it mean?',
+    'Monitorok': 'Monitors',
+    'Mozi': 'Movie',
+    'Mutató pontosítása (gyorsítás)': 'Enhance pointer precision (acceleration)',
+    'Mutató sebesség': 'Pointer speed',
+    'Másik felbontás…': 'Another resolution…',
+    'Másolás (ugyanaz a kép)': 'Duplicate (the same picture)',
+    'Mátrix': 'Matrix',
+    'Médiavezérlés': 'Media control',
+    'Még nincs eredmény: indíts egy mérést.': 'No result yet: start a test.',
+    'Még nincs kiválasztott érték.': 'No value is selected yet.',
+    'Még nincs mai napló: kapcsold be a naplózást, és várj egy mintavételt.': 'There is no log for today yet: turn logging on and wait for one sample.',
+    'Még nincs makró. Kattints az „Új makró” gombra, vagy válassz egy ötletet lent.': 'There is no macro yet. Click "New macro", or choose an idea below.',
+    'Még nincs mentett eredeti állapot ehhez a monitorhoz.': 'There is no saved original state for this monitor yet.',
+    'Még nincs mentett mérés.': 'There is no saved test yet.',
+    'Mégse': 'Cancel',
+    'Méret (nagyítás)': 'Size (scaling)',
+    'Méret:': 'Size:',
+    'Mértékegység:': 'Unit:',
+    'Mérés hossza:': 'Test length:',
+    'Mérőszerver': 'Test server',
+    'Mód': 'Mode',
+    'Módosítások mentése': 'Save changes',
+    'Művelet': 'Action',
+    'Nagy': 'Large',
+    'Nagyon nagy': 'Very large',
+    'Napló mappája': 'Log folder',
+    'Napló megnyitása (mai)': "Open the log (today's)",
+    'Naplózás bekapcsolva': 'Logging on',
+    'Natív': 'Native',
+    'Nem elérhető': 'Not reachable',
+    'Nem ismerem fel a vezérlését (szolgáltatások: ': 'I do not recognise its control (services: ',
+    'Nem ismerem fel a vezérlését – válassz protokollt a „Hozzáadás ezzel” listában.': 'I do not recognise its control – choose a protocol in the "Add with" list.',
+    'Nem lassul be teli vonalon sem': 'Does not slow down even on a full line',
+    'Nem mentett módosítás': 'Unsaved change',
+    'Nem sikerült összekapcsolni az Equalizer APO-val.': 'Could not link up with Equalizer APO.',
+    'Nem sikerült.': 'Failed.',
+    'Nem találom a hangeszközt.': 'I cannot find the sound device.',
+    'Nem találom a mikrofont.': 'I cannot find the microphone.',
+    'Nem találom a támogatott billentyűzetet.': 'I cannot find a supported keyboard.',
+    'Nem találom a támogatott egeret.': 'I cannot find a supported mouse.',
+    'Nem találtam billentyűzetet vagy egeret.': 'I found no keyboard or mouse.',
+    'Nem találtam csatlakoztatott monitort.': 'I found no connected monitor.',
+    'Neon lila': 'Neon purple',
+    'Nincs': 'None',
+    'Nincs a listán – azonosító megadása…': 'Not in the list – enter an ID…',
+    'Nincs csatlakoztatva': 'Not connected',
+    'Nincs elérhető eszköz': 'No device available',
+    'Nincs hangeszköz': 'No sound device',
+    'Nincs internetkapcsolat (a mérőszerver nem érhető el).': 'No internet connection (the test server cannot be reached).',
+    'Nincs jogod a /dev/input/event* olvasásához: jelentkezz ki és be újra, vagy add magad az input csoporthoz (sudo usermod -aG input $USER).': 'You have no permission to read /dev/input/event*: sign out and back in, or add yourself to the input group (sudo usermod -aG input $USER).',
+    'Nincs jogod a /dev/uinput használatához. A Kheta Tool csomag udev-szabályt telepít hozzá: jelentkezz ki és be újra, vagy add magad az input csoporthoz (sudo usermod -aG input $USER).': 'You have no permission to use /dev/uinput. The Kheta Tool package installs a udev rule for it: sign out and back in, or add yourself to the input group (sudo usermod -aG input $USER).',
+    'Nincs jogosultság a fájl írásához. Indítsd a Kheta Toolt rendszergazdaként, vagy módosítsd a program saját felületén.': "No permission to write the file. Start Kheta Tool as administrator, or change it in the program's own interface.",
+    'Nincs mentés ehhez a fájlhoz.': 'There is no backup for this file.',
+    'Nincs olvasható hőmérséklet-szenzor.': 'No readable temperature sensor.',
+    'Nincs tipp: a kapcsolatod rendben van.': 'No tips: your connection is fine.',
+    'Nincs támogatott világítású eszköz csatlakoztatva.': 'No device with supported lighting is connected.',
+    'Normál': 'Normal',
+    'Normál (kb. 30 mp)': 'Normal (about 30 s)',
+    'Nullázás': 'Reset',
+    'Nyelv': 'Language',
+    'Nyelv / Language': 'Language',
+    'Nyilvános IP-cím': 'Public IP address',
+    'Nyomd meg a Felvétel gombot, gépeld be a sorozatot (az időzítést is rögzíti), majd Stop.': 'Press Record, type the sequence (the timing is recorded too), then Stop.',
+    'Nyomd meg a gombot (billentyű, középső vagy oldalsó egérgomb)…': 'Press the button (key, middle or side mouse button)…',
+    'Némítás': 'Mute',
+    'Név': 'Name',
+    'Név (pl. Asztal alatti szalag)': 'Name (e.g. Under-desk strip)',
+    'Név a rendszerben': 'Name in the system',
+    'Névtelen': 'Unnamed',
+    'Névtelen Bluetooth-eszköz': 'Unnamed Bluetooth device',
+    'Oldalgomb (előre) → Másolás': 'Side button (forward) → Copy',
+    'Oldalgomb (hátra) → Beillesztés': 'Side button (back) → Paste',
+    'Online játék': 'Online gaming',
+    'OpenRGB bekapcsolása': 'Turn on OpenRGB',
+    'OpenRGB eszközök beolvasva.': 'OpenRGB devices read in.',
+    'OpenRGB indítása rendszergazdaként': 'Start OpenRGB as administrator',
+    'OpenRGB kapcsolat': 'OpenRGB connection',
+    'OpenRGB nincs telepítve': 'OpenRGB is not installed',
+    'OpenRGB nincs telepítve (futtasd újra a telepítőt)': 'OpenRGB is not installed (run the installer again)',
+    'OpenRGB rendszergazdaként fut – a gépház eszközei beolvasva.': 'OpenRGB runs as administrator – the case devices were read in.',
+    'OpenRGB telepítési útmutató': 'OpenRGB setup guide',
+    'Optimalizálás ablakos játékokhoz': 'Optimisations for windowed games',
+    'PawnIO driver oldalának megnyitása': 'Open the PawnIO driver page',
+    'Perifériavezérlő': 'Peripheral controller',
+    'Ping (késés)': 'Ping (latency)',
+    'Ping mérése…': 'Measuring ping…',
+    'Ping terhelés alatt (A–F)': 'Ping under load (A–F)',
+    'Piros': 'Red',
+    'Processzor': 'Processor',
+    'Processzor (CPU)': 'Processor (CPU)',
+    'Processzor hőmérséklet': 'CPU temperature',
+    'Processzor hőmérséklete': 'CPU temperature',
+    'Processzor terhelés': 'CPU load',
+    'Processzor terhelése': 'CPU load',
+    'Processzor órajel': 'CPU clock',
+    'Program / weboldal megnyitása': 'Open a program / website',
+    'Program kiválasztása': 'Choose a program',
+    'Program megnyitása': 'Open program',
+    'Programok (*.exe *.lnk *.bat);;Minden fájl (*)': 'Programs (*.exe *.lnk *.bat);;All files (*)',
+    'Programok (*.exe *.lnk *.url);;Minden fájl (*)': 'Programs (*.exe *.lnk *.url);;All files (*)',
+    'Programok és indítók (*.desktop *.AppImage *.appimage);;Minden fájl (*)': 'Programs and launchers (*.desktop *.AppImage *.appimage);;All files (*)',
+    'RGB eszköz': 'RGB device',
+    'RGB eszközök': 'RGB devices',
+    'RGB eszközök (OpenRGB – minden márka)': 'RGB devices (OpenRGB – every brand)',
+    'RGB eszközök oldal': 'RGB devices page',
+    'Reakció': 'Reactive',
+    'Rendszer': 'System',
+    'Rendszergazdaként fut ✓': 'Running as administrator ✓',
+    'Rendszerjelentés a vágólapra másolva.': 'System report copied to the clipboard.',
+    'Router (átjáró)': 'Router (gateway)',
+    'Router elérése': 'Reaching the router',
+    'Rádió típusa': 'Radio type',
+    'Rádiótípus': 'Radio type',
+    'Részletes szenzorok bekapcsolva.': 'Detailed sensors turned on.',
+    'Részletes szenzorok bekapcsolása': 'Turn on detailed sensors',
+    'SEBESSÉG': 'SPEED',
+    'Saját kombó': 'My combo',
+    'Sebesség': 'Speed',
+    'Sorozatszám': 'Serial number',
+    'Streamelés (Twitch, YouTube Live)': 'Streaming (Twitch, YouTube Live)',
+    'Szerkesztés': 'Edit',
+    'Szinkron': 'Sync',
+    'Szivárvány': 'Rainbow',
+    'Szivárvány hullám': 'Rainbow wave',
+    'Szín': 'Colour',
+    'Szín kiválasztása': 'Choose a colour',
+    'Szín-egyensúly (piros, zöld, kék)': 'Colour balance (red, green, blue)',
+    'Színciklus': 'Colour cycle',
+    'Színes értékek': 'Coloured values',
+    'Színhőmérséklet': 'Colour temperature',
+    'Színmélység': 'Colour depth',
+    'Színmód (a monitor saját előbeállítása)': "Colour mode (the monitor's own preset)",
+    'Színprofil': 'Colour profile',
+    'Színprofil beállítva.': 'Colour profile set.',
+    'Színváltó': 'Colour changer',
+    'Szöveg beírása': 'Type text',
+    'Szöveg mérete': 'Text size',
+    'Szöveg és játékok': 'Text and games',
+    'Szűrő bekapcsolva': 'Filter on',
+    'Sáv': 'Band',
+    'Sík': 'Flat',
+    'Sötét': 'Dark',
+    'Tallózás…': 'Browse…',
+    'Telepíted most?': 'Install it now?',
+    'Telepítve': 'Installed',
+    'Telepítési útmutató': 'Setup guide',
+    'Teli vonalon nagyon megugrik a késés (bufferbloat): ilyenkor a letöltés közben a játék és a videóhívás is akadozik. Ha a routered tudja, kapcsold be az SQM / Smart Queue / QoS funkciót.': 'Latency jumps a lot on a full line (bufferbloat): then games and video calls stutter while downloading. If your router can, turn on SQM / Smart Queue / QoS.',
+    'Teljes (OpenRGB)': 'Full (OpenRGB)',
+    'Teljes támogatás': 'Full support',
+    'Tornádó': 'Tornado',
+    'További hőmérsékletek': 'More temperatures',
+    'További ventilátorok, feszültségek': 'More fans, voltages',
+    'Tájolás': 'Orientation',
+    'Tápegység hatásfoka:': 'Power supply efficiency:',
+    'Tárolók': 'Storage',
+    'Téma': 'Theme',
+    'Típus': 'Type',
+    'Több ': 'More ',
+    'Több eszköz egyszerre (család)': 'Several devices at once (family)',
+    'Több monitor': 'Multi monitor',
+    'Többi hőmérséklet (alaplap, lemez, ...)': 'Other temperatures (motherboard, disk, ...)',
+    'Többszínű': 'Multicolour',
+    'Törlés': 'Delete',
+    'Tűz': 'Fire',
+    'VID:PID, pl. 30FA:1040 (Eszközkezelő → Hardverazonosítók)': 'VID:PID, e.g. 30FA:1040 (Device Manager → Hardware IDs)',
+    'VIDEÓKÁRTYA': 'GRAPHICS CARD',
+    'Vedd fel az indító gombot.': 'Record the trigger button.',
+    'Vegyél fel egy sorozatot.': 'Record a sequence.',
+    'Ventilátor': 'Fan',
+    'Ventilátor – processzor': 'Fan – CPU',
+    'Ventilátor – videókártya': 'Fan – graphics card',
+    'Ventilátor – vízpumpa': 'Fan – water pump',
+    'Ventilátorok és feszültségek': 'Fans and voltages',
+    'Ventilátorok, feszültségek': 'Fans, voltages',
+    'Ventilátorok, szivattyú': 'Fans, pump',
+    'Verzió': 'Version',
+    'Vezetékes (Ethernet)': 'Wired (Ethernet)',
+    'Vezérelt eszköz átállítva.': 'Controlled device changed.',
+    'Vezérlő': 'Controller',
+    'Videóhívás (Teams, Meet, Zoom)': 'Video calls (Teams, Meet, Zoom)',
+    'Videókártya': 'Graphics card',
+    'Videókártya (GPU)': 'Graphics card (GPU)',
+    'Videókártya (GPU) – hotspot': 'Graphics card (GPU) – hotspot',
+    'Videókártya (GPU) – memória': 'Graphics card (GPU) – memory',
+    'Videókártya hőmérséklet': 'Graphics card temperature',
+    'Videókártya hőmérséklete': 'Graphics card temperature',
+    'Videókártya terhelés': 'Graphics card load',
+    'Videókártya ventilátor': 'Graphics card fan',
+    'Videókártya órajel': 'Graphics card clock',
+    'Videómemória': 'Video memory',
+    'Videómemória használat': 'Video memory usage',
+    'Villódzás': 'Flicker',
+    'Világos': 'Light',
+    'Világítás': 'Lighting',
+    'Világítás alkalmazása': 'Apply lighting',
+    'Világítási mód': 'Lighting mode',
+    'Virágzás': 'Bloom',
+    'Visszaállítja az oldal beállításait az eredetire': "Resets this page's settings to the defaults",
+    'Visszaállítod a fájl eredeti tartalmát (a Kheta Tool első módosítása előtti állapotot)?': "Restore the file's original content (the state before Kheta Tool's first change)?",
+    'Visszaállítom': 'Restoring',
+    'Visszaállítva az előző állapot.': 'The previous state was restored.',
+    'Visszaállítás': 'Restore',
+    'Változó frissítési frekvencia': 'Variable refresh rate',
+    'Weboldal-nevek feloldása': 'Website name lookup',
+    'Weboldalak, közösségi média': 'Websites, social media',
+    'Wi-Fi jelerőssége': 'Wi-Fi signal strength',
+    'Wi-Fi neve': 'Wi-Fi name',
+    'Wi-Fi sáv / szabvány': 'Wi-Fi band / standard',
+    'Wi-Fin mérsz: kábellel (Ethernet) általában gyorsabb és stabilabb. Wi-Fin menj közelebb a routerhez.': 'You are testing over Wi-Fi: a cable (Ethernet) is usually faster and more stable. On Wi-Fi move closer to the router.',
+    'WiFi-s szalagok keresése': 'Scan for WiFi strips',
+    'WiFi-s és Bluetooth-os szalagok, lámpák – telefonos app nélkül': 'WiFi and Bluetooth strips and lamps – no phone app needed',
+    'Zene': 'Music',
+    'Zöld': 'Green',
+    '[csak olvasható] ': '[read-only] ',
+    'a beírandó szöveg': 'the text to type',
+    'a gyártó saját vezérlése nem ismert, de a rendszer beállításai (mutató sebesség, görgetés, gépelés, hang) állíthatók.': "the manufacturer's own control is unknown, but the system settings (pointer speed, scrolling, typing, sound) can be set.",
+    'a mindennapi használathoz, streameléshez és játékhoz is megfelel.': 'fine for everyday use, streaming and gaming too.',
+    'a rendszer beállításai működnek; a világítás gyártói vezérlését ': "the system settings work; the manufacturer's lighting control ",
+    'a részletes szenzorok kellenek hozzá': 'needs the detailed sensors',
+    'a világítás (színek, effektek) és – egérnél – a DPI is állítható.': 'the lighting (colours, effects) and – on a mouse – the DPI can be set.',
+    'akkumulátorról': 'on battery',
+    'aktív': 'active',
+    'az OpenRGB még nem vizsgálta': 'OpenRGB has not examined it yet',
+    'becsült': 'estimated',
+    'becsült · ': 'estimated · ',
+    'billentyűnként színezhető': 'can be coloured per key',
+    'billentyűzet': 'keyboard',
+    'billentyűzetet': 'a keyboard',
+    'bites': 'bit',
+    'bármilyen feladathoz bőven elég.': 'more than enough for any task.',
+    'böngészéshez és HD videóhoz elég, a nagy feladatoknál lassú lehet.': 'enough for browsing and HD video; large tasks may be slow.',
+    'dB értékek, Hz-ben. A változás azonnal hallható. A torzítás ellen a Kheta Tool automatikusan csökkenti az alapszintet, ha valamit felhúzol.': 'dB values, frequencies in Hz. The change is audible at once. To prevent distortion, Kheta Tool automatically lowers the base level if you raise something.',
+    'egeret': 'a mouse',
+    'egyéb': 'other',
+    'egér': 'mouse',
+    'ennyi adat ment el a méréssel': 'this much data was used by the test',
+    'felvétel…': 'recording…',
+    'foglalt': 'used',
+    'forog': 'spinning',
+    'fő': 'main',
+    'gyártói fényrendszer': 'manufacturer lighting system',
+    'gépház': 'case',
+    'ha egy eszközt nem ismer fel automatikusan (pl. átnevezett típus), itt hozzárendelheted egy vezérlőhöz.': 'if a device is not recognised automatically (e.g. a renamed model), you can assign it to a controller here.',
+    'hideg': 'cool',
+    'hüvelyk': 'inches',
+    'hő': 'temp',
+    'igaz/hamis érték kell (true / false)': 'a true/false value is needed (true / false)',
+    'korábbi mérések (balról jobbra: régebbi → újabb) – kék: letöltés, lila: feltöltés': 'earlier tests (left to right: older → newer) – blue: download, purple: upload',
+    'kézzel hozzáadva': 'added manually',
+    'legalább ': 'at least ',
+    'legalább 3 Mbit/s kell': 'at least 3 Mbit/s needed',
+    'legmelegebb mag': 'hottest core',
+    'meleg': 'warm',
+    'modul': 'modules',
+    'másodperc': 'seconds',
+    'nincs (asztali gép)': 'none (desktop computer)',
+    'nincs felvétel': 'no recording',
+    'némítva': 'muted',
+    'pl. /usr/bin/steam vagy https://…': 'e.g. /usr/bin/steam or https://…',
+    'pl. C:\\\\Games\\\\game.exe vagy https://…': 'e.g. C:\\\\Games\\\\game.exe or https://…',
+    'pl. Discord némítás': 'e.g. Discord mute',
+    'pl. ctrl+shift+m  vagy  alt+f4  vagy  f13': 'e.g. ctrl+shift+m  or  alt+f4  or  f13',
+    'processzor': 'processor',
+    'saját': 'custom',
+    'szabad': 'free',
+    'szenzor': 'sensor',
+    'telepítve': 'installed',
+    'terhelés': 'load',
+    'töltőn': 'charging',
+    'videókártya': 'graphics card',
+    'Állandó': 'Steady',
+    'Állandó szín': 'Steady colour',
+    'Állapot': 'Status',
+    'Állítsd arra a színre, amilyennel a fejhallgatód világít (csak a képhez)': 'Set it to the colour your headset glows (for the picture only)',
+    'Álló': 'Portrait',
+    'Álló, fordított': 'Portrait, flipped',
+    'Áram ára:': 'Electricity price:',
+    'ÉLŐ ELŐNÉZET · AZ ASZTALOD': 'LIVE PREVIEW · YOUR DESK',
+    'Éjszakai szűrő és színhőmérséklet': 'Night filter and colour temperature',
+    'Élesség': 'Sharpness',
+    'Élénkebb fények és színek HDR-es tartalomnál (filmek, játékok).': 'Livelier lights and colours in HDR content (films, games).',
+    'Élő előnézet': 'Live preview',
+    'Élő előnézet · az asztalod': 'Live preview · your desk',
+    'Érték': 'Value',
+    'Érvénytelen azonosító. Formátum: VID:PID, pl. 30FA:1040.': 'Invalid ID. Format: VID:PID, e.g. 30FA:1040.',
+    'Érzékenység': 'Sensitivity',
+    'Óceán': 'Ocean',
+    'Órajel': 'Clock',
+    'Órajel (GPU / memória)': 'Clock (GPU / memory)',
+    'Összekapcsolás': 'Link up',
+    'Összesen': 'Total',
+    'Új verzió jelzése': 'Announce new version',
+    'Új verzió érhető el': 'A new version is available',
+    'Újra elindíthatod.': 'You can start it again.',
+    'Újraszkennelés kész.': 'Rescan finished.',
+    'érdemes megnézni a lenti tippeket, vagy felhívni a szolgáltatót.': 'worth checking the tips below, or calling your provider.',
+    '— (részletes szenzorokkal)': '— (with detailed sensors)',
+    '■  Megállítás': '■  Stop',
+    '▲  Részletek elrejtése': '▲  Hide details',
+    '▶  Mérés indítása': '▶  Start test',
+    '▶  Új mérés': '▶  New test',
+    '○ Nincs aktív makró': '○ No active macro',
+    '○ Nincs csatlakoztatva': '○ Not connected',
+    '● Aktív': '● Active',
+    '● Alap támogatás': '● Basic support',
+    '● Felvétel': '● Recording',
+    '● Teljes támogatás': '● Full support',
+    '● Teljes támogatás (OpenRGB)': '● Full support (OpenRGB)',
+    '⟳  Alkatrészek újraolvasása': '⟳  Reread components',
+    '⟳  Frissítés': '⟳  Refresh',
+    '⟳  Hálózati adatok frissítése': '⟳  Refresh network data',
+    '⟳  Újrafelismerés': '⟳  Detect again',
+    '⟳  Újraolvasás': '⟳  Reread',
+    '⟳  Újraszkennelés': '⟳  Rescan',
+    '＋  Eszköz hozzáadása kézzel': '＋  Add a device manually',
+    '＋  Jelenlegi mentése kombóként': '＋  Save current as combo',
+    '＋  Új makró': '＋  New macro',
+}
+EN_FMT = [
+    ('„{}”: nem találtam módosítható beállítás-fájlt (JSON, INI, conf, YAML, XML). A program valószínűleg zárt formátumban tárolja a beállításait – ezt csak a saját felületén lehet állítani; a „Program megnyitása” gombbal indíthatod innen.', '"{}": I found no editable config file (JSON, INI, conf, YAML, XML). The program probably stores its settings in a closed format – these can be changed only in its own interface; you can start it from here with the "Open program" button.'),
+    ('A(z) „{}” ({}) világítását a Kheta Tool nem ismeri, ezért ehhez csak a a rendszer beállításai érhetők el (lent). Ha az eszközöd egy támogatott típus átnevezett változata, az Eszközök oldalon kézzel hozzárendelheted.', 'Kheta Tool does not know the lighting of "{}" ({}), so only the system settings are available for it (below). If your device is a renamed version of a supported type, you can assign it by hand on the Devices page.'),
+    ('Némításkor letiltja a mikrofont a(z) {} rendszerben. Olyan fejhallgatókhoz kell, amelyek figyelmen kívül hagyják a rendszer némítását. Az ismert ilyen típusoknál magától bekapcsol.', 'When muted it disables the microphone in {}. Needed for headsets that ignore the system mute. It turns on by itself for the known types.'),
+    ('A hálózati kártyád {} Mbit/s-ot tudna, de csak {} jön át: ennyit ad az előfizetésed, vagy gyenge a kábel / router. Próbálj másik kábelt, és mérj közvetlenül a routerhez dugva.', 'Your network card could do {} Mbit/s, but only {} comes through: that is what your subscription gives, or the cable / router is weak. Try another cable and test plugged straight into the router.'),
+    ('A(z) „{}” világítását az OpenRGB vezérli: lent állíthatod (effektek, színek és ha az eszköz tudja, billentyűnkénti / LED-enkénti színezés), alatta a rendszer beállításai.', 'The lighting of "{}" is controlled by OpenRGB: you can set it below (effects, colours and, if the device can, per-key / per-LED colouring), the system settings are underneath.'),
+    ('Nem találtam {}-os szalagot. Be van kapcsolva, és ugyanazon a hálózaton / közelben van? Ha a típusát nem ismeri a Kheta Tool, add hozzá kézzel.', 'I did not find a {} strip. Is it on, and on the same network / nearby? If Kheta Tool does not know its type, add it manually.'),
+    ('Mellette még {} másik Bluetooth-eszköz van a közelben – azokat lent, a „Minden közeli eszköz” kártyán látod, és kézzel is hozzáadhatod.', 'There are also {} other Bluetooth devices nearby – you can see them below on the "Every nearby device" card and add them manually.'),
+    ('„{}”: {} beállítás-fájl, ebből {} módosítható itt. Kattints egy értékre és írd át, aztán „Módosítások mentése”.', '"{}": {} config files, {} of them editable here. Click a value and rewrite it, then "Save changes".'),
+    ('Speedtest ({}): letöltés {} Mbit/s, feltöltés {} Mbit/s, ping {} ms, jitter {} ms, csomagvesztés {} % ({}, {})', 'Speedtest ({}): download {} Mbit/s, upload {} Mbit/s, ping {} ms, jitter {} ms, packet loss {} % ({}, {})'),
+    ('A(z) {} billentyűt már egy másik program használja – válassz másikat a Rendszer → Képernyő-kijelző részben.', 'The {} key is already used by another program – choose another in System → On-screen display.'),
+    ('{} bit csatornánként. Ezt a videókártya vezérlője állítja (NVIDIA / AMD / Intel), a Windows csak kijelzi.', "{} bits per channel. The graphics card's controller (NVIDIA / AMD / Intel) sets this, Windows only displays it."),
+    ("Mérés óta ({}): <b>{}</b> · <b>{}</b> <span style='color:#75728c'>· most óránként {}</span>", "Since measuring began ({}): <b>{}</b> · <b>{}</b> <span style='color:#75728c'>· now {} per hour</span>"),
+    ('Nem sikerült csatlakozni ({}). Ha a telefonos app épp csatlakozik hozzá, azt zárd be.', 'Could not connect ({}). If the phone app is connected to it right now, close it.'),
+    (' ({} eszközt a Kheta Tool saját vezérlője kezel, azokat a saját oldalukon állítod.)', " ({} devices are managed by Kheta Tool's own controller; you set those on their own pages.)"),
+    ('Már a router is lassan válaszol ({} ms): a gép és a router közötti szakasz lassít ', 'Even the router responds slowly ({} ms): the stretch between the computer and the router slows things down '),
+    ('{} minden fényzónája (alsó csík, görgő, logó) egyszerre kapja meg a színt.', '{} gets the colour on every light zone (bottom strip, wheel, logo) at once.'),
+    ('Nem találtam {}. Csatlakoztasd, és a Kheta Tool automatikusan felismeri.', 'I did not find {}. Connect it and Kheta Tool recognises it automatically.'),
+    ('letöltés ≥ 5, feltöltés ≥ 4 Mbit/s, kis késés · feltöltés {}, ping {} ms', 'download ≥ 5, upload ≥ 4 Mbit/s, low latency · upload {}, ping {} ms'),
+    ('ping < 40 ms, jitter < 15 ms, nincs csomagvesztés · nálad {} ms / {} ms', 'ping < 40 ms, jitter < 15 ms, no packet loss · you have {} ms / {} ms'),
+    ('▼  További szenzorok mutatása ({}): CPU-magok, alaplap, lemezek…', '▼  Show more sensors ({}): CPU cores, motherboard, disks…'),
+    ('Átváltod a monitort erre: {}?\nHa nincs rajta jel, a kép eltűnik.', 'Switch the monitor to {}?\\nIf there is no signal on it, the picture disappears.'),
+    ('A kiválasztott eszköz lesz a(z) {} alapértelmezett hangeszköze.', 'The selected device becomes the default sound device of {}.'),
+    ('Új verzió érhető el: v{}. Nyisd meg a programot a frissítéshez.', 'Kheta Tool v{} is available. Open the program to update.'),
+    ('Visszaállítod a(z) „{}” oldal beállításait az eredetire?\n\n{}{}', 'Reset this "{}" page\'s settings to the defaults?\\n\\n{}{}'),
+    ('A DPI-től függetlenül, minden egérre érvényes {}-beállítások.', 'The {} settings that apply to every mouse, independent of the DPI.'),
+    ('{} eszköz felismerve, ebből {} teljes világítás-támogatással.', '{} devices recognised, {} of them with full lighting support.'),
+    ('{}  <<< RENDBEN: {} {} (kritikus volt {} mp-ig, csúcs {} {})', '{}  <<< OK: {} {} (was critical for {} s, peak {} {})'),
+    ('{} Mbit/s (a kártya / a Wi-Fi sebessége, nem az internet)', '{} Mbit/s (the speed of the card / Wi-Fi, not the internet)'),
+    ('A(z) {}. sor már nem olvasható – olvasd be újra a fájlt.', 'Line {} can no longer be read – read the file in again.'),
+    ('korábbi mérések – kék: letöltés, lila: feltöltés ({})', 'earlier tests – blue: download, purple: upload ({})'),
+    ('{} új szalag található – kattints a „Csatlakozás”-ra.', '{} new strips found – click "Connect".'),
+    ('<b>PawnIO driver</b> (alaplap / memória fényéhez): {}', '<b>PawnIO driver</b> (for the motherboard / memory lighting): {}'),
+    ('▼  Álló ventilátorok és feszültségek mutatása ({})', '▼  Show stopped fans and voltages ({})'),
+    ('{} RGB eszköz vezérelhető az OpenRGB-n keresztül.', '{} RGB devices can be controlled through OpenRGB.'),
+    ('v{} telepítése – a Kheta Tool magától újraindul.', 'Installing v{} – Kheta Tool restarts by itself.'),
+    ('<b>I²C busz</b> (alaplap / memória fényéhez): {}', '<b>I²C bus</b> (for the motherboard / memory lighting): {}'),
+    ('{} módosítás elmentve (az eredeti mentése: {}).', '{} changes saved (backup of the original: {}).'),
+    ('A(z) {}. DPI szint ki van kapcsolva az egérben.', 'DPI level {} is turned off in the mouse.'),
+    ('„{}” csatlakoztatva – lilán kell világítania.', '"{}" connected – it should glow purple.'),
+    ('Nem érvényes JSON ({}) – nem módosítható itt.', 'Not valid JSON ({}) – it cannot be edited here.'),
+    ('{} (P0 = teljes teljesítmény, P8 = pihen)', '{} (P0 = full performance, P8 = resting)'),
+    ('50+ Mbit/s feltöltés ajánlott · nálad {}', '50+ Mbit/s upload recommended · you have {}'),
+    ('Több {} van csatlakoztatva. Ezt állítod:', 'More than one {} is connected. You are setting:'),
+    ('A monitorok beolvasása nem sikerült: {}', 'Reading the monitors failed: {}'),
+    ('Elérhető a Kheta Tool v{} (most: v{}).', 'Kheta Tool v{} is available (now: v{}).'),
+    ('„{}” alkalmazva ({} további eszközön).', '"{}" applied (on {} more devices).'),
+    ('{} Megtartod? Visszaáll {} mp múlva.', '{} Keep it? It reverts in {} s.'),
+    ('világítás az OpenRGB-n át ({} LED{})', 'lighting through OpenRGB ({} LEDs{})'),
+    ('10 Mbit/s feltöltés kell · nálad {}', '10 Mbit/s upload needed · you have {}'),
+    ('Ismeretlen gomb a kombinációban: {}', 'Unknown key in the combination: {}'),
+    ('A Windows elutasította (kód: {}).', 'Windows rejected it (code: {}).'),
+    ('{} kézi hozzárendelése törölve.', 'The manual assignment of {} was removed.'),
+    ('150+ Mbit/s ajánlott · nálad {}', '150+ Mbit/s recommended · you have {}'),
+    ('Mentett világítás betöltve: {}.', 'Saved lighting loaded: {}.'),
+    ('„{}” vezérlésének felismerése…', 'Detecting the control of "{}"…'),
+    ('Csak az első {} érték látszik.', 'Only the first {} values are shown.'),
+    ('Élő előnézet · így világít: {}', 'Live preview · lighting now: {}'),
+    ('Nem sikerült az EQ-t írni: {}', 'Could not write the EQ: {}'),
+    ('A frissítés nem sikerült: {}', 'The update failed: {}'),
+    ('A beolvasás nem sikerült: {}', 'Reading in failed: {}'),
+    ('{}  Egyéb USB eszközök ({})', '{}  Other USB devices ({})'),
+    (' – gyártói fényrendszer: {}', ' – manufacturer lighting system: {}'),
+    ('A program nem indult el: {}', 'The program did not start: {}'),
+    ('Új verzió: v{} – frissítés', 'New version: v{} – update'),
+    ('„{}” világítása beállítva.', 'The lighting of "{}" was set.'),
+    ('30 Mbit/s kell · nálad {}', '30 Mbit/s needed · you have {}'),
+    ('Nem találtam {}-eszközt. ', 'I did not find a {} device. '),
+    ('8 Mbit/s kell · nálad {}', '8 Mbit/s needed · you have {}'),
+    ('Világítás · {} (OpenRGB)', 'Lighting · {} (OpenRGB)'),
+    ('Ping mérése… {}/{} minta', 'Measuring ping… {}/{} samples'),
+    ('A mérés nem sikerült: {}', 'The test failed: {}'),
+    ('Nem sikerült menteni: {}', 'Could not save: {}'),
+    ('Érvénytelen DPI kód: {}', 'Invalid DPI code: {}'),
+    ('{} {}-eszköz található:', '{} {} devices found:'),
+    ('+{} ms, ha tele a vonal', '+{} ms when the line is full'),
+    ('Fejhallgató fénye · {}', 'Headset light · {}'),
+    ('Videókártya (GPU) – {}', 'Graphics card (GPU) – {}'),
+    ('{} mérés elmentve: {}', '{} tests saved: {}'),
+    ('olvasás {} · írás {}', 'read {} · write {}'),
+    ('{}-beállítás mentve.', '{} setting saved.'),
+    ('„{}” kombó elmentve.', 'Combo "{}" saved.'),
+    ('Sorozat ({} leütés)', 'Sequence ({} keystrokes)'),
+    ('{} {} (határ {} {})', '{} {} (limit {} {})'),
+    ('  ⚠ Nem írható: {}', '  ⚠ Not writable: {}'),
+    ('Gyári program – {}', 'Factory program – {}'),
+    ('becsült · {} modul', 'estimated · {} modules'),
+    ('becsült · {} forog', 'estimated · {} spinning'),
+    ('Ventilátor – {} {}', 'Fan – {} {}'),
+    ('A méret {} % lett.', 'The size became {} %.'),
+    ('Élő előnézet · {}', 'Live preview · {}'),
+    ('{} leütés felvéve', '{} keystrokes recorded'),
+    ('ÉLŐ ELŐNÉZET · {}', 'LIVE PREVIEW · {}'),
+    ('Nem olvasható: {}', 'Cannot be read: {}'),
+    ('Érzékenység ({})', 'Sensitivity ({})'),
+    ('Csatlakozás: {}…', 'Connecting: {}…'),
+    ('{}-keresés kész.', '{} scan finished.'),
+    ('{} / {} használt', '{} / {} used'),
+    ('{} mag / {} szál', '{} cores / {} threads'),
+    ('Nem sikerült: {}', 'Failed: {}'),
+    ('„{}” hozzáadva.', '"{}" added.'),
+    ('„{}” beállítva.', '"{}" set.'),
+    ('Feszültség – {}', 'Voltage – {}'),
+    ('Hibás érték: {}', 'Wrong value: {}'),
+    ('Kombináció: {}', 'Combination: {}'),
+    ('Szöveg: „{}{}”', 'Text: "{}{}"'),
+    ('{} óra {} perc', '{} h {} min'),
+    ('másodperc · {}', 'seconds · {}'),
+    ('Fogyasztás: {}', 'Power: {}'),
+    ('{} (korlát {})', '{} (limit {})'),
+    ('legjobb: {} ms', 'best: {} ms'),
+    ('Megnyitás: {}', 'Open: {}'),
+    ('Letöltés… {}%', 'Downloading… {}%'),
+    ('letöltés · {}', 'download · {}'),
+    ('USB eszköz {}', 'USB device {}'),
+    ('{} hozzáadva.', '{} added.'),
+    ('„{}” nem szám', '"{}" is not a number'),
+    ('CPU – {}. mag', 'CPU – core {}'),
+    ('Gépelés ({})', 'Typing ({})'),
+    ('{} MEGHAJTÓ', 'DRIVE {}'),
+    ('Szöveg: {}%', 'Text: {}%'),
+    ('{} meghajtó', '{} drive'),
+    ('Fájl: {}{}', 'File: {}{}'),
+    ('{} hüvelyk', '{} inches'),
+    ('{} ó {} p', '{} h {} min'),
+    ('Eszköz {}', 'Device {}'),
+    ('{}. szint', 'Level {}'),
+    ('Saját {}', 'Own {}'),
+    ('Hiba: {}', 'Error: {}'),
+    ('{} nap ', '{} d '),
+    ('{} perc', '{} min'),
+    ('A(z) {}', 'The {}'),
+]
+
+
+_tr_cache = {}
+_tr_rules = None
+_tr_long = None
+_tr_audit = os.environ.get("KHETA_TR_AUDIT")
+_HU_LETTERS = _re.compile(r"[áéíóöőúüűÁÉÍÓÖŐÚÜŰ]")
+
+
+def _fmt_rules():
+    global _tr_rules
+    if _tr_rules is None:
+        _tr_rules = [(_re.compile("(.*?)".join(_re.escape(p) for p in hu.split("{}")), _re.S), en.split("{}"))
+                     for hu, en in EN_FMT]
+    return _tr_rules
+
+
+def _long_rx():
+    global _tr_long
+    if _tr_long is None:
+        keys = sorted((k for k in EN_TEXT if len(k.strip()) >= 8 or " " in k.strip()), key=len, reverse=True)
+        _tr_long = _re.compile("|".join(_re.escape(k) for k in keys))
+    return _tr_long
+
+
+_tr_up = None
+_tr_words = None
+
+
+def _word_rx():
+    global _tr_words
+    if _tr_words is None:
+        keys = sorted((k.strip() for k in EN_TEXT if len(k.strip()) >= 2), key=len, reverse=True)
+        _tr_words = _re.compile(r"(?<!\w)(?:" + "|".join(_re.escape(k) for k in dict.fromkeys(keys)) + r")(?!\w)")
+    return _tr_words
+
+
+def _tr_calc(s):
+    global _tr_up
+    v = EN_TEXT.get(s)
+    if v is not None:
+        return v
+    if len(s) > 2 and s.isupper():                    # card titles are upper-cased by the code
+        if _tr_up is None:
+            _tr_up = {k.upper(): w.upper() for k, w in EN_TEXT.items()}
+        v = _tr_up.get(s)
+        if v is not None:
+            return v
+        for alt in (s.capitalize(), s.lower()):
+            r = _tr_calc(alt)
+            if r != alt:
+                return r.upper()
+    core = s.strip()
+    if core and core != s:
+        r = _tr_calc(core)
+        if r != core:
+            return s[:len(s) - len(s.lstrip())] + r + s[len(s.rstrip()):]
+        return s
+    for rx, parts in _fmt_rules():
+        m = rx.fullmatch(s)
+        if m:
+            out = [parts[0]]
+            for g, p in zip(m.groups(), parts[1:]):
+                out.append(tr(g)); out.append(p)
+            return "".join(out)
+    if "\n" in s:
+        r = "\n".join(tr(x) for x in s.split("\n"))
+        if r != s:
+            return r
+    r = _long_rx().sub(lambda m: EN_TEXT[m.group(0)], s)
+    return _word_rx().sub(lambda m: EN_TEXT.get(m.group(0)) or EN_TEXT.get(m.group(0) + " ") or m.group(0), r)
+
+
+def tr(s):
+    """The English text for a Hungarian one (unknown texts come back unchanged)."""
+    if LANG != "en" or not s or not isinstance(s, str):
+        return s
+    r = _tr_cache.get(s)
+    if r is None:
+        r = _tr_calc(s)
+        if "," in r:                                  # decimal commas -> points
+            r = _re.sub(r"(?<=\d),(?=\d)", ".", r)
+        if "," in r:                                  # decimal commas -> points
+            r = _re.sub(r"(?<=\d),(?=\d)", ".", r)
+        if len(_tr_cache) > 6000:
+            _tr_cache.clear()
+        _tr_cache[s] = r
+        if _tr_audit and r == s and _re.search(r"[A-Za-zÁ-ű]{3}", s):
+            try:
+                with open(_tr_audit, "a", encoding="utf-8") as f:
+                    f.write(repr(s) + "\n")
+            except OSError:
+                pass
+    return r
+
+
+LIGHT_MAP = {
+    # backgrounds and surfaces
+    "#0d0d12": "#f2f1f7", "#0b0b0f": "#f2f1f7", "#0e0e12": "#f2f1f7", "#0d0d11": "#f2f1f7",
+    "#111015": "#f0eff6", "#121117": "#f0eff6", "#111018": "#eceaf4", "#14121f": "#ffffff", "#0f0f16": "#f1effa",
+    "#15141d": "#ffffff", "#17161c": "#ffffff", "#1b1a21": "#fafafd", "#1d1c24": "#fafafd", "#1a1822": "#f4f2fb",
+    "#1c1a27": "#f1eff9", "#1a1824": "#ebe8f6", "#1a1826": "#ebe8f6", "#1f1d2b": "#dcd8ea", "#1e1c2a": "#dcd8ea",
+    "#22202f": "#e0dcee", "#24212f": "#e0dcee", "#24222f": "#dad6ea", "#25242d": "#dad6ea", "#24232b": "#dad6ea",
+    "#2a2933": "#d3cfe3", "#202028": "#e2dff0", "#2b2a33": "#d3cfe3", "#2c2b35": "#d3cfe3", "#2d2c36": "#d3cfe3",
+    "#33313d": "#c8c4d9", "#3a3946": "#c8c4d9", "#3b3a47": "#c8c4d9",
+    "#2a2739": "#d6d2e6", "#3a3650": "#c4bfd8", "#312e44": "#cdc8df", "#4b4668": "#9a93bd", "#2c2a3c": "#c7c2da",
+    "#55526a": "#9a97b0", "#2a2148": "#e6deff", "#16141f": "#f5f2ff", "#2a1f55": "#e3d9ff", "#1b1433": "#efe8ff",
+    "#0b1a2b": "#e8f3fb", "#123326": "#d9f4e7",
+    # text
+    "#e6e6f0": "#1d1b2a", "#cfcfe0": "#4a4668", "#c6c3da": "#4a4668", "#a7a3c2": "#5d5877", "#9d9ab4": "#6b6785",
+    "#8f8aa8": "#6b6785", "#b9b5d0": "#55506f", "#9a97b0": "#6b6785", "#75728c": "#6a6783", "#77748e": "#6a6783",
+    "#6f6c86": "#77738f",
+    # accent colours used as text / lines on the dark surfaces
+    "#5ff0a8": "#0b9a60", "#ffd36b": "#a06c00", "#ff7b93": "#d02a4d", "#ff4d6d": "#d0213f", "#3ddc84": "#16974f",
+    "#3dd6ff": "#0a86b0", "#39e0ff": "#0a86b0",
+}
+LIGHT_INK = "#1d1b2a"   # what "#ffffff" text becomes on the light surfaces (painted colours keep their white)
+
+
+def _light(h, ink=True):
+    k = h.lower()
+    if k == "#ffffff":
+        return LIGHT_INK if ink else h
+    v = LIGHT_MAP.get(k)
+    if v:
+        return v
+    c = _QColorBase.fromRgb(int(k[1:3], 16), int(k[3:5], 16), int(k[5:7], 16))
+    lo, sa = c.lightnessF(), c.hslSaturationF()
+    if lo < 0.3 and sa < 0.75:
+        return _QColorBase.fromHslF(max(0, c.hslHueF()), sa, min(0.97, 1 - lo * 0.6), 1.0).name()
+    if lo > 0.8 and sa < 0.25:
+        return _QColorBase.fromHslF(max(0, c.hslHueF()), sa, max(0.12, 1 - lo), 1.0).name()
+    return h
+
+
+_HEX = _re.compile(r"#[0-9a-fA-F]{6}\b")
+_RICH = _re.compile(r"(color\s*:\s*)(#[0-9a-fA-F]{6})\b")
+
+
+def theme_css(css):
+    """Style sheets are written for the dark theme; in the light theme their colours are swapped for the light palette."""
+    if THEME != "light" or not css:
+        return css
+    return _HEX.sub(lambda m: _light(m.group(0)), css)
+
+
+def theme_hex(h):
+    """A chrome colour (text, icon) of the current theme."""
+    return _light(h) if THEME == "light" and isinstance(h, str) and len(h) == 7 and h[0] == "#" else h
+
+
+_QColorBase = _qg.QColor
+
+
+def _QC(*a):
+    """QColor(...) - but a literal chrome colour of the dark palette comes out as its light-theme twin."""
+    if THEME == "light" and len(a) == 1 and isinstance(a[0], str) and len(a[0]) == 7 and a[0][0] == "#":
+        h = LIGHT_MAP.get(a[0].lower())
+        if h:
+            a = (h,)
+    return _QColorBase(*a)
+
+
+def _installer_language():
+    if not IS_WIN:
+        return None
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Kheta Tool") as k:
+            return str(winreg.QueryValueEx(k, "Language")[0]).lower()
+    except OSError:
+        return None
+
+
+def _system_language():
+    try:
+        if IS_WIN:
+            import ctypes
+            return "hu" if (ctypes.windll.kernel32.GetUserDefaultUILanguage() & 0x3FF) == 0x0E else "en"
+    except (OSError, AttributeError):
+        pass
+    loc = (os.environ.get("LC_ALL") or os.environ.get("LC_MESSAGES") or os.environ.get("LANG") or "").lower()
+    return "hu" if loc.startswith("hu") else "en"
+
+
+def resolve_language(cfg):
+    """The language to use: what the user picked in the program; a different choice in the installer wins once;
+    first start: the system language."""
+    inst = _installer_language()
+    if inst and cfg.get("language_installed") != inst:
+        cfg["language_installed"] = inst
+        cfg["language"] = "hu" if inst.startswith("hu") else "en"
+    if cfg.get("language") not in ("hu", "en"):
+        cfg["language"] = _system_language()
+    return cfg["language"]
+
+
+def _ui(s):
+    """Everything that is put on the screen: translated, and in the light theme with the colours of rich text swapped."""
+    s = tr(s)
+    if THEME == "light" and "color" in s and "#" in s:
+        s = _RICH.sub(lambda m: m.group(1) + _light(m.group(2)), s)
+    return s
+
+
+_hooks_on = False
+
+
+def install_hooks():
+    """Wraps the Qt setters that take display text (once per process)."""
+    global _hooks_on
+    if _hooks_on:
+        return
+    _hooks_on = True
+    from PySide6 import QtCore as C, QtGui as G, QtWidgets as W
+
+    def conv(a, k):
+        return ([_ui(x) if isinstance(x, str) else x for x in a],
+                {n: (_ui(v) if isinstance(v, str) else v) for n, v in k.items()})
+
+    def wrap(cls, name, static=False, first_only=False, lists=False):
+        orig = getattr(cls, name, None)
+        if orig is None or getattr(orig, "_kheta", False):
+            return
+
+        def conv1(a, k):
+            if lists:
+                return [[_ui(x) for x in a[0]]] + list(a[1:]), k
+            if first_only:
+                a = list(a)
+                for i, x in enumerate(a):
+                    if isinstance(x, str):
+                        a[i] = _ui(x)
+                        break
+                return a, k
+            return conv(a, k)
+        if static:
+            def f(*a, **k):
+                a, k = conv1(a, k); return orig(*a, **k)
+            f._kheta = True
+            setattr(cls, name, staticmethod(f))
+        else:
+            def f(self, *a, **k):
+                a, k = conv1(a, k); return orig(self, *a, **k)
+            f._kheta = True
+            setattr(cls, name, f)
+
+    for cls, names in ((W.QLabel, ("setText",)), (W.QAbstractButton, ("setText", "setToolTip")), (W.QGroupBox, ("setTitle",)),
+                       (W.QWidget, ("setWindowTitle", "setToolTip", "setStatusTip")), (W.QLineEdit, ("setPlaceholderText",)),
+                       (W.QMenu, ("setTitle",)), (G.QAction, ("setText", "setToolTip")), (W.QTabBar, ("setTabText",)),
+                       (W.QSystemTrayIcon, ("setToolTip", "showMessage")), (W.QProgressBar, ("setFormat",)),
+                       (W.QMessageBox, ("setText", "setInformativeText", "setDetailedText")), (W.QInputDialog, ("setLabelText",)),
+                       (W.QPlainTextEdit, ("setPlainText", "appendPlainText", "setPlaceholderText")),
+                       (W.QTextEdit, ("setHtml", "setPlainText", "setText", "append", "setPlaceholderText")),
+                       (G.QPainter, ("drawText",)), (W.QTreeWidgetItem, ("setText",)), (W.QTableWidgetItem, ("setText",)),
+                       (W.QListWidgetItem, ("setText",)), (W.QComboBox, ("setItemText", "setPlaceholderText"))):
+        for n in names:
+            wrap(cls, n)
+    wrap(W.QComboBox, "addItem", first_only=True); wrap(W.QComboBox, "insertItem", first_only=True)
+    wrap(W.QComboBox, "addItems", lists=True)
+    wrap(W.QMenu, "addAction", first_only=True); wrap(W.QMenu, "addMenu", first_only=True)
+    wrap(W.QMessageBox, "addButton", first_only=True)
+    for n in ("question", "information", "warning", "critical", "about"):
+        wrap(W.QMessageBox, n, static=True)
+    for n in ("getText", "getInt", "getItem", "getDouble", "getMultiLineText"):
+        wrap(W.QInputDialog, n, static=True)
+    for n in ("getOpenFileName", "getSaveFileName", "getExistingDirectory", "getOpenFileNames"):
+        wrap(W.QFileDialog, n, static=True)
+    wrap(W.QToolTip, "showText", static=True)
+
+
+_dialogs_on = False
+
+
+def install_dialogs():
+    """Yes / No questions with buttons in the program's language (Qt's own are English)."""
+    global _dialogs_on
+    if _dialogs_on:
+        return
+    _dialogs_on = True
+    from PySide6.QtWidgets import QMessageBox
+
+    def question(parent, title, text, buttons=QMessageBox.Yes | QMessageBox.No, default=QMessageBox.NoButton):
+        box = QMessageBox(parent)
+        box.setIcon(QMessageBox.Question); box.setWindowTitle(_ui(title)); box.setText(_ui(text))
+        box.setStandardButtons(buttons)
+        if default != QMessageBox.NoButton:
+            box.setDefaultButton(default)
+        for b, hu, en in ((QMessageBox.Yes, "Igen", "Yes"), (QMessageBox.No, "Nem", "No"),
+                          (QMessageBox.Cancel, "Mégse", "Cancel"), (QMessageBox.Ok, "OK", "OK")):
+            btn = box.button(b)
+            if btn is not None:
+                btn.setText(hu if LANG == "hu" else en)
+        box.exec()
+        return box.standardButton(box.clickedButton()) if box.clickedButton() is not None else QMessageBox.Cancel
+    QMessageBox.question = staticmethod(question)
+
+
+def translate_widget(w):
+    from PySide6.QtWidgets import QAbstractButton, QComboBox, QGroupBox, QLabel, QLineEdit
+    try:
+        if isinstance(w, QLabel):
+            t = w.text()
+            if t:
+                n = _ui(t)
+                if n != t:
+                    w.setText(n)
+        elif isinstance(w, QAbstractButton):
+            t = w.text()
+            if t:
+                n = _ui(t)
+                if n != t:
+                    w.setText(n)
+        elif isinstance(w, QGroupBox):
+            n = _ui(w.title())
+            if n != w.title():
+                w.setTitle(n)
+        elif isinstance(w, QComboBox):
+            for i in range(w.count()):
+                t = w.itemText(i); n = _ui(t)
+                if n != t:
+                    w.setItemText(i, n)
+        elif isinstance(w, QLineEdit):
+            t = w.placeholderText()
+            if t and _ui(t) != t:
+                w.setPlaceholderText(t)
+        t = w.toolTip()
+        if t and _ui(t) != t:
+            w.setToolTip(t)
+    except RuntimeError:
+        pass
+
+
+def translate_tree(root):
+    from PySide6.QtWidgets import QWidget
+    translate_widget(root)
+    for w in root.findChildren(QWidget):
+        translate_widget(w)
+
+
+def install_filter(app):
+    """Widgets created later (dialogs, rebuilt lists) are translated / re-coloured when they are polished."""
+    from PySide6.QtCore import QEvent, QObject
+    from PySide6.QtWidgets import QWidget
+
+    class _LookFilter(QObject):
+        def eventFilter(self, obj, ev):
+            if ev.type() == QEvent.Polish and isinstance(obj, QWidget):
+                translate_widget(obj)
+            return False
+    app._kheta_lang = _LookFilter(app)
+    app.installEventFilter(app._kheta_lang)
+
+
+def set_look(language=None, theme=None):
+    """Switches language and/or theme of the running process (the window is rebuilt afterwards)."""
+    global LANG, THEME
+    if language in ("hu", "en"):
+        LANG = language
+        _tr_cache.clear()
+    if theme in ("dark", "light"):
+        THEME = theme
+    if LANG == "en" or THEME == "light":
+        install_hooks()
+        from PySide6.QtWidgets import QApplication
+        app = QApplication.instance()
+        if app is not None and not hasattr(app, "_kheta_lang"):
+            install_filter(app)
+
+
+_cfg0 = settings_load()
+_look0 = (_cfg0.get("language"), _cfg0.get("language_installed"), _cfg0.get("theme"))
+LANG = resolve_language(_cfg0)
+THEME = _cfg0.get("theme") if _cfg0.get("theme") in ("dark", "light") else "dark"
+if (_cfg0.get("language"), _cfg0.get("language_installed"), _cfg0.get("theme")) != _look0:
+    try:
+        settings_save(_cfg0)
+    except OSError:
+        pass
+del _cfg0, _look0
+
+
 
 
 # ==============================================================================
@@ -502,7 +1943,7 @@ def preview_colors(combo):
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QColor, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 
-C1, C2 = QColor("#8b5cff"), QColor("#00d4ff")
+C1, C2 = _QC("#8b5cff"), _QC("#00d4ff")
 
 
 def _hexagon(cx, cy, r):
@@ -516,7 +1957,7 @@ def logo_pixmap(size=256):
     s = size / 256.0
     p = QPainter(pm); p.setRenderHint(QPainter.Antialiasing)
     # squircle background with diagonal gradient
-    g = QLinearGradient(0, 0, size, size); g.setColorAt(0, QColor("#1b1433")); g.setColorAt(1, QColor("#0b1a2b"))
+    g = QLinearGradient(0, 0, size, size); g.setColorAt(0, _QC("#1b1433")); g.setColorAt(1, _QC("#0b1a2b"))
     p.setPen(Qt.NoPen); p.setBrush(g)
     p.drawRoundedRect(QRectF(8 * s, 8 * s, 240 * s, 240 * s), 58 * s, 58 * s)
     # gradient hexagon ring
@@ -550,7 +1991,7 @@ def _canvas(size):
 def nav_icon(kind, color="#cfcfe0", size=40):
     pm, p = _canvas(size)
     s = size / 24.0
-    pen = QPen(QColor(color), 1.7 * s); pen.setCapStyle(Qt.RoundCap); pen.setJoinStyle(Qt.RoundJoin)
+    pen = QPen(_QC(color), 1.7 * s); pen.setCapStyle(Qt.RoundCap); pen.setJoinStyle(Qt.RoundJoin)
     p.setPen(pen); p.setBrush(Qt.NoBrush)
     if kind == "keyboard":
         p.drawRoundedRect(QRectF(2.5 * s, 6 * s, 19 * s, 12 * s), 2.5 * s, 2.5 * s)
@@ -569,37 +2010,37 @@ def nav_icon(kind, color="#cfcfe0", size=40):
         p.drawRoundedRect(QRectF(3 * s, 3 * s, 12 * s, 12 * s), 2.5 * s, 2.5 * s)
         for k in (6, 9, 12):
             p.drawLine(QPointF(k * s, 1 * s), QPointF(k * s, 3 * s)); p.drawLine(QPointF(1 * s, k * s), QPointF(3 * s, k * s))
-        p.setPen(QPen(C2, 1.9 * s, Qt.SolidLine, Qt.RoundCap)); p.setBrush(QColor("#0d0d12"))
+        p.setPen(QPen(C2, 1.9 * s, Qt.SolidLine, Qt.RoundCap)); p.setBrush(_QC("#0d0d12"))
         p.drawEllipse(QPointF(15 * s, 15 * s), 4.3 * s, 4.3 * s)
         p.drawLine(QPointF(18.2 * s, 18.2 * s), QPointF(21.5 * s, 21.5 * s))
     elif kind == "sync":
         for (x, y, c) in ((9, 9.5, "#ff4d6d"), (15, 9.5, "#3dd6ff"), (12, 14.5, "#8b5cff")):
-            p.setPen(QPen(QColor(c), 1.7 * s)); p.drawEllipse(QPointF(x * s, y * s), 5 * s, 5 * s)
+            p.setPen(QPen(_QC(c), 1.7 * s)); p.drawEllipse(QPointF(x * s, y * s), 5 * s, 5 * s)
     elif kind == "rgb":  # light bulb with colour rays: lighting of every brand
         p.drawEllipse(QPointF(12 * s, 10 * s), 5 * s, 5 * s)
         p.drawLine(QPointF(10 * s, 17 * s), QPointF(14 * s, 17 * s)); p.drawLine(QPointF(10.5 * s, 20 * s), QPointF(13.5 * s, 20 * s))
         for (x1, y1, x2, y2, c) in ((3, 10, 1, 10, "#ff4d6d"), (21, 10, 23, 10, "#3dd6ff"), (12, 1.5, 12, 0, "#ffd36b"),
                                     (5.5, 4, 4, 2.5, "#5ff0a8"), (18.5, 4, 20, 2.5, "#8b5cff")):
-            p.setPen(QPen(QColor(c), 1.7 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(x1 * s, y1 * s), QPointF(x2 * s, y2 * s))
+            p.setPen(QPen(_QC(c), 1.7 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(x1 * s, y1 * s), QPointF(x2 * s, y2 * s))
     elif kind == "strip":  # wavy LED strip with coloured dots
         path = QPainterPath(); path.moveTo(2 * s, 14 * s)
         path.cubicTo(7 * s, 4 * s, 11 * s, 22 * s, 16 * s, 12 * s); path.cubicTo(18 * s, 8 * s, 20 * s, 8 * s, 22 * s, 10 * s)
         p.drawPath(path)
         p.setPen(Qt.NoPen)
         for (x, y, c) in ((4.5, 10.2, "#ff4d6d"), (9.5, 13.2, "#ffd36b"), (13.6, 14.2, "#5ff0a8"), (18.5, 9.0, "#3dd6ff")):
-            p.setBrush(QColor(c)); p.drawEllipse(QPointF(x * s, y * s), 1.6 * s, 1.6 * s)
+            p.setBrush(_QC(c)); p.drawEllipse(QPointF(x * s, y * s), 1.6 * s, 1.6 * s)
     elif kind == "system":  # thermometer next to a chip: temperatures and hardware
         p.drawRoundedRect(QRectF(2.5 * s, 6 * s, 11 * s, 11 * s), 2 * s, 2 * s)
         for k in (5.5, 9.5):
             p.drawLine(QPointF(k * s, 3.5 * s), QPointF(k * s, 6 * s)); p.drawLine(QPointF(k * s, 17 * s), QPointF(k * s, 19.5 * s))
         p.drawRoundedRect(QRectF(16.5 * s, 2.5 * s, 4 * s, 13 * s), 2 * s, 2 * s)
-        p.setPen(Qt.NoPen); p.setBrush(QColor("#ff4d6d"))
+        p.setPen(Qt.NoPen); p.setBrush(_QC("#ff4d6d"))
         p.drawEllipse(QPointF(18.5 * s, 18.5 * s), 3 * s, 3 * s); p.drawRect(QRectF(17.7 * s, 8 * s, 1.6 * s, 9 * s))
-        p.setBrush(QColor("#3dd6ff")); p.drawRect(QRectF(5.5 * s, 9 * s, 5 * s, 5 * s))
+        p.setBrush(_QC("#3dd6ff")); p.drawRect(QRectF(5.5 * s, 9 * s, 5 * s, 5 * s))
     elif kind == "speed":  # speedometer: arc with a needle
         p.drawArc(QRectF(2.5 * s, 4.5 * s, 19 * s, 19 * s), 25 * 16, -205 * 16)
         p.setPen(QPen(C2, 1.9 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(12 * s, 14 * s), QPointF(17 * s, 8.5 * s))
-        p.setPen(Qt.NoPen); p.setBrush(QColor("#8b5cff")); p.drawEllipse(QPointF(12 * s, 14 * s), 1.8 * s, 1.8 * s)
+        p.setPen(Qt.NoPen); p.setBrush(_QC("#8b5cff")); p.drawEllipse(QPointF(12 * s, 14 * s), 1.8 * s, 1.8 * s)
     elif kind == "monitor":  # screen on a stand
         p.drawRoundedRect(QRectF(3 * s, 4 * s, 18 * s, 12.5 * s), 2 * s, 2 * s)
         p.setPen(QPen(C2, 1.9 * s, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(12 * s, 16.5 * s), QPointF(12 * s, 20 * s))
@@ -837,7 +2278,7 @@ from PySide6.QtGui import (QColor, QFont, QLinearGradient, QPainter, QPainterPat
 from PySide6.QtWidgets import QWidget
 
 
-DARK = QColor(0, 0, 0)
+DARK = _QC(0, 0, 0)
 
 
 # --------------------------------------------------------------------------- clock
@@ -882,7 +2323,7 @@ class Animated(QWidget):
         self.t = 0.0
         self._on = False
 
-    CARD_BG = QColor("#15141d")  # #card background in app.STYLE
+    CARD_BG = _QC("#15141d")  # #card background in app.STYLE
 
     def showEvent(self, e):
         super().showEvent(e)
@@ -891,7 +2332,7 @@ class Animated(QWidget):
         w, self._bg = self.parentWidget(), None
         while w is not None and not self._bg:
             if w.objectName() == "card":
-                self._bg = self.CARD_BG
+                self._bg = _QC("#15141d")
             w = w.parentWidget()
         self.setAttribute(Qt.WA_OpaquePaintEvent, self._bg is not None)
         if not self._on:
@@ -936,7 +2377,7 @@ def hue(h, v=1.0):
 
 def scaled(c, f):
     f = max(0.0, min(1.0, f))
-    return QColor(int(c.red() * f), int(c.green() * f), int(c.blue() * f))
+    return _QC(int(c.red() * f), int(c.green() * f), int(c.blue() * f))
 
 
 def _noise(i, t, rate):
@@ -976,9 +2417,9 @@ def kb_base(cfg):
     """Base colour of the keyboard config, or None for multicolour."""
     e = cfg["effect"]
     if e == STEADY:
-        return QColor(cfg["rgb"])
+        return _QC(cfg["rgb"])
     if e in PALETTE_EFFECTS and cfg["color_index"] < len(PALETTE):
-        return QColor(PALETTE[cfg["color_index"]])
+        return _QC(PALETTE[cfg["color_index"]])
     return None
 
 
@@ -1050,7 +2491,7 @@ def _caps_layer(p, rect, ox, oy, s, pad, gap):
             _caps_cache.clear()
         pm = QPixmap(int(key[4] * dpr), int(key[5] * dpr)); pm.setDevicePixelRatio(dpr); pm.fill(Qt.transparent)
         q = QPainter(pm); q.setRenderHint(QPainter.Antialiasing); q.setPen(Qt.NoPen)
-        cap, topc = QColor("#1b1a21"), QColor("#25242d")
+        cap, topc = _QC("#1b1a21"), _QC("#25242d")
         for (x, y, kw, kh) in KB_KEYS:
             r = QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap)
             q.setBrush(cap); q.drawRoundedRect(r, s * 0.13, s * 0.13)
@@ -1069,24 +2510,24 @@ def paint_keyboard(p, rect, cfg, t, detail=True):
     colors = [kb_key_color(cfg, i, (x + kw / 2) / KB_W, (y + kh / 2) / KB_H, t)
               for i, (x, y, kw, kh) in enumerate(KB_KEYS)]
     # ambient glow on the desk below the keyboard
-    avg = QColor(sum(c.red() for c in colors) // len(colors), sum(c.green() for c in colors) // len(colors),
+    avg = _QC(sum(c.red() for c in colors) // len(colors), sum(c.green() for c in colors) // len(colors),
                  sum(c.blue() for c in colors) // len(colors))
     if detail:  # soft light spill on the desk around the keyboard
         g = QLinearGradient(body.topLeft(), body.bottomLeft())
         for edge in (body.adjusted(-s * 0.5, -s * 0.35, s * 0.5, s * 0.35), body.adjusted(-s * 0.25, -s * 0.18, s * 0.25, s * 0.18)):
-            a = QColor(avg); a.setAlpha(40)
+            a = _QC(avg); a.setAlpha(40)
             p.setPen(Qt.NoPen); p.setBrush(a); p.drawRoundedRect(edge, s * 0.9, s * 0.9)
     bg = QLinearGradient(body.topLeft(), body.bottomLeft())
-    bg.setColorAt(0, QColor("#24232b")); bg.setColorAt(1, QColor("#111015"))
-    p.setPen(QPen(QColor("#33313d"), max(1.0, s * 0.06))); p.setBrush(bg)
+    bg.setColorAt(0, _QC("#24232b")); bg.setColorAt(1, _QC("#111015"))
+    p.setPen(QPen(_QC("#33313d"), max(1.0, s * 0.06))); p.setBrush(bg)
     p.drawRoundedRect(body, s * 0.45, s * 0.45)
     pad = s * 0.6
     gap = s * 0.09
     if not detail:  # small thumbnails: plain tinted keys, no antialiasing (5x cheaper)
         p.setRenderHint(QPainter.Antialiasing, False)
-        cap = QColor("#1b1a21")
+        cap = _QC("#1b1a21")
         for (x, y, kw, kh), c in zip(KB_KEYS, colors):
-            k = QColor((cap.red() + c.red() * 2) // 3, (cap.green() + c.green() * 2) // 3, (cap.blue() + c.blue() * 2) // 3)
+            k = _QC((cap.red() + c.red() * 2) // 3, (cap.green() + c.green() * 2) // 3, (cap.blue() + c.blue() * 2) // 3)
             p.fillRect(QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap), k)
         p.setRenderHint(QPainter.Antialiasing, True)
         return
@@ -1095,17 +2536,17 @@ def paint_keyboard(p, rect, cfg, t, detail=True):
     for (x, y, kw, kh), c in zip(KB_KEYS, colors):
         if c.red() + c.green() + c.blue() > 12:  # backlight bleeding around the keycap
             r = QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap)
-            glow = QColor(c); glow.setAlpha(150); p.setBrush(glow)
+            glow = _QC(c); glow.setAlpha(150); p.setBrush(glow)
             p.drawRoundedRect(r.adjusted(-gap * 0.9, -gap * 0.9, gap * 0.9, gap * 0.9), s * 0.18, s * 0.18)
             lit_keys.append((r, c))
     p.drawPixmap(0, 0, _caps_layer(p, rect, ox, oy, s, pad, gap))
     for r, c in lit_keys:  # light shining through the legend
-        leg = QColor(c); leg.setAlpha(235); p.setBrush(leg)
+        leg = _QC(c); leg.setAlpha(235); p.setBrush(leg)
         lw = min(r.width() * 0.32, s * 0.32)
         p.drawRoundedRect(QRectF(r.left() + s * 0.16, r.top() + s * 0.14, lw, s * 0.09), s * 0.04, s * 0.04)
     # three status LEDs
     for k in range(3):
-        p.setBrush(QColor("#3a3946")); p.drawEllipse(QPointF(ox + w - pad - s * (2.6 - k * 0.9), oy + pad * 0.5), s * 0.07,
+        p.setBrush(_QC("#3a3946")); p.drawEllipse(QPointF(ox + w - pad - s * (2.6 - k * 0.9), oy + pad * 0.5), s * 0.07,
                                                       s * 0.07)
 
 
@@ -1115,7 +2556,7 @@ def mouse_zone_color(cfg, s, t):
     mode = cfg["mode"]
     if mode == "off":
         return DARK
-    base = QColor(cfg["color"])
+    base = _QC(cfg["color"])
     bri = 0.25 + 0.75 * cfg["brightness"] / BRIGHTNESS_MAX
     sp = 0.3 + cfg["speed"] * 0.35
     d = -1 if cfg.get("direction") else 1
@@ -1147,7 +2588,7 @@ def mouse_zone_color(cfg, s, t):
     if mode == "ripple":
         return hue(t * 0.05, 0.2 + 0.8 * (0.5 + 0.5 * math.sin((s * d * 3 - t * sp) * math.tau / 2)))
     if mode == "startrek":
-        return QColor("#ff1a1a") if (t * 2 + s) % 1 < 0.5 else QColor("#1a3cff")
+        return _QC("#ff1a1a") if (t * 2 + s) % 1 < 0.5 else _QC("#1a3cff")
     return scaled(base, bri)
 
 
@@ -1179,25 +2620,25 @@ def paint_mouse(p, rect, cfg, t, detail=True):
     passes = ((w * 0.30, 28), (w * 0.17, 45), (w * 0.08, 90)) if detail else ((w * 0.2, 45),)
     for width, alpha in passes + ((pen_w, 255),):
         if uniform:
-            c = QColor(cols[0]) if cols[0].red() + cols[0].green() + cols[0].blue() >= 10 else None
+            c = _QC(cols[0]) if cols[0].red() + cols[0].green() + cols[0].blue() >= 10 else None
             if c is None and alpha < 255:
                 continue
-            c = c or QColor("#2a2933"); c.setAlpha(alpha)
+            c = c or _QC("#2a2933"); c.setAlpha(alpha)
             p.setPen(QPen(c, width, Qt.SolidLine, Qt.RoundCap, Qt.RoundJoin)); p.setBrush(Qt.NoBrush); p.drawPath(path)
             continue
         for i, c in enumerate(cols):
             lit = c.red() + c.green() + c.blue() >= 10
             if not lit and alpha < 255:
                 continue
-            c = QColor(c) if lit else QColor("#2a2933"); c.setAlpha(alpha)
+            c = _QC(c) if lit else _QC("#2a2933"); c.setAlpha(alpha)
             p.setPen(QPen(c, width, Qt.SolidLine, Qt.FlatCap if alpha < 255 else Qt.RoundCap))
             p.drawLine(pts[i], pts[i + 1])
     inner = _mouse_path(r.adjusted(w * 0.05, h * 0.03, -w * 0.05, -h * 0.03))
     body = QLinearGradient(r.topLeft(), r.bottomRight())
-    body.setColorAt(0, QColor("#2b2a33")); body.setColorAt(1, QColor("#121117"))
+    body.setColorAt(0, _QC("#2b2a33")); body.setColorAt(1, _QC("#121117"))
     p.setPen(Qt.NoPen); p.setBrush(body); p.drawPath(inner)
     # button split and side buttons
-    p.setPen(QPen(QColor("#0b0b0f"), max(1.0, w * 0.015)))
+    p.setPen(QPen(_QC("#0b0b0f"), max(1.0, w * 0.015)))
     p.drawLine(QPointF(r.center().x(), r.top() + h * 0.04), QPointF(r.center().x(), r.top() + h * 0.36))
     p.drawLine(QPointF(r.left() + w * 0.08, r.top() + h * 0.38), QPointF(r.right() - w * 0.08, r.top() + h * 0.38))
     # scroll wheel
@@ -1205,17 +2646,17 @@ def paint_mouse(p, rect, cfg, t, detail=True):
     wheel = QRectF(r.center().x() - w * 0.07, r.top() + h * 0.1, w * 0.14, h * 0.18)
     if wc.red() + wc.green() + wc.blue() >= 10:
         g = QRadialGradient(wheel.center(), w * 0.2)
-        a = QColor(wc); a.setAlpha(150); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
+        a = _QC(wc); a.setAlpha(150); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
         p.setPen(Qt.NoPen); p.setBrush(g); p.drawEllipse(wheel.center(), w * 0.2, w * 0.2)
-    p.setPen(QPen(wc if wc.red() + wc.green() + wc.blue() >= 10 else QColor("#2a2933"), max(1.0, w * 0.02)))
-    p.setBrush(QColor("#0e0e12")); p.drawRoundedRect(wheel, w * 0.06, w * 0.06)
+    p.setPen(QPen(wc if wc.red() + wc.green() + wc.blue() >= 10 else _QC("#2a2933"), max(1.0, w * 0.02)))
+    p.setBrush(_QC("#0e0e12")); p.drawRoundedRect(wheel, w * 0.06, w * 0.06)
     if detail:
-        p.setPen(QPen(QColor("#2c2b35"), 1))
+        p.setPen(QPen(_QC("#2c2b35"), 1))
         for k in range(1, 6):
             yy = wheel.top() + wheel.height() * k / 6 + (t * 6) % (wheel.height() / 6) * 0
             p.drawLine(QPointF(wheel.left() + 3, yy), QPointF(wheel.right() - 3, yy))
     # DPI button
-    p.setPen(Qt.NoPen); p.setBrush(QColor("#0d0d11"))
+    p.setPen(Qt.NoPen); p.setBrush(_QC("#0d0d11"))
     p.drawRoundedRect(QRectF(r.center().x() - w * 0.05, r.top() + h * 0.31, w * 0.1, h * 0.04), 2, 2)
 
 
@@ -1223,7 +2664,7 @@ def paint_mouse(p, rect, cfg, t, detail=True):
 def headset_light(color, t):
     if color == "multi":
         return hue(t * 0.08)
-    return QColor(color)
+    return _QC(color)
 
 
 def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, detail=True):
@@ -1235,15 +2676,15 @@ def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, 
     band.moveTo(cx - s * 0.36, cy + s * 0.02)
     band.cubicTo(cx - s * 0.40, cy - s * 0.52, cx + s * 0.40, cy - s * 0.52, cx + s * 0.36, cy + s * 0.02)
     p.setBrush(Qt.NoBrush)
-    p.setPen(QPen(QColor("#2a2933"), s * 0.075, Qt.SolidLine, Qt.RoundCap)); p.drawPath(band)
-    p.setPen(QPen(QColor("#3a3946"), s * 0.02, Qt.SolidLine, Qt.RoundCap)); p.drawPath(band)
+    p.setPen(QPen(_QC("#2a2933"), s * 0.075, Qt.SolidLine, Qt.RoundCap)); p.drawPath(band)
+    p.setPen(QPen(_QC("#3a3946"), s * 0.02, Qt.SolidLine, Qt.RoundCap)); p.drawPath(band)
     # speaker sound rings
     if detail and spk > 0.01:
         for side in (-1, 1):
             for k in range(3):
                 ph = (t * 1.2 + k / 3) % 1.0
                 a = int(160 * (1 - ph) * min(1.0, spk ** 0.5 * 2))
-                c = QColor(lc); c.setAlpha(a)
+                c = _QC(lc); c.setAlpha(a)
                 p.setPen(QPen(c, s * 0.012)); p.setBrush(Qt.NoBrush)
                 rr = s * (0.16 + ph * 0.18)
                 p.drawArc(QRectF(cx + side * s * 0.40 - rr, cy + s * 0.12 - rr, rr * 2, rr * 2),
@@ -1252,28 +2693,28 @@ def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, 
         ex = cx + side * s * 0.36
         cup = QRectF(ex - s * 0.12, cy - s * 0.06, s * 0.24, s * 0.36)
         g = QRadialGradient(cup.center(), s * 0.30)
-        a = QColor(lc); a.setAlpha(110); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
+        a = _QC(lc); a.setAlpha(110); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
         p.setPen(Qt.NoPen); p.setBrush(g); p.drawEllipse(cup.center(), s * 0.30, s * 0.32)
         body = QLinearGradient(cup.topLeft(), cup.bottomRight())
-        body.setColorAt(0, QColor("#2d2c36")); body.setColorAt(1, QColor("#121117"))
-        p.setBrush(body); p.setPen(QPen(QColor("#3b3a47"), 1)); p.drawRoundedRect(cup, s * 0.1, s * 0.1)
+        body.setColorAt(0, _QC("#2d2c36")); body.setColorAt(1, _QC("#121117"))
+        p.setBrush(body); p.setPen(QPen(_QC("#3b3a47"), 1)); p.drawRoundedRect(cup, s * 0.1, s * 0.1)
         ring = cup.adjusted(s * 0.035, s * 0.05, -s * 0.035, -s * 0.05)
         p.setPen(QPen(lc, s * 0.022)); p.setBrush(Qt.NoBrush); p.drawRoundedRect(ring, s * 0.07, s * 0.07)
-        p.setPen(Qt.NoPen); p.setBrush(QColor("#17161c")); p.drawRoundedRect(ring.adjusted(s * 0.03, s * 0.03, -s * 0.03, -s * 0.03),
+        p.setPen(Qt.NoPen); p.setBrush(_QC("#17161c")); p.drawRoundedRect(ring.adjusted(s * 0.03, s * 0.03, -s * 0.03, -s * 0.03),
                                                                            s * 0.05, s * 0.05)
     # microphone boom on the left cup
     boom = QPainterPath()
     bx, by = cx - s * 0.40, cy + s * 0.22
     tip = QPointF(cx - s * 0.12, cy + s * 0.46)
     boom.moveTo(bx, by); boom.quadTo(cx - s * 0.38, cy + s * 0.46, tip.x(), tip.y())
-    p.setPen(QPen(QColor("#2a2933"), s * 0.03, Qt.SolidLine, Qt.RoundCap)); p.setBrush(Qt.NoBrush); p.drawPath(boom)
-    mc = QColor("#ff4d6d") if mic_muted else QColor("#3ddc84")
-    p.setPen(Qt.NoPen); p.setBrush(QColor("#1d1c24")); p.drawEllipse(tip, s * 0.035, s * 0.035)
+    p.setPen(QPen(_QC("#2a2933"), s * 0.03, Qt.SolidLine, Qt.RoundCap)); p.setBrush(Qt.NoBrush); p.drawPath(boom)
+    mc = _QC("#ff4d6d") if mic_muted else _QC("#3ddc84")
+    p.setPen(Qt.NoPen); p.setBrush(_QC("#1d1c24")); p.drawEllipse(tip, s * 0.035, s * 0.035)
     lvl = 0.0 if mic_muted else min(1.0, mic ** 0.5 * 1.6)
     if lvl > 0.04:
         for k in range(3):
             rr = s * (0.05 + k * 0.035)
-            c = QColor(mc); c.setAlpha(int(220 * lvl * (1 - k / 3)))
+            c = _QC(mc); c.setAlpha(int(220 * lvl * (1 - k / 3)))
             p.setPen(QPen(c, s * 0.012)); p.drawArc(QRectF(tip.x() - rr, tip.y() - rr, rr * 2, rr * 2), -50 * 16, 100 * 16)
     if mic_muted:
         p.setPen(QPen(mc, s * 0.014)); p.drawLine(QPointF(tip.x() - s * 0.05, tip.y() - s * 0.05), QPointF(tip.x() + s * 0.05, tip.y() + s * 0.05))
@@ -1285,11 +2726,11 @@ def paint_desk(p, rect, kcfg, mcfg, t, light="multi", detail=True):
     r = rect
     desk = QRectF(r.left(), r.top() + r.height() * 0.30, r.width(), r.height() * 0.70)
     g = QLinearGradient(desk.topLeft(), desk.bottomLeft())
-    g.setColorAt(0, QColor("#1a1822")); g.setColorAt(1, QColor("#0f0e14"))
+    g.setColorAt(0, _QC("#1a1822")); g.setColorAt(1, _QC("#0f0e14"))
     p.setPen(Qt.NoPen); p.setBrush(g); p.drawRoundedRect(desk, 10, 10)
     if detail:  # desk mat
         mat = desk.adjusted(desk.width() * 0.04, desk.height() * 0.12, -desk.width() * 0.04, -desk.height() * 0.12)
-        p.setBrush(QColor("#121118")); p.drawRoundedRect(mat, 8, 8)
+        p.setBrush(_QC("#121118")); p.drawRoundedRect(mat, 8, 8)
     kw = r.width() * 0.58
     paint_keyboard(p, QRectF(r.left() + r.width() * 0.05, desk.top() + desk.height() * 0.2, kw, desk.height() * 0.62),
                    kcfg, t, detail)
@@ -1687,7 +3128,7 @@ QPushButton#primary:hover {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
 QPushButton#primary:pressed {{ padding-top: 12px; padding-bottom: 10px; }}
 QPushButton#ghost {{ background: transparent; border: 1px solid #312e44; border-radius: 12px; padding: 10px 18px;
     font-size: 13px; color: #c6c3da; }}
-QPushButton#ghost:hover {{ border-color: {ACCENT}; color: white; background: #1a1826; }}
+QPushButton#ghost:hover {{ border-color: {ACCENT}; color: #ffffff; background: #1a1826; }}
 QSlider::groove:horizontal {{ height: 6px; background: #24222f; border-radius: 3px; }}
 QSlider::sub-page:horizontal {{ background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {ACCENT}, stop:1 {ACCENT2});
     border-radius: 3px; }}
@@ -1782,10 +3223,10 @@ def paint_color(p, rect, color):
     if color == "multi":
         g = QConicalGradient(rect.center(), 0)
         for i, c in enumerate(["#ff0000", "#ffff00", "#00ff00", "#00ffff", "#0000ff", "#ff00ff", "#ff0000"]):
-            g.setColorAt(i / 6, QColor(c))
+            g.setColorAt(i / 6, _QC(c))
         p.setBrush(g)
     else:
-        p.setBrush(QColor(color))
+        p.setBrush(_QC(color))
     p.drawEllipse(rect)
 
 
@@ -1804,7 +3245,7 @@ class Swatch(QPushButton):
             self.setToolTip("Egyéni szín választása")
 
     def _pick(self):
-        c = QColorDialog.getColor(QColor(self.color), self, "Szín kiválasztása")
+        c = QColorDialog.getColor(_QC(self.color), self, "Szín kiválasztása")
         if c.isValid():
             self.set_color(c.name())
             self.changed.emit(self.color)
@@ -1816,11 +3257,11 @@ class Swatch(QPushButton):
     def paintEvent(self, _):
         p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
         r = QRectF(self.rect()).adjusted(3, 3, -3, -3)
-        p.setPen(QPen(QColor("#2f2c42"), 1))
+        p.setPen(QPen(_QC("#2f2c42"), 1))
         paint_color(p, r, self.color)
         if self.isChecked() or self.underMouse():
             p.setBrush(Qt.NoBrush)
-            p.setPen(QPen(QColor("white") if self.isChecked() else QColor("#6a6585"), 2))
+            p.setPen(QPen(_QC("white") if self.isChecked() else _QC("#6a6585"), 2))
             p.drawEllipse(QRectF(self.rect()).adjusted(1, 1, -1, -1))
 
 
@@ -1843,12 +3284,12 @@ class LevelMeter(QWidget):
 
     def paintEvent(self, _):
         from PySide6.QtGui import QLinearGradient
-        p = QPainter(self); p.fillRect(self.rect(), QColor("#15141d")); p.setRenderHint(QPainter.Antialiasing)
+        p = QPainter(self); p.fillRect(self.rect(), _QC("#15141d")); p.setRenderHint(QPainter.Antialiasing)
         r = QRectF(self.rect()).adjusted(0, 2, 0, -2)
-        p.setPen(Qt.NoPen); p.setBrush(QColor("#24222f")); p.drawRoundedRect(r, 4, 4)
+        p.setPen(Qt.NoPen); p.setBrush(_QC("#24222f")); p.drawRoundedRect(r, 4, 4)
         if self.level > 0.01:
             g = QLinearGradient(r.topLeft(), r.topRight())
-            g.setColorAt(0, QColor("#3ddc84")); g.setColorAt(0.7, QColor("#ffd400")); g.setColorAt(1, QColor("#ff4d6d"))
+            g.setColorAt(0, _QC("#3ddc84")); g.setColorAt(0.7, _QC("#ffd400")); g.setColorAt(1, _QC("#ff4d6d"))
             p.setBrush(g); p.drawRoundedRect(QRectF(r.left(), r.top(), r.width() * self.level, r.height()), 4, 4)
 
 
@@ -1891,19 +3332,19 @@ class ComboCard(QPushButton):
         p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
         r = QRectF(self.rect()).adjusted(1, 1, -1, -1)
         hover = self.underMouse()
-        p.setPen(QPen(QColor(ACCENT if hover else "#2a2739"), 1.5 if hover else 1))
-        p.setBrush(QColor("#1d1b2a" if hover else "#17151f"))
+        p.setPen(QPen(_QC(ACCENT if hover else "#2a2739"), 1.5 if hover else 1))
+        p.setBrush(_QC("#1d1b2a" if hover else "#17151f"))
         p.drawRoundedRect(r, 12, 12)
         p.save()
         clip = QPainterPath(); clip.addRoundedRect(r.adjusted(1, 1, -1, -1), 11, 11); p.setClipPath(clip)
         paint_desk(p, QRectF(r.left() + 8, r.top() + 6, r.width() - 16, r.height() - 38),
                            self.combo["keyboard"], self.combo["mouse"], self.t, self.light_fn(), detail=False)
         p.restore()
-        p.setPen(QColor("white")); f = QFont(UI_FONT, 10); f.setBold(True); p.setFont(f)
+        p.setPen(_QC("white")); f = QFont(UI_FONT, 10); f.setBold(True); p.setFont(f)
         p.drawText(QRectF(r.left() + 12, r.bottom() - 30, r.width() - 20, 24), Qt.AlignLeft | Qt.AlignVCenter,
                    self.combo["name"])
         if self.custom:
-            p.setPen(QColor("#8a86a0")); f.setBold(False); f.setPointSize(8); p.setFont(f)
+            p.setPen(_QC("#8a86a0")); f.setBold(False); f.setPointSize(8); p.setFont(f)
             p.drawText(QRectF(r.right() - 60, r.bottom() - 30, 50, 24), Qt.AlignRight | Qt.AlignVCenter, "saját")
 
 
@@ -1932,7 +3373,7 @@ class Page(QWidget):
         self.win = win
         self.outer = QVBoxLayout(self); self.outer.setContentsMargins(34, 26, 34, 20); self.outer.setSpacing(16)
         head = QHBoxLayout(); head.setSpacing(14)
-        ic = QLabel(); ic.setPixmap(nav_icon(icon, "#ffffff", 44).pixmap(44, 44)); head.addWidget(ic)
+        ic = QLabel(); ic.setPixmap(nav_icon(icon, theme_hex("#ffffff"), 44).pixmap(44, 44)); head.addWidget(ic)
         tbox = QVBoxLayout(); tbox.setSpacing(0)
         t = QLabel(title); t.setObjectName("pageTitle")
         self.sub = QLabel(sub); self.sub.setObjectName("pageSub")
@@ -2194,7 +3635,7 @@ class KeyboardPage(Page):
 
 
 def apply_keyboard(c):
-    rgb = QColor(c["rgb"])
+    rgb = _QC(c["rgb"])
     apply_effect(c["effect"], c["brightness"], c["speed"], c["color_index"], (rgb.red(), rgb.green(), rgb.blue()))
 
 
@@ -3009,6 +4450,14 @@ class MainWindow(QMainWindow):
             self.login = QCheckBox("Indítás bejelentkezéskor"); self.login.setObjectName("hint")
             self.login.setChecked(autostart_enabled()); self.login.toggled.connect(set_autostart)
             sl.addWidget(self.login)
+        look = QHBoxLayout(); look.setSpacing(6)
+        self.lang_cb = QComboBox(); self.lang_cb.addItem("Magyar", "hu"); self.lang_cb.addItem("English", "en")
+        self.lang_cb.setCurrentIndex(max(0, self.lang_cb.findData(LANG))); self.lang_cb.setToolTip("Nyelv / Language")
+        self.theme_cb = QComboBox(); self.theme_cb.addItem("Sötét", "dark"); self.theme_cb.addItem("Világos", "light")
+        self.theme_cb.setCurrentIndex(max(0, self.theme_cb.findData(THEME))); self.theme_cb.setToolTip("Téma")
+        for cb in (self.lang_cb, self.theme_cb):
+            cb.setMinimumWidth(0); cb.currentIndexChanged.connect(self._look_changed); look.addWidget(cb, 1)
+        sl.addSpacing(4); sl.addLayout(look)
 
         main = QVBoxLayout(); main.setContentsMargins(0, 0, 0, 0); main.setSpacing(0)
         main.addWidget(self.stack, 1)
@@ -3032,6 +4481,8 @@ class MainWindow(QMainWindow):
         self.timer = QTimer(self); self.timer.timeout.connect(self._safety_rescan); self.timer.start(30000)
         self._later(0, self.rescan)
         self.tray = None
+        if LANG == "en" or THEME == "light":
+            translate_tree(self)
         self._restore_state()
         self._saved_dump = json.dumps(self.cfg, sort_keys=True, ensure_ascii=False)
         self.autosave = QTimer(self); self.autosave.timeout.connect(self.save_state); self.autosave.start(45000)
@@ -3318,6 +4769,16 @@ class MainWindow(QMainWindow):
     def go_devices(self):
         self.go_page(self.dv)
 
+    def _look_changed(self, _i=None):
+        lang, theme = self.lang_cb.currentData(), self.theme_cb.currentData()
+        if lang == LANG and theme == THEME:
+            return
+        self.cfg["language"], self.cfg["theme"] = lang, theme
+        self.save_state()
+        set_look(lang, theme)
+        QApplication.instance()._kheta_zoom.apply()          # the style sheet is rebuilt in the new look
+        self.reload_ui()
+
     def _auto_changed(self, v):
         self.cfg["apply_on_start"] = v; settings_save(self.cfg)
 
@@ -3447,7 +4908,7 @@ class MainWindow(QMainWindow):
                 done(res)
             if ok:
                 self.status(ok)
-            elif len(self._jobs) <= 1 and self.status_lbl.text() == "Folyamatban…":
+            elif len(self._jobs) <= 1 and self.status_lbl.text() == tr("Folyamatban…"):
                 self.status_lbl.setText("")  # a silent job finished: do not leave "in progress" on screen
         self._jobs.add(job)
         job.setAutoDelete(False)
@@ -3479,7 +4940,7 @@ class TextZoom(QObject):
         me = self
 
         def setStyleSheet(w, sheet):                      # every inline "font-size:Npx" follows the zoom
-            if "font-size" in sheet:
+            if "font-size" in sheet or (THEME == "light" and "#" in sheet):
                 w._ks_sheet = sheet
                 sheet = me.scale_css(sheet)
             elif hasattr(w, "_ks_sheet"):
@@ -3490,6 +4951,7 @@ class TextZoom(QObject):
         app.installEventFilter(self)
 
     def scale_css(self, css):
+        css = theme_css(css)
         k = self.percent / 100.0
         return self._px.sub(lambda m: "font-size:%dpx" % max(1, round(float(m.group(1)) * k)), css)
 
@@ -3541,6 +5003,8 @@ def main():
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Kheta.Tool")  # own taskbar icon
     app = QApplication(sys.argv)
     app.setApplicationName("Kheta Tool")
+    set_look()
+    install_dialogs()
     responsive_install(app)
     if IS_LINUX:
         app.setDesktopFileName("kheta-tool")  # matches kheta-tool.desktop: icon and name in the task bar (Wayland too)
@@ -7639,7 +9103,7 @@ class LogCard(QFrame):
         self.empty.setVisible(not ids)
         cols = 2
         for i, mid in enumerate(sorted(ids, key=lambda m: (m.split(":")[0] in ("t", "f", "v"), names.get(m, m).lower()))):
-            full = names.get(mid) or metrics[mid][0]
+            full = tr(names.get(mid) or metrics[mid][0])
             cb = QCheckBox(full if len(full) <= 30 else full[:29] + "…"); cb.setToolTip(full)   # a check box cannot wrap
             cb.setChecked(mid in self.cfg["items"])
             cb.toggled.connect(lambda on, mid=mid: self._toggle(mid, on))
@@ -7921,7 +9385,7 @@ class Overlay(QWidget):
         p = QPainter(self); p.setRenderHint(QPainter.Antialiasing); p.setRenderHint(QPainter.TextAntialiasing)
         a = int(255 * max(0, min(100, self.o.get("opacity", 60))) / 100)
         if a:
-            p.setPen(Qt.NoPen); p.setBrush(QColor(12, 10, 20, a))
+            p.setPen(Qt.NoPen); p.setBrush(_QColorBase(12, 10, 20, a))
             p.drawRoundedRect(QRectF(0, 0, self.width(), self.height()), 8, 8)
         fl, fv = self._font(), self._font(True)
         mv = QFontMetricsF(fv); fm = QFontMetricsF(fl)
@@ -7930,18 +9394,18 @@ class Overlay(QWidget):
         x, y = pad, pad * 0.7
         for label, value, color in self._cells():
             if self.o.get("row"):
-                p.setFont(fl); p.setPen(QColor(0, 0, 0, 170)); p.drawText(QRectF(x + 1, y + 1, 2000, lh), Qt.AlignVCenter, label)
-                p.setPen(QColor("#b9b5d0")); p.drawText(QRectF(x, y, 2000, lh), Qt.AlignVCenter, label)
+                p.setFont(fl); p.setPen(_QColorBase(0, 0, 0, 170)); p.drawText(QRectF(x + 1, y + 1, 2000, lh), Qt.AlignVCenter, label)
+                p.setPen(_QColorBase("#b9b5d0")); p.drawText(QRectF(x, y, 2000, lh), Qt.AlignVCenter, label)
                 x += fm.horizontalAdvance(label)
-                p.setFont(fv); p.setPen(QColor(0, 0, 0, 170)); p.drawText(QRectF(x + 1, y + 1, 2000, lh), Qt.AlignVCenter, value)
-                p.setPen(QColor(color if colors else "#ffffff")); p.drawText(QRectF(x, y, 2000, lh), Qt.AlignVCenter, value)
+                p.setFont(fv); p.setPen(_QColorBase(0, 0, 0, 170)); p.drawText(QRectF(x + 1, y + 1, 2000, lh), Qt.AlignVCenter, value)
+                p.setPen(_QColorBase(color if colors else "#ffffff")); p.drawText(QRectF(x, y, 2000, lh), Qt.AlignVCenter, value)
                 x += mv.horizontalAdvance(value) + gap
             else:
-                p.setFont(fl); p.setPen(QColor(0, 0, 0, 170)); p.drawText(QRectF(pad + 1, y + 1, 2000, lh), Qt.AlignVCenter, label)
-                p.setPen(QColor("#b9b5d0")); p.drawText(QRectF(pad, y, 2000, lh), Qt.AlignVCenter, label)
+                p.setFont(fl); p.setPen(_QColorBase(0, 0, 0, 170)); p.drawText(QRectF(pad + 1, y + 1, 2000, lh), Qt.AlignVCenter, label)
+                p.setPen(_QColorBase("#b9b5d0")); p.drawText(QRectF(pad, y, 2000, lh), Qt.AlignVCenter, label)
                 p.setFont(fv); vx = pad + self._label_w
-                p.setPen(QColor(0, 0, 0, 170)); p.drawText(QRectF(vx + 1, y + 1, 2000, lh), Qt.AlignVCenter, value)
-                p.setPen(QColor(color if colors else "#ffffff")); p.drawText(QRectF(vx, y, 2000, lh), Qt.AlignVCenter, value)
+                p.setPen(_QColorBase(0, 0, 0, 170)); p.drawText(QRectF(vx + 1, y + 1, 2000, lh), Qt.AlignVCenter, value)
+                p.setPen(_QColorBase(color if colors else "#ffffff")); p.drawText(QRectF(vx, y, 2000, lh), Qt.AlignVCenter, value)
                 y += lh
         p.end()
 
@@ -10297,15 +11761,15 @@ class Ring(QWidget):
         p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
         s = self.width()
         r = QRectF(10, 10, s - 20, s - 20)
-        pen = QPen(QColor("#24212f"), 11); pen.setCapStyle(Qt.RoundCap); p.setPen(pen)
+        pen = QPen(_QC("#24212f"), 11); pen.setCapStyle(Qt.RoundCap); p.setPen(pen)
         p.drawArc(r, 225 * 16, -270 * 16)
-        pen.setColor(QColor(self.color)); p.setPen(pen)
+        pen.setColor(_QC(self.color)); p.setPen(pen)
         p.drawArc(r, 225 * 16, int(-270 * 16 * self.pct / 100))
-        p.setPen(QColor("#ffffff")); f = QFont(self.font()); f.setPointSizeF(15); f.setBold(True); p.setFont(f)
+        p.setPen(_QC(theme_hex("#ffffff"))); f = QFont(self.font()); f.setPointSizeF(15); f.setBold(True); p.setFont(f)
         p.drawText(QRectF(0, s / 2 - 26, s, 30), Qt.AlignCenter, self.big)
-        f.setPointSizeF(8.5); f.setBold(False); p.setFont(f); p.setPen(QColor("#a7a3c2"))
+        f.setPointSizeF(8.5); f.setBold(False); p.setFont(f); p.setPen(_QC("#a7a3c2"))
         p.drawText(QRectF(0, s / 2 + 4, s, 18), Qt.AlignCenter, self.small)
-        f.setPointSizeF(8); f.setBold(True); p.setFont(f); p.setPen(QColor("#cfcfe0"))
+        f.setPointSizeF(8); f.setBold(True); p.setFont(f); p.setPen(_QC("#cfcfe0"))
         p.drawText(QRectF(0, s - 30, s, 22), Qt.AlignCenter, self.caption)
         p.end()
 
@@ -10324,9 +11788,9 @@ class Bar(QWidget):
     def paintEvent(self, _):
         p = QPainter(self); p.setRenderHint(QPainter.Antialiasing); p.setPen(Qt.NoPen)
         h = self.height(); r = h / 2
-        p.setBrush(QColor("#24212f")); p.drawRoundedRect(QRectF(0, 0, self.width(), h), r, r)
+        p.setBrush(_QC("#24212f")); p.drawRoundedRect(QRectF(0, 0, self.width(), h), r, r)
         if self.pct > 0:
-            p.setBrush(QColor(self.color)); p.drawRoundedRect(QRectF(0, 0, max(h, self.width() * self.pct / 100), h), r, r)
+            p.setBrush(_QC(self.color)); p.drawRoundedRect(QRectF(0, 0, max(h, self.width() * self.pct / 100), h), r, r)
         p.end()
 
 
@@ -10345,10 +11809,10 @@ class Pin(QToolButton):
     def paintEvent(self, _):
         p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
         on, hov = self.isChecked(), self.underMouse()
-        p.setPen(QPen(QColor("#8b5cff" if on or hov else "#3a3650"), 1.2))
-        p.setBrush(QColor("#8b5cff") if on else Qt.NoBrush)
+        p.setPen(QPen(_QC("#8b5cff" if on or hov else "#3a3650"), 1.2))
+        p.setBrush(_QC("#8b5cff") if on else Qt.NoBrush)
         p.drawEllipse(QRectF(1, 1, 20, 20))
-        p.setPen(QPen(QColor("#ffffff" if on else "#9a97b0"), 1.3)); p.setBrush(Qt.NoBrush)
+        p.setPen(QPen(_QC(theme_hex("#ffffff") if on else "#9a97b0"), 1.3)); p.setBrush(Qt.NoBrush)
         p.drawRoundedRect(QRectF(6, 6.5, 10, 7), 1.2, 1.2)
         p.drawLine(QPointF(11, 13.5), QPointF(11, 15.5)); p.drawLine(QPointF(8.5, 15.8), QPointF(13.5, 15.8))
         p.end()
@@ -10531,7 +11995,7 @@ class SystemPage(Page):
     def _got_live(self, res):
         self._busy = False
         self.last, self.sens = res
-        if IS_WIN and bool(self.sens) != self.lhm_btn.text().startswith("Fut"):  # started or stopped outside Kheta Tool too
+        if IS_WIN and bool(self.sens) != self.lhm_btn.text().startswith(("Fut", "Running")):  # started or stopped outside Kheta Tool too
             self._update_lhm_state()
         self._fill_live()
 
@@ -11262,13 +12726,13 @@ class Graph(QWidget):
         for sc in SCALES + (20000,):
             if ymax <= sc:
                 ymax = sc; break
-        p.setPen(QPen(QColor("#24212f"), 1)); f = QFont(self.font()); f.setPointSizeF(7.5); p.setFont(f)
+        p.setPen(QPen(_QC("#24212f"), 1)); f = QFont(self.font()); f.setPointSizeF(7.5); p.setFont(f)
         for i in range(5):
             y = top + (h - top - bottom) * i / 4
             p.drawLine(QPointF(left, y), QPointF(w - 4, y))
-            p.setPen(QColor("#75728c")); p.drawText(QRectF(0, y - 8, left - 6, 16), Qt.AlignRight | Qt.AlignVCenter,
+            p.setPen(_QC("#75728c")); p.drawText(QRectF(0, y - 8, left - 6, 16), Qt.AlignRight | Qt.AlignVCenter,
                                                        f"{ymax * (4 - i) / 4:g}")
-            p.setPen(QPen(QColor("#24212f"), 1))
+            p.setPen(QPen(_QC("#24212f"), 1))
         for color, data in self.series.values():
             if len(data) < 2:
                 continue
@@ -11276,8 +12740,8 @@ class Graph(QWidget):
             for i, (x, y) in enumerate(data):
                 px = left + (w - left - 6) * x / xmax; py = top + (h - top - bottom) * (1 - min(y, ymax) / ymax)
                 path.moveTo(px, py) if i == 0 else path.lineTo(px, py)
-            p.setPen(QPen(QColor(color), 2)); p.setBrush(Qt.NoBrush); p.drawPath(path)
-        p.setPen(QColor("#75728c")); p.drawText(QRectF(left, h - 16, w - left, 14), Qt.AlignLeft,
+            p.setPen(QPen(_QC(color), 2)); p.setBrush(Qt.NoBrush); p.drawPath(path)
+        p.setPen(_QC("#75728c")); p.drawText(QRectF(left, h - 16, w - left, 14), Qt.AlignLeft,
                                                  self.unit)
         p.end()
 
@@ -11735,9 +13199,9 @@ class Layout(QWidget):
         p = QPainter(self); p.setRenderHint(QPainter.Antialiasing)
         f = QFont(self.font()); f.setPointSizeF(10); p.setFont(f)
         for i, r in enumerate(self._rects()):
-            p.setPen(QPen(QColor("#8b5cff" if i == self.sel else "#3a3650"), 2))
-            p.setBrush(QColor("#2a1f55" if i == self.sel else "#1a1824")); p.drawRoundedRect(r, 6, 6)
-            p.setPen(QColor("#ffffff")); m = self.mons[i]
+            p.setPen(QPen(_QC("#8b5cff" if i == self.sel else "#3a3650"), 2))
+            p.setBrush(_QC("#2a1f55" if i == self.sel else "#1a1824")); p.drawRoundedRect(r, 6, 6)
+            p.setPen(_QC(theme_hex("#ffffff"))); m = self.mons[i]
             p.drawText(r, Qt.AlignCenter, f"{i + 1}" + (" · fő" if m["primary"] else ""))
 
     def mousePressEvent(self, e):
