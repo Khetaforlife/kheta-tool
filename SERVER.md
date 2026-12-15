@@ -24,8 +24,8 @@ A **Kheta Server** a Kheta Tool szerver-kiadása: terminálos, ablak nélküli p
 
 | Rendszer | Telepítés | Indítás |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.0_all.deb` | magától elindul (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.1_all.deb` | magától elindul (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.1-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
 | Bármi, kézzel | `python kheta_server.py init` majd `python kheta_server.py run` | előtérben fut |
 
 ```
@@ -60,6 +60,7 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 - Más hálózaton TLS-t is állíthatsz: `config set tls.cert /út/cert.pem`, `config set tls.key /út/key.pem` (önaláírt tanúsítványnál a másik oldalon `peers add ... --insecure`).
 - A beállításfájl a kulcsokat tartalmazza: Linuxon `/etc/kheta-server/config.json` (0640, `kheta-server` csoport). Ezért a `key`, `peers`, `watch` parancsokat `sudo`-val kell futtatni (vagy vedd fel magad a `kheta-server` csoportba Linuxon).
 - A Linux-szolgáltatás külön, jogosultság nélküli felhasználóval fut, megszorított systemd-beállításokkal.
+- Hosszú üzem (1.4.1): a `server.log` 5 MB-nál forog (3 régi fájl marad); az ellenőrzés keménykorlátot kap még lassú névfeloldásnál is; ugyanarról a hibáról 10 percen belül legfeljebb 4 webhook-üzenet megy, a többi csak a naplóba; az `update` ellenőrző összeget kér (`--sha256` kézzel); a systemd-egység nulla jogosultsággal, memória- (300 MB) és szálkorláttal fut (`systemd-analyze security`: 3.3 OK).
 - Megerősítés (1.4): a tétlen kapcsolatot 15 mp után lezárja; egyszerre legfeljebb 64 kapcsolat és címenként 8; a más gépektől kapott szövegeket a weboldalak kikódolják; az `expose lan` csak TLS-sel megy; az `update` ellenőrző összeg (SHA-256) nélküli fájlt nem telepít; fordított proxy mögött a valódi kliens címét (`X-Forwarded-For`) tiltja, nem a proxyét; a `config set share_details false` elrejti az API-ból a felhasználóneveket, a belépett felhasználókat és a nyitott portokat.
 
 ### Korlátok
@@ -91,8 +92,8 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 
 | System | Install | Start |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.0_all.deb` | starts by itself (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.0-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.1_all.deb` | starts by itself (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.1-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
 | Anything, by hand | `python kheta_server.py init`, then `python kheta_server.py run` | runs in the foreground |
 
 ```
@@ -127,6 +128,7 @@ Keys in `watch`: `←` / `→` or `Tab` switch machine, `1`–`9` pick one, `s` 
 - On other networks you can also set up TLS: set `config set tls.cert /path/cert.pem` and `tls.key /path/key.pem` (for a self-signed certificate use `peers add ... --insecure` on the other side).
 - The config file holds the keys: `/etc/kheta-server/config.json` on Linux (0640, group `kheta-server`). So run `key`, `peers`, `watch` with `sudo` (or add yourself to the `kheta-server` group on Linux).
 - The Linux service runs as its own unprivileged user with hardened systemd settings.
+- Long running (1.4.1): `server.log` rotates at 5 MB (3 old files kept); a check has a hard deadline even when name resolution hangs; at most 4 webhook messages about the same problem in 10 minutes (the rest go to the log only); `update` needs a checksum (`--sha256` by hand); the systemd unit runs with no capabilities and memory (300 MB) and task limits (`systemd-analyze security`: 3.3 OK).
 - Hardening (1.4): idle connections are closed after 15 s; at most 64 connections at once and 8 per address; every text from other machines is escaped in the web pages; `expose lan` works only with TLS; `update` refuses a file without a SHA-256 checksum; behind a reverse proxy the real client address (`X-Forwarded-For`) is locked out, not the proxy; `config set share_details false` hides user names, logged-in users and open ports from the API.
 
 ### Limits

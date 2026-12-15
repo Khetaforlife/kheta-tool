@@ -1030,7 +1030,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
-__version__ = "1.4.0"
+__version__ = "1.4.1"
 PRODUCT = "Kheta Server"
 API = "/api/v1"
 DEFAULT_PORT = 8765
@@ -1230,6 +1230,9 @@ class Throttle:
         with self.mx:
             q = [t for t in self.fails.get(ip, []) if now - t < self.window] + [now]
             self.fails[ip] = q
+            if len(self.fails) > 2000:
+                self.fails = {k: v for k, v in self.fails.items() if v and now - v[-1] < self.window}
+                self.until = {k: v for k, v in self.until.items() if v > now}
             if len(q) >= self.limit:
                 self.until[ip] = now + self.lock_s; self.fails[ip] = []
 
@@ -1692,10 +1695,18 @@ class CheckRunner(threading.Thread):
     def __init__(self, cfg):
         super().__init__(daemon=True, name="checks")
         self.cfg, self.mx, self.stop_ev = cfg, threading.Lock(), threading.Event()
-        self.state, self.due, self.busy = {}, {}, set()
+        self.state, self.due, self.busy, self.stuck = {}, {}, set(), set()
 
     def _probe(self, c, oneshot=False):
-        r = run_check(c)
+        box = {}
+        w = threading.Thread(target=lambda: box.update(r=run_check(c)), daemon=True, name="probe")
+        w.start()
+        w.join(max(1.0, min(15.0, float(c.get("timeout") or 5))) + 3)
+        r = box.get("r") or {"ok": False, "ms": None, "status": None, "error": "időtúllépés"}
+        if w.is_alive():
+            self.stuck.add(c["name"])             # the name lookup of the system hangs: wait for it before trying again
+        else:
+            self.stuck.discard(c["name"])
         now = time.time()
         with self.mx:
             old = self.state.get(c["name"])
@@ -1724,7 +1735,7 @@ class CheckRunner(threading.Thread):
                 now = time.time()
                 for c in self._list():
                     with self.mx:
-                        if c["name"] in self.busy or self.due.get(c["name"], 0) > now:
+                        if c["name"] in self.busy or self.due.get(c["name"], 0) > now or c["name"] in self.stuck:
                             continue
                         self.busy.add(c["name"])
                     threading.Thread(target=self._probe, args=(c,), daemon=True).start()
@@ -1797,7 +1808,7 @@ class AlertEngine:
 
     def __init__(self, cfg, sampler):
         self.cfg, self.sampler = cfg, sampler
-        self.since, self.active, self.events = {}, {}, deque(maxlen=100)
+        self.since, self.active, self.events, self.flaps = {}, {}, deque(maxlen=100), {}
         self.mx = threading.Lock()
 
     def checks(self, s):
@@ -1863,11 +1874,23 @@ class AlertEngine:
         if old:
             self._notify("cleared", old["label"])
 
+    def _quiet(self, msg):
+        """True when this item flaps: more than 4 messages in 10 minutes go to the log only."""
+        now = time.time()
+        q = [t for t in self.flaps.get(msg, []) if now - t < 600] + [now]
+        self.flaps[msg] = q
+        if len(self.flaps) > 500:
+            self.flaps = {k: v for k, v in self.flaps.items() if now - v[-1] < 600}
+        return len(q) > 4
+
     def _notify(self, kind, msg):
         name = self.cfg.machine_name()
         text = f"[{name}] {'⚠ ' if kind == 'raised' else '✔ rendben: '}{msg}"
         log(text)
         url = self.cfg["alerts"]["webhook"]
+        key = msg.split(" (")[0][:60]
+        if url and self._quiet(key):
+            return
         if url:
             body = json.dumps({"text": text, "content": text, "machine": name, "alert": kind, "message": msg}).encode()
             threading.Thread(target=_post, args=(url, body), daemon=True).start()
@@ -1899,6 +1922,14 @@ def log(msg):
     except (OSError, ValueError):
         pass
     if _LOG_FILE:
+        try:
+            if os.path.getsize(_LOG_FILE) > 5_000_000:
+                for i in (3, 2, 1):
+                    src = _LOG_FILE if i == 1 else f"{_LOG_FILE}.{i - 1}"
+                    if os.path.exists(src):
+                        os.replace(src, f"{_LOG_FILE}.{i}")
+        except OSError:
+            pass
         try:
             with open(_LOG_FILE, "a", encoding="utf-8") as f:
                 f.write(line + "\n")
@@ -3035,10 +3066,11 @@ def cmd_update(cfg, a):
             if not chunk:
                 break
             h.update(chunk); f.write(chunk)
-    if not asset["sha256"]:
+    want = asset["sha256"] or (a.sha256 or "").strip()
+    if not want:
         os.remove(dest)
-        print(paint("A kiadáshoz nincs ellenőrző összeg (SHA-256), ezért nem telepítem. Töltsd le kézzel a kiadás oldaláról és ellenőrizd.", RED)); return 1
-    if h.hexdigest().lower() != asset["sha256"].lower():
+        print(paint("A kiadáshoz nincs ellenőrző összeg (SHA-256), ezért nem telepítem. Add meg kézzel: kheta-server update --sha256 <összeg>", RED)); return 1
+    if h.hexdigest().lower() != want.lower():
         print(paint("Az ellenőrző összeg nem egyezik, a letöltést eldobtam.", RED)); os.remove(dest); return 1
     print(f"Letöltve: {dest}")
     cmd = ["pacman", "-U", "--noconfirm", dest] if dest.endswith(".zst") else ["apt-get", "install", "-y", dest]
@@ -3124,6 +3156,7 @@ def build_parser():
     sub.add_parser("run", parents=[common], help="szerver indítása (előtérben)")
     sp = sub.add_parser("update", parents=[common], help="új verzió keresése és telepítése")
     sp.add_argument("-y", "--yes", action="store_true", help="rákérdezés nélkül telepít")
+    sp.add_argument("--sha256", help="ellenőrző összeg kézzel (ha a kiadás nem ad)")
     sub.add_parser("fleet", parents=[common], help="az összes hozzáadott gép egy táblázatban")
     sub.add_parser("shell", parents=[common], help="interaktív parancssor (alapértelmezett, ha csak a kheta-server-t írod)")
     sp = sub.add_parser("expose", parents=[common], help="hol érhető el az API: tailscale (ajánlott) / local / lan")
