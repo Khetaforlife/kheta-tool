@@ -1031,7 +1031,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
-__version__ = "1.4.2"
+__version__ = "1.4.3"
 PRODUCT = "Kheta Server"
 API = "/api/v1"
 DEFAULT_PORT = 8765
@@ -1344,7 +1344,7 @@ class Sampler(threading.Thread):
             "disks": self.cached("disks", 30, _disks_now) or [],
             "disk_io": self.disk_io(now),
             "network": self.network(now),
-            "sensors": self.cached("sensors", 10, _sensors_now) or {"temps": [], "fans": []},
+            "sensors": self.cached("sensors", 10, _sensors_now) or {"temps": [], "fans": [], "power": []},
             "gpus": self.cached("gpus", 5, _nvidia_gpus) or [],
             "processes": self.cached("procs", 20 if os.name == "nt" else 6, lambda: _top_processes(8, self.cfg["share_details"])) or {"cpu": [], "mem": [], "count": 0},
             "ports": (self.cached("ports", 60, _listening) or []) if self.cfg["share_details"] else [],
@@ -1457,13 +1457,35 @@ _SKIP_FS = ("squashfs", "overlay", "tmpfs", "devtmpfs", "fuse.portal", "iso9660"
             "fuse.lxcfs", "nsfs", "tracefs", "securityfs", "devpts", "mqueue", "hugetlbfs", "bpf", "debugfs", "configfs")
 
 
+def _mountinfo(path="/proc/self/mountinfo"):
+    """{mount point: (fs type, read-only?)} from the filesystem's own (superblock) options; {} when unreadable.
+    The options of the mount itself are no use here: systemd's ProtectSystem=strict shows every mount as "ro"."""
+    out = {}
+    try:
+        with open(path, encoding=sys.getfilesystemencoding(), errors="surrogateescape") as f:
+            for ln in f:
+                left, sep, right = ln.rstrip("\n").partition(" - ")
+                a, b = left.split(" "), right.split(" ")
+                if not sep or len(a) < 6 or len(b) < 3:
+                    continue
+                mount = re.sub(r"\\([0-7]{3})", lambda m: chr(int(m.group(1), 8)), a[4])      # \040 = space
+                out[mount] = (b[0], "ro" in b[-1].split(","))      # a later line covers an earlier one
+    except (OSError, ValueError):
+        return {}
+    return out
+
+
 def _disks_now():
     out, seen = [], set()
+    mounts = {} if IS_WIN else _mountinfo()
     for p in psutil.disk_partitions(all=False):
         if p.fstype.lower() in _SKIP_FS or (IS_WIN and ("cdrom" in p.opts or not p.fstype)):
             continue
-        if not IS_WIN and "ro" in p.opts.split(","):
-            continue                      # read-only mounts (images, WSL system disks) are always "full" and not the admin's concern
+        fs, ro = mounts.get(p.mountpoint) or (p.fstype, "ro" in p.opts.split(","))
+        if not IS_WIN and ro:
+            continue                      # read-only filesystems (images, WSL system disks) are always "full" and not the admin's concern
+        if fs != p.fstype:
+            continue                      # something else is mounted over it (ProtectHome=true hides /home): the numbers would be wrong
         if p.device in seen:
             continue
         seen.add(p.device)
@@ -1484,7 +1506,7 @@ def _disks_now():
 
 
 def _sensors_now():
-    temps, fans = [], []
+    temps, fans, power = [], [], []
     if not IS_WIN:
         try:
             for s in sysinfo_linux_sensors():
@@ -1492,6 +1514,8 @@ def _sensors_now():
                     temps.append({"name": f'{s["hw"]} {s["name"]}'.strip(), "value": round(s["value"], 1)})
                 elif s["type"] == "Fan":
                     fans.append({"name": f'{s["hw"]} {s["name"]}'.strip(), "rpm": int(s["value"])})
+                elif s["type"] == "Power":
+                    power.append({"name": f'{s["hw"]} {s["name"]}'.strip(), "value": round(s["value"], 1)})
         except Exception:  # noqa: BLE001
             pass
     else:
@@ -1501,7 +1525,7 @@ def _sensors_now():
                     temps.append({"name": f"{name} {e.label}".strip(), "value": round(e.current, 1)})
         except Exception:  # noqa: BLE001
             pass
-    return {"temps": temps, "fans": fans}
+    return {"temps": temps, "fans": fans, "power": power}
 
 
 def _nvidia_gpus():

@@ -24,8 +24,8 @@ A **Kheta Server** a Kheta Tool szerver-kiadása: terminálos, ablak nélküli p
 
 | Rendszer | Telepítés | Indítás |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.2_all.deb` | magától elindul (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.2-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.3_all.deb` | magától elindul (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.3-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
 | Bármi, kézzel | `python kheta_server.py init` majd `python kheta_server.py run` | előtérben fut |
 
 ```
@@ -65,6 +65,8 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 
 ### Korlátok
 
+- Lemezek (1.4.3): a systemd-szolgáltatás is látja az adatlemezeket, és riaszt rájuk; a valóban csak olvasható lemezképek kimaradnak. A külön partíción lévő `/home` a szolgáltatásból nem látszik (`ProtectHome=true`).
+- Fogyasztás (1.4.3): a `/api/v1/status` `sensors.power` mezője wattban adja, amit a kernel mér. A processzor energiaszámlálóját (RAPL) alapból csak a root olvashatja, ezért a szolgáltatásnál ez hiányozhat.
 - Linuxon a Docker-állapothoz a futtató felhasználónak el kell érnie a Docker-socketet.
 - Fejlesztés alatt: valódi gépek közötti hosszú üzemet még nem teszteltem.
 
@@ -92,8 +94,8 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 
 | System | Install | Start |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.2_all.deb` | starts by itself (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.2-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.3_all.deb` | starts by itself (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.3-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
 | Anything, by hand | `python kheta_server.py init`, then `python kheta_server.py run` | runs in the foreground |
 
 ```
@@ -133,5 +135,7 @@ Keys in `watch`: `←` / `→` or `Tab` switch machine, `1`–`9` pick one, `s` 
 
 ### Limits
 
+- Disks (1.4.3): the systemd service sees the data disks too and raises alerts for them; really read-only images are left out. A `/home` on its own partition is not visible to the service (`ProtectHome=true`).
+- Power (1.4.3): `sensors.power` in `/api/v1/status` gives what the kernel measures, in watts. Only root may read the processor's energy counter (RAPL) by default, so it can be missing when running as the service.
 - On Linux, Docker status needs the service user to reach the Docker socket.
 - Work in progress: long-running use between real machines is not tested yet.
