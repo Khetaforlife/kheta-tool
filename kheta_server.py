@@ -218,6 +218,7 @@ def fetch(url, dest, sha256=None, progress=None, timeout=30):
 # upload and the ping while the line is loaded ("bufferbloat"). Only what the test itself needs is sent: random bytes
 # for the upload, nothing about the user. Also collects the local network picture (adapter, Wi-Fi, gateway, DNS, public
 # address, provider) from the operating system.
+import copy
 import http.client
 import json
 import os
@@ -1031,7 +1032,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
-__version__ = "1.4.3"
+__version__ = "1.4.4"
 PRODUCT = "Kheta Server"
 API = "/api/v1"
 DEFAULT_PORT = 8765
@@ -1098,17 +1099,23 @@ def config_path(override=None):
 def _merge(default, stored):
     out = {}
     for k, v in default.items():
-        s = stored.get(k, v) if isinstance(stored, dict) else v
-        out[k] = _merge(v, s) if isinstance(v, dict) and isinstance(s, dict) else (s if s is not None else v)
+        s = stored.get(k) if isinstance(stored, dict) else None
+        out[k] = _merge(v, s) if isinstance(v, dict) and isinstance(s, dict) else (s if s is not None else copy.deepcopy(v))
     for k, v in (stored or {}).items():
         out.setdefault(k, v)
     return out
+
+
+class ConfigError(Exception):
+    pass
 
 
 class Config:
     def __init__(self, path):
         self.path = path
         self.lock = threading.RLock()
+        self.broken = ""                  # why the file could not be read; while set, nothing is saved over it
+        self.data = None
         self.data = self._load()
         self.mtime = self._mtime()
 
@@ -1128,10 +1135,19 @@ class Config:
 
     def _load(self):
         try:
-            with open(self.path, encoding="utf-8") as f:
-                return _merge(DEFAULT_CONFIG, json.load(f))
-        except (OSError, ValueError):
-            return _merge(DEFAULT_CONFIG, {})
+            with open(self.path, encoding="utf-8-sig") as f:
+                data = json.load(f)
+            if not isinstance(data, dict):
+                raise ValueError("a fájl nem beállítás-objektum")
+            self.broken = ""
+            return _merge(DEFAULT_CONFIG, data)
+        except FileNotFoundError:
+            self.broken = ""
+        except (OSError, ValueError) as e:
+            self.broken = f"{e.__class__.__name__}: {e}"
+            if self.data is not None:
+                return self.data          # a typo while editing: the running server keeps the last good settings
+        return _merge(DEFAULT_CONFIG, {})
 
     def reload(self):
         with self.lock:
@@ -1139,6 +1155,8 @@ class Config:
 
     def save(self):
         with self.lock:
+            if self.broken:
+                raise ConfigError(f"A beállításfájl hibás vagy nem olvasható, nem írom felül: {self.path} ({self.broken})")
             os.makedirs(os.path.dirname(self.path), exist_ok=True)
             tmp = self.path + ".tmp"
             with open(tmp, "w", encoding="utf-8") as f:
@@ -1294,6 +1312,20 @@ class Sampler(threading.Thread):
             self.slow[key] = (now, v)
         return v
 
+    def cached_bg(self, key, ttl, fn):
+        """Like cached(), for probes that take many seconds: they run in their own thread, the last answer is returned."""
+        t, v = self.slow.get(key, (0, None))
+        if time.time() - t >= ttl:
+            self.slow[key] = (time.time(), v)     # marked first: only one probe at a time
+
+            def job():
+                try:
+                    self.slow[key] = (time.time(), fn())
+                except Exception:  # noqa: BLE001
+                    pass
+            threading.Thread(target=job, daemon=True, name=key).start()
+        return v
+
     def run(self):
         while not self.stop_ev.is_set():
             t0 = time.time()
@@ -1352,7 +1384,7 @@ class Sampler(threading.Thread):
             "failed_units": self.cached("failed", 30, _failed_units),
             "checks": self.checker.results(),
             "docker": self.cached("docker", 20, _docker) if self.cfg["docker"] else None,
-            "updates": self.cached("updates", 3600, _pending_updates) if self.cfg["updates"] else None,
+            "updates": self.cached_bg("updates", 3600, _pending_updates) if self.cfg["updates"] else None,
         }
 
     def disk_io(self, now):
@@ -1649,7 +1681,8 @@ def _docker():
         if len(p) == 3:
             items.append({"name": p[0], "state": p[1], "status": p[2]})
     return {"running": sum(1 for i in items if i["state"] == "running"), "total": len(items),
-            "unhealthy": [i["name"] for i in items if "unhealthy" in i["status"] or i["state"] in ("exited", "dead", "restarting")][:12]}
+            "unhealthy": [i["name"] for i in items if "unhealthy" in i["status"] or i["state"] in ("dead", "restarting")
+                          or (i["state"] == "exited" and not i["status"].startswith("Exited (0)"))][:12]}
 
 
 def _pending_updates():
@@ -1872,6 +1905,8 @@ class AlertEngine:
     def evaluate(self, s):
         a = self.cfg["alerts"]
         if not a["enabled"]:
+            with self.mx:
+                self.active.clear(); self.since.clear()
             return
         now, present = time.time(), set()
         for key, label, value, limit, unit in self.checks(s):
@@ -1982,12 +2017,13 @@ def peer_request(peer, path, method="GET", timeout=6):
         ctx = ssl.create_default_context()
         if peer.get("insecure"):                      # self-signed certificate on a private network
             ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
+    handlers = [_NoRedirect] + ([urllib.request.HTTPSHandler(context=ctx)] if ctx else [])
     try:
-        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+        with urllib.request.build_opener(*handlers).open(req, timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
         raise RuntimeError({401: "rossz API-kulcs", 429: "túl sok hibás kulcs, az címed ideiglenesen tiltva"}.get(e.code, f"HTTP {e.code}"))
-    except (urllib.error.URLError, OSError, ValueError) as e:
+    except (urllib.error.URLError, OSError, ValueError, http.client.HTTPException) as e:
         raise RuntimeError(f"nem érhető el ({getattr(e, 'reason', e)})")
 
 
@@ -2037,6 +2073,11 @@ class LimitedServer(ThreadingHTTPServer):
         super().__init__(*a, **k)
         self._cm, self._all, self._ips = threading.Lock(), 0, {}
 
+    def handle_error(self, request, client_address):
+        e = sys.exc_info()[1]
+        if not isinstance(e, (ssl.SSLError, ConnectionError, TimeoutError)):   # scanners and dropped connections are normal
+            log(f"kapcsolat hiba: {e.__class__.__name__}: {e}")
+
     def process_request(self, request, client_address):
         ip = client_address[0]
         with self._cm:
@@ -2085,7 +2126,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _auth(self):
         ip = self.client_address[0]
-        fwd = self.headers.get("X-Forwarded-For", "").split(",")[0].strip()
+        fwd = self.headers.get("X-Forwarded-For", "").split(",")[-1].strip()
         if fwd and ip in ("127.0.0.1", "::1"):
             ip = fwd[:64]                         # behind a proxy on this machine: lock out the real client, not the proxy
         S = self.server.app
@@ -2176,12 +2217,18 @@ class Handler(BaseHTTPRequestHandler):
     def _post(self):
         S = self.server.app
         path = self.path.partition("?")[0]
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = -1
+        if 0 <= n <= 65536 and not self.headers.get("Transfer-Encoding"):
+            if n:
+                self.rfile.read(n)            # read it even when the key turns out to be wrong: the connection stays usable
+        else:
+            self.close_connection = True
         who = self._auth()
         if who is None:
             return
-        n = int(self.headers.get("Content-Length") or 0)
-        if n:
-            self.rfile.read(min(n, 65536))
         if path == API + "/speedtest":
             started = S.sampler.start_speedtest()
             self._send(202 if started else 409, {"started": started, "state": S.sampler.speed["state"]})
@@ -2214,7 +2261,7 @@ class App:
         if t.get("cert") and t.get("key"):
             ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
             ctx.load_cert_chain(t["cert"], t["key"])
-            self.httpd.socket = ctx.wrap_socket(self.httpd.socket, server_side=True)
+            self.httpd.socket = ctx.wrap_socket(self.httpd.socket, server_side=True, do_handshake_on_connect=False)
         self.sampler.start()
         self.sampler.checker.start()
         threading.Thread(target=self.background, daemon=True, name="background").start()
@@ -2226,27 +2273,30 @@ class App:
         last_hist, last_clean = 0.0, 0.0
         last_upd, self.notified = 0.0, None
         while not self.sampler.stop_ev.wait(5):
-            h = float(self.cfg["speedtest_every_hours"] or 0)
-            if h > 0 and time.time() - last_speed >= h * 3600:
-                last_speed = time.time(); self.sampler.start_speedtest()
-            if time.time() - last_upd >= 3 * 3600:
-                last_upd = time.time()
-                info = update_check(self.cfg)
-                if info and info["version"] != self.notified:
-                    self.notified = info["version"]
-                    log(f"Új verzió érhető el: {info['version']} (most: {__version__}) – {info['page']}  (frissítés: kheta-server update)")
-            hc = self.cfg["history"]
-            if hc["enabled"] and time.time() - last_hist >= 60:
-                last_hist = time.time()
-                try:
-                    self.write_history()
-                    if time.time() - last_clean >= 6 * 3600:
-                        last_clean = time.time(); self.clean_history()
-                except OSError as e:
-                    log(f"előzmény-írás hiba: {e}")
-            d = self.cfg["datalog"]
-            if d["enabled"] and time.time() - last_log >= max(5, int(d["every_seconds"])):
-                last_log = time.time(); self.write_datalog()
+            try:
+                h = float(self.cfg["speedtest_every_hours"] or 0)
+                if h > 0 and time.time() - last_speed >= h * 3600:
+                    last_speed = time.time(); self.sampler.start_speedtest()
+                if time.time() - last_upd >= 3 * 3600:
+                    last_upd = time.time()
+                    info = update_check(self.cfg)
+                    if info and info["version"] != self.notified:
+                        self.notified = info["version"]
+                        log(f"Új verzió érhető el: {info['version']} (most: {__version__}) – {info['page']}  (frissítés: kheta-server update)")
+                hc = self.cfg["history"]
+                if hc["enabled"] and time.time() - last_hist >= 60:
+                    last_hist = time.time()
+                    try:
+                        self.write_history()
+                        if time.time() - last_clean >= 6 * 3600:
+                            last_clean = time.time(); self.clean_history()
+                    except OSError as e:
+                        log(f"előzmény-írás hiba: {e}")
+                d = self.cfg["datalog"]
+                if d["enabled"] and time.time() - last_log >= max(5, int(d["every_seconds"])):
+                    last_log = time.time(); self.write_datalog()
+            except Exception as e:  # noqa: BLE001 - e.g. a mistyped value in the settings
+                log(f"háttérfeladat hiba: {e.__class__.__name__}: {e}")
 
     def write_history(self):
         s = self.sampler.get()
@@ -2954,7 +3004,7 @@ def cmd_config(cfg, a):
             if not isinstance(d.get(p), dict):
                 return die(f"Ismeretlen beállítás: {a.name}")
             d = d[p]
-        if parts[-1] not in d or parts[-1] in ("keys", "peers", "checks"):
+        if parts[-1] not in d or parts[-1] in ("keys", "peers", "checks") or isinstance(d[parts[-1]], dict):
             return die(f"Ismeretlen vagy külön paranccsal kezelt beállítás: {a.name}")
         try:
             d[parts[-1]] = _coerce(d[parts[-1]], a.value)
@@ -3251,8 +3301,14 @@ def main(argv=None):
     except PermissionError as e:
         return die(f"Nincs jogosultság a beállításfájlhoz ({e}). Futtasd sudo-val (vagy add a felhasználót a kheta-server csoporthoz).")
     fn = COMMANDS[a.cmd]
+    if cfg.broken:
+        die(f"A beállításfájl hibás vagy nem olvasható: {cfg.path} ({cfg.broken})")
+        if a.cmd == "run":
+            return 1
     try:
         return fn(cfg, a) or 0
+    except ConfigError as e:
+        return die(str(e))
     except KeyboardInterrupt:
         return 130
     except PermissionError as e:
