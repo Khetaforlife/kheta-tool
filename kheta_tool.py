@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.14.2"
+__version__ = "2.14.3"
 
 
 # ==============================================================================
@@ -369,7 +369,7 @@ EN_TEXT = {
     'A játék és a monitor szinkronban frissít (kevesebb szaggatás), ha a monitor támogatja.': 'The game and the monitor refresh in sync (less stutter) if the monitor supports it.',
     'A kapcsolatod adatai': 'Your connection details',
     'A kijelző gyorsbillentyűje nem működik: ': 'The display hotkey does not work: ',
-    'A kijelző átlátszó, nem vesz el kattintást. X11 alatt (és XWaylanden) a játék felett marad; tiszta Waylanden a kompozitor dönti el, ezért ott a játékot keret nélküli ablakos módban futtasd. A gyorsbillentyű mindkét esetben működik (a bemeneti eszközöket olvassa).': 'The display is transparent and does not take clicks. On X11 (and XWayland) it stays above the game; on pure Wayland the compositor decides, so run the game in borderless windowed mode there. The hotkey works in both cases (it reads the input devices).',
+    'A kijelző az egérrel bárhová húzható, a helyét megjegyzi. X11 alatt (és XWaylanden) a játék felett marad; tiszta Waylanden a kompozitor dönti el, ezért ott a játékot keret nélküli ablakos módban futtasd. A gyorsbillentyű mindkét esetben működik (a bemeneti eszközöket olvassa).': 'The display can be dragged anywhere with the mouse, remembers its place. On X11 (and XWayland) it stays above the game; on pure Wayland the compositor decides, so run the game in borderless windowed mode there. The hotkey works in both cases (it reads the input devices).',
     'A kijelzők módja megváltozott.': 'The display mode changed.',
     'A kijelölt szint az aktív. A DPI gombbal az egéren ezek között lépkedsz.': 'The selected level is the active one. The DPI button on the mouse steps through these.',
     'A kisebb szám sötétebbé, a nagyobb világosabbá teszi ezt a monitort.': 'A lower number makes this monitor darker, a higher one brighter.',
@@ -530,7 +530,7 @@ EN_TEXT = {
     'Bluetooth-keresés…': 'Bluetooth scan…',
     'Bluetooth-os szalagok keresése': 'Scan for Bluetooth strips',
     'Bármely billentyűhöz, a középső és az oldalsó egérgombokhoz rendelhetsz billentyűkombinációt, szöveget, felvett sorozatot, médiavezérlést, program indítását, vagy letilthatod a gombot. Módosítóval (Ctrl/Shift/Alt) együtt külön makró adható. Ha a makrók be vannak kapcsolva, az ablak bezárásakor a Kheta Tool a tálcán (az óra mellett) fut tovább.': 'To any key, the middle and the side mouse buttons you can assign a key combination, text, a recorded sequence, a media control, launching a program, or you can disable the button. With a modifier (Ctrl/Shift/Alt) a separate macro can be set. When macros are on, closing the window keeps Kheta Tool running in the tray (next to the clock).',
-    'Bármelyik értéket a mellette lévő kis képernyő gombbal teheted ki vagy veheted le – a mérőórákon, a fogyasztásmérőben, a hőmérsékleteknél, a ventilátoroknál és a kártyákon is. A kijelző átlátszó, nem vesz el kattintást, és a játék felett marad ablakos vagy keret nélküli (borderless) teljes képernyős módban. Kizárólagos teljes képernyős (exclusive fullscreen) módban a Windows nem enged más ablakot a játék fölé – ott állítsd a játékot keret nélkülire.': 'You can put any value on or take it off with the small screen button next to it – on the gauges, in the power meter, at the temperatures, the fans and the cards too. The display is transparent, does not take clicks, and stays above the game in windowed or borderless fullscreen mode. In exclusive fullscreen Windows lets no other window over the game – set the game to borderless there.',
+    'Bármelyik értéket a mellette lévő kis képernyő gombbal teheted ki vagy veheted le – a mérőórákon, a fogyasztásmérőben, a hőmérsékleteknél, a ventilátoroknál és a kártyákon is. A kijelző az egérrel bárhová húzható, a helyét megjegyzi, és a játék felett marad ablakos vagy keret nélküli (borderless) teljes képernyős módban. Kizárólagos teljes képernyős (exclusive fullscreen) módban a Windows nem enged más ablakot a játék fölé – ott állítsd a játékot keret nélkülire.': 'You can put any value on or take it off with the small screen button next to it – on the gauges, in the power meter, at the temperatures, the fans and the cards too. The display can be dragged anywhere with the mouse, remembers its place, and stays above the game in windowed or borderless fullscreen mode. In exclusive fullscreen Windows lets no other window over the game – set the game to borderless there.',
     'C: MEGHAJTÓ': 'DRIVE C:',
     'C:\\Program Files\\Gyártó\\program.exe   vagy   https://gyarto.hu/letoltes': 'C:\\\\Program Files\\\\Manufacturer\\\\program.exe   or   https://manufacturer.com/download',
     'CPU HŐMÉRSÉKLET': 'CPU TEMPERATURE',
@@ -575,7 +575,6 @@ EN_TEXT = {
     'Egy mentett vagy beépített kombó kerül az eszközökre (billentyűzet, egér, RGB, szalagok).': 'A saved or built-in combo is sent to the devices (keyboard, mouse, RGB, strips).',
     'Egy monitor van csatlakoztatva.': 'One monitor is connected.',
     'Egy programhoz kötött beállítások: indulásakor érvényesülnek, kilépésekor minden visszaáll': 'Settings tied to a program: they apply when it starts, everything is restored when it quits',
-    'Mozgatható (egérrel húzható)': 'Movable (drag with the mouse)',
     'Egy sorban': 'In one row',
     'Egy szín vagy kombó minden eszközre egyszerre': 'One colour or combo for every device at once',
     'Egyik sem': 'None',
@@ -9362,7 +9361,7 @@ def power_total(parts, eff=87):
 # ------------------------------------------------------------------ overlay
 OVERLAY_DEFAULTS = {"enabled": False, "items": ["cpu", "cpu_temp", "gpu", "gpu_temp", "ram", "pw_wall"],
                     "corner": "tr", "screen": 0, "size": 1, "opacity": 60, "labels": True, "colors": True,
-                    "row": False, "interval": 2, "hotkey": "Ctrl+Shift+O", "margin": 12, "movable": False, "pos": None}
+                    "row": False, "interval": 2, "hotkey": "Ctrl+Shift+O", "margin": 12, "pos": None}
 CORNERS = {"tr": "Jobb felül", "tl": "Bal felül", "br": "Jobb alul", "bl": "Bal alul"}
 SIZES = {0: ("Kicsi", 8.5), 1: ("Közepes", 10.5), 2: ("Nagy", 13.0), 3: ("Nagyon nagy", 16.0)}
 monitor_INTERVALS = {1: "1 mp", 2: "2 mp", 5: "5 mp"}
@@ -9436,13 +9435,14 @@ def register_hotkey(hwnd, name):
 
 
 class Overlay(QWidget):
-    """Small always-on-top, click-through window in a corner of the screen."""
+    """Small always-on-top window in a corner of the screen; drag it with the mouse to any place."""
 
     def __init__(self):
-        super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.WindowTransparentForInput
+        super().__init__(None, Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool
                          | Qt.NoDropShadowWindowHint | Qt.WindowDoesNotAcceptFocus)
         self.setAttribute(Qt.WA_TranslucentBackground); self.setAttribute(Qt.WA_ShowWithoutActivating)
         self.setWindowTitle("Kheta Tool – képernyő-kijelző")
+        self.setCursor(Qt.SizeAllCursor)          # always draggable with the mouse
         self.o = dict(OVERLAY_DEFAULTS)
         self.rows = []  # [(label, value, colour)]
         self._last_top = 0.0
@@ -9452,17 +9452,10 @@ class Overlay(QWidget):
 
     def configure(self, o):
         self.o = dict(o)
-        locked = not self.o.get("movable")
-        if bool(self.windowFlags() & Qt.WindowTransparentForInput) != locked:
-            shown = self.isVisible()
-            self.setWindowFlag(Qt.WindowTransparentForInput, locked)   # changing a flag hides the window
-            if shown:
-                self.show()
-        self.setCursor(Qt.ArrowCursor if locked else Qt.SizeAllCursor)
         self._relayout(); self.update()
 
     def mousePressEvent(self, e):
-        if self.o.get("movable") and e.button() == Qt.LeftButton:
+        if e.button() == Qt.LeftButton:
             self._grab = e.globalPosition().toPoint() - self.pos()
 
     def mouseMoveEvent(self, e):
@@ -12220,8 +12213,7 @@ class SystemPage(Page):
         val = QLabel(f"{sl.value()}%"); val.setMinimumWidth(40)
         sl.valueChanged.connect(lambda v: (val.setText(f"{v}%"), self._ov_set("opacity", v)))
         r.addWidget(sl); r.addWidget(val); r.addSpacing(12)
-        for key, text in (("labels", "Címkék"), ("colors", "Színes értékek"), ("row", "Egy sorban"),
-                          ("movable", "Mozgatható (egérrel húzható)")):
+        for key, text in (("labels", "Címkék"), ("colors", "Színes értékek"), ("row", "Egy sorban")):
             cb = QCheckBox(text); cb.setChecked(bool(self.ov.get(key)))
             cb.toggled.connect(lambda on, k=key: self._ov_set(k, on)); r.addWidget(cb)
         r.addStretch(1); l.addLayout(r)
@@ -12229,12 +12221,12 @@ class SystemPage(Page):
         t = QLabel("Megjelenített értékek (sorrendben)"); t.setStyleSheet("font-weight: 600; margin-top: 6px;"); l.addWidget(t)
         self.ov_list = QVBoxLayout(); self.ov_list.setSpacing(3); l.addLayout(self.ov_list)
         l.addWidget(_hint("Bármelyik értéket a mellette lévő kis képernyő gombbal teheted ki vagy veheted le – a mérőórákon, a "
-                          "fogyasztásmérőben, a hőmérsékleteknél, a ventilátoroknál és a kártyákon is. A kijelző "
-                          "átlátszó, nem vesz el kattintást, és a játék felett marad ablakos vagy keret nélküli "
+                          "fogyasztásmérőben, a hőmérsékleteknél, a ventilátoroknál és a kártyákon is. A kijelző az "
+                          "egérrel bárhová húzható, a helyét megjegyzi, és a játék felett marad ablakos vagy keret nélküli "
                           "(borderless) teljes képernyős módban. Kizárólagos teljes képernyős (exclusive fullscreen) "
                           "módban a Windows nem enged más ablakot a játék fölé – ott állítsd a játékot keret nélkülire."
                           if IS_WIN else
-                          "A kijelző átlátszó, nem vesz el kattintást. X11 alatt (és XWaylanden) a játék felett marad; "
+                          "A kijelző az egérrel bárhová húzható, a helyét megjegyzi. X11 alatt (és XWaylanden) a játék felett marad; "
                           "tiszta Waylanden a kompozitor dönti el, ezért ott a játékot keret nélküli ablakos módban "
                           "futtasd. A gyorsbillentyű mindkét esetben működik (a bemeneti eszközöket olvassa)."))
         self.outer.addWidget(c)
