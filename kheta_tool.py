@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.14.0"
+__version__ = "2.14.1"
 
 
 # ==============================================================================
@@ -252,8 +252,9 @@ def settings_save(data):
         bak = FILE.with_name(FILE.name + ".bak")
         try:
             if FILE.exists() and (not bak.exists() or time.time() - bak.stat().st_mtime > 30):
-                shutil.copy2(FILE, bak)
-        except OSError:
+                if isinstance(json.loads(FILE.read_text(encoding="utf-8-sig")), dict):
+                    shutil.copy2(FILE, bak)
+        except (OSError, ValueError):
             pass
         os.replace(tmp, FILE)
 
@@ -4690,6 +4691,8 @@ class MainWindow(QMainWindow):
         app.setQuitOnLastWindowClosed(False)
         self._really_quit = True
         macros_engine.stop(); stop()
+        for web in self.findChildren(WebCard):
+            web.stop()
         if getattr(self, "sysp", None) is not None and self.sysp.overlay is not None:
             self.sysp.overlay.close()
         if self.tray:
@@ -5497,11 +5500,11 @@ if IS_WIN:
         return out
 
 
-    _display_MAKERS = {"DEL": "Dell", "DLL": "Dell", "GSM": "LG", "LGD": "LG", "SAM": "Samsung", "SEC": "Samsung", "AUS": "ASUS",
+    _display_MAKERS = {"DEL": "Dell", "DLL": "Dell", "GSM": "LG", "LGD": "LG (laptop)", "SAM": "Samsung", "SEC": "Samsung", "AUS": "ASUS",
                "ACI": "ASUS", "ACR": "Acer", "BNQ": "BenQ", "MSI": "MSI", "GBT": "Gigabyte", "AOC": "AOC", "PHL": "Philips",
                "HWP": "HP", "HPN": "HP", "LEN": "Lenovo", "VSC": "ViewSonic", "IVM": "Iiyama", "NEC": "NEC", "EIZ": "EIZO",
                "SNY": "Sony", "PAN": "Panasonic", "TOS": "Toshiba", "MEI": "Panasonic", "APP": "Apple", "HSD": "Hannspree",
-               "CMN": "Innolux (laptop)", "BOE": "BOE (laptop)", "LGD": "LG (laptop)", "AUO": "AUO (laptop)",
+               "CMN": "Innolux (laptop)", "BOE": "BOE (laptop)", "AUO": "AUO (laptop)",
                "SHP": "Sharp", "XMI": "Xiaomi", "HKC": "HKC", "KOS": "KDS", "MAX": "Maxdata", "FUS": "Fujitsu"}
     _display_TECH = {0: "VGA", 1: "S-Video", 2: "Composite", 3: "Component", 4: "DVI", 5: "HDMI", 6: "LVDS", 8: "D-Sub", 9: "SDI",
              10: "DisplayPort", 11: "DisplayPort", 12: "UDI", 13: "UDI", 14: "SDTV dongle", 15: "Miracast",
@@ -14394,6 +14397,8 @@ class WebCard(QFrame):
         port = int(self.cfg.get("port", 8765))
 
         class H(http.server.BaseHTTPRequestHandler):
+            timeout = 10          # a client that says nothing must not keep its thread for ever
+
             def do_GET(self):
                 p = self.path.split("?")[0]
                 if p == f"/{token}/data":
@@ -14412,7 +14417,7 @@ class WebCard(QFrame):
 
         class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
             daemon_threads = True
-            allow_reuse_address = True
+            allow_reuse_address = not IS_WIN      # on Windows "reuse" lets two programs share one port
         try:
             self.srv = S(("0.0.0.0", port), H)
         except OSError as e:
@@ -14432,10 +14437,13 @@ class WebCard(QFrame):
         if on:
             self._start()
         else:
-            if self.srv:
-                srv, self.srv = self.srv, None
-                threading.Thread(target=lambda: (srv.shutdown(), srv.server_close()), daemon=True).start()
-            self.tm.stop(); self.url.setText("")
+            self.stop()
+
+    def stop(self):
+        if self.srv:
+            srv, self.srv = self.srv, None
+            srv.shutdown(); srv.server_close()          # returns within half a second; the port is free afterwards
+        self.tm.stop(); self.url.setText("")
 
 
 # ==============================================================================
