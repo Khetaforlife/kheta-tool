@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.14.1"
+__version__ = "2.14.2"
 
 
 # ==============================================================================
@@ -4418,6 +4418,9 @@ class DevicesPage(Page):
 
 
 # --------------------------------------------------------------------------- window
+from PySide6.QtWidgets import QSizePolicy, QSpacerItem
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -4488,6 +4491,9 @@ class MainWindow(QMainWindow):
         for pg, rv in resets.items():
             if rv:
                 pg.enable_reset(*rv)
+        # the menu scrolls when the window is too low for it; its buttons are never squeezed (that cut the labels)
+        box = QWidget(); nl = QVBoxLayout(box); nl.setContentsMargins(0, 0, 0, 0); nl.setSpacing(6)
+        self._nav_gaps, self._nav_box = [], box
         self.page_index = {}
         self.page_keys = [icon for _p, icon, _n in pages]
         for i, (page, icon, name) in enumerate(pages):
@@ -4499,14 +4505,23 @@ class MainWindow(QMainWindow):
             b = QPushButton(f"  {name}"); b.setObjectName("nav"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
             b.setIcon(nav_icon(icon)); b.setIconSize(QSize(22, 22))
             b._label = f"  {name}"; b.setToolTip(name)
-            self.nav.addButton(b, i); sl.addWidget(b); self.nav_btns.append(b)
+            self.nav.addButton(b, i); nl.addWidget(b); self.nav_btns.append(b)
             if i in (0, 5, 6, 8, 9):                # lines: after the peripherals, after Devices, after the lights, after Macros
-                sl.addSpacing(10)
-                line = QFrame(); line.setFixedHeight(1); line.setStyleSheet("background:#24212f;"); sl.addWidget(line)
-                sl.addSpacing(10)
+                line = QFrame(); line.setFixedHeight(1); line.setStyleSheet("background:#24212f;")
+                for w_ in (None, line, None):
+                    if w_ is None:
+                        gap = QSpacerItem(0, 10, QSizePolicy.Minimum, QSizePolicy.Fixed)
+                        nl.addItem(gap); self._nav_gaps.append(gap)
+                    else:
+                        nl.addWidget(w_)
         self.nav.idClicked.connect(self._go)
         self.nav.button(0).setChecked(True)
-        sl.addStretch(1)
+        nl.addStretch(1)
+        self.nav_area = QScrollArea(); self.nav_area.setFrameShape(QFrame.NoFrame); self.nav_area.setWidgetResizable(True)
+        self.nav_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
+        self.nav_area.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }")
+        self.nav_area.setWidget(box)
+        sl.addWidget(self.nav_area, 1)
         self.auto = QCheckBox("Beállítások betöltése indításkor"); self.auto.setChecked(bool(self.cfg.get("apply_on_start", True)))
         self.auto.setObjectName("hint")
         self.auto.toggled.connect(self._auto_changed)
@@ -4796,6 +4811,19 @@ class MainWindow(QMainWindow):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self._compact(e.size().width() < self.COMPACT_W)
+        self._tight_menu(e.size().height() < 960)
+
+    def _tight_menu(self, on):
+        """Low window: smaller buttons and gaps, so the whole menu still fits without scrolling where possible."""
+        if getattr(self, "_is_tight", False) == on or not hasattr(self, "_nav_gaps"):
+            return
+        self._is_tight = on
+        for b in self.nav_btns:
+            b.setStyleSheet("padding-top: 5px; padding-bottom: 5px;" if on else "")
+        for gap in self._nav_gaps:
+            gap.changeSize(0, 0 if on else 10, QSizePolicy.Minimum, QSizePolicy.Fixed)
+        self._nav_box.layout().setSpacing(3 if on else 6)
+        self._nav_box.layout().invalidate()
 
     def _trim_now(self):
         import gc
@@ -4819,6 +4847,7 @@ class MainWindow(QMainWindow):
                 cb.setVisible(not on)
         for b in self.nav_btns:
             b.setText("" if on else b._label)
+        self.nav_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff if on else Qt.ScrollBarAsNeeded)
 
     def toast_text(self, text):
         if getattr(self, "_toast", None) is None:
