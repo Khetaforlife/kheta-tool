@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.13.1"
+__version__ = "2.14.0"
 
 
 # ==============================================================================
@@ -574,6 +574,7 @@ EN_TEXT = {
     'Egy mentett vagy beépített kombó kerül az eszközökre (billentyűzet, egér, RGB, szalagok).': 'A saved or built-in combo is sent to the devices (keyboard, mouse, RGB, strips).',
     'Egy monitor van csatlakoztatva.': 'One monitor is connected.',
     'Egy programhoz kötött beállítások: indulásakor érvényesülnek, kilépésekor minden visszaáll': 'Settings tied to a program: they apply when it starts, everything is restored when it quits',
+    'Mozgatható (egérrel húzható)': 'Movable (drag with the mouse)',
     'Egy sorban': 'In one row',
     'Egy szín vagy kombó minden eszközre egyszerre': 'One colour or combo for every device at once',
     'Egyik sem': 'None',
@@ -9329,7 +9330,7 @@ def power_total(parts, eff=87):
 # ------------------------------------------------------------------ overlay
 OVERLAY_DEFAULTS = {"enabled": False, "items": ["cpu", "cpu_temp", "gpu", "gpu_temp", "ram", "pw_wall"],
                     "corner": "tr", "screen": 0, "size": 1, "opacity": 60, "labels": True, "colors": True,
-                    "row": False, "interval": 2, "hotkey": "Ctrl+Shift+O", "margin": 12}
+                    "row": False, "interval": 2, "hotkey": "Ctrl+Shift+O", "margin": 12, "movable": False, "pos": None}
 CORNERS = {"tr": "Jobb felül", "tl": "Bal felül", "br": "Jobb alul", "bl": "Bal alul"}
 SIZES = {0: ("Kicsi", 8.5), 1: ("Közepes", 10.5), 2: ("Nagy", 13.0), 3: ("Nagyon nagy", 16.0)}
 monitor_INTERVALS = {1: "1 mp", 2: "2 mp", 5: "5 mp"}
@@ -9414,8 +9415,35 @@ class Overlay(QWidget):
         self.rows = []  # [(label, value, colour)]
         self._last_top = 0.0
 
+    on_moved = None       # called with [x, y] when the display has been dragged to a new place
+    _grab = None
+
     def configure(self, o):
-        self.o = dict(o); self._relayout()
+        self.o = dict(o)
+        locked = not self.o.get("movable")
+        if bool(self.windowFlags() & Qt.WindowTransparentForInput) != locked:
+            shown = self.isVisible()
+            self.setWindowFlag(Qt.WindowTransparentForInput, locked)   # changing a flag hides the window
+            if shown:
+                self.show()
+        self.setCursor(Qt.ArrowCursor if locked else Qt.SizeAllCursor)
+        self._relayout(); self.update()
+
+    def mousePressEvent(self, e):
+        if self.o.get("movable") and e.button() == Qt.LeftButton:
+            self._grab = e.globalPosition().toPoint() - self.pos()
+
+    def mouseMoveEvent(self, e):
+        if self._grab is not None:
+            self.move(e.globalPosition().toPoint() - self._grab)
+
+    def mouseReleaseEvent(self, e):
+        if self._grab is None:
+            return
+        self._grab = None
+        self.o["pos"] = [self.x(), self.y()]
+        if self.on_moved:
+            self.on_moved(self.o["pos"])
 
     def set_rows(self, rows):
         self.rows = rows; self._relayout(); self.update()
@@ -9448,6 +9476,11 @@ class Overlay(QWidget):
         g, m, c = scr.geometry(), int(self.o.get("margin", 12)), self.o.get("corner", "tr")
         x = g.x() + m if c in ("tl", "bl") else g.x() + g.width() - W - m
         y = g.y() + m if c in ("tl", "tr") else g.y() + g.height() - H - m
+        pos = self.o.get("pos")
+        if self._grab is not None:          # being dragged: only the size may change
+            x, y = self.x(), self.y()
+        elif pos and QGuiApplication.screenAt(QPoint(int(pos[0]) + 8, int(pos[1]) + 8)):
+            x, y = int(pos[0]), int(pos[1])    # the dragged place, as long as a monitor is still there
         self.setGeometry(x, y, W, H)
 
     def _topmost(self):
@@ -12155,7 +12188,8 @@ class SystemPage(Page):
         val = QLabel(f"{sl.value()}%"); val.setMinimumWidth(40)
         sl.valueChanged.connect(lambda v: (val.setText(f"{v}%"), self._ov_set("opacity", v)))
         r.addWidget(sl); r.addWidget(val); r.addSpacing(12)
-        for key, text in (("labels", "Címkék"), ("colors", "Színes értékek"), ("row", "Egy sorban")):
+        for key, text in (("labels", "Címkék"), ("colors", "Színes értékek"), ("row", "Egy sorban"),
+                          ("movable", "Mozgatható (egérrel húzható)")):
             cb = QCheckBox(text); cb.setChecked(bool(self.ov.get(key)))
             cb.toggled.connect(lambda on, k=key: self._ov_set(k, on)); r.addWidget(cb)
         r.addStretch(1); l.addLayout(r)
@@ -12204,7 +12238,10 @@ class SystemPage(Page):
     def _ov_set(self, key, value):
         if self.ov.get(key) == value:
             return
-        self.ov[key] = value; self._save_ov()
+        self.ov[key] = value
+        if key in ("corner", "screen"):    # choosing a corner or monitor puts it back there
+            self.ov["pos"] = None
+        self._save_ov()
         if key == "hotkey":
             self._register_hotkey()
         if key == "enabled":
@@ -12219,6 +12256,9 @@ class SystemPage(Page):
             self._timer_update()
         self._push_overlay()
 
+    def _ov_moved(self, pos):
+        self.ov["pos"] = pos; self._save_ov()
+
     def toggle_overlay(self):
         self.ov_on.setChecked(not self.ov_on.isChecked())
 
@@ -12230,6 +12270,7 @@ class SystemPage(Page):
             return
         if self.overlay is None:
             self.overlay = Overlay()
+            self.overlay.on_moved = self._ov_moved
         self.overlay.configure(self.ov)
         self.overlay.set_rows([self.metrics.get(m, (self.mnames.get(m, "…"), "—", "#75728c")) for m in self.ov["items"]])
         if not self.overlay.isVisible():
