@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.13.0"
+__version__ = "2.13.1"
 
 
 # ==============================================================================
@@ -9278,16 +9278,23 @@ def power_parts(x, sens, static):
         return None
 
     cpu = lhm("cpu", "package", "cpu ppt", "total")
+    if cpu is not None and not 0 <= cpu <= 600:     # a glitchy reading (counter overflow): not a real CPU power
+        cpu = None
     parts.append({"id": "pw_cpu", "name": "Processzor", "watts": cpu, "measured": cpu is not None,
                   "detail": "szenzor (CPU Package)" if cpu is not None else "a részletes szenzorok kellenek hozzá"})
     gpus = (x or {}).get("gpus") or []
     if gpus:
         for i, g in enumerate(gpus):
+            gw = g.get("power")
+            if gw is not None and not 0 <= gw <= max(900.0, (g.get("power_limit") or 0) * 1.6):
+                gw = None
             parts.append({"id": "pw_gpu" if i == 0 else f"pw_gpu{i}", "name": "Videókártya" + (f" {i + 1}" if i else ""),
-                          "watts": g.get("power"), "measured": g.get("power") is not None,
+                          "watts": gw, "measured": gw is not None,
                           "detail": f"szenzor ({g['name']})"})
     else:
         gp = lhm("gpu", "package", "total", "board", "power")
+        if gp is not None and not 0 <= gp <= 900:
+            gp = None
         real = ((static or {}).get("gpu_real") or [{}])
         parts.append({"id": "pw_gpu", "name": "Videókártya", "watts": gp, "measured": gp is not None,
                       "detail": f"szenzor ({real[0].get('name', '')})".replace(" ()", "") if gp is not None
@@ -11924,6 +11931,7 @@ class SystemPage(Page):
         self.pins, self.metrics, self.mnames = {}, {}, {}
         self.overlay = None
         self.energy_wh, self.energy_s, self.peak_w, self._last_t, self.wall_w = 0.0, 0.0, 0.0, None, None
+        self._prev_w = None
         self.pool = QThreadPool(self); self.pool.setMaxThreadCount(1)
         self._busy = False
 
@@ -12246,7 +12254,7 @@ class SystemPage(Page):
             self._fill_power(self.last, self.sens or [], count=False)
 
     def _reset_energy(self):
-        self.energy_wh, self.energy_s, self.peak_w = 0.0, 0.0, 0.0
+        self.energy_wh, self.energy_s, self.peak_w, self._prev_w = 0.0, 0.0, 0.0, None
         if self.last:
             self._fill_power(self.last, self.sens or [], count=False)
 
@@ -12260,7 +12268,9 @@ class SystemPage(Page):
                 dt = min(now - self._last_t, 15.0)
                 self.energy_wh += wall * dt / 3600; self.energy_s += dt
             self._last_t = now
-            self.peak_w = max(self.peak_w, wall)
+            # the peak counts only what two samples in a row confirm: one odd reading never becomes "the peak"
+            self.peak_w = max(self.peak_w, min(wall, self._prev_w if self._prev_w is not None else 0.0))
+            self._prev_w = wall
         self.wall_w = wall
         self.pw_wall_lbl.setText(f"{pre}{fmt(wall, 'W')}"); self.pw_dc_lbl.setText(f"{pre}{fmt(dc, 'W')}")
         self.pw_peak_lbl.setText(fmt(self.peak_w, "W") if self.peak_w else "—")
