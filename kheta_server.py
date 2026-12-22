@@ -233,7 +233,17 @@ import time
 import psutil
 
 nettest_HOST = "speed.cloudflare.com"
-_CTX = ssl.create_default_context()
+_ctx_mx, _ctx_box = threading.Lock(), []
+
+
+def tls_context():
+    """The normal (verifying) TLS settings. Reading the CA list takes ~10-20 ms, so it happens once and only when needed."""
+    with _ctx_mx:
+        if not _ctx_box:
+            _ctx_box.append(ssl.create_default_context())
+        return _ctx_box[0]
+
+
 _nettest_NOWIN = 0x08000000 if os.name == "nt" else 0
 
 
@@ -242,7 +252,7 @@ class Cancelled(Exception):
 
 
 def _conn(timeout=8):
-    return http.client.HTTPSConnection(nettest_HOST, timeout=timeout, context=_CTX)
+    return http.client.HTTPSConnection(nettest_HOST, timeout=timeout, context=tls_context())
 
 
 # --------------------------------------------------------------------------- latency
@@ -878,9 +888,20 @@ def _chip_kind(chip):
     return "board"
 
 
+_HW_NAMES = {}
+
+
 def _hw_name(chip, kind, hwdir, cpu_model):
+    """Name of the hardware behind a sensor chip; asked once per device (it may start lspci)."""
     if kind == "cpu":
         return cpu_model
+    key = (chip, os.path.realpath(hwdir))
+    if key not in _HW_NAMES:
+        _HW_NAMES[key] = _hw_name_read(chip, kind, hwdir)
+    return _HW_NAMES[key]
+
+
+def _hw_name_read(chip, kind, hwdir):
     dev = os.path.realpath(hwdir + "/device")
     if kind == "disk":
         if chip == "nvme":
@@ -1020,6 +1041,7 @@ def sensor_sources():
 import argparse
 import base64
 import hashlib
+import heapq
 import hmac
 import secrets
 import threading
@@ -1032,7 +1054,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
-__version__ = "1.4.4"
+__version__ = "1.4.5"
 PRODUCT = "Kheta Server"
 API = "/api/v1"
 DEFAULT_PORT = 8765
@@ -1270,12 +1292,12 @@ class Throttle:
 # ==============================================================================
 # Kheta Server: measuring
 # ==============================================================================
-def _cmd(args, timeout=6):
-    """stdout of a command or '' (missing program, timeout, error)."""
+def _cmd(args, timeout=6, ok=(0, 1)):
+    """stdout of a command or '' (missing program, timeout, an exit code that is not in `ok`; ok=None: any)."""
     try:
         r = subprocess.run(args, capture_output=True, text=True, timeout=timeout, errors="replace",
                            creationflags=NO_WINDOW if IS_WIN else 0)
-        return r.stdout if r.returncode in (0, 1) else ""
+        return r.stdout if ok is None or r.returncode in ok else ""
     except (OSError, subprocess.SubprocessError):
         return ""
 
@@ -1302,8 +1324,8 @@ class Sampler(threading.Thread):
 
     # ---- expensive probes, cached
     def cached(self, key, ttl, fn):
-        now = time.time()
-        t, v = self.slow.get(key, (0, None))
+        now = time.monotonic()                      # not the wall clock: that jumps when the time is set (NTP after boot)
+        t, v = self.slow.get(key, (float("-inf"), None))
         if now - t >= ttl:
             try:
                 v = fn()
@@ -1314,13 +1336,13 @@ class Sampler(threading.Thread):
 
     def cached_bg(self, key, ttl, fn):
         """Like cached(), for probes that take many seconds: they run in their own thread, the last answer is returned."""
-        t, v = self.slow.get(key, (0, None))
-        if time.time() - t >= ttl:
-            self.slow[key] = (time.time(), v)     # marked first: only one probe at a time
+        t, v = self.slow.get(key, (float("-inf"), None))
+        if time.monotonic() - t >= ttl:
+            self.slow[key] = (time.monotonic(), v)     # marked first: only one probe at a time
 
             def job():
                 try:
-                    self.slow[key] = (time.time(), fn())
+                    self.slow[key] = (time.monotonic(), fn())
                 except Exception:  # noqa: BLE001
                     pass
             threading.Thread(target=job, daemon=True, name=key).start()
@@ -1328,7 +1350,7 @@ class Sampler(threading.Thread):
 
     def run(self):
         while not self.stop_ev.is_set():
-            t0 = time.time()
+            t0 = time.monotonic()
             try:
                 snap = self.collect()
                 with self.mx:
@@ -1339,7 +1361,7 @@ class Sampler(threading.Thread):
             except Exception as e:  # noqa: BLE001
                 with self.mx:
                     self.snap = dict(self.snap, error=str(e))
-            self.stop_ev.wait(max(0.5, self.every - (time.time() - t0)))
+            self.stop_ev.wait(max(0.5, self.every - (time.monotonic() - t0)))
 
     def stop(self):
         self.stop_ev.set()
@@ -1374,10 +1396,10 @@ class Sampler(threading.Thread):
                         "uptime": now - boot, "users": (self.cached("users", 20, _users) if self.cfg["share_details"] else [])},
             "time": now, "cpu": cpu, "memory": memory,
             "disks": self.cached("disks", 30, _disks_now) or [],
-            "disk_io": self.disk_io(now),
-            "network": self.network(now),
+            "disk_io": self.disk_io(time.monotonic()),
+            "network": self.network(time.monotonic()),
             "sensors": self.cached("sensors", 10, _sensors_now) or {"temps": [], "fans": [], "power": []},
-            "gpus": self.cached("gpus", 5, _nvidia_gpus) or [],
+            "gpus": self.cached("gpus", 10, _nvidia_gpus) or [],
             "processes": self.cached("procs", 20 if os.name == "nt" else 6, lambda: _top_processes(8, self.cfg["share_details"])) or {"cpu": [], "mem": [], "count": 0},
             "ports": (self.cached("ports", 60, _listening) or []) if self.cfg["share_details"] else [],
             "services": self.cached("services", 10, lambda: _services(self.cfg["services"])) or [],
@@ -1389,28 +1411,32 @@ class Sampler(threading.Thread):
 
     def disk_io(self, now):
         try:
-            io = psutil.disk_io_counters()
+            io = psutil.disk_io_counters(perdisk=True) or {}
         except Exception:  # noqa: BLE001
-            io = None
-        if io is None:
+            io = {}
+        if not io:
             return {"read_rate": 0, "write_rate": 0}
-        cur = (now, io.read_bytes, io.write_bytes)
+        names = self.cached("real_disks:" + ",".join(sorted(io)), 60, lambda: _real_disks(io)) or sorted(io)
+        cur = (now, sum(io[n].read_bytes for n in names), sum(io[n].write_bytes for n in names), names)
         prev, self.prev_disk = self.prev_disk, cur
-        if not prev or cur[0] <= prev[0]:
+        if not prev or cur[0] <= prev[0] or prev[3] != names:       # a disk came or went: no false jump
             return {"read_rate": 0, "write_rate": 0}
         dt = cur[0] - prev[0]
         return {"read_rate": max(0, (cur[1] - prev[1]) / dt), "write_rate": max(0, (cur[2] - prev[2]) / dt)}
 
     def network(self, now):
-        io = psutil.net_io_counters()
-        cur = (now, io.bytes_recv, io.bytes_sent)
+        nics = psutil.net_io_counters(pernic=True) or {}
+        names = self.cached("real_nics:" + ",".join(sorted(nics)), 60, lambda: _real_nics(nics)) or sorted(nics)
+        io = [nics[n] for n in names]
+        recv, sent = sum(x.bytes_recv for x in io), sum(x.bytes_sent for x in io)
+        cur = (now, recv, sent, names)
         prev, self.prev_net = self.prev_net, cur
         rx = tx = 0.0
-        if prev and cur[0] > prev[0]:
+        if prev and cur[0] > prev[0] and prev[3] == names:
             dt = cur[0] - prev[0]
             rx, tx = max(0, (cur[1] - prev[1]) / dt), max(0, (cur[2] - prev[2]) / dt)
-        return {"rx_rate": rx, "tx_rate": tx, "rx_total": io.bytes_recv, "tx_total": io.bytes_sent,
-                "errors": io.errin + io.errout, "drops": io.dropin + io.dropout,
+        return {"rx_rate": rx, "tx_rate": tx, "rx_total": recv, "tx_total": sent,
+                "errors": sum(x.errin + x.errout for x in io), "drops": sum(x.dropin + x.dropout for x in io),
                 "addresses": self.cached("addrs", 60, _addresses) or [],
                 "connections": self.cached("conns", 30, _connection_count)}
 
@@ -1445,6 +1471,18 @@ class Sampler(threading.Thread):
             res.update(state="error", error=str(e))
         with self.mx:
             self.speed = {"state": "idle", "last": res, "started": 0}
+
+
+def _real_nics(names):
+    """The network cards that really carry the traffic. Loopback, Docker / VM bridges and VPN tunnels are left out: their
+    bytes go through a real card as well (or never leave the machine), so they would be counted twice."""
+    real = [n for n in sorted(names) if os.path.exists(f"/sys/class/net/{n}/device")]
+    return real or [n for n in sorted(names) if n != "lo" and not n.lower().startswith(("loopback", "docker", "veth", "br-", "virbr"))]
+
+
+def _real_disks(names):
+    """Physical drives only: LVM / LUKS / RAID devices on top of them would count every byte twice."""
+    return [n for n in sorted(names) if os.path.exists(f"/sys/block/{n}/device")]
 
 
 def _cpu_model_any():
@@ -1590,37 +1628,31 @@ def _cpu_freq_now():
 def _top_processes(n, share=True):
     rows = []
     ncpu = psutil.cpu_count() or 1
-    for p in psutil.process_iter(["pid", "name", "cpu_percent", "memory_info", "username"]):
+    for p in psutil.process_iter(["pid", "name", "cpu_percent", "memory_info"]):
         try:
             i = p.info
             if i["pid"] == 0:
                 continue                      # Windows "System Idle Process" is not a program
             rows.append({"pid": i["pid"], "name": i["name"] or "?", "cpu": (i["cpu_percent"] or 0.0) / ncpu,
-                         "rss": i["memory_info"].rss if i["memory_info"] else 0, "user": (i["username"] or "") if share else ""})
+                         "rss": i["memory_info"].rss if i["memory_info"] else 0, "user": "", "_p": p})
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
-    return {"cpu": sorted(rows, key=lambda r: -r["cpu"])[:n], "mem": sorted(rows, key=lambda r: -r["rss"])[:n], "count": len(rows)}
-
-
-_conn_cache = [0.0, None]
-
-
-def _inet_conns():
-    """One socket-table read shared by the listening-ports and the connection-count probes (it is the costliest call)."""
-    now = time.time()
-    if _conn_cache[1] is None or now - _conn_cache[0] > 5:
-        try:
-            _conn_cache[1] = psutil.net_connections(kind="inet")
-        except (psutil.AccessDenied, OSError):
-            _conn_cache[1] = None
-        _conn_cache[0] = now
-    return _conn_cache[1]
+    top_cpu, top_mem = heapq.nlargest(n, rows, key=lambda r: r["cpu"]), heapq.nlargest(n, rows, key=lambda r: r["rss"])
+    for r in {r["pid"]: r for r in top_cpu + top_mem}.values():          # the owner is looked up for the shown ones only
+        p = r.pop("_p")
+        if share:
+            try:
+                r["user"] = p.username()
+            except (psutil.Error, OSError, KeyError):
+                pass
+    return {"cpu": top_cpu, "mem": top_mem, "count": len(rows)}
 
 
 def _listening():
     seen, out = set(), []
-    conns = _inet_conns()
-    if conns is None:
+    try:
+        conns = psutil.net_connections(kind="tcp")      # costly (walks the open files of every process): once a minute
+    except (psutil.Error, OSError):
         return []
     for c in conns:
         if c.status != psutil.CONN_LISTEN or not c.laddr:
@@ -1640,8 +1672,20 @@ def _listening():
 
 
 def _connection_count():
-    conns = _inet_conns()
-    return None if conns is None else sum(1 for c in conns if c.status == psutil.CONN_ESTABLISHED)
+    if not IS_WIN:
+        n, found = 0, False
+        for path in ("/proc/net/tcp", "/proc/net/tcp6"):        # one small file each, no walk through the processes
+            try:
+                with open(path) as f:
+                    next(f, None); found = True
+                    n += sum(1 for ln in f if ln.split(None, 4)[3] == "01")
+            except (OSError, IndexError):
+                continue
+        return n if found else None
+    try:
+        return sum(1 for c in psutil.net_connections(kind="tcp") if c.status == psutil.CONN_ESTABLISHED)
+    except (psutil.Error, OSError):
+        return None
 
 
 def _addresses():
@@ -1654,11 +1698,14 @@ def _addresses():
 
 
 def _services(names):
-    out = []
-    for n in names:
-        txt = _cmd(["systemctl", "is-active", n], 5).strip() or "unknown"
-        out.append({"name": n, "state": txt, "ok": txt == "active"})
-    return out
+    """One systemctl call for all of them: it prints a state per line, and exits with 3 when any of them is not running."""
+    names = [str(n) for n in names]
+    if not names:
+        return []
+    states = _cmd(["systemctl", "is-active", "--"] + names, 5, ok=None).split()
+    if len(states) != len(names):             # e.g. a name systemctl refuses: ask one by one
+        states = [(_cmd(["systemctl", "is-active", "--", n], 5, ok=None).split() or ["unknown"])[0] for n in names]
+    return [{"name": n, "state": st, "ok": st == "active"} for n, st in zip(names, states)]
 
 
 def _failed_units():
@@ -1724,10 +1771,24 @@ def parse_check_target(text):
     return "tcp", f"{host}:{int(port)}"
 
 
+def _check_timeout(c):
+    try:
+        return max(1.0, min(15.0, float(c.get("timeout") or 5)))
+    except (TypeError, ValueError):               # mistyped by hand in the file
+        return 5.0
+
+
+def _check_every(c):
+    try:
+        return max(10, int(c.get("every") or 60))
+    except (TypeError, ValueError):
+        return 60
+
+
 def run_check(c):
     """One probe. Never reads a page body, never sends the API key or anything else of this machine."""
     t0 = time.time()
-    timeout = max(1.0, min(15.0, float(c.get("timeout") or 5)))
+    timeout = _check_timeout(c)
     out = {"ok": False, "ms": None, "status": None, "error": ""}
     try:
         if c["type"] == "tcp":
@@ -1736,7 +1797,7 @@ def run_check(c):
                 pass
             out["ok"] = True
         else:
-            opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=ssl.create_default_context()))
+            opener = urllib.request.build_opener(_NoRedirect, urllib.request.HTTPSHandler(context=tls_context()))
             req = urllib.request.Request(c["target"], headers={"User-Agent": f"kheta-server/{__version__}"})
             try:
                 r = opener.open(req, timeout=timeout)
@@ -1764,23 +1825,28 @@ class CheckRunner(threading.Thread):
 
     def _probe(self, c, oneshot=False):
         box = {}
-        w = threading.Thread(target=lambda: box.update(r=run_check(c)), daemon=True, name="probe")
+
+        def work():
+            res = run_check(c)
+            with self.mx:
+                box["r"] = res
+                self.stuck.discard(c["name"])     # the hanging probe came back after all: the check may run again
+        w = threading.Thread(target=work, daemon=True, name="probe")
         w.start()
-        w.join(max(1.0, min(15.0, float(c.get("timeout") or 5))) + 3)
-        r = box.get("r") or {"ok": False, "ms": None, "status": None, "error": "időtúllépés"}
-        if w.is_alive():
-            self.stuck.add(c["name"])             # the name lookup of the system hangs: wait for it before trying again
-        else:
-            self.stuck.discard(c["name"])
+        w.join(_check_timeout(c) + 3)
         now = time.time()
         with self.mx:
+            r = box.get("r")
+            if r is None:
+                self.stuck.add(c["name"])         # the name lookup of the system hangs: wait for it before trying again
+                r = {"ok": False, "ms": None, "status": None, "error": "időtúllépés"}
             old = self.state.get(c["name"])
             fails = 0 if r["ok"] else (2 if oneshot else (old["fails"] + 1 if old else 1))
             up = fails < 2
             since = old["since"] if old and old["up"] == up else now
             n, nok = (old["n"], old["nok"]) if old else (0, 0)
             self.state[c["name"]] = {"fails": fails, "up": up, "since": since, "last": now, "n": n + 1, "nok": nok + (1 if r["ok"] else 0), **r}
-            self.due[c["name"]] = now + (max(10, int(c.get("every") or 60)) if r["ok"] or fails >= 2 else 10)
+            self.due[c["name"]] = time.monotonic() + (_check_every(c) if r["ok"] or fails >= 2 else 10)
             self.busy.discard(c["name"])
 
     def _list(self):
@@ -1797,10 +1863,10 @@ class CheckRunner(threading.Thread):
         while not self.stop_ev.wait(2):
             try:
                 self.cfg.fresh()
-                now = time.time()
+                now = time.monotonic()
                 for c in self._list():
                     with self.mx:
-                        if c["name"] in self.busy or self.due.get(c["name"], 0) > now or c["name"] in self.stuck:
+                        if c["name"] in self.busy or self.due.get(c["name"], float("-inf")) > now or c["name"] in self.stuck:
                             continue
                         self.busy.add(c["name"])
                     threading.Thread(target=self._probe, args=(c,), daemon=True).start()
@@ -1840,13 +1906,13 @@ def read_history(cfg, hours, points=480):
         day += 86400
         if not os.path.exists(path):
             continue
-        with open(path, encoding="utf-8") as f:
+        with open(path, encoding="utf-8", errors="replace") as f:
             for line in f:
                 try:
                     r = json.loads(line)
                 except ValueError:
                     continue
-                if isinstance(r, dict) and r.get("t", 0) >= cut:
+                if isinstance(r, dict) and isinstance(r.get("t"), (int, float)) and r["t"] >= cut:
                     rows.append(r)
     rows.sort(key=lambda r: r["t"])
     step = -(-len(rows) // points) if rows else 1
@@ -1908,26 +1974,33 @@ class AlertEngine:
             with self.mx:
                 self.active.clear(); self.since.clear()
             return
-        now, present = time.time(), set()
-        for key, label, value, limit, unit in self.checks(s):
-            present.add(key)
+        now, items = time.time(), {}
+        for it in self.checks(s):                 # two drives of the same model share a name: the higher value counts
+            if it[0] not in items or it[2] > items[it[0]][2]:
+                items[it[0]] = it
+        for key, label, value, limit, unit in items.values():
             if value >= limit:
                 t0 = self.since.setdefault(key, now)
                 instant = key.startswith(("svc:", "failed", "docker", "chk:"))
                 if (instant or now - t0 >= a["for_seconds"]) and key not in self.active:
                     self._raise(key, label, value, limit, unit, now)
                 elif key in self.active:
-                    self.active[key]["value"] = value
+                    with self.mx:                 # the text follows (e.g. another failed unit joined the list)
+                        self.active[key].update(value=value, label=label, message=self._text(label, value, limit, unit))
             else:
                 self.since.pop(key, None)
                 if key in self.active:
                     self._clear(key, now)
         for key in list(self.active):
-            if key not in present:
+            if key not in items:
                 self._clear(key, now)
 
+    @staticmethod
+    def _text(label, value, limit, unit):
+        return f"{label}: {value:.1f}{unit} (határ: {limit}{unit})" if unit else label
+
     def _raise(self, key, label, value, limit, unit, now):
-        msg = f"{label}: {value:.1f}{unit} (határ: {limit}{unit})" if unit else label
+        msg = self._text(label, value, limit, unit)
         with self.mx:
             self.active[key] = {"key": key, "label": label, "message": msg, "value": value, "since": now}
             self.events.append({"time": now, "type": "raised", "message": msg})
@@ -1980,9 +2053,15 @@ def _post(url, body):
 
 
 _LOG_FILE = None
+_log_mx = threading.Lock()
 
 
 def log(msg):
+    with _log_mx:                                 # several threads log: a rotation must not run twice
+        _log(msg)
+
+
+def _log(msg):
     line = time.strftime("%Y-%m-%d %H:%M:%S ") + msg
     try:
         print(line, flush=True)
@@ -2014,8 +2093,9 @@ def peer_request(peer, path, method="GET", timeout=6):
                                  headers={"Authorization": "Bearer " + peer["key"], "User-Agent": f"kheta-server/{__version__}"})
     ctx = None
     if url.startswith("https"):
-        ctx = ssl.create_default_context()
+        ctx = tls_context()
         if peer.get("insecure"):                      # self-signed certificate on a private network
+            ctx = ssl.create_default_context()        # its own settings: the shared ones stay strict
             ctx.check_hostname = False; ctx.verify_mode = ssl.CERT_NONE
     handlers = [_NoRedirect] + ([urllib.request.HTTPSHandler(context=ctx)] if ctx else [])
     try:
@@ -2108,6 +2188,8 @@ class LimitedServer(ThreadingHTTPServer):
 class Handler(BaseHTTPRequestHandler):
     server_version = f"KhetaServer/{__version__}"
     protocol_version = "HTTP/1.1"
+    wbufsize = 65536                              # headers and body leave in one packet (two small ones wait for each other)
+    disable_nagle_algorithm = True
     timeout = 15                                  # a connection that says nothing for 15 s is closed (no slow-client attack)
 
     def log_message(self, fmt, *args):           # the request log would only hold noise
@@ -2245,12 +2327,13 @@ class App:
         self.httpd = None
 
     def serve(self):
-        c = self.cfg
+        c, told = self.cfg, False
         while True:                              # at boot Tailscale may come up after this service: wait for it, never fall back to 0.0.0.0
             addr = listen_address(c)
             if addr:
                 break
-            log("Várom a Tailscale-hálózatot (még nincs Tailscale-cím)…")
+            if not told:
+                told = True; log("Várom a Tailscale-hálózatot (még nincs Tailscale-cím)…")
             if self.sampler.stop_ev.wait(5):
                 return
         self.addr = addr
@@ -2269,32 +2352,32 @@ class App:
 
     def background(self):
         """Scheduled speed test and the optional CSV data log."""
-        last_speed = last_log = time.time()
-        last_hist, last_clean = 0.0, 0.0
-        last_upd, self.notified = 0.0, None
+        last_speed = last_log = time.monotonic()
+        last_hist = last_clean = float("-inf")
+        last_upd, self.notified = float("-inf"), None
         while not self.sampler.stop_ev.wait(5):
             try:
                 h = float(self.cfg["speedtest_every_hours"] or 0)
-                if h > 0 and time.time() - last_speed >= h * 3600:
-                    last_speed = time.time(); self.sampler.start_speedtest()
-                if time.time() - last_upd >= 3 * 3600:
-                    last_upd = time.time()
+                if h > 0 and time.monotonic() - last_speed >= h * 3600:
+                    last_speed = time.monotonic(); self.sampler.start_speedtest()
+                if time.monotonic() - last_upd >= 3 * 3600:
+                    last_upd = time.monotonic()
                     info = update_check(self.cfg)
                     if info and info["version"] != self.notified:
                         self.notified = info["version"]
                         log(f"Új verzió érhető el: {info['version']} (most: {__version__}) – {info['page']}  (frissítés: kheta-server update)")
                 hc = self.cfg["history"]
-                if hc["enabled"] and time.time() - last_hist >= 60:
-                    last_hist = time.time()
+                if hc["enabled"] and time.monotonic() - last_hist >= 60:
+                    last_hist = time.monotonic()
                     try:
                         self.write_history()
-                        if time.time() - last_clean >= 6 * 3600:
-                            last_clean = time.time(); self.clean_history()
+                        if time.monotonic() - last_clean >= 6 * 3600:
+                            last_clean = time.monotonic(); self.clean_history()
                     except OSError as e:
                         log(f"előzmény-írás hiba: {e}")
                 d = self.cfg["datalog"]
-                if d["enabled"] and time.time() - last_log >= max(5, int(d["every_seconds"])):
-                    last_log = time.time(); self.write_datalog()
+                if d["enabled"] and time.monotonic() - last_log >= max(5, int(d["every_seconds"])):
+                    last_log = time.monotonic(); self.write_datalog()
             except Exception as e:  # noqa: BLE001 - e.g. a mistyped value in the settings
                 log(f"háttérfeladat hiba: {e.__class__.__name__}: {e}")
 
@@ -2377,6 +2460,7 @@ const cls=v=>v>=90?'b':v>=75?'w':'';const bar=(l,v,t)=>`<div class="row"><span>$
 const up=s=>{s=Math.floor(s);const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return (d?d+' nap ':'')+h+' ó '+m+' p'};
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function card(f){if(!f.ok)return `<div class="card"><h2>${esc(f.name)}</h2><div class="sub bad">${esc(f.error)}</div></div>`;const s=f.status,c=s.cpu,m=s.memory;
+if(!c)return `<div class="card"><h2>${esc(f.name)}</h2><div class="sub">mérés indul…</div></div>`;
 let h=`<div class="card"><h2>${esc(s.machine.name)}</h2><div class="sub">${esc(s.machine.os)} · üzemidő ${up(s.machine.uptime)}</div>`;
 for(const a of s.alerts)h+=`<div class="alert">⚠ ${esc(a.message)}</div>`;
 h+=bar('CPU',c.percent)+bar('Memória',m.percent,hb(m.used)+'/'+hb(m.total));
@@ -2389,10 +2473,11 @@ for(const c of (s.checks||[]))h+=`<div class="row"><span>${esc(c.name)}</span><s
 if(s.updates)h+=`<div class="row"><span>Frissítés</span><span>${s.updates.count} várakozik</span></div>`;
 const sp=s.speedtest.last;if(sp&&sp.state=='ok')h+=`<div class="row"><span>Speedtest</span><span>↓ ${(+sp.download).toFixed(0)} ↑ ${(+sp.upload).toFixed(0)} Mbit/s · ${(+sp.ping).toFixed(0)} ms</span></div>`;
 return h+`<small>${esc(s.machine.product)} ${esc(s.machine.version)}</small></div>`}
-async function load(){if(!key)return;try{const r=await fetch('/api/v1/fleet',{headers:{Authorization:'Bearer '+key}});
+let busy=false;async function load(){if(!key||busy||document.hidden)return;busy=true;try{const r=await fetch('/api/v1/fleet',{headers:{Authorization:'Bearer '+key}});
 if(r.status==401){$('#m').innerHTML='<div class="card bad">Rossz API-kulcs.</div>';return}
-const j=await r.json();$('#m').innerHTML=j.map(card).join('')}catch(e){$('#m').innerHTML='<div class="card bad">Nem érem el a szervert.</div>'}}
-load();setInterval(load,4000);</script></body></html>
+if(r.status==429){$('#m').innerHTML='<div class="card bad">Túl sok hibás kulcs, később próbáld.</div>';return}
+const j=await r.json();$('#m').innerHTML=j.map(card).join('')}catch(e){$('#m').innerHTML='<div class="card bad">Nem érem el a szervert.</div>'}finally{busy=false}}
+load();setInterval(load,4000);document.addEventListener('visibilitychange',load);</script></body></html>
 """
 
 
@@ -2412,15 +2497,15 @@ const $=s=>document.querySelector(s);let key=sessionStorage.getItem('k')||'';$('
 const esc=x=>String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function go(){key=$('#k').value.trim();sessionStorage.setItem('k',key);load()}
 const dur=s=>{s=Math.max(0,Math.floor(s));const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return d?d+' nap '+h+' ó':h?h+' ó '+m+' p':m+' p'};
-async function load(){if(!key)return;try{const r=await fetch('/api/v1/checks',{headers:{Authorization:'Bearer '+key}});
+let busy=false;async function load(){if(!key||busy||document.hidden)return;busy=true;try{const r=await fetch('/api/v1/checks',{headers:{Authorization:'Bearer '+key}});
 if(r.status==401){$('#m').innerHTML='<div class="top down">Rossz API-kulcs.</div>';return}
 if(r.status==429){$('#m').innerHTML='<div class="top down">Túl sok hibás kulcs, később próbáld.</div>';return}
 const j=await r.json(),c=j.checks,now=Date.now()/1000,down=c.filter(x=>x.ok===false).length;
 let h=!c.length?'<div class="top good">Nincs beállított ellenőrzés (kheta-server checks add …).</div>':down?`<div class="top down">${down} szolgáltatás nem elérhető</div>`:'<div class="top good">Minden elérhető</div>';
 for(const x of c)h+=`<div class="row"><span class="dot ${x.ok===false?'bad':x.ok?'ok':''}"></span><div class="name">${esc(x.name)}<div class="sub">${esc(x.target)}</div></div><div class="r">${x.ok===false?'<span style="color:#ff5c7a">'+esc(x.error||'nem válaszol')+'</span>':x.ok?x.ms+' ms':'…'}<div class="sub">${x.since?(x.ok===false?'kiesett: ':'elérhető: ')+dur(now-x.since)+' · ':''}${x.uptime!=null?x.uptime+' %':''}</div></div></div>`;
 if(j.events.length){h+='<h2>Legutóbbi események</h2>';for(const e of j.events.slice().reverse())h+=`<div class="ev">${new Date(e.time*1000).toLocaleString('hu-HU')} · ${e.type=='raised'?'⚠':'✔'} ${esc(e.message)}</div>`}
-$('#m').innerHTML=h+'<div class="sub" style="margin-top:18px">'+esc(j.machine)+' · a százalék a szerver indulása óta mért</div>'}catch(e){$('#m').innerHTML='<div class="top down">Nem érem el a szervert.</div>'}}
-load();setInterval(load,5000);</script></body></html>
+$('#m').innerHTML=h+'<div class="sub" style="margin-top:18px">'+esc(j.machine)+' · a százalék a szerver indulása óta mért</div>'}catch(e){$('#m').innerHTML='<div class="top down">Nem érem el a szervert.</div>'}finally{busy=false}}
+load();setInterval(load,5000);document.addEventListener('visibilitychange',load);</script></body></html>
 """
 
 
@@ -2637,7 +2722,8 @@ def cmd_watch(cfg, args):
     if not sys.stdout.isatty():
         time.sleep(2.5)
         for r in app.fleet.all(0):
-            print("\n".join(render_machine(r["status"], 100)) if r["ok"] else f"{r['name']}: {r['error']}"); print()
+            ready = r["ok"] and r["status"].get("cpu")
+            print("\n".join(render_machine(r["status"], 100)) if ready else f"{r['name']}: {r.get('error') or 'mérés indul…'}"); print()
         app.sampler.stop(); return 0
     sel, note, note_until = 0, "", 0
     import termios
@@ -3007,7 +3093,10 @@ def cmd_config(cfg, a):
         if parts[-1] not in d or parts[-1] in ("keys", "peers", "checks") or isinstance(d[parts[-1]], dict):
             return die(f"Ismeretlen vagy külön paranccsal kezelt beállítás: {a.name}")
         try:
-            d[parts[-1]] = _coerce(d[parts[-1]], a.value)
+            old = d[parts[-1]]
+            if parts[-1] in ("speedtest_every_hours", "load_per_core"):
+                old = float(old or 0)                      # half an hour / 1.5 is a valid value here
+            d[parts[-1]] = _coerce(old, a.value)
         except ValueError:
             return die("Érvénytelen érték.")
         cfg.save(); print("Mentve. Ha fut a szerver, indítsd újra, hogy életbe lépjen.")
@@ -3048,7 +3137,7 @@ def cmd_service(cfg, a):
             pass
         _cmd(["systemctl", "daemon-reload"], 20); print("Eltávolítva.")
     else:
-        print(_cmd(["systemctl", "is-active", "kheta-server"], 5).strip() or "ismeretlen")
+        print(_cmd(["systemctl", "is-active", "kheta-server"], 5, ok=None).strip() or "ismeretlen")
     return 0
 
 
@@ -3096,7 +3185,7 @@ SHELL_HELP = """Parancsok (a kheta-server után írt szavak ugyanazok, itt csak 
 
 
 REPO = "Khetaforlife/kheta-tool"
-_UPD = {"at": 0.0, "info": None}
+_UPD = {"at": float("-inf"), "info": None}
 
 
 def _vtuple(text):
@@ -3111,7 +3200,7 @@ def update_check(cfg, force=False, timeout=6):
     The answer is kept for 3 hours; offline or rate-limited = None (it is tried again later)."""
     if not cfg["update_check"] and not force:
         return None
-    if not force and time.time() - _UPD["at"] < 3 * 3600:
+    if not force and time.monotonic() - _UPD["at"] < 3 * 3600:
         return _UPD["info"]
     import urllib.request
     info = None
@@ -3131,9 +3220,9 @@ def update_check(cfg, force=False, timeout=6):
             info = {"version": best["tag_name"][8:], "page": best["html_url"], "notes": best.get("body") or "",
                     "assets": [{"name": a["name"], "url": a["browser_download_url"], "sha256": (a.get("digest") or "").split(":", 1)[-1]
                                 if (a.get("digest") or "").startswith("sha256:") else None} for a in best.get("assets", [])]}
-        _UPD["at"], _UPD["info"] = time.time(), info
+        _UPD["at"], _UPD["info"] = time.monotonic(), info
     except Exception:  # noqa: BLE001 - offline / rate limit: silently try again later
-        _UPD["at"] = time.time() - 3 * 3600 + 600           # retry in 10 minutes
+        _UPD["at"] = time.monotonic() - 3 * 3600 + 600           # retry in 10 minutes
     return info
 
 
@@ -3235,6 +3324,7 @@ def cmd_shell(cfg, a=None):
             continue                              # argparse already printed the usage / help
         if ns.cmd == "shell":
             continue
+        cfg.fresh()                               # changed in another window meanwhile: never save the old state over it
         try:
             fn = COMMANDS[ns.cmd]
             if not hasattr(ns, "json"):

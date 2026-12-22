@@ -24,8 +24,8 @@ A **Kheta Server** a Kheta Tool szerver-kiadása: terminálos, ablak nélküli p
 
 | Rendszer | Telepítés | Indítás |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.4_all.deb` | magától elindul (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.4-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.5_all.deb` | magától elindul (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.5-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
 | Bármi, kézzel | `python kheta_server.py init` majd `python kheta_server.py run` | előtérben fut |
 
 ```
@@ -94,8 +94,8 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 
 | System | Install | Start |
 |---|---|---|
-| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.4_all.deb` | starts by itself (systemd) |
-| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.4-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
+| Debian / Ubuntu | `sudo apt install ./kheta-server_1.4.5_all.deb` | starts by itself (systemd) |
+| Arch / Manjaro | `sudo pacman -U kheta-server-1.4.5-1-any.pkg.tar.zst` | `sudo systemctl enable --now kheta-server` |
 | Anything, by hand | `python kheta_server.py init`, then `python kheta_server.py run` | runs in the foreground |
 
 ```
