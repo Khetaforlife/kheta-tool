@@ -80,6 +80,7 @@ hozzáadhatod**.
   összesen is mutatja a gép fogyasztását wattban, a konnektorból felvett teljesítményt (tápegység-hatásfokkal), a
   csúcsot, valamint a mérés óta elhasznált energiát kWh-ban és forintban (az áram ára beállítható). A processzort és a
   videókártyát a gép szenzorai mérik, a többi alkatrésznél a szokásos fogyasztás szerepel – ez „becsült” jelölést kap.
+- **Letisztult felület (2.16):** semleges sötét és világos téma egyetlen kék kiemeléssel, egységes vonalas ikonok, új egyszínű logó; sárga és piros csak figyelmeztetésnél jelenik meg. A menüben kis LED-pont mutatja, milyen színre van állítva a billentyűzet, az egér és a többi világító eszköz.
 - **Mozgatható kijelző (2.14):** a képernyő-kijelzőt egérrel bármikor oda húzhatod, ahová akarod; a helyét megjegyzi. Jobb klikkel zárolhatod (akkor a bal klikk átmegy rajta; feloldás újabb jobb klikkel, Linuxon a tálcaikon menüjéből) és gyorsan állíthatod a méretét, hátterét, helyét, elrendezését.
 - **Képernyő-kijelző játék közben (2.4):** a Rendszer oldal bármelyik értéke (terhelés, hőmérsékletek, órajelek,
   ventilátorok, feszültségek, fogyasztás, hálózat …) egy kattintással kitehető a képernyő sarkába, kicsiben, a játék
@@ -317,6 +318,7 @@ New in 2.1:
   in total, the power taken from the wall (with the power supply's efficiency), the peak, and the energy used since
   measuring started in kWh and in forints (electricity price can be set). CPU and video card are measured by the PC's
   own sensors; the other parts show their typical draw, marked "becsült" (estimated).
+- **Calmer interface (2.16):** neutral dark and light themes with a single blue accent, one set of line icons, a new flat logo; yellow and red appear only as warnings. A small LED dot in the menu shows the colour your keyboard, mouse and other lit devices are set to.
 - **Movable display (2.14):** drag the on-screen display anywhere with the mouse at any time; the place is remembered. Right-click locks it (left clicks then pass through; right-click again to unlock, on Linux from the tray icon menu) and sets size, background, position and layout quickly.
 - **On-screen display while gaming (2.4):** any value of the System page (load, temperatures, clocks, fans, voltages,
   power, network …) can be pinned with one click to a small display in a corner of the screen, above the game.
