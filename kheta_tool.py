@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.14.3"
+__version__ = "2.15.0"
 
 
 # ==============================================================================
@@ -274,6 +274,16 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Zárolás (átkattintható lesz)': 'Lock (clicks pass through)',
+    'Méret': 'Size',
+    'Háttér': 'Background',
+    'Hely': 'Position',
+    'Alapbeállítások visszaállítása': 'Restore default settings',
+    'Kijelző kikapcsolása': 'Turn the display off',
+    'Képernyő-kijelző zárolva': 'Display locked',
+    'Zárolva (átkattintható)': 'Locked (clicks pass through)',
+    'A kijelző zárolva: átkattinthatsz rajta. Feloldás: tálcaikon jobb klikk, vagy Rendszer → Képernyő-kijelző.': 'The display is locked: clicks pass through it. To unlock: right-click the tray icon, or System → On-screen display.',
+    'Jobb klikk a kijelzőn: zárolás (átkattinthatóvá tétel) és gyors beállítások. Zárolt állapotban a tálcaikon menüjében (jobb klikk) vagy itt lehet feloldani.': 'Right-click the display: lock (clicks pass through) and quick settings. When locked, unlock it from the tray icon menu (right-click) or here.',
     '  · ajánlott': '  · recommended',
     '  · natív': '  · native',
     '  · teljes támogatás': '  · full support',
@@ -4635,7 +4645,11 @@ class MainWindow(QMainWindow):
             from PySide6.QtWidgets import QSystemTrayIcon
             self.tray = QSystemTrayIcon(logo_icon(), self)
             self.tray.setToolTip("Kheta Tool – a háttérben fut (makrók / képernyő-kijelző / adatnapló)")
-            menu = QMenu(); menu.addAction("Megnyitás", self._restore); menu.addAction("Kilépés", self._quit)
+            menu = QMenu(); menu.addAction("Megnyitás", self._restore)
+            lock = menu.addAction("Képernyő-kijelző zárolva"); lock.setCheckable(True)
+            lock.triggered.connect(lambda on: self.sysp._ov_menu_set("locked", bool(on)))
+            menu.aboutToShow.connect(lambda a=lock: a.setChecked(bool((self.cfg.get("overlay") or {}).get("locked"))))
+            menu.addAction("Kilépés", self._quit)
             self.tray.setContextMenu(menu); self._tray_menu = menu
             self.tray.activated.connect(lambda r: self._restore() if r == QSystemTrayIcon.Trigger else None)
         if self.tray:
@@ -4848,10 +4862,10 @@ class MainWindow(QMainWindow):
             b.setText("" if on else b._label)
         self.nav_area.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff if on else Qt.ScrollBarAsNeeded)
 
-    def toast_text(self, text):
+    def toast_text(self, text, ms=1600):
         if getattr(self, "_toast", None) is None:
             self._toast = Toast()
-        self._toast.show_text(tr(text))
+        self._toast.show_text(tr(text), ms)
 
     def nativeEvent(self, event_type, message):
         if event_type == b"windows_generic_MSG":
@@ -9361,7 +9375,7 @@ def power_total(parts, eff=87):
 # ------------------------------------------------------------------ overlay
 OVERLAY_DEFAULTS = {"enabled": False, "items": ["cpu", "cpu_temp", "gpu", "gpu_temp", "ram", "pw_wall"],
                     "corner": "tr", "screen": 0, "size": 1, "opacity": 60, "labels": True, "colors": True,
-                    "row": False, "interval": 2, "hotkey": "Ctrl+Shift+O", "margin": 12, "pos": None}
+                    "row": False, "interval": 2, "hotkey": "Ctrl+Shift+O", "margin": 12, "pos": None, "locked": False}
 CORNERS = {"tr": "Jobb felül", "tl": "Bal felül", "br": "Jobb alul", "bl": "Bal alul"}
 SIZES = {0: ("Kicsi", 8.5), 1: ("Közepes", 10.5), 2: ("Nagy", 13.0), 3: ("Nagyon nagy", 16.0)}
 monitor_INTERVALS = {1: "1 mp", 2: "2 mp", 5: "5 mp"}
@@ -9448,14 +9462,54 @@ class Overlay(QWidget):
         self._last_top = 0.0
 
     on_moved = None       # called with [x, y] when the display has been dragged to a new place
+    on_set = None         # right-click menu: called with (option, value)
+    on_reset = None       # right-click menu: back to the default look
     _grab = None
 
     def configure(self, o):
         self.o = dict(o)
+        locked = bool(self.o.get("locked"))        # locked: clicks pass through; unlocked: it can be dragged
+        if bool(self.windowFlags() & Qt.WindowTransparentForInput) != locked:
+            shown = self.isVisible()
+            self.setWindowFlag(Qt.WindowTransparentForInput, locked)   # changing a flag hides the window
+            if shown:
+                self.show()
+        self.setCursor(Qt.ArrowCursor if locked else Qt.SizeAllCursor)
         self._relayout(); self.update()
 
+    def contextMenuEvent(self, e):
+        if self.o.get("locked") or not self.on_set:
+            return
+        m, todo = QMenu(), {}
+
+        def add(menu, text, fn, checked=None):
+            a = menu.addAction(text)
+            if checked is not None:
+                a.setCheckable(True); a.setChecked(bool(checked))
+            todo[a] = fn
+            return a
+        add(m, "Zárolás (átkattintható lesz)", lambda: self.on_set("locked", True))
+        m.addSeparator()
+        sub = m.addMenu("Méret")
+        for k, (name, _pt) in SIZES.items():
+            add(sub, name, lambda k=k: self.on_set("size", k), self.o.get("size", 1) == k)
+        sub = m.addMenu("Háttér")
+        for v in (0, 20, 40, 60, 80, 100):
+            add(sub, f"{v}%", lambda v=v: self.on_set("opacity", v), abs(int(self.o.get("opacity", 60)) - v) < 10)
+        sub = m.addMenu("Hely")
+        for k, name in CORNERS.items():
+            add(sub, name, lambda k=k: self.on_set("corner", k), self.o.get("corner") == k and not self.o.get("pos"))
+        for key, text in (("row", "Egy sorban"), ("labels", "Címkék"), ("colors", "Színes értékek")):
+            add(m, text, lambda key=key: self.on_set(key, not self.o.get(key)), self.o.get(key))
+        m.addSeparator()
+        add(m, "Alapbeállítások visszaállítása", lambda: self.on_reset and self.on_reset())
+        add(m, "Kijelző kikapcsolása", lambda: self.on_set("enabled", False))
+        act = m.exec(e.globalPos())
+        if act in todo:
+            QTimer.singleShot(0, todo[act])           # after the menu is gone (a change may hide / show this window)
+
     def mousePressEvent(self, e):
-        if e.button() == Qt.LeftButton:
+        if e.button() == Qt.LeftButton and not self.o.get("locked"):
             self._grab = e.globalPosition().toPoint() - self.pos()
 
     def mouseMoveEvent(self, e):
@@ -12182,6 +12236,7 @@ class SystemPage(Page):
         r = QHBoxLayout(); r.setSpacing(10)
         self.ov_on = QCheckBox("Bekapcsolva"); self.ov_on.setChecked(bool(self.ov.get("enabled")))
         self.ov_on.toggled.connect(lambda on: self._ov_set("enabled", on)); r.addWidget(self.ov_on); r.addSpacing(16)
+        self._ovw = {"enabled": self.ov_on}
         r.addWidget(QLabel("Ki/be gyorsbillentyű:"))
         self.ov_hk = QComboBox()
         for k in HOTKEYS:
@@ -12198,6 +12253,7 @@ class SystemPage(Page):
                 cb.addItem(text, data)
             cb.setCurrentIndex(max(0, cb.findData(self.ov.get(key))))
             cb.currentIndexChanged.connect(lambda _i: self._ov_set(key, cb.currentData())); r.addWidget(cb)
+            self._ovw[key] = cb
             return cb
         combo("Hely:", list(CORNERS.items()), "corner")
         screens = QApplication.screens()
@@ -12213,9 +12269,10 @@ class SystemPage(Page):
         val = QLabel(f"{sl.value()}%"); val.setMinimumWidth(40)
         sl.valueChanged.connect(lambda v: (val.setText(f"{v}%"), self._ov_set("opacity", v)))
         r.addWidget(sl); r.addWidget(val); r.addSpacing(12)
-        for key, text in (("labels", "Címkék"), ("colors", "Színes értékek"), ("row", "Egy sorban")):
+        self._ovw["opacity"], self._ov_val = sl, val
+        for key, text in (("labels", "Címkék"), ("colors", "Színes értékek"), ("row", "Egy sorban"), ("locked", "Zárolva (átkattintható)")):
             cb = QCheckBox(text); cb.setChecked(bool(self.ov.get(key)))
-            cb.toggled.connect(lambda on, k=key: self._ov_set(k, on)); r.addWidget(cb)
+            cb.toggled.connect(lambda on, k=key: self._ov_set(k, on)); r.addWidget(cb); self._ovw[key] = cb
         r.addStretch(1); l.addLayout(r)
 
         t = QLabel("Megjelenített értékek (sorrendben)"); t.setStyleSheet("font-weight: 600; margin-top: 6px;"); l.addWidget(t)
@@ -12229,6 +12286,8 @@ class SystemPage(Page):
                           "A kijelző az egérrel bárhová húzható, a helyét megjegyzi. X11 alatt (és XWaylanden) a játék felett marad; "
                           "tiszta Waylanden a kompozitor dönti el, ezért ott a játékot keret nélküli ablakos módban "
                           "futtasd. A gyorsbillentyű mindkét esetben működik (a bemeneti eszközöket olvassa)."))
+        l.addWidget(_hint("Jobb klikk a kijelzőn: zárolás (átkattinthatóvá tétel) és gyors beállítások. Zárolt állapotban a tálcaikon menüjében "
+                          "(jobb klikk) vagy itt lehet feloldani."))
         self.outer.addWidget(c)
         self._ovlist_sig = None
         self._render_ov_list()
@@ -12280,6 +12339,28 @@ class SystemPage(Page):
             self._timer_update()
         self._push_overlay()
 
+    def _sync_ov_widgets(self):
+        for key, w in self._ovw.items():
+            w.blockSignals(True)
+            if isinstance(w, QComboBox):
+                w.setCurrentIndex(max(0, w.findData(self.ov.get(key))))
+            elif isinstance(w, QSlider):
+                w.setValue(int(self.ov.get(key, 60))); self._ov_val.setText(f"{w.value()}%")
+            else:
+                w.setChecked(bool(self.ov.get(key)))
+            w.blockSignals(False)
+
+    def _ov_menu_set(self, key, value):
+        """Change coming from the display's right-click menu or the tray menu."""
+        self._ov_set(key, value); self._sync_ov_widgets()
+        if key == "locked" and value:
+            self.win.toast_text("A kijelző zárolva: átkattinthatsz rajta. Feloldás: tálcaikon jobb klikk, vagy Rendszer → Képernyő-kijelző.", 5000)
+
+    def _ov_reset_look(self):
+        for k in ("size", "opacity", "labels", "colors", "row", "corner"):
+            self.ov[k] = OVERLAY_DEFAULTS[k]
+        self.ov["pos"] = None; self._save_ov(); self._push_overlay(); self._sync_ov_widgets()
+
     def _ov_moved(self, pos):
         self.ov["pos"] = pos; self._save_ov()
 
@@ -12295,6 +12376,7 @@ class SystemPage(Page):
         if self.overlay is None:
             self.overlay = Overlay()
             self.overlay.on_moved = self._ov_moved
+            self.overlay.on_set, self.overlay.on_reset = self._ov_menu_set, self._ov_reset_look
         self.overlay.configure(self.ov)
         self.overlay.set_rows([self.metrics.get(m, (self.mnames.get(m, "…"), "—", "#75728c")) for m in self.ov["items"]])
         if not self.overlay.isVisible():

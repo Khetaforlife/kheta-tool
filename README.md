@@ -80,7 +80,7 @@ hozzáadhatod**.
   összesen is mutatja a gép fogyasztását wattban, a konnektorból felvett teljesítményt (tápegység-hatásfokkal), a
   csúcsot, valamint a mérés óta elhasznált energiát kWh-ban és forintban (az áram ára beállítható). A processzort és a
   videókártyát a gép szenzorai mérik, a többi alkatrésznél a szokásos fogyasztás szerepel – ez „becsült” jelölést kap.
-- **Mozgatható kijelző (2.14):** a képernyő-kijelzőt egérrel bármikor oda húzhatod, ahová akarod; a helyét megjegyzi.
+- **Mozgatható kijelző (2.14):** a képernyő-kijelzőt egérrel bármikor oda húzhatod, ahová akarod; a helyét megjegyzi. Jobb klikkel zárolhatod (akkor átkattinthatsz rajta; feloldás a tálcaikon menüjéből) és gyorsan állíthatod a méretét, hátterét, helyét, elrendezését.
 - **Képernyő-kijelző játék közben (2.4):** a Rendszer oldal bármelyik értéke (terhelés, hőmérsékletek, órajelek,
   ventilátorok, feszültségek, fogyasztás, hálózat …) egy kattintással kitehető a képernyő sarkába, kicsiben, a játék
   fölé. Személyre szabható: sorrend, sarok, monitor, méret, háttér átlátszósága, címkék, színek, egy sorban vagy
@@ -317,7 +317,7 @@ New in 2.1:
   in total, the power taken from the wall (with the power supply's efficiency), the peak, and the energy used since
   measuring started in kWh and in forints (electricity price can be set). CPU and video card are measured by the PC's
   own sensors; the other parts show their typical draw, marked "becsült" (estimated).
-- **Movable display (2.14):** drag the on-screen display anywhere with the mouse at any time; the place is remembered.
+- **Movable display (2.14):** drag the on-screen display anywhere with the mouse at any time; the place is remembered. Right-click locks it (clicks then pass through; unlock from the tray icon menu) and sets size, background, position and layout quickly.
 - **On-screen display while gaming (2.4):** any value of the System page (load, temperatures, clocks, fans, voltages,
   power, network …) can be pinned with one click to a small display in a corner of the screen, above the game.
   Customisable: order, corner, monitor, size, background opacity, labels, colours, one row or a column, refresh rate,
