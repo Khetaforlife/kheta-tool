@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.16.0"
+__version__ = "2.16.4"
 
 
 # ==============================================================================
@@ -230,8 +230,8 @@ def settings_load():
     for k, v in stored.items():
         if isinstance(v, dict) and isinstance(data.get(k), dict):
             data[k].update(v)
-        else:
-            data[k] = v
+        elif not isinstance(data.get(k), (dict, list)) or isinstance(v, type(data[k])):
+            data[k] = v                       # a section of the wrong kind (damaged file) keeps its default
     m = data["mouse"]
     if "colors" in m:  # older versions stored one colour per DPI level
         m.setdefault("color", (m.pop("colors") or [settings_DEFAULTS["mouse"]["color"]])[0])
@@ -274,6 +274,9 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Gépház RGB (alaplap, ventilátorok, memória, videókártya)': 'Case RGB (motherboard, fans, memory, graphics card)',
+    '○ Nincs vezérelhető eszköz': '○ No controllable device',
+    'Monitorok beolvasása…': 'Reading the monitors…',
     'Hangszórók': 'Speakers',
     'CPU hőmérséklet': 'CPU temperature',
     'GPU hőmérséklet': 'GPU temperature',
@@ -450,7 +453,7 @@ EN_TEXT = {
     'A világos és a sötét részek közti különbség.': 'The difference between the light and dark parts.',
     'A világítás-vezérlőt csak akkor rendelem hozzá, ha az eszköz ugyanazt a vezérlő csatornát tartalmazza, amit ez a protokoll használ. Akkor válaszd, ha az eszközöd egy támogatott típus átnevezett változata (ugyanaz a gyártó/chip).': 'The lighting controller is only assigned if the device has the same control channel this protocol uses. Choose it if your device is a renamed version of a supported type (same manufacturer/chip).',
     'A weboldal nem nyílt meg.': 'The website did not open.',
-    'A „szenzor” értékeket a gép méri, a „becsült” értékek az adott alkatrész szokásos fogyasztása. A konnektorból felvett teljesítmény = alkatrészek ÷ tápegység-hatásfok (80 Plus Bronze ≈ 85 %, Gold ≈ 90 %). A monitor fogyasztása nincs benne. Az energia és a költség addig számolódik, amíg a Kheta Tool mér (ez az oldal nyitva van, vagy be van kapcsolva a képernyő-kijelző).': 'The "sensor" values are measured by the computer, the "estimated" values are the typical consumption of that component. Power drawn from the wall = components ÷ power supply efficiency (80 Plus Bronze ≈ 85 %, Gold ≈ 90 %). The monitor\'s consumption is not included. Energy and cost are counted as long as Kheta Tool is measuring (this page is open, or the on-screen display is on).',
+    'A „szenzor” értékeket a gép méri, a „becsült” értékek az adott alkatrész szokásos fogyasztása. A konnektorból felvett teljesítmény = alkatrészek ÷ tápegység-hatásfok (80 Plus Bronze ≈ 85%, Gold ≈ 90%). A monitor fogyasztása nincs benne. Az energia és a költség addig számolódik, amíg a Kheta Tool mér (ez az oldal nyitva van, vagy be van kapcsolva a képernyő-kijelző).': 'The "sensor" values are measured by the computer, the "estimated" values are the typical consumption of that component. Power drawn from the wall = components ÷ power supply efficiency (80 Plus Bronze ≈ 85%, Gold ≈ 90%). The monitor\'s consumption is not included. Energy and cost are counted as long as Kheta Tool is measuring (this page is open, or the on-screen display is on).',
     'ADATNAPLÓ (SZÖVEGFÁJLBA)': 'DATA LOG (TO A TEXT FILE)',
     'Add meg a program nevét (pl. game.exe).': 'Enter the program name (e.g. game.exe).',
     'Add meg a szalag címét.': "Enter the strip's address.",
@@ -686,7 +689,7 @@ EN_TEXT = {
     'Frissítés most': 'Update now',
     'Frissítés:': 'Refresh:',
     'Frissítési frekvencia': 'Refresh rate',
-    'Fut ✓ (LibreHardwareMonitor)': 'Running ✓ (LibreHardwareMonitor)',
+    'Fut (LibreHardwareMonitor)': 'Running (LibreHardwareMonitor)',
     'Futó folyamatok': 'Running processes',
     'Fájl megnyitása': 'Open file',
     'Fény színe a képen': 'Light colour in the picture',
@@ -719,7 +722,7 @@ EN_TEXT = {
     'Gyári program megnyitva.': 'Factory program opened.',
     'Gyári program törölve.': 'Factory program removed.',
     'Gyári program vagy letöltési oldal megadása': 'Enter the factory program or download page',
-    'Gyári program ▸': 'Factory program ▸',
+    'Gyári program ►': 'Factory program ►',
     'Gyári program…': 'Factory program…',
     'Gyártás éve': 'Year of manufacture',
     'Gyártó (kód)': 'Manufacturer (code)',
@@ -797,7 +800,7 @@ EN_TEXT = {
     'Játék (lépések)': 'Gaming (steps)',
     'Jó kapcsolat': 'Good connection',
     'Kapcsolati sebesség': 'Link speed',
-    'Kapcsolódva ✓': 'Connected ✓',
+    'Kapcsolódva': 'Connected',
     'Kapcsolódás': 'Connect',
     'Kattints a gombokra/LED-ekre az ecset színével festéshez, majd nyomd meg az Alkalmaz gombot.': 'Click the keys/LEDs to paint them with the brush colour, then press Apply.',
     'Kattints az alkalmazáshoz': 'Click to apply',
@@ -1024,7 +1027,7 @@ EN_TEXT = {
     'RGB eszközök oldal': 'RGB devices page',
     'Reakció': 'Reactive',
     'Rendszer': 'System',
-    'Rendszergazdaként fut ✓': 'Running as administrator ✓',
+    'Rendszergazdaként fut': 'Running as administrator',
     'Rendszerjelentés a vágólapra másolva.': 'System report copied to the clipboard.',
     'Router (átjáró)': 'Router (gateway)',
     'Router elérése': 'Reaching the router',
@@ -1239,12 +1242,13 @@ EN_TEXT = {
     '⟳  Újrafelismerés': '⟳  Detect again',
     '⟳  Újraolvasás': '⟳  Reread',
     '⟳  Újraszkennelés': '⟳  Rescan',
-    '＋  Eszköz hozzáadása kézzel': '＋  Add a device manually',
-    '＋  Jelenlegi mentése kombóként': '＋  Save current as combo',
-    '＋  Új makró': '＋  New macro',
-    '＋  Új profil': '＋  New profile',
+    '+  Eszköz hozzáadása kézzel': '+  Add a device manually',
+    '+  Jelenlegi mentése kombóként': '+  Save current as combo',
+    '+  Új makró': '+  New macro',
+    '+  Új profil': '+  New profile',
 }
 EN_FMT = [
+    ('{} RGB eszköz vezérelhető az OpenRGB-n keresztül. ({} eszközt a Kheta Tool saját vezérlője kezel, azokat a saját oldalukon állítod.)', "RGB devices controllable through OpenRGB: {}. Handled by Kheta Tool's own controller, on their own pages: {}."),
     ('„{}”: nem találtam módosítható beállítás-fájlt (JSON, INI, conf, YAML, XML). A program valószínűleg zárt formátumban tárolja a beállításait – ezt csak a saját felületén lehet állítani; a „Program megnyitása” gombbal indíthatod innen.', '"{}": I found no editable config file (JSON, INI, conf, YAML, XML). The program probably stores its settings in a closed format – these can be changed only in its own interface; you can start it from here with the "Open program" button.'),
     ('A(z) „{}” ({}) világítását a Kheta Tool nem ismeri, ezért ehhez csak a a rendszer beállításai érhetők el (lent). Ha az eszközöd egy támogatott típus átnevezett változata, az Eszközök oldalon kézzel hozzárendelheted.', 'Kheta Tool does not know the lighting of "{}" ({}), so only the system settings are available for it (below). If your device is a renamed version of a supported type, you can assign it by hand on the Devices page.'),
     ('Némításkor letiltja a mikrofont a(z) {} rendszerben. Olyan fejhallgatókhoz kell, amelyek figyelmen kívül hagyják a rendszer némítását. Az ismert ilyen típusoknál magától bekapcsol.', 'When muted it disables the microphone in {}. Needed for headsets that ignore the system mute. It turns on by itself for the known types.'),
@@ -1253,7 +1257,7 @@ EN_FMT = [
     ('Nem találtam {}-os szalagot. Be van kapcsolva, és ugyanazon a hálózaton / közelben van? Ha a típusát nem ismeri a Kheta Tool, add hozzá kézzel.', 'I did not find a {} strip. Is it on, and on the same network / nearby? If Kheta Tool does not know its type, add it manually.'),
     ('Mellette még {} másik Bluetooth-eszköz van a közelben – azokat lent, a „Minden közeli eszköz” kártyán látod, és kézzel is hozzáadhatod.', 'There are also {} other Bluetooth devices nearby – you can see them below on the "Every nearby device" card and add them manually.'),
     ('„{}”: {} beállítás-fájl, ebből {} módosítható itt. Kattints egy értékre és írd át, aztán „Módosítások mentése”.', '"{}": {} config files, {} of them editable here. Click a value and rewrite it, then "Save changes".'),
-    ('Speedtest ({}): letöltés {} Mbit/s, feltöltés {} Mbit/s, ping {} ms, jitter {} ms, csomagvesztés {} % ({}, {})', 'Speedtest ({}): download {} Mbit/s, upload {} Mbit/s, ping {} ms, jitter {} ms, packet loss {} % ({}, {})'),
+    ('Speedtest ({}): letöltés {} Mbit/s, feltöltés {} Mbit/s, ping {} ms, jitter {} ms, csomagvesztés {}% ({}, {})', 'Speedtest ({}): download {} Mbit/s, upload {} Mbit/s, ping {} ms, jitter {} ms, packet loss {}% ({}, {})'),
     ('A(z) {} billentyűt már egy másik program használja – válassz másikat a Rendszer → Képernyő-kijelző részben.', 'The {} key is already used by another program – choose another in System → On-screen display.'),
     ('{} bit csatornánként. Ezt a videókártya vezérlője állítja (NVIDIA / AMD / Intel), a Windows csak kijelzi.', "{} bits per channel. The graphics card's controller (NVIDIA / AMD / Intel) sets this, Windows only displays it."),
     ("Mérés óta ({}): <b>{}</b> · <b>{}</b> <span style='color:#85858b'>· most óránként {}</span>", "Since measuring began ({}): <b>{}</b> · <b>{}</b> <span style='color:#85858b'>· now {} per hour</span>"),
@@ -1337,7 +1341,7 @@ EN_FMT = [
     ('becsült · {} modul', 'estimated · {} modules'),
     ('becsült · {} forog', 'estimated · {} spinning'),
     ('Ventilátor – {} {}', 'Fan – {} {}'),
-    ('A méret {} % lett.', 'The size became {} %.'),
+    ('A méret {}% lett.', 'The size became {}%.'),
     ('Élő előnézet · {}', 'Live preview · {}'),
     ('{} leütés felvéve', '{} keystrokes recorded'),
     ('ÉLŐ ELŐNÉZET · {}', 'LIVE PREVIEW · {}'),
@@ -1498,7 +1502,7 @@ LIGHT_MAP = {
     "#ff4d6d": "#c62f36", "#3ddc84": "#16974f",
     # the drawn devices of the previews
     "#0b0b0f": "#f2f2f4", "#0e0e12": "#f2f2f4", "#0d0d11": "#f2f2f4", "#111015": "#f0f0f2", "#121117": "#f0f0f2",
-    "#15141d": "#ffffff", "#17161c": "#ffffff", "#1b1a21": "#fafafc", "#1d1c24": "#fafafc", "#1a1822": "#f4f4f6",
+    "#0f0e14": "#e6e6ea", "#121118": "#dcdce1", "#15141d": "#ffffff", "#17161c": "#ffffff", "#1b1a21": "#fafafc", "#1d1c24": "#fafafc", "#1a1822": "#f4f4f6",
     "#25242d": "#d9d9db", "#24232b": "#d9d9db", "#2a2933": "#d2d2d4", "#2b2a33": "#d2d2d4", "#2c2b35": "#d2d2d4",
     "#2d2c36": "#d2d2d4", "#33313d": "#c8c8ca", "#3a3946": "#c8c8ca", "#3b3a47": "#c8c8ca",
 }
@@ -3007,6 +3011,11 @@ def _grid_flow(lay, avail):
                 pos += fit - pos % fit
             lay.addItem(it, pos // fit, pos % fit, 1, span)
             pos += span
+    st = getattr(lay, "_kheta_stretch", None)
+    if st is None:
+        st = lay._kheta_stretch = [lay.columnStretch(c) for c in range(cols)]
+    for c, v in enumerate(st):                    # columns that are not used now must not keep their share of the width
+        lay.setColumnStretch(c, v if c < fit else 0)
     lay._kheta_cols = fit
     return True
 
@@ -3093,11 +3102,11 @@ def _wrap_buttons(page, width):
         if not lb.wordWrap() and lb.minimumWidth() != lb.maximumWidth() and lb.objectName() not in ("pill", "brand", "brandSub") \
                 and (lb.pixmap() is None or lb.pixmap().isNull()):
             lb.setWordWrap(True)
-    for cb in page.findChildren(QComboBox):                  # a drop-down is as wide as its longest entry, up to 260 px (rows flip when short of room)
+    for cb in page.findChildren(QComboBox):                  # a drop-down is as wide as its longest entry, up to 260 px (less on a narrow page)
         if cb.isHidden() or cb.isEditable() or not cb.count():
             continue
         fm = cb.fontMetrics()
-        want = min(260, max(fm.horizontalAdvance(cb.itemText(i)) for i in range(cb.count())) + 44)
+        want = min(260 if width >= NARROW else max(140, width - 170), max(fm.horizontalAdvance(cb.itemText(i)) for i in range(cb.count())) + 44)
         if cb.minimumWidth() != want:
             cb.setMinimumWidth(want)
     for c in page.findChildren(QCheckBox) + page.findChildren(QRadioButton) + page.findChildren(QPushButton):
@@ -3128,35 +3137,49 @@ def reflow(page, width):
     page.updateGeometry()
 
 
+_EV_POLISH, _EV_FIN, _EV_FOUT, _EV_WHEEL, _EV_KEY = (QEvent.Polish, QEvent.FocusIn, QEvent.FocusOut, QEvent.Wheel,
+                                                     QEvent.KeyPress)
+_EV_RESIZE, _EV_SHOW, _EV_LAYOUT = QEvent.Resize, QEvent.Show, QEvent.LayoutRequest
+
+
 class _Wrap(QObject):
-    """Application-wide: wraps long labels when they are first shown."""
+    """Application-wide: wraps long labels when they are first shown, keeps the wheel from changing values, Ctrl + wheel /
+    keys zoom the text. The only application-wide filter: it sees EVERY event, so anything else leaves at once."""
+    zoom = None
 
     def eventFilter(self, obj, ev):
-        if ev.type() == QEvent.Polish and isinstance(obj, QLabel):
-            if obj.pixmap() is None or obj.pixmap().isNull():
-                if obj.minimumWidth() != obj.maximumWidth() and obj.objectName() not in ("pill", "brand", "brandSub"):
-                    obj.setWordWrap(True)
-        elif ev.type() in (QEvent.FocusIn, QEvent.FocusOut) and isinstance(obj, (QPushButton, QComboBox)):
-            on = ev.type() == QEvent.FocusIn and ev.reason() in (Qt.TabFocusReason, Qt.BacktabFocusReason)
+        t = ev.type()
+        if t is _EV_POLISH:
+            if isinstance(obj, QLabel):
+                if obj.pixmap() is None or obj.pixmap().isNull():
+                    if obj.minimumWidth() != obj.maximumWidth() and obj.objectName() not in ("pill", "brand", "brandSub"):
+                        obj.setWordWrap(True)
+            elif isinstance(obj, QPushButton):
+                if obj.objectName() != "nav" and obj.minimumWidth() == 0 and obj.maximumWidth() > 1000:
+                    obj.setMinimumWidth(min(obj.sizeHint().width(), 200))   # long captions may be clipped, never overflow
+            elif isinstance(obj, QComboBox):
+                obj.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
+                obj.setMinimumContentsLength(8)
+            return False
+        if t is _EV_WHEEL or t is _EV_KEY:
+            if ev.modifiers() & Qt.ControlModifier:
+                return self.zoom is not None and self.zoom.handle(t, ev)
+            if t is _EV_WHEEL and isinstance(obj, (QAbstractSlider, QAbstractSpinBox, QComboBox)) \
+                    and not isinstance(obj, QScrollBar):
+                # the wheel never changes a slider / box by accident: it scrolls the page instead (values: drag, click or arrow keys)
+                sa = obj.parentWidget()
+                while sa is not None and not isinstance(sa, QScrollArea):
+                    sa = sa.parentWidget()
+                if sa is None:
+                    return False
+                bar = sa.verticalScrollBar()
+                bar.setValue(bar.value() - round(ev.angleDelta().y() / 120 * bar.singleStep() * 3))
+                return True
+            return False
+        if (t is _EV_FIN or t is _EV_FOUT) and isinstance(obj, (QPushButton, QComboBox)):
+            on = t is _EV_FIN and ev.reason() in (Qt.TabFocusReason, Qt.BacktabFocusReason)
             if bool(obj.property("kbd")) != on:
                 obj.setProperty("kbd", on); obj.style().unpolish(obj); obj.style().polish(obj)
-        elif ev.type() == QEvent.Polish and isinstance(obj, QPushButton):
-            if obj.objectName() != "nav" and obj.minimumWidth() == 0 and obj.maximumWidth() > 1000:
-                obj.setMinimumWidth(min(obj.sizeHint().width(), 200))   # long captions may be clipped, never overflow
-        elif ev.type() == QEvent.Wheel and isinstance(obj, (QAbstractSlider, QAbstractSpinBox, QComboBox)) \
-                and not isinstance(obj, QScrollBar) and not ev.modifiers() & Qt.ControlModifier:
-            # the wheel never changes a slider / box by accident: it scrolls the page instead (values: drag, click or arrow keys)
-            sa = obj.parentWidget()
-            while sa is not None and not isinstance(sa, QScrollArea):
-                sa = sa.parentWidget()
-            if sa is None:
-                return False
-            bar = sa.verticalScrollBar()
-            bar.setValue(bar.value() - round(ev.angleDelta().y() / 120 * bar.singleStep() * 3))
-            return True
-        elif ev.type() == QEvent.Polish and isinstance(obj, QComboBox):
-            obj.setSizeAdjustPolicy(QComboBox.AdjustToMinimumContentsLengthWithIcon)
-            obj.setMinimumContentsLength(8)
         return False
 
 
@@ -3168,17 +3191,22 @@ class Responsive(QObject):
         self.scroll, self.page = scroll, page
         self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.setInterval(40)
         self._timer.timeout.connect(self.run)
-        self._busy = False
+        self._busy, self.stale = False, True
         scroll.viewport().installEventFilter(self)
         page.installEventFilter(self)
 
     def eventFilter(self, obj, ev):
-        if ev.type() in (QEvent.Resize, QEvent.Show, QEvent.LayoutRequest) and not self._busy:
-            self._timer.start()
+        if not self._busy:
+            t = ev.type()
+            if t is _EV_LAYOUT or t is _EV_RESIZE or t is _EV_SHOW:
+                if self.page.isVisible():
+                    self._timer.start()
+                else:
+                    self.stale = True            # a page nobody sees is laid out when it is opened
         return False
 
     def run(self):
-        self._busy = True
+        self._busy, self.stale = True, False
         try:
             reflow(self.page, self.scroll.viewport().width())
             # the re-flow itself queues a layout request; deliver it now (ignored while busy) so it does not
@@ -3195,8 +3223,7 @@ def responsive_install(app):
 
 
 def attach(scroll, page):
-    scroll._kheta_responsive = Responsive(scroll, page)
-    scroll._kheta_responsive.run()
+    scroll._kheta_responsive = Responsive(scroll, page)      # laid out when the page is opened (MainWindow._go)
 
 
 # ==============================================================================
@@ -3545,6 +3572,7 @@ class Page(QWidget):
     PILLS = {"full": ("● Teljes támogatás", "color:#4cc38a;"),
              "openrgb": ("● Teljes támogatás (OpenRGB)", "color:#4cc38a;"),
              "basic": ("● Alap támogatás", "color:#e5b454;"),
+             "empty": ("○ Nincs vezérelhető eszköz", "color:#85858b;"),
              None: ("○ Nincs csatlakoztatva", "color:#85858b;")}
 
     def set_present(self, state):
@@ -4187,7 +4215,7 @@ class SyncPage(Page):
                    "A jelenlegi beállítást elmentheted saját kombóként.")
         h.setObjectName("hint"); h.setWordWrap(True); self.l2.addWidget(h)
         self.grid = QGridLayout(); self.grid.setSpacing(12); self.l2.addLayout(self.grid)
-        sb = QPushButton("＋  Jelenlegi mentése kombóként"); sb.setObjectName("ghost"); sb.setCursor(Qt.PointingHandCursor)
+        sb = QPushButton("+  Jelenlegi mentése kombóként"); sb.setObjectName("ghost"); sb.setCursor(Qt.PointingHandCursor)
         sb.clicked.connect(self.save_combo)
         sr = QHBoxLayout(); sr.addWidget(sb); sr.addStretch(1); self.l2.addLayout(sr)
 
@@ -4353,7 +4381,7 @@ class DevicesPage(Page):
         b = QPushButton(); b.setObjectName("ghost"); glyph_text(b, "⟳  Újraszkennelés"); b.setCursor(Qt.PointingHandCursor)
         b.clicked.connect(lambda: win.rescan(manual=True)); btns.addWidget(b)
         btns.addStretch(1)
-        b = QPushButton("＋  Eszköz hozzáadása kézzel"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+        b = QPushButton("+  Eszköz hozzáadása kézzel"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
         b.clicked.connect(lambda: self.add_manual()); btns.addWidget(b)
         l.addLayout(btns)
 
@@ -4397,7 +4425,7 @@ class DevicesPage(Page):
             self.list_lay.addWidget(self._row(d))
         if not main:
             lab = QLabel("Nem találtam billentyűzetet vagy egeret."); lab.setObjectName("hint"); self.list_lay.addWidget(lab)
-        self.other_btn.setText(f"{'▾' if self.other_btn.isChecked() else '▸'}  Egyéb USB eszközök ({len(other)})")
+        self.other_btn.setText(f"{'▼' if self.other_btn.isChecked() else '►'}  Egyéb USB eszközök ({len(other)})")
         self.other_btn.setVisible(bool(other))
         if self.other_btn.isChecked():
             for d in other:
@@ -4435,7 +4463,7 @@ class DevicesPage(Page):
         # vendor software launcher: for everything not fully controlled by Kheta Tool / OpenRGB
         va = get(self.win.cfg, d.key)
         if va:
-            b = QPushButton("Gyári program ▸"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+            b = QPushButton("Gyári program ►"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
             b.setToolTip(va["target"]); b.clicked.connect(lambda _=False, t=va["target"]: self._open_vendor(t)); h.addWidget(b)
         if va or not d.driver:
             b = QPushButton(); b.setObjectName("ghost"); glyph_text(b, "⚙" if va else "Gyári program…"); b.setCursor(Qt.PointingHandCursor)
@@ -4488,6 +4516,7 @@ class DevicesPage(Page):
 
 
 # --------------------------------------------------------------------------- window
+from PySide6.QtCore import QLocale
 from PySide6.QtWidgets import QSizePolicy, QSpacerItem
 
 
@@ -4519,9 +4548,9 @@ class MainWindow(QMainWindow):
         self.setWindowTitle("Kheta Tool")
         self.setWindowIcon(logo_icon())
         self.resize(1180, 940); self.setMinimumSize(420, 420)
-        # memory: hand back everything that is free, now and then (and 2 s after the window is hidden to the tray)
-        self._trim = QTimer(self); self._trim.setInterval(30000); self._trim.timeout.connect(self._trim_now)
-        self._trim.start(); self._later(8000, self._trim_now)
+        # memory: handed back while the window is hidden or minimised, never while it is in use (that made it stutter)
+        self._trim = QTimer(self); self._trim.setInterval(60000); self._trim.timeout.connect(self._trim_now)
+        self._trim.start()
 
         root = QWidget(); root.setObjectName("root"); self.setCentralWidget(root)
         lay = QHBoxLayout(root); lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(0)
@@ -4586,9 +4615,9 @@ class MainWindow(QMainWindow):
         self.page_keys = [icon for _p, icon, _n in pages]
         for i, (page, icon, name) in enumerate(pages):
             self.page_index[page] = i
-            sc = QScrollArea(); sc.setWidget(page); sc.setWidgetResizable(True); sc.setFrameShape(QFrame.NoFrame)
+            sc = QScrollArea(); sc.setWidgetResizable(True); sc.setFrameShape(QFrame.NoFrame)
             sc.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
-            attach(sc, page)
+            sc._kheta_page = page                # put in place when it is opened, or by the warm-up after the start
             self.stack.addWidget(sc)
             b = NavButton(f"  {name}"); b.setObjectName("nav"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
             b.setIcon(nav_icon(icon, active="#ededed")); b.setIconSize(QSize(18, 18))
@@ -4603,7 +4632,7 @@ class MainWindow(QMainWindow):
                     else:
                         nl.addWidget(w_)
         self.nav.idClicked.connect(self._go)
-        self.nav.button(0).setChecked(True)
+        self.nav.button(0).setChecked(True); self._put(0)
         nl.addStretch(1)
         self.nav_area = QScrollArea(); self.nav_area.setFrameShape(QFrame.NoFrame); self.nav_area.setWidgetResizable(True)
         self.nav_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
@@ -4657,6 +4686,8 @@ class MainWindow(QMainWindow):
         self.pmgr = ProfileManager(self)
         if LANG == "en" or THEME == "light":
             translate_tree(self)
+            for pg in self.page_index:            # pages that are not in the window yet
+                translate_tree(pg)
         self._restore_state()
         self._saved_dump = json.dumps(self.cfg, sort_keys=True, ensure_ascii=False)
         self.autosave = QTimer(self); self.autosave.timeout.connect(self.save_state); self.autosave.start(45000)
@@ -4666,6 +4697,8 @@ class MainWindow(QMainWindow):
         self.upd_timer = QTimer(self); self.upd_timer.timeout.connect(lambda: self.check_update(auto=False))
         self.upd_timer.start(30 * 60 * 1000)
         self._later(4000, lambda: self.check_update(auto=True))
+        self._later(2600, lambda: self.sysp.last or self.sysp.tick())     # the System page is filled before it is opened
+        self._later(3400, self._warm_start)
 
     # ------------------------------------------------------------------ 2.1 features
     def _update_leds(self):
@@ -4815,14 +4848,16 @@ class MainWindow(QMainWindow):
         window replaces this one on the same spot and page. No restart, the process keeps running."""
         app = QApplication.instance()
         self.save_state()
+        for i in range(self.stack.count()):
+            self._put(i)
         geo, cur, shown = self.geometry(), self.stack.currentIndex(), self.isVisible()
         app.setQuitOnLastWindowClosed(False)
         self._really_quit = True
         macros_engine.stop(); stop()
         for web in self.findChildren(WebCard):
             web.stop()
-        if getattr(self, "sysp", None) is not None and self.sysp.overlay is not None:
-            self.sysp.overlay.close()
+        if getattr(self, "sysp", None) is not None:
+            self.sysp.shutdown()
         if self.tray:
             self.tray.hide(); self.tray.deleteLater()
         new = MainWindow()
@@ -4845,8 +4880,8 @@ class MainWindow(QMainWindow):
                                                     "Kilépés: jobb klikk az ikonon.")
             return
         macros_engine.stop(); stop()
-        if getattr(self, "sysp", None) is not None and self.sysp.overlay is not None:
-            self.sysp.overlay.close()
+        if getattr(self, "sysp", None) is not None:
+            self.sysp.shutdown()
         QApplication.quit()
         super().closeEvent(e)
 
@@ -4939,6 +4974,8 @@ class MainWindow(QMainWindow):
         self._nav_box.layout().invalidate()
 
     def _trim_now(self):
+        if self.isVisible() and not self.isMinimized():
+            return
         import gc
         gc.collect(); trim_memory()
 
@@ -4980,8 +5017,46 @@ class MainWindow(QMainWindow):
                     self.monitor.on_hotkey(int(msg.wParam))
         return super().nativeEvent(event_type, message)
 
+    def _put(self, i):
+        """Puts page i into its scroll area (once). Doing this for all pages at once made the start slow."""
+        sc = self.stack.widget(i)
+        page = getattr(sc, "_kheta_page", None)
+        if page is not None:
+            sc._kheta_page = None
+            sc.setWidget(page); attach(sc, page)
+
+    def _warm_start(self):
+        self._warm_i, self._warm_q = 0, []
+        self._warm = QTimer(self); self._warm.setInterval(25); self._warm.timeout.connect(self._warm_step); self._warm.start()
+
+    def _warm_step(self):
+        """After the start, in slices of a few milliseconds: the other pages get their place and style, so the first
+        click on them is as fast as the later ones."""
+        from shiboken6 import isValid
+        if QApplication.mouseButtons() != Qt.NoButton:
+            return                                # the user is doing something: later
+        end = time.perf_counter() + 0.006
+        while self._warm_q:
+            w = self._warm_q.pop()
+            if isValid(w):
+                w.ensurePolished()
+            if time.perf_counter() > end:
+                return
+        if self._warm_i < self.stack.count():
+            i = self._warm_i; self._warm_i += 1
+            self._put(i)
+            self._warm_q = self.stack.widget(i).findChildren(QWidget)
+            return
+        self._warm.stop(); self._warm.deleteLater()
+        import gc
+        gc.collect(); trim_memory()               # what only the start needed goes back, once
+
     def _go(self, i):
+        self._put(i)
         self.stack.setCurrentIndex(i)
+        rs = getattr(self.stack.widget(i), "_kheta_responsive", None)
+        if rs is not None and rs.stale:          # laid out before the first frame, so nothing jumps
+            rs._timer.stop(); rs.run()
         if i == self.page_index.get(self.ms) and not getattr(self, "_dpi_loaded", False) and self.supported("mouse"):
             self._dpi_loaded = True
             self.ms.read()
@@ -5025,6 +5100,12 @@ class MainWindow(QMainWindow):
             devs = scan(bindings)
             pick = choose(devs, prefer)
             hs = headset_mod()
+            if audio is not None and IS_WIN:
+                for kind in ("out", "in"):
+                    try:
+                        hs.list_devices(kind)       # reads the device names once, so the Headset page opens at once
+                    except Exception:  # noqa: BLE001
+                        pass
             if audio is not None:
                 hs.configure(audio.get("out"), audio.get("in"), audio.get("hard_mute"))
             try:
@@ -5124,8 +5205,11 @@ class MainWindow(QMainWindow):
         self.status_lbl.setText("Folyamatban…"); self.status_lbl.setStyleSheet("color: #a1a1a6;")
 
         def finished(res):
-            if done:
-                done(res)
+            try:
+                if done:
+                    done(res)
+            except Exception:  # noqa: BLE001 - a page that cannot show the result must not leave "in progress" behind
+                traceback.print_exc()
             if ok:
                 self.status(ok)
             elif len(self._jobs) <= 1 and self.status_lbl.text() == tr("Folyamatban…"):
@@ -5168,7 +5252,7 @@ class TextZoom(QObject):
             orig(w, sheet)
         QWidget.setStyleSheet = setStyleSheet
         self._orig = orig
-        app.installEventFilter(self)
+        app._kheta_wrap.zoom = self        # gets its events from the one application-wide filter
 
     def scale_css(self, css):
         css = theme_css(css)
@@ -5199,14 +5283,14 @@ class TextZoom(QObject):
             if isinstance(w, MainWindow):
                 w.cfg["text_zoom"] = self.percent
 
-    def eventFilter(self, obj, ev):
-        t = ev.type()
-        if t == QEvent.Wheel and ev.modifiers() & Qt.ControlModifier:
+    def handle(self, t, ev):
+        """Ctrl + wheel / plus / minus / 0 (called by the application-wide filter only while Ctrl is held)."""
+        if t == QEvent.Wheel:
             d = ev.angleDelta().y()
             if d:
                 self.set_percent(self.percent + (self.STEP if d > 0 else -self.STEP))
             return True
-        if t == QEvent.KeyPress and ev.modifiers() & Qt.ControlModifier:
+        if t == QEvent.KeyPress:
             k = ev.key()
             if k in (Qt.Key_Plus, Qt.Key_Equal):
                 self.set_percent(self.percent + self.STEP); return True
@@ -5221,6 +5305,7 @@ def main():
     if sys.platform == "win32":
         import ctypes
         ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("Kheta.Tool")  # own taskbar icon
+    sys.setswitchinterval(0.001)     # background work hands the interpreter back to the window sooner (5 ms by default)
     app = QApplication(sys.argv)
     app.setApplicationName("Kheta Tool")
     set_look()
@@ -5388,7 +5473,7 @@ class DataLog:
 
     # -- sampling
     def due(self, now=None):
-        return self.cfg.get("enabled") and (now or time.time()) - self._last >= max(1, int(self.cfg.get("interval", 5))) - 0.2
+        return self.cfg.get("enabled") and not 0 <= (now or time.time()) - self._last < max(1, int(self.cfg.get("interval", 5))) - 0.2
 
     def sample(self, metrics, names, now=None):
         """metrics: {id: (short, text, colour)}; names: {id: long name}. Writes one line when it is time.
@@ -6684,7 +6769,9 @@ if IS_WIN:
     import comtypes
     from comtypes import CLSCTX_ALL
     from pycaw.constants import EDataFlow, ERole
+    from pycaw.constants import AudioDeviceState
     from pycaw.pycaw import AudioUtilities, IAudioMeterInformation
+    from pycaw.utils import AudioDevice
 
     headset_STATE_ACTIVE, headset_STATE_DISABLED = 1, 2
     headset_IGNORES_MUTE = ("Trust GXT Headset",)  # microphones that ignore Windows mute -> hard mute
@@ -6719,6 +6806,21 @@ if IS_WIN:
             _headset_local.com = True
 
 
+    _headset_props = {}      # id -> (time, {name property: text})
+    _headset_NAME = "{A45C254E-DF1C-4EFD-8020-67D146A850E0} 14"      # PKEY_Device_FriendlyName, as pycaw writes it
+
+
+    def _headset_wrap(imm):
+        """pycaw's AudioDevice without reading all ~50 properties each time (12 ms per device): the name is kept 60 s."""
+        dev_id = imm.GetId()
+        got = _headset_props.get(dev_id)
+        if got and time.time() - got[0] < 60:
+            return AudioDevice(dev_id, AudioDeviceState(imm.GetState()), got[1], imm)
+        dev = AudioUtilities.CreateDevice(imm)
+        _headset_props[dev_id] = (time.time(), {_headset_NAME: dev.FriendlyName})
+        return dev
+
+
     def _headset_device(dev_id):
         """(AudioDevice, state) for an id, or (None, None) if it is not present."""
         if not dev_id:
@@ -6728,7 +6830,7 @@ if IS_WIN:
             state = imm.GetState()
             if state not in (headset_STATE_ACTIVE, headset_STATE_DISABLED):
                 return None, None
-            return AudioUtilities.CreateDevice(imm), state
+            return _headset_wrap(imm), state
         except comtypes.COMError:
             return None, None
 
@@ -6976,7 +7078,7 @@ if IS_WIN:
         coll = en.EnumAudioEndpoints(flow.value, headset_STATE_ACTIVE)
         out = []
         for i in range(coll.GetCount()):
-            d = AudioUtilities.CreateDevice(coll.Item(i))
+            d = _headset_wrap(coll.Item(i))
             if d:
                 out.append((d.id, d.FriendlyName or "Ismeretlen eszköz"))
         cur, _ = _headset_target(kind)
@@ -7384,7 +7486,7 @@ if IS_WIN:
     macros_WH_KEYBOARD_LL, macros_WH_MOUSE_LL = 13, 14
     macros_WM_KEYDOWN, macros_WM_KEYUP, macros_WM_SYSKEYDOWN, macros_WM_SYSKEYUP = 0x100, 0x101, 0x104, 0x105
     macros_WM_MBUTTONDOWN, macros_WM_MBUTTONUP, macros_WM_XBUTTONDOWN, macros_WM_XBUTTONUP = 0x207, 0x208, 0x20B, 0x20C
-    macros_WM_QUIT = 0x12
+    macros_WM_QUIT, macros_WM_APP = 0x12, 0x8000
     macros_LLKHF_INJECTED, macros_LLMHF_INJECTED = 0x10, 0x01
     macros_KEYEVENTF_KEYUP, macros_KEYEVENTF_UNICODE, macros_KEYEVENTF_EXTENDEDKEY = 0x2, 0x4, 0x1
     macros_VK_CTRL, macros_VK_SHIFT, macros_VK_ALT, macros_VK_WIN = 0x11, 0x10, 0x12, 0x5B
@@ -7428,6 +7530,7 @@ if IS_WIN:
     macros_user32.CallNextHookEx.restype = macros_LRESULT
     macros_user32.UnhookWindowsHookEx.argtypes = [wt.HHOOK]
     macros_user32.GetMessageW.argtypes = [ctypes.POINTER(wt.MSG), wt.HWND, wt.UINT, wt.UINT]
+    macros_user32.PeekMessageW.argtypes = [ctypes.POINTER(wt.MSG), wt.HWND, wt.UINT, wt.UINT, wt.UINT]
     macros_user32.PostThreadMessageW.argtypes = [wt.DWORD, wt.UINT, wt.WPARAM, wt.LPARAM]
     macros_user32.SendInput.argtypes = [wt.UINT, ctypes.POINTER(macros_INPUT), ctypes.c_int]
     macros_user32.GetAsyncKeyState.argtypes = [ctypes.c_int]
@@ -7547,10 +7650,12 @@ if IS_WIN:
             self.macros = []
             self.thread = None
             self.tid = 0
+            self._ready = threading.Event()
             self.capture = None    # fn(trigger) - next key/button is captured instead of triggering
             self.recorder = None   # list of [vk, kind, t] while recording
             self.on_fire = None    # fn(macro) for the UI status line
-            self._held = set()
+            self._held = {}        # key / button that is down -> its macro (its release belongs to the same macro)
+            self._lone_win = None  # Windows key pressed while capturing: it is the trigger if nothing follows it
             self.lock = threading.Lock()
 
         # -- lifecycle
@@ -7562,14 +7667,21 @@ if IS_WIN:
         def _needed(self):
             return bool(self.macros or self.capture or self.recorder is not None)
 
+        def _want_mouse(self):
+            """The mouse hook runs on every mouse movement (up to 1000/s): only there when a macro uses a mouse button."""
+            return bool(self.capture) or any(m["trigger"]["dev"] == "mouse" for m in self.macros)
+
         def _update(self):
             if self._needed() and not self.thread:
+                self._ready.clear()
                 self.thread = threading.Thread(target=self._loop, name="kheta-macros", daemon=True); self.thread.start()
             elif not self._needed() and self.thread:
                 self.stop()
+            elif self.thread and self._ready.wait(1.0):
+                macros_user32.PostThreadMessageW(self.tid, macros_WM_APP, 0, 0)     # mouse hook on / off
 
         def stop(self):
-            if self.thread and self.tid:
+            if self.thread and self._ready.wait(1.0):       # just started: its message queue must exist first
                 macros_user32.PostThreadMessageW(self.tid, macros_WM_QUIT, 0, 0)
                 self.thread.join(1.0)
             self.thread, self.tid = None, 0
@@ -7591,13 +7703,23 @@ if IS_WIN:
         # -- hook thread
         def _loop(self):
             self.tid = macros_kernel32.GetCurrentThreadId()
-            self._kp, self._mp = macros_HOOKPROC(self._kb), macros_HOOKPROC(self._ms)
-            hk = macros_user32.SetWindowsHookExW(macros_WH_KEYBOARD_LL, self._kp, None, 0)
-            hm = macros_user32.SetWindowsHookExW(macros_WH_MOUSE_LL, self._mp, None, 0)
+            self._held.clear()
+            kp, mp = macros_HOOKPROC(self._kb), macros_HOOKPROC(self._ms)      # must live as long as the hooks
+            hk, hm = macros_user32.SetWindowsHookExW(macros_WH_KEYBOARD_LL, kp, None, 0), None
             msg = wt.MSG()
-            while macros_user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
-                pass
-            macros_user32.UnhookWindowsHookEx(hk); macros_user32.UnhookWindowsHookEx(hm)
+            macros_user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)       # creates the message queue
+            self._ready.set()
+            while True:
+                want = self._want_mouse()
+                if want and not hm:
+                    hm = macros_user32.SetWindowsHookExW(macros_WH_MOUSE_LL, mp, None, 0)
+                elif hm and not want:
+                    macros_user32.UnhookWindowsHookEx(hm); hm = None
+                if macros_user32.GetMessageW(ctypes.byref(msg), None, 0, 0) <= 0:
+                    break
+            for h in (hk, hm):
+                if h:
+                    macros_user32.UnhookWindowsHookEx(h)
 
         def _match(self, dev, code, mods):
             with self.lock:
@@ -7619,6 +7741,18 @@ if IS_WIN:
             except Exception:  # noqa: BLE001 - a broken macro must never break input
                 pass
 
+        def _key(self, key, down):
+            """One press or release; True = it must not reach the other programs. The release always goes with its own
+            press, whatever happened to Ctrl / Shift / Alt in between."""
+            if down and key not in self._held:
+                m = self._match(*key, _macros_mods_down() - {macros_MOD_VKS.get(key[1])})
+                if not m:
+                    return False
+                self._held[key] = m; self._fire(m)
+            else:
+                m = self._held.get(key) if down else self._held.pop(key, None)
+            return bool(m and m.get("block", True))
+
         def _kb(self, n, wparam, lparam):
             if n == 0:
                 k = macros_KBDLLHOOKSTRUCT.from_address(lparam)
@@ -7628,18 +7762,19 @@ if IS_WIN:
                     if self.recorder is not None:
                         self.recorder.append([vk, "down" if down else "up", time.perf_counter()])
                     elif self.capture and down and vk not in macros_MOD_VKS:
-                        fn, self.capture = self.capture, None
+                        fn, self.capture, self._lone_win = self.capture, None, None
                         fn({"dev": "key", "code": vk, "mods": sorted(_macros_mods_down())})
                         return 1
-                    elif vk not in macros_MOD_VKS:
-                        m = self._match("key", vk, _macros_mods_down())
-                        if m:
-                            if down and vk not in self._held:
-                                self._held.add(vk); self._fire(m)
-                            elif not down:
-                                self._held.discard(vk)
-                            if m.get("block", True):
-                                return 1
+                    elif self.capture and vk in (0x5B, 0x5C):     # the Windows key alone can be a trigger too
+                        if down:
+                            self._lone_win = vk
+                        elif self._lone_win == vk:
+                            fn, self.capture, self._lone_win = self.capture, None, None
+                            macros_send([_macros_key_input(0xE8), _macros_key_input(0xE8, up=True)])   # no Start menu
+                            fn({"dev": "key", "code": vk, "mods": []})
+                    elif vk not in macros_MOD_VKS or vk in (0x5B, 0x5C):
+                        if self._key(("key", vk), down):
+                            return 1
             return macros_user32.CallNextHookEx(None, n, wparam, lparam)
 
         def _ms(self, n, wparam, lparam):
@@ -7653,12 +7788,10 @@ if IS_WIN:
                         fn, self.capture = self.capture, None
                         fn({"dev": "mouse", "code": code, "mods": sorted(_macros_mods_down())})
                         return 1
-                    m = self._match("mouse", code, _macros_mods_down())
-                    if m:
-                        if down:
-                            self._fire(m)
-                        if m.get("block", True):
-                            return 1
+                    if down:
+                        self._held.pop(("mouse", code), None)       # a mouse button does not repeat
+                    if self._key(("mouse", code), down):
+                        return 1
             return macros_user32.CallNextHookEx(None, n, wparam, lparam)
 
 
@@ -7688,8 +7821,8 @@ else:
 
 
     try:
-        import evdev
-        from evdev import ecodes as ec
+        import evdev as macros_evdev
+        from evdev import ecodes as macros_ec
     except ImportError:  # python-evdev not installed: macros are reported as unavailable, the rest of the app works
         macros_evdev = macros_ec = None
 
@@ -7886,7 +8019,8 @@ else:
             self.on_fire = None    # fn(macro) for the UI status line
             self.hotkey = None     # (mods set, evdev code, fn) - global key for the on-screen display, never grabbed
             self.last_error = None
-            self._held, self._mods = set(), set()
+            self._lone_win = None
+            self._held, self._mods = {}, set()     # held: code that is down -> its macro
             self._stop = threading.Event()
             self.lock = threading.Lock()
 
@@ -7941,6 +8075,7 @@ else:
         # -- input thread
         def _loop(self):
             devs = {}      # fd -> [InputDevice, UInput passthrough or None, grabbed]
+            self._held.clear(); self._mods.clear()
             last_scan = 0.0
             try:
                 while not self._stop.is_set():
@@ -8042,13 +8177,33 @@ else:
             except Exception:  # noqa: BLE001 - a broken macro must never break input
                 pass
 
+        def _win_key(self, d, code, val):
+            """The Super key alone can be a trigger too (e.g. switched off for games). True = swallowed."""
+            if self.capture:
+                if val == 1:
+                    self._lone_win = code
+                elif val == 0 and self._lone_win == code:
+                    fn, self.capture, self._lone_win = self.capture, None, None
+                    fn({"dev": "key", "code": code, "mods": []})
+                return False
+            if val == 1:
+                m = self._match("key", code, {macros_MOD_CODES[c] for c in self._mods if c != code})
+                if m:
+                    self._held[code] = m; self._fire(m)
+            else:
+                m = self._held.get(code) if val else self._held.pop(code, None)
+            return bool(m and m.get("block", True) and d[2])
+
         def _event(self, d, ev):
             if ev.type != macros_ec.EV_KEY:
                 self._pass(d, ev); return
             code, val = ev.code, ev.value          # val: 1 down, 0 up, 2 auto-repeat
             if code in macros_MOD_CODES:
+                if macros_MOD_CODES[code] == "win" and self.recorder is None and self._win_key(d, code, val):
+                    return
                 (self._mods.add if val else self._mods.discard)(code)
                 self._pass(d, ev); return
+            self._lone_win = None
             mods = {macros_MOD_CODES[c] for c in self._mods}
             hk = self.hotkey
             if hk and val == 1 and code == hk[1] and mods == hk[0]:
@@ -8069,14 +8224,14 @@ else:
                 fn({"dev": "mouse", "code": macros_MOUSE_CODES[code], "mods": sorted(mods)} if mouse
                    else {"dev": "key", "code": code, "mods": sorted(mods)})
                 return                                    # swallowed (the device is grabbed while capturing)
-            m = self._match("mouse" if mouse else "key", macros_MOUSE_CODES[code] if mouse else code, mods)
-            if m:
-                if val == 1 and code not in self._held:
-                    self._held.add(code); self._fire(m)
-                elif val == 0:
-                    self._held.discard(code)
-                if m.get("block", True) and d[2]:
-                    return
+            if val == 1:
+                m = self._match("mouse" if mouse else "key", macros_MOUSE_CODES[code] if mouse else code, mods)
+                if m:
+                    self._held[code] = m; self._fire(m)
+            else:       # repeat and release go with their own press, whatever happened to Ctrl / Shift in between
+                m = self._held.get(code) if val else self._held.pop(code, None)
+            if m and m.get("block", True) and d[2]:
+                return
             self._pass(d, ev)
 
 
@@ -8714,7 +8869,7 @@ class RgbPage(Page):
     def _update_state(self, text=None):
         inst, run = openrgb_installed(), last_running
         if run:
-            self.action.setText("Kapcsolódva ✓"); self.action.setEnabled(False)
+            self.action.setText("Kapcsolódva"); self.action.setEnabled(False)
         elif inst:
             self.action.setText("OpenRGB bekapcsolása"); self.action.setEnabled(True)
         else:
@@ -8731,7 +8886,8 @@ class RgbPage(Page):
             self.info.setText("Az OpenRGB nincs telepítve – a telepítő tölti le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.")
         elif not run:
             self.info.setText("Az OpenRGB le van töltve, de nem fut.")
-        self.set_present("full" if run and self.controllers else "basic" if run else None)
+        usable = any(not self.own(c) for c in self.controllers)
+        self.set_present("full" if run and usable else "empty" if run else None)
 
     def _auto(self, on):
         self.win.cfg["openrgb"]["enabled"] = on; settings_save(self.win.cfg)
@@ -8961,11 +9117,13 @@ class MacroDialog(QDialog):
                       action={"type": k, "value": val}, block=self.block.isChecked())
         self.accept()
 
-    def reject(self):
+    def done(self, result):
+        """However the window closes: a running capture / recording ends and the hooks go back to what the macros need."""
         macros_engine.capture = None
         if macros_engine.recorder is not None:
             macros_engine.stop_recording()
-        super().reject()
+        self.parent().win.sync_macros()
+        super().done(result)
 
 
 class _MacroAccessMixin:
@@ -8999,7 +9157,7 @@ class MacroPage(_MacroAccessMixin, Page):
         top = QHBoxLayout()
         self.on = QCheckBox("Makrók bekapcsolva"); self.on.setChecked(win.cfg.get("macros_on", True))
         self.on.toggled.connect(self._on); top.addWidget(self.on); top.addStretch(1)
-        top.addWidget(_btn("＋  Új makró", "primary", self.add)); l.addLayout(top)
+        top.addWidget(_btn("+  Új makró", "primary", self.add)); l.addLayout(top)
         if IS_LINUX:
             self.access = QFrame(); al = QVBoxLayout(self.access); al.setContentsMargins(0, 0, 0, 0)
             self.access_txt = _hint(""); al.addWidget(self.access_txt)
@@ -9257,7 +9415,7 @@ class LogCard(QFrame):
         self.limit_boxes = {}
         for i, (k, (name, unit)) in enumerate(LIMIT_NAMES.items()):
             lab = QLabel(name); lab.setObjectName("hint")
-            sb = QSpinBox(); sb.setRange(0, 5000 if unit == "W" else 150); sb.setSuffix(f" {unit}")
+            sb = QSpinBox(); sb.setRange(0, 5000 if unit == "W" else 150); sb.setSuffix("%" if unit == "%" else f" {unit}")
             sb.setValue(int(self.cfg["limits"].get(k, 0))); sb.valueChanged.connect(lambda v, k=k: self._limit(k, v))
             g.addWidget(lab, i, 0); g.addWidget(sb, i, 1); g.setColumnStretch(0, 1)
             self.limit_boxes[k] = sb
@@ -9623,7 +9781,10 @@ class Overlay(QWidget):
 
     def configure(self, o):
         self.o = dict(o)
-        locked = bool(self.o.get("locked"))        # locked: clicks pass through; unlocked: it can be dragged
+        locked = bool(self.o.get("locked"))
+        if locked:
+            self._grab = None                      # locked from the tray in the middle of a drag
+        # locked: clicks pass through; unlocked: it can be dragged
         if bool(self.windowFlags() & Qt.WindowTransparentForInput) != locked:
             shown = self.isVisible()
             self.setWindowFlag(Qt.WindowTransparentForInput, locked)   # changing a flag hides the window
@@ -9635,10 +9796,16 @@ class Overlay(QWidget):
             if self._trap is None:
                 self._trap = RightClickTrap(); self._trap.clicked.connect(lambda *_: self._menu(QCursor.pos()))
                 self._watch = QTimer(self); self._watch.setInterval(40); self._watch.timeout.connect(self._watch_pointer)
-            if locked:
-                self._watch.start()
-            else:
-                self._watch.stop(); self._trap.disarm()
+            self._watch_update()
+
+    def _watch_update(self):
+        """The pointer is only watched while a locked display is really on the screen."""
+        if self._trap is None:
+            return
+        if self.o.get("locked") and self.isVisible():
+            self._watch.start()
+        else:
+            self._watch.stop(); self._trap.disarm()
 
     _trap = None
     _open = False
@@ -9659,8 +9826,8 @@ class Overlay(QWidget):
 
     def hideEvent(self, e):
         super().hideEvent(e)
-        if self._trap is not None:
-            self._trap.disarm()
+        self._grab = None                          # hidden (hotkey) while being dragged: the drag is over
+        self._watch_update()
 
     def contextMenuEvent(self, e):
         self._menu(e.globalPos())
@@ -9723,6 +9890,11 @@ class Overlay(QWidget):
         if self._grab is None:
             return
         self._grab = None
+        scr = QGuiApplication.screenAt(self.geometry().center()) or self.screen()
+        if scr is not None:                        # never left hanging off the edge of the monitor
+            g = scr.geometry()
+            self.move(max(g.left(), min(self.x(), g.right() + 1 - self.width())),
+                      max(g.top(), min(self.y(), g.bottom() + 1 - self.height())))
         self.o["pos"] = [self.x(), self.y()]
         if self.on_moved:
             self.on_moved(self.o["pos"])
@@ -9766,6 +9938,8 @@ class Overlay(QWidget):
         self.setGeometry(x, y, W, H)
 
     def _topmost(self):
+        if self._open:  # its own menu is open: the display must not jump in front of it
+            return
         if not IS_WIN:  # X11: WindowStaysOnTopHint is honoured by the window manager; Wayland: compositor decides
             return
         try:
@@ -9775,7 +9949,7 @@ class Overlay(QWidget):
             pass
 
     def showEvent(self, e):
-        super().showEvent(e); QTimer.singleShot(0, self._topmost)
+        super().showEvent(e); self._watch_update(); QTimer.singleShot(0, self._topmost)
 
     def paintEvent(self, _):
         p = QPainter(self); p.setRenderHint(QPainter.Antialiasing); p.setRenderHint(QPainter.TextAntialiasing)
@@ -10918,7 +11092,7 @@ class StripPage(Page):
                           "szalagok. Bluetooth-nál a telefonos app ne legyen épp csatlakozva a szalaghoz."))
         r = QHBoxLayout()
         self.wifi_btn = _btn("WiFi-s szalagok keresése", "primary", self.scan_wifi); r.addWidget(self.wifi_btn)
-        self.ble_btn = _btn("Bluetooth-os szalagok keresése", "primary", self.scan_ble); r.addWidget(self.ble_btn)
+        self.ble_btn = _btn("Bluetooth-os szalagok keresése", fn=self.scan_ble); r.addWidget(self.ble_btn)
         if not ble_available():
             self.ble_btn.setEnabled(False); self.ble_btn.setToolTip("A Bluetooth-modul hiányzik ebből a változatból.")
         r.addStretch(1); l.addLayout(r)
@@ -10952,7 +11126,7 @@ class StripPage(Page):
             self.m_proto.addItem(v, k)
         self.m_addr = QLineEdit(); self.m_addr.setPlaceholderText("IP-cím vagy Bluetooth-cím"); self.m_addr.setFixedWidth(210)
         r2.addWidget(self.m_name, 1); r2.addWidget(self.m_proto); r2.addWidget(self.m_addr)
-        r2.addWidget(_btn("Hozzáadás", "primary", self._manual)); l2.addLayout(r2)
+        r2.addWidget(_btn("Hozzáadás", fn=self._manual)); l2.addLayout(r2)
         self.outer.addWidget(c2)
 
         self.list = QVBoxLayout(); self.list.setSpacing(16); self.outer.addLayout(self.list)
@@ -11149,7 +11323,7 @@ class CaseCard(QFrame):
         self.admin_btn = _btn("OpenRGB indítása rendszergazdaként", "primary", self.start_admin)
         self.admin_btn.setEnabled(not admin)
         if admin:
-            self.admin_btn.setText("Rendszergazdaként fut ✓")
+            self.admin_btn.setText("Rendszergazdaként fut")
         r.addWidget(self.admin_btn); r.addWidget(_btn("⟳  Újrafelismerés", fn=self.scan)); r.addStretch(1)
         self.body.addLayout(r)
 
@@ -11157,7 +11331,7 @@ class CaseCard(QFrame):
         self.admin_btn.setEnabled(False); self.admin_btn.setText("Indítás… (Windows-jóváhagyás)")
 
         def done(ok):
-            self.admin_btn.setText("Rendszergazdaként fut ✓" if ok else "OpenRGB indítása rendszergazdaként")
+            self.admin_btn.setText("Rendszergazdaként fut" if ok else "OpenRGB indítása rendszergazdaként")
             self.admin_btn.setEnabled(not ok)
             self.win.rgb._update_state()
             if ok:
@@ -11697,7 +11871,36 @@ def sysinfo_static_info():
 
 
 # --------------------------------------------------------------------------- live values
+import ctypes
+import functools
+
 _last_io = {}
+_slow_facts = {"t": 0.0}
+
+
+def _swap():
+    """(used, total) bytes of the page file. psutil's own reading froze the whole program for ~0.4 s the first time."""
+    if not IS_WIN:
+        sw = psutil.swap_memory()
+        return sw.used, sw.total
+    global _swap_perf
+
+    class MS(ctypes.Structure):
+        _fields_ = [("len", ctypes.c_ulong), ("load", ctypes.c_ulong)] + \
+                   [(k, ctypes.c_ulonglong) for k in ("phys", "aphys", "page", "apage", "virt", "avirt", "ext")]
+    m = MS(); m.len = ctypes.sizeof(MS)
+    ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
+    total = max(0, m.page - m.phys)
+    try:
+        if _swap_perf is None:
+            _swap_perf = _CpuPerf("\\Paging File(_Total)\\% Usage")
+        pct = _swap_perf.percent() or 0.0
+    except OSError:
+        pct = 0.0
+    return int(total * pct / 100), total
+
+
+_swap_perf = None
 
 
 def _rate(key, value):
@@ -11713,6 +11916,7 @@ NVSMI_FIELDS = ("name", "temperature.gpu", "utilization.gpu", "utilization.memor
                 "fan.speed", "power.draw", "power.limit", "clocks.gr", "clocks.mem", "driver_version", "pstate")
 
 
+@functools.lru_cache(maxsize=1)
 def _nvsmi_path():
     p = shutil.which("nvidia-smi")
     if p:
@@ -11728,8 +11932,76 @@ def _sysinfo_num(s):
         return None
 
 
+class _Nvml:
+    """NVIDIA's own library, called directly: the same values as nvidia-smi without starting a program every time."""
+
+    class _Mem(ctypes.Structure):
+        _fields_ = [("version", ctypes.c_uint), ("total", ctypes.c_ulonglong), ("reserved", ctypes.c_ulonglong),
+                    ("free", ctypes.c_ulonglong), ("used", ctypes.c_ulonglong)]
+
+    class _Util(ctypes.Structure):
+        _fields_ = [("gpu", ctypes.c_uint), ("mem", ctypes.c_uint)]
+
+    def __init__(self):
+        n = self.n = ctypes.WinDLL(os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "nvml.dll")) \
+            if IS_WIN else ctypes.CDLL("libnvidia-ml.so.1")
+        if n.nvmlInit_v2() != 0:
+            raise OSError("nvml")
+        cnt = ctypes.c_uint()
+        if n.nvmlDeviceGetCount_v2(ctypes.byref(cnt)) != 0:
+            raise OSError("nvml count")
+        drv = ctypes.create_string_buffer(96); n.nvmlSystemGetDriverVersion(drv, 96)
+        self.driver, self.gpus = drv.value.decode("utf-8", "replace"), []
+        for i in range(cnt.value):
+            h = ctypes.c_void_p()
+            if n.nvmlDeviceGetHandleByIndex_v2(i, ctypes.byref(h)) != 0:
+                continue
+            name = ctypes.create_string_buffer(128); n.nvmlDeviceGetName(h, name, 128)
+            self.gpus.append((h, name.value.decode("utf-8", "replace")))
+
+    def _u(self, fn, h, *a, div=1.0):
+        v = ctypes.c_uint()
+        return v.value / div if getattr(self.n, fn)(h, *a, ctypes.byref(v)) == 0 else None
+
+    def read(self):
+        out = []
+        for h, name in self.gpus:
+            m = self._Mem(); m.version = ctypes.sizeof(self._Mem) | (2 << 24)
+            if self.n.nvmlDeviceGetMemoryInfo_v2(h, ctypes.byref(m)) != 0:
+                raise OSError("nvml memory")             # driver updated / reset: start again
+            ut = self._Util(); ok = self.n.nvmlDeviceGetUtilizationRates(h, ctypes.byref(ut)) == 0
+            ps = self._u("nvmlDeviceGetPerformanceState", h)
+            out.append({"name": name, "driver": self.driver, "temp": self._u("nvmlDeviceGetTemperature", h, 0),
+                        "load": float(ut.gpu) if ok else None, "mem_load": float(ut.mem) if ok else None,
+                        "mem_used": m.used / 1048576, "mem_total": m.total / 1048576,
+                        "fan": self._u("nvmlDeviceGetFanSpeed", h),
+                        "power": self._u("nvmlDeviceGetPowerUsage", h, div=1000.0),
+                        "power_limit": self._u("nvmlDeviceGetEnforcedPowerLimit", h, div=1000.0),
+                        "clock": self._u("nvmlDeviceGetClockInfo", h, 0),
+                        "mem_clock": self._u("nvmlDeviceGetClockInfo", h, 2),
+                        "pstate": f"P{ps:.0f}" if ps is not None else "—"})
+        return out
+
+
+_nvml = {"lib": None, "retry": 0.0}
+
+
 def nvidia():
     """[{...}] one entry per NVIDIA GPU (empty without an NVIDIA driver)."""
+    if not _nvsmi_path():
+        return []
+    if time.time() >= _nvml["retry"]:
+        try:
+            if _nvml["lib"] is None:
+                _nvml["lib"] = _Nvml()
+            return _nvml["lib"].read()
+        except (OSError, AttributeError):       # old driver without these calls: nvidia-smi below, retry in 5 minutes
+            _nvml["lib"], _nvml["retry"] = None, time.time() + 300
+    return nvidia_smi()
+
+
+def nvidia_smi():
+    """The same through the nvidia-smi program (slow: only when the library cannot be used)."""
     exe = _nvsmi_path()
     if not exe:
         return []
@@ -11754,15 +12026,13 @@ def nvidia():
 class _CpuPerf:
     """Real current CPU clock: base clock x '% Processor Performance' (Windows performance counter, no admin)."""
 
-    def __init__(self):
-        import ctypes
+    def __init__(self, path="\\Processor Information(_Total)\\% Processor Performance"):
         self.ct = ctypes
         self.pdh = ctypes.WinDLL("pdh")
         self.q, self.c = ctypes.c_void_p(), ctypes.c_void_p()
         if self.pdh.PdhOpenQueryW(None, None, ctypes.byref(self.q)) != 0:
             raise OSError("pdh")
-        if self.pdh.PdhAddEnglishCounterW(self.q, "\\Processor Information(_Total)\\% Processor Performance", None,
-                                          ctypes.byref(self.c)) != 0:
+        if self.pdh.PdhAddEnglishCounterW(self.q, path, None, ctypes.byref(self.c)) != 0:
             raise OSError("pdh counter")
         self.pdh.PdhCollectQueryData(self.q)
 
@@ -11878,11 +12148,7 @@ def sysinfo_cpu_clock(base_mhz):
     return base_mhz * pct / 100 if pct else None
 
 
-def live():
-    """Current load, clocks, memory, storage and network (fast: call every 1-2 s on a worker thread)."""
-    cores = psutil.cpu_percent(percpu=True)
-    freq = psutil.cpu_freq()
-    vm, sw = psutil.virtual_memory(), psutil.swap_memory()
+def _volumes():
     vols = []
     for p in psutil.disk_partitions(all=False):
         if "cdrom" in p.opts or not p.fstype:
@@ -11897,8 +12163,10 @@ def live():
             continue
         vols.append({"mount": p.mountpoint, "fs": p.fstype, "total": u.total, "used": u.used, "free": u.free,
                      "percent": u.percent})
-    dio = psutil.disk_io_counters()
-    nio = psutil.net_io_counters()
+    return vols
+
+
+def _adapters():
     nets = []
     stats = psutil.net_if_stats()
     for name, addrs in psutil.net_if_addrs().items():
@@ -11909,13 +12177,27 @@ def live():
         ip4 = next((a.address for a in addrs if a.family == 2 and not a.address.startswith("169.254")), None)
         if ip4:
             nets.append({"name": name, "ip": ip4, "speed": st.speed if st.speed in (10, 100, 1000, 2500, 5000, 10000, 25000, 40000) else None})
+    return nets
+
+
+def live():
+    """Current load, clocks, memory, storage and network (fast: call every 1-2 s on a worker thread)."""
+    cores = psutil.cpu_percent(percpu=True)
+    freq = psutil.cpu_freq()
+    vm, (sw_used, sw_total) = psutil.virtual_memory(), _swap()
+    dio = psutil.disk_io_counters()
+    nio = psutil.net_io_counters()
+    now = time.time()
+    if now - _slow_facts["t"] > 10 or now < _slow_facts["t"]:      # free space and addresses hardly change: every 10 s
+        _slow_facts.update(vols=_volumes(), nets=_adapters(), t=now)
+    vols, nets = _slow_facts["vols"], _slow_facts["nets"]
     bat = psutil.sensors_battery() if hasattr(psutil, "sensors_battery") else None
     return {
         "cpu": sum(cores) / len(cores) if cores else 0.0, "cores": cores,
         "freq": (sysinfo_cpu_clock(freq.max) if freq else None) or (freq.current if freq else None),
         "freq_base": freq.max if freq else None,
         "ram_used": vm.total - vm.available, "ram_total": vm.total, "ram_percent": vm.percent,
-        "swap_used": sw.used, "swap_total": sw.total,
+        "swap_used": sw_used, "swap_total": sw_total,
         "vols": vols,
         "disk_read": _rate("dr", dio.read_bytes) if dio else 0, "disk_write": _rate("dw", dio.write_bytes) if dio else 0,
         "net_down": _rate("nr", nio.bytes_recv), "net_up": _rate("ns", nio.bytes_sent), "nets": nets,
@@ -11952,6 +12234,7 @@ LHM_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
     <add key="psuMenuItem" value="true" />
     <add key="batteryMenuItem" value="true" />
     <add key="powerMonitorMenuItem" value="true" />
+    <add key="updateIntervalMenuItem" value="3" />
   </appSettings>
 </configuration>
 """
@@ -12137,7 +12420,7 @@ def load_color(p):
 def fmt(v, unit="", digits=0):
     if v is None:
         return "—"
-    return f"{v:.{digits}f}".replace(".", ",") + (f" {unit}" if unit else "")
+    return f"{v:.{digits}f}".replace(".", ",") + ("%" if unit == "%" else f" {unit}" if unit else "")
 
 
 OK_COLOR = "#4cc38a"
@@ -12285,19 +12568,21 @@ class SystemPage(Page):
         l.addLayout(h)
         self.pw_box = QVBoxLayout(); self.pw_box.setSpacing(4); l.addLayout(self.pw_box)
         r = QHBoxLayout(); r.setSpacing(12)
-        self.pw_energy = QLabel("—"); r.addWidget(self.pw_energy); r.addWidget(Pin(self, "pw_energy")); r.addStretch(1)
+        self.pw_energy = QLabel("—"); r.addWidget(self.pw_energy, 1); r.addWidget(Pin(self, "pw_energy")); l.addLayout(r)
+        r = QHBoxLayout(); r.setSpacing(12)
         pc = win.cfg.get("power") or {}
         r.addWidget(QLabel("Áram ára:"))
         self.price = QDoubleSpinBox(); self.price.setRange(0, 500); self.price.setDecimals(1); self.price.setSuffix(" Ft/kWh")
+        self.price.setLocale(QLocale(QLocale.English if LANG == "en" else QLocale.Hungarian))      # 36.0 / 36,0 as in the other texts
         self.price.setValue(float(pc.get("price", 36.0))); self.price.valueChanged.connect(self._power_cfg); r.addWidget(self.price)
         r.addWidget(QLabel("Tápegység hatásfoka:"))
-        self.eff = QSpinBox(); self.eff.setRange(50, 99); self.eff.setSuffix(" %"); self.eff.setValue(int(pc.get("eff", 87)))
+        self.eff = QSpinBox(); self.eff.setRange(50, 99); self.eff.setSuffix("%"); self.eff.setValue(int(pc.get("eff", 87)))
         self.eff.valueChanged.connect(self._power_cfg); r.addWidget(self.eff)
-        b = _btn("Nullázás", fn=self._reset_energy); r.addWidget(b)
+        b = _btn("Nullázás", fn=self._reset_energy); r.addStretch(1); r.addWidget(b)
         l.addLayout(r)
         l.addWidget(_hint("A „szenzor” értékeket a gép méri, a „becsült” értékek az adott alkatrész szokásos fogyasztása. "
-                          "A konnektorból felvett teljesítmény = alkatrészek ÷ tápegység-hatásfok (80 Plus Bronze ≈ 85 %, "
-                          "Gold ≈ 90 %). A monitor fogyasztása nincs benne. Az energia és a költség addig számolódik, "
+                          "A konnektorból felvett teljesítmény = alkatrészek ÷ tápegység-hatásfok (80 Plus Bronze ≈ 85%, "
+                          "Gold ≈ 90%). A monitor fogyasztása nincs benne. Az energia és a költség addig számolódik, "
                           "amíg a Kheta Tool mér (ez az oldal nyitva van, vagy be van kapcsolva a képernyő-kijelző)."))
         self.outer.addWidget(c)
 
@@ -12359,13 +12644,16 @@ class SystemPage(Page):
         self._busy = False
 
     def showEvent(self, e):
-        super().showEvent(e); self._timer_update(); self.tick()
+        super().showEvent(e); self._timer_update()
+        QTimer.singleShot(60, self.tick)                 # the page appears first
 
     def hideEvent(self, e):
         super().hideEvent(e); self._timer_update()
 
     def _timer_update(self):
         """Measures while this page is open, or all the time while the on-screen display is on."""
+        if self._gone:
+            return
         from math import gcd
         vis, ov = self.isVisible(), bool(self.ov.get("enabled"))
         lg = getattr(self, "logcard", None) is not None and self.logcard.enabled()
@@ -12391,7 +12679,7 @@ class SystemPage(Page):
             self._fill_live()
 
     def tick(self):
-        if self._busy:
+        if self._busy or self._gone:
             return
         self._busy = True
 
@@ -12401,6 +12689,8 @@ class SystemPage(Page):
 
     def _got_live(self, res):
         self._busy = False
+        if self._gone:
+            return
         self.last, self.sens = res
         if IS_WIN and bool(self.sens) != self.lhm_btn.text().startswith(("Fut", "Running")):  # started or stopped outside Kheta Tool too
             self._update_lhm_state()
@@ -12522,7 +12812,7 @@ class SystemPage(Page):
             r.addWidget(QLabel(f"{i + 1}.  {name}"), 1)
             for txt, fn, en in (("↑", lambda _=False, i=i: self._move(i, -1), i > 0),
                                 ("↓", lambda _=False, i=i: self._move(i, 1), i < len(items) - 1),
-                                ("✕", lambda _=False, m=mid: self.pin(m, False), True)):
+                                ("×", lambda _=False, m=mid: self.pin(m, False), True)):
                 b = _btn(txt); b.setFixedSize(30, 26); b.setStyleSheet("padding: 0px; font-size: 13px;")
                 b.setEnabled(en); b.clicked.connect(fn); r.addWidget(b)
             self.ov_list.addLayout(r)
@@ -12583,11 +12873,26 @@ class SystemPage(Page):
     def toggle_overlay(self):
         self.ov_on.setChecked(not self.ov_on.isChecked())
 
+    def shutdown(self):
+        """This page is being replaced or the program quits: a measurement still running must not bring the display back."""
+        self._gone = True
+        self.timer.stop()
+        if IS_WIN:                                 # free the hotkeys, or the window replacing this one cannot have them
+            hwnd = ctypes.c_void_p(int(self.win.winId()))
+            for i in (HOTKEY_ID, *MON_HK):
+                ctypes.windll.user32.UnregisterHotKey(hwnd, i)
+        if self.overlay is not None:
+            self.overlay.close(); self.overlay.deleteLater(); self.overlay = None
+
+    _gone = False
+
     def _start_overlay(self):
+        if self._gone:
+            return
         self._timer_update(); self._push_overlay(); self.tick()   # also used to start measuring for the data log
 
     def _push_overlay(self):
-        if not self.ov.get("enabled"):
+        if self._gone or not self.ov.get("enabled"):
             return
         if self.overlay is None:
             self.overlay = Overlay()
@@ -12636,7 +12941,7 @@ class SystemPage(Page):
             self._prev_w = wall
         self.wall_w = wall
         self.pw_wall_lbl.setText(f"{pre}{fmt(wall, 'W')}"); self.pw_dc_lbl.setText(f"{pre}{fmt(dc, 'W')}")
-        self.pw_peak_lbl.setText(fmt(self.peak_w, "W") if self.peak_w else "—")
+        self.pw_peak_lbl.setText(fmt(max(self.peak_w, wall), "W"))      # never below the reading shown next to it
         self._m("pw_wall", "Gép", f"{fmt(wall, 'W')}", "#4c9ffe", "Fogyasztás: egész gép (konnektorból)")
         self._m("pw_dc", "Alkatrészek", f"{fmt(dc, 'W')}", "#4c9ffe", "Fogyasztás: alkatrészek összesen")
         short = {"pw_cpu": "CPU W", "pw_gpu": "GPU W", "pw_ram": "RAM W", "pw_disk": "Lemez W", "pw_fan": "Vent. W",
@@ -12671,7 +12976,7 @@ class SystemPage(Page):
             self.lhm_btn.setEnabled(need)
             return
         if running:
-            self.lhm_btn.setText("Fut ✓ (LibreHardwareMonitor)"); self.lhm_btn.setEnabled(False)
+            self.lhm_btn.setText("Fut (LibreHardwareMonitor)"); self.lhm_btn.setEnabled(False)
             self.lhm_info.setText("A CPU, az alaplap, a memória és a lemezek szenzorait a LibreHardwareMonitor olvassa "
                                   "(a tálcán fut, rendszergazdaként).")
         elif lhm_exe():
@@ -13407,7 +13712,7 @@ class SpeedPage(Page):
         jc = GREEN if r["jitter"] < 10 else YELLOW if r["jitter"] < 30 else RED
         _set_tile(self.t_jit, f"{r['jitter']:.1f} ms".replace(".", ","), jc, "Kisebb = egyenletesebb")
         lc = GREEN if r["loss"] == 0 else YELLOW if r["loss"] < 2 else RED
-        _set_tile(self.t_loss, f"{r['loss']:.0f} %", lc, "Elveszett kérések")
+        _set_tile(self.t_loss, f"{r['loss']:.0f}%", lc, "Elveszett kérések")
         if r.get("bloat"):
             _set_tile(self.t_bloat, f"{r['bloat']}", grade_color(r["bloat"]),
                       f"+{r['bloat_ms']:.0f} ms, ha tele a vonal" if r["bloat_ms"] else "Nem lassul be teli vonalon sem")
@@ -13563,7 +13868,7 @@ class SpeedPage(Page):
         QApplication.clipboard().setText(
             f"Speedtest ({time.strftime('%Y-%m-%d %H:%M', time.localtime(r['ts']))}): letöltés {r['down']:.1f} Mbit/s, "
             f"feltöltés {r['up']:.1f} Mbit/s, ping {r['ping']:.0f} ms, jitter {r['jitter']:.1f} ms, "
-            f"csomagvesztés {r['loss']:.0f} % ({r.get('kind', '')}, {r.get('provider', '')})")
+            f"csomagvesztés {r['loss']:.0f}% ({r.get('kind', '')}, {r.get('provider', '')})")
         self.win.status("Az eredmény a vágólapra másolva.")
 
 
@@ -13708,7 +14013,7 @@ class MonitorPage(Page):
         for b in ([_btn("Azonosítás", fn=self.identify)] if "identify" in display_FEATURES else []) + [_btn("⟳  Frissítés", fn=self.refresh)]:
             b.setMinimumWidth(b.fontMetrics().horizontalAdvance(b.text()) + 44); top.addWidget(b)
         self.outer.addLayout(top)
-        self.info = QLabel(""); self.info.setObjectName("hint"); self.info.setWordWrap(True); self.outer.addWidget(self.info)
+        self.info = QLabel("Monitorok beolvasása…"); self.info.setObjectName("hint"); self.info.setWordWrap(True); self.outer.addWidget(self.info)
 
         # tabs
         tabs = QHBoxLayout(); tabs.setSpacing(0)
@@ -13733,6 +14038,8 @@ class MonitorPage(Page):
 
     # ------------------------------------------------------------------ plumbing
     def run(self, fn, cb=None):
+        self._built = None          # something is being changed: the next reading is shown in any case
+
         def work():
             try:
                 r = fn()
@@ -13745,6 +14052,8 @@ class MonitorPage(Page):
         self.win.status(text, error=err)
 
     def _tab(self, n):
+        for i in range(self.stack.count()):       # only the tab in view decides how wide the page must be
+            self.stack.widget(i).setSizePolicy(QSizePolicy.Preferred if i == n else QSizePolicy.Ignored, QSizePolicy.Preferred)
         self.stack.setCurrentIndex(n)
         for i, b in enumerate(self.tabbtns):
             b.setChecked(i == n)
@@ -13753,7 +14062,7 @@ class MonitorPage(Page):
     def showEvent(self, e):
         super().showEvent(e)
         if time.time() - self._loaded_at > 8:
-            self.refresh()
+            QTimer.singleShot(120, lambda: self.isVisible() and self.refresh())    # the page appears first
 
     def refresh(self, then=None):
         if self._busy:
@@ -13779,15 +14088,21 @@ class MonitorPage(Page):
         def done(r):
             self._busy = False
             if isinstance(r, Exception):
+                if not self.mons:
+                    self.info.setText("")
                 self.say(f"A monitorok beolvasása nem sikerült: {r}", True); return
             self.mons, self.ctrl, self.topo, self.sysopts, self.profiles, self.cur_profile = r
             self._snapshot()
             self._loaded_at = time.time()
             self.sel = min(self.sel, max(0, len(self.mons) - 1))
-            self.rebuild()
+            state = repr((r, self.sel))
+            if state != self._built:             # nothing new since the page was built: leave it as it is
+                self.rebuild(); self._built = state
             if then:
                 then()
+        built = getattr(self, "_built", None)
         self.run(read, done)
+        self._built = built
 
     # ------------------------------------------------------------------ original values (reset)
     CTL_KEYS = ("brightness", "contrast", "red", "green", "blue", "sharpness", "preset")
@@ -14187,8 +14502,8 @@ class MonitorPage(Page):
             card_, l = card("Méret (nagyítás)")
             sc = m["scale"]
             l.addWidget(_hint("A szövegek, ikonok és ablakok mérete. Egyes programok csak újraindítás után igazodnak."))
-            ch = Chips([(f"{p} %" + ("  · ajánlott" if p == sc["recommended"] else ""), p) for p in sc["list"]], sc["cur"]); l.addWidget(ch)
-            ch.chosen.connect(lambda v, d=dev, o=sc["cur"]: self._risky(f"A méret {v} % lett.", lambda: display_set_scale(d, v),
+            ch = Chips([(f"{p}%" + ("  · ajánlott" if p == sc["recommended"] else ""), p) for p in sc["list"]], sc["cur"]); l.addWidget(ch)
+            ch.chosen.connect(lambda v, d=dev, o=sc["cur"]: self._risky(f"A méret {v}% lett.", lambda: display_set_scale(d, v),
                                                                        lambda: display_set_scale(d, o)))
             L.addWidget(card_)
 
@@ -14529,7 +14844,7 @@ class ProfilePage(Page):
         self.state = QLabel(""); self.state.setStyleSheet("font-size:14px;font-weight:600;"); l.addWidget(self.state)
         self.outer.addWidget(c)
         self.list = QVBoxLayout(); self.list.setSpacing(12); self.outer.addLayout(self.list)
-        r = QHBoxLayout(); r.addWidget(_btn("＋  Új profil", "primary", self.add)); r.addStretch(1); self.outer.addLayout(r)
+        r = QHBoxLayout(); r.addWidget(_btn("+  Új profil", "primary", self.add)); r.addStretch(1); self.outer.addLayout(r)
         self.outer.addStretch(1)
         self.enable_reset(("app_profiles",), "Az összes programprofil törlődik.")
         self.render()
@@ -14675,6 +14990,7 @@ class WebCard(QFrame):
         self.win = win
         self.cfg = win.cfg.setdefault("webview", {})
         self.srv, self.data = None, []
+        self.asked, self._busy = -1e9, False
         self.setObjectName("card")
         lay = QVBoxLayout(self); lay.setContentsMargins(20, 16, 20, 20); lay.setSpacing(8)
         t = QLabel("Távoli nézet (böngészőből)"); t.setObjectName("cardTitle"); lay.addWidget(t)
@@ -14688,25 +15004,32 @@ class WebCard(QFrame):
             QTimer.singleShot(3000, self._start)
 
     def _collect(self):
+        if self._busy or time.monotonic() - self.asked > 15:      # nobody has the page open: nothing to measure
+            return
+        self._busy = True
+
         def work():
             try:
-                io = psutil.net_io_counters(); dio = psutil.disk_io_counters(); now = time.time()
-                old, self._last = getattr(self, "_last", None), (now, io.bytes_recv, io.bytes_sent, dio.read_bytes, dio.write_bytes)
+                io = psutil.net_io_counters(); dio = psutil.disk_io_counters(); now = time.monotonic()
+                old, self._last = getattr(self, "_last", None), (now, io.bytes_recv, io.bytes_sent,
+                                                                 dio.read_bytes if dio else 0, dio.write_bytes if dio else 0)
                 dt = (now - old[0]) if old else 0
                 r = [max(0, (x - y) / dt) if dt > 0.3 else 0 for x, y in zip(self._last[1:], old[1:])] if old else [0, 0, 0, 0]
                 vm = psutil.virtual_memory()
-                rows = [("Processzor", f"{psutil.cpu_percent():.0f} %"), ("Memória", f"{vm.percent:.0f} %  ({human_bytes(vm.total - vm.available)})"),
+                rows = [("Processzor", f"{psutil.cpu_percent():.0f}%"), ("Memória", f"{vm.percent:.0f}%  ({human_bytes(vm.total - vm.available)})"),
                         ("Letöltés", human_rate(r[0])), ("Feltöltés", human_rate(r[1])),
                         ("Lemez olvasás / írás", f"{human_rate(r[2])} / {human_rate(r[3])}")]
                 g = (nvidia() or [{}])[0]
                 if g.get("load") is not None:
-                    rows.insert(1, ("Videókártya", f"{g['load']:.0f} %" + (f"  ·  {g['temp']:.0f} °C" if g.get("temp") is not None else "")))
+                    rows.insert(1, ("Videókártya", f"{g['load']:.0f}%" + (f"  ·  {g['temp']:.0f} °C" if g.get("temp") is not None else "")))
                     if g.get("power") is not None:
                         rows.append(("Videókártya fogyasztás", f"{g['power']:.0f} W"))
                 rows.append(("Gép működik", human_uptime(time.time() - psutil.boot_time())))
                 self.data = [[tr(k), v] for k, v in rows]
             except Exception:  # noqa: BLE001
                 pass
+            finally:
+                self._busy = False
         threading.Thread(target=work, daemon=True).start()
 
     def _start(self):
@@ -14720,6 +15043,8 @@ class WebCard(QFrame):
 
             def do_GET(self):
                 p = self.path.split("?")[0]
+                if p.startswith(f"/{token}"):
+                    card_.asked = time.monotonic()
                 if p == f"/{token}/data":
                     body, ct = json.dumps(card_.data).encode(), "application/json"
                 elif p in (f"/{token}", f"/{token}/"):
@@ -15016,9 +15341,10 @@ def resolve(path):
     if os.path.isdir(path):
         return None, path
     if low.endswith(".lnk") and IS_WIN:
+        quoted = path.replace("'", "''")          # an apostrophe in the path must not end the PowerShell string
         try:
             t = subprocess.run(["powershell", "-NoProfile", "-Command",
-                                f"(New-Object -ComObject WScript.Shell).CreateShortcut('{path}').TargetPath"],
+                                f"(New-Object -ComObject WScript.Shell).CreateShortcut('{quoted}').TargetPath"],
                                capture_output=True, text=True, timeout=10, creationflags=0x08000000).stdout.strip()
             if t and os.path.exists(t):
                 path = t
