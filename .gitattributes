@@ -5,3 +5,5 @@ packaging/** text eol=lf
 *.install text eol=lf
 PKGBUILD text eol=lf
 *.ps1 text eol=crlf
+*.png binary
+*.ico binary
