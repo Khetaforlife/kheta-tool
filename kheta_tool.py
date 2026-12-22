@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.15.0"
+__version__ = "2.15.1"
 
 
 # ==============================================================================
@@ -274,6 +274,9 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Feloldás (mozgatható lesz)': 'Unlock (can be moved)',
+    'A kijelző zárolva: a bal klikk átmegy rajta. Feloldás: jobb klikk a kijelzőn.': 'The display is locked: left clicks pass through it. To unlock: right-click the display.',
+    'Jobb klikk a kijelzőn: zárolás / feloldás és gyors beállítások. Zárolva a bal klikk átmegy rajta, és nem mozdul el.': 'Right-click the display: lock / unlock and quick settings. When locked, left clicks pass through it and it stays in place.',
     'Zárolás (átkattintható lesz)': 'Lock (clicks pass through)',
     'Méret': 'Size',
     'Háttér': 'Background',
@@ -9448,6 +9451,60 @@ def register_hotkey(hwnd, name):
     return bool(u.RegisterHotKey(ctypes.c_void_p(hwnd), HOTKEY_ID, hk[0] | MOD_NOREPEAT, hk[1]))
 
 
+class RightClickTrap(QObject):
+    """Windows: catches the right click over the locked (click-through) display. The mouse hook exists only while the
+    visible pointer is over the display, so it costs nothing the rest of the time; every other button passes through."""
+    clicked = Signal(int, int)
+
+    def __init__(self):
+        super().__init__()
+        self.rect, self.down, self._tid, self._thread = None, False, 0, None
+
+    def arm(self, rect):
+        self.rect = rect
+        if self._thread is None:
+            ready = threading.Event()
+            self._thread = threading.Thread(target=self._run, args=(ready,), daemon=True)
+            self._thread.start(); ready.wait(1)
+
+    def disarm(self):
+        if self._thread is not None:
+            macros_user32.PostThreadMessageW(self._tid, macros_WM_QUIT, 0, 0)
+            self._thread, self.down = None, False
+
+    def _run(self, ready):
+        msg = wt.MSG()
+        macros_user32.PeekMessageW(ctypes.byref(msg), None, 0, 0, 0)      # creates this thread's message queue
+        self._tid = macros_kernel32.GetCurrentThreadId()
+
+        def proc(n, wparam, lparam):
+            if n >= 0 and wparam in (0x204, 0x205):        # right button down / up
+                pt = macros_MSLLHOOKSTRUCT.from_address(lparam).pt
+                l, t, r, b = self.rect
+                inside = l <= pt.x < r and t <= pt.y < b
+                if wparam == 0x204 and inside:
+                    self.down = True
+                    return 1
+                if wparam == 0x205 and self.down:
+                    self.down = False
+                    if inside:
+                        self.clicked.emit(pt.x, pt.y)
+                    return 1
+            return macros_user32.CallNextHookEx(None, n, wparam, lparam)
+        cb = macros_HOOKPROC(proc)
+        hook = macros_user32.SetWindowsHookExW(macros_WH_MOUSE_LL, cb, None, 0)
+        ready.set()
+        while macros_user32.GetMessageW(ctypes.byref(msg), None, 0, 0) > 0:
+            pass
+        if hook:
+            macros_user32.UnhookWindowsHookEx(hook)
+
+
+class _CURSORINFO(ctypes.Structure):
+    _fields_ = [("cbSize", ctypes.c_uint32), ("flags", ctypes.c_uint32), ("hCursor", ctypes.c_void_p),
+                ("x", ctypes.c_int32), ("y", ctypes.c_int32)]
+
+
 class Overlay(QWidget):
     """Small always-on-top window in a corner of the screen; drag it with the mouse to any place."""
 
@@ -9476,11 +9533,45 @@ class Overlay(QWidget):
                 self.show()
         self.setCursor(Qt.ArrowCursor if locked else Qt.SizeAllCursor)
         self._relayout(); self.update()
+        if IS_WIN:
+            if self._trap is None:
+                self._trap = RightClickTrap(); self._trap.clicked.connect(lambda *_: self._menu(QCursor.pos()))
+                self._watch = QTimer(self); self._watch.setInterval(40); self._watch.timeout.connect(self._watch_pointer)
+            if locked:
+                self._watch.start()
+            else:
+                self._watch.stop(); self._trap.disarm()
+
+    _trap = None
+    _open = False
+
+    def _watch_pointer(self):
+        """Locked: arm the right-click trap while the pointer is over the display. A hidden pointer means a game is
+        using the mouse (aiming), then nothing is caught."""
+        ci = _CURSORINFO(); ci.cbSize = ctypes.sizeof(ci)
+        r = wt.RECT()
+        over = False
+        if self.isVisible() and not self._open and ctypes.windll.user32.GetCursorInfo(ctypes.byref(ci)) and ci.flags & 1:
+            ctypes.windll.user32.GetWindowRect(ctypes.c_void_p(int(self.winId())), ctypes.byref(r))
+            over = r.left <= ci.x < r.right and r.top <= ci.y < r.bottom
+        if over:
+            self._trap.arm((r.left, r.top, r.right, r.bottom))
+        elif not self._trap.down:
+            self._trap.disarm()
+
+    def hideEvent(self, e):
+        super().hideEvent(e)
+        if self._trap is not None:
+            self._trap.disarm()
 
     def contextMenuEvent(self, e):
-        if self.o.get("locked") or not self.on_set:
+        self._menu(e.globalPos())
+
+    def _menu(self, pos):
+        if self._open or not self.on_set:
             return
         m, todo = QMenu(), {}
+        locked = bool(self.o.get("locked"))
 
         def add(menu, text, fn, checked=None):
             a = menu.addAction(text)
@@ -9488,7 +9579,10 @@ class Overlay(QWidget):
                 a.setCheckable(True); a.setChecked(bool(checked))
             todo[a] = fn
             return a
-        add(m, "Zárolás (átkattintható lesz)", lambda: self.on_set("locked", True))
+        if locked:
+            add(m, "Feloldás (mozgatható lesz)", lambda: self.on_set("locked", False))
+        else:
+            add(m, "Zárolás (átkattintható lesz)", lambda: self.on_set("locked", True))
         m.addSeparator()
         sub = m.addMenu("Méret")
         for k, (name, _pt) in SIZES.items():
@@ -9504,7 +9598,18 @@ class Overlay(QWidget):
         m.addSeparator()
         add(m, "Alapbeállítások visszaállítása", lambda: self.on_reset and self.on_reset())
         add(m, "Kijelző kikapcsolása", lambda: self.on_set("enabled", False))
-        act = m.exec(e.globalPos())
+        closer = QTimer()
+        if IS_WIN:      # this window never becomes active, so a click elsewhere has to close the menu by hand
+            def outside():
+                if any(macros_user32.GetAsyncKeyState(b) & 0x8000 for b in (1, 2)) and \
+                        not isinstance(QApplication.widgetAt(QCursor.pos()), QMenu):
+                    m.close()
+            closer.timeout.connect(outside); closer.start(30)
+        self._open = True
+        try:
+            act = m.exec(pos)
+        finally:
+            self._open = False; closer.stop()
         if act in todo:
             QTimer.singleShot(0, todo[act])           # after the menu is gone (a change may hide / show this window)
 
@@ -12286,7 +12391,9 @@ class SystemPage(Page):
                           "A kijelző az egérrel bárhová húzható, a helyét megjegyzi. X11 alatt (és XWaylanden) a játék felett marad; "
                           "tiszta Waylanden a kompozitor dönti el, ezért ott a játékot keret nélküli ablakos módban "
                           "futtasd. A gyorsbillentyű mindkét esetben működik (a bemeneti eszközöket olvassa)."))
-        l.addWidget(_hint("Jobb klikk a kijelzőn: zárolás (átkattinthatóvá tétel) és gyors beállítások. Zárolt állapotban a tálcaikon menüjében "
+        l.addWidget(_hint("Jobb klikk a kijelzőn: zárolás / feloldás és gyors beállítások. Zárolva a bal klikk átmegy rajta, és nem mozdul el."
+                          if IS_WIN else
+                          "Jobb klikk a kijelzőn: zárolás (átkattinthatóvá tétel) és gyors beállítások. Zárolt állapotban a tálcaikon menüjében "
                           "(jobb klikk) vagy itt lehet feloldani."))
         self.outer.addWidget(c)
         self._ovlist_sig = None
@@ -12354,7 +12461,8 @@ class SystemPage(Page):
         """Change coming from the display's right-click menu or the tray menu."""
         self._ov_set(key, value); self._sync_ov_widgets()
         if key == "locked" and value:
-            self.win.toast_text("A kijelző zárolva: átkattinthatsz rajta. Feloldás: tálcaikon jobb klikk, vagy Rendszer → Képernyő-kijelző.", 5000)
+            self.win.toast_text("A kijelző zárolva: a bal klikk átmegy rajta. Feloldás: jobb klikk a kijelzőn." if IS_WIN else
+                                "A kijelző zárolva: átkattinthatsz rajta. Feloldás: tálcaikon jobb klikk, vagy Rendszer → Képernyő-kijelző.", 5000)
 
     def _ov_reset_look(self):
         for k in ("size", "opacity", "labels", "colors", "row", "corner"):
