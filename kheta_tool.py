@@ -5604,6 +5604,7 @@ class DataLog:
         self._streak = {}              # id -> consecutive samples above the limit
         self._crit = {}                # id -> (start time, peak value) while critical
         self.error = None
+        self.levels = {}               # id -> the number a limit is compared with, when the text shows another unit (memory: GB, limit in %)
         self.lines = 0
         self._pruned = None
 
@@ -5678,7 +5679,7 @@ class DataLog:
         ts = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now))
         for mid in sorted(watch):
             lf = limit_for(mid, limits)
-            v = number(metrics[mid][1]) if mid in metrics else None
+            v = self.levels.get(mid, number(metrics[mid][1])) if mid in metrics else None
             if not lf or v is None:
                 self._streak.pop(mid, None)
                 continue
@@ -9726,6 +9727,7 @@ class LogCard(QFrame):
         self.update_values(metrics, names)
         if not self.enabled():
             return
+        self.log.levels = {"ram": self.page.last["ram_percent"]} if self.page.last else {}
         started = self.log.sample(metrics, names)
         if self.log.error:
             self._refresh_where()
@@ -13402,10 +13404,13 @@ class SystemPage(Page):
             self._m("gpu_clock", "GPU órajel", fmt(gc, "MHz"), "#ffffff", "Videókártya órajel")
             self._m("gpu_fan", "GPU vent.", fmt(gf, "RPM"), "#ededed", "Videókártya ventilátor")
         # RAM
-        self.g_ram.set(x["ram_percent"], f"{x['ram_percent']:.0f}%", f"{human_bytes(x['ram_used'])} / {human_bytes(x['ram_total'], 0)}")
-        self.v["ram_used"].setText(f"{human_bytes(x['ram_used'])} ({x['ram_percent']:.0f}%) · szabad {human_bytes(x['ram_total'] - x['ram_used'])}")
+        self.g_ram.set(x["ram_percent"], human_bytes(x["ram_used"]), f"/ {human_bytes(x['ram_total'])}")
+        self.v["ram_used"].setText(f"{human_bytes(x['ram_used'])} · szabad {human_bytes(x['ram_total'] - x['ram_used'])}")
         self.v["ram_swap"].setText(f"{human_bytes(x['swap_used'])} / {human_bytes(x['swap_total'])}")
-        self._m("ram", "RAM", f"{x['ram_percent']:.0f}%", load_color(x["ram_percent"]), "Memória használat")
+        used, total = human_bytes(x["ram_used"]), human_bytes(x["ram_total"])
+        if used[-2:] == total[-2:]:
+            used = used[:-3]                     # "2,1 / 15,5 GB"
+        self._m("ram", "RAM", f"{used} / {total}", load_color(x["ram_percent"]), "Memória használat")
         self._m("ram_swap", "Lapozó", human_bytes(x["swap_used"]), "#ffffff", "Lapozófájl")
         # storage
         c = next((v for v in x["vols"] if v["mount"].upper().startswith("C:") or v["mount"] == "/"),
