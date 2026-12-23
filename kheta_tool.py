@@ -10140,6 +10140,8 @@ class Overlay(QWidget):
             x, y = self.x(), self.y()
         elif pos and QGuiApplication.screenAt(QPoint(int(pos[0]) + 8, int(pos[1]) + 8)):
             x, y = int(pos[0]), int(pos[1])    # the dragged place, as long as a monitor is still there
+            sg = QGuiApplication.screenAt(QPoint(x + 8, y + 8)).geometry()      # longer values must not run off its edge
+            x, y = min(x, sg.right() + 1 - W), min(y, sg.bottom() + 1 - H)
         self.setGeometry(x, y, W, H)
 
     def _topmost(self):
