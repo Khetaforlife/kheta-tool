@@ -5384,6 +5384,59 @@ class TextZoom(QObject):
         return False
 
 
+class OneInstance(QObject):
+    """One running program per settings folder: two would overwrite each other's settings and run every macro twice.
+    A second start only asks the first one to come forward."""
+
+    def __init__(self):
+        super().__init__()
+        from PySide6.QtCore import QLockFile
+        self.dir = config_dir() / "run"; self.ask = self.dir / "show"
+        try:
+            self.dir.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            pass
+        self.lock = QLockFile(str(self.dir / "lock")); self.lock.setStaleLockTime(0)     # stale only when its process is gone
+        self.watch = None
+
+    def first(self, show=True):
+        """True: this process may run. False: another one runs and was asked to show itself."""
+        from PySide6.QtCore import QLockFile
+        if self.lock.tryLock(0) or self.lock.error() != QLockFile.LockFailedError:   # (a folder without write access never blocks the start)
+            self.ask.unlink(missing_ok=True) if self.ask.exists() else None
+            return True
+        if not show:
+            return False
+        try:
+            if IS_WIN:
+                import ctypes
+                ctypes.windll.user32.AllowSetForegroundWindow(-1)      # the running one may take the foreground
+            self.ask.touch()
+        except OSError:
+            return True
+        end = time.time() + 5
+        while time.time() < end:
+            if self.lock.tryLock(50):                                  # it was just closing
+                return True
+            if not self.ask.exists():
+                return False
+        return True                                                    # it hangs: better a second window than none
+
+    def listen(self, fn):
+        from PySide6.QtCore import QFileSystemWatcher
+        self.watch = QFileSystemWatcher([str(self.dir)], self)
+        self.watch.directoryChanged.connect(lambda _p: self._asked(fn))
+        self._asked(fn)
+
+    def _asked(self, fn):
+        if self.ask.exists():
+            try:
+                self.ask.unlink()
+            except OSError:
+                pass
+            fn()
+
+
 def main():
     if sys.platform == "win32":
         import ctypes
@@ -5391,6 +5444,9 @@ def main():
     sys.setswitchinterval(0.001)     # background work hands the interpreter back to the window sooner (5 ms by default)
     app = QApplication(sys.argv)
     app.setApplicationName("Kheta Tool")
+    app._kheta_one = one = OneInstance()
+    if not one.first(show="--minimized" not in sys.argv):
+        return
     set_look()
     install_dialogs()
     responsive_install(app)
@@ -5418,6 +5474,8 @@ def main():
         w.showMaximized()
     else:
         w.show()
+
+    one.listen(lambda: app._kheta_win._restore())
     sys.exit(app.exec())
 
 
