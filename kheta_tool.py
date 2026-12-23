@@ -2434,7 +2434,7 @@ class _Clock(QObject):
     def __init__(self):
         super().__init__()
         self.t0 = time.perf_counter()
-        self.timer = QTimer(self); self.timer.setInterval(33); self.timer.timeout.connect(self._tick)
+        self.timer = QTimer(self); self.timer.setInterval(50); self.timer.timeout.connect(self._tick)     # 20 pictures a second
         self.users = 0
 
     def _tick(self):
@@ -2523,7 +2523,7 @@ def hue(h, v=1.0):
 
 def scaled(c, f):
     f = max(0.0, min(1.0, f))
-    return _QC(int(c.red() * f), int(c.green() * f), int(c.blue() * f))
+    return QColor(int(c.red() * f), int(c.green() * f), int(c.blue() * f))
 
 
 def _noise(i, t, rate):
@@ -2661,12 +2661,12 @@ def paint_keyboard(p, rect, cfg, t, detail=True):
     colors = [kb_key_color(cfg, i, (x + kw / 2) / KB_W, (y + kh / 2) / KB_H, t)
               for i, (x, y, kw, kh) in enumerate(KB_KEYS)]
     # ambient glow on the desk below the keyboard
-    avg = _QC(sum(c.red() for c in colors) // len(colors), sum(c.green() for c in colors) // len(colors),
+    avg = QColor(sum(c.red() for c in colors) // len(colors), sum(c.green() for c in colors) // len(colors),
                  sum(c.blue() for c in colors) // len(colors))
     if detail:  # soft light spill on the desk around the keyboard
         g = QLinearGradient(body.topLeft(), body.bottomLeft())
         for edge in (body.adjusted(-s * 0.5, -s * 0.35, s * 0.5, s * 0.35), body.adjusted(-s * 0.25, -s * 0.18, s * 0.25, s * 0.18)):
-            a = _QC(avg); a.setAlpha(40)
+            a = QColor(avg); a.setAlpha(40)
             p.setPen(Qt.NoPen); p.setBrush(a); p.drawRoundedRect(edge, s * 0.9, s * 0.9)
     bg = QLinearGradient(body.topLeft(), body.bottomLeft())
     if _pale(avg):
@@ -2681,7 +2681,7 @@ def paint_keyboard(p, rect, cfg, t, detail=True):
         p.setRenderHint(QPainter.Antialiasing, False)
         cap = _QC("#1b1a21")
         for (x, y, kw, kh), c in zip(KB_KEYS, colors):
-            k = _QC((cap.red() + c.red() * 2) // 3, (cap.green() + c.green() * 2) // 3, (cap.blue() + c.blue() * 2) // 3) \
+            k = QColor((cap.red() + c.red() * 2) // 3, (cap.green() + c.green() * 2) // 3, (cap.blue() + c.blue() * 2) // 3) \
                 if c.red() + c.green() + c.blue() > 12 else cap          # no light: the plain keycap
             p.fillRect(QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap), k)
         p.setRenderHint(QPainter.Antialiasing, True)
@@ -2691,12 +2691,12 @@ def paint_keyboard(p, rect, cfg, t, detail=True):
     for (x, y, kw, kh), c in zip(KB_KEYS, colors):
         if c.red() + c.green() + c.blue() > 12:  # backlight bleeding around the keycap
             r = QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap)
-            glow = _QC(c); glow.setAlpha(150); p.setBrush(glow)
+            glow = QColor(c); glow.setAlpha(150); p.setBrush(glow)
             p.drawRoundedRect(r.adjusted(-gap * 0.9, -gap * 0.9, gap * 0.9, gap * 0.9), s * 0.18, s * 0.18)
             lit_keys.append((r, c))
     p.drawPixmap(0, 0, _caps_layer(p, rect, ox, oy, s, pad, gap))
     for r, c in lit_keys:  # light shining through the legend
-        leg = _QC(c); leg.setAlpha(235); p.setBrush(leg)
+        leg = QColor(c); leg.setAlpha(235); p.setBrush(leg)
         lw = min(r.width() * 0.32, s * 0.32)
         p.drawRoundedRect(QRectF(r.left() + s * 0.16, r.top() + s * 0.14, lw, s * 0.09), s * 0.04, s * 0.04)
     # three status LEDs
@@ -2777,7 +2777,7 @@ def paint_mouse(p, rect, cfg, t, detail=True):
     passes = ((w * 0.30, 28), (w * 0.17, 45), (w * 0.08, 90)) if detail else ((w * 0.2, 45),)
     for width, alpha in passes + ((pen_w, 255),):
         if uniform:
-            c = _QC(cols[0]) if cols[0].red() + cols[0].green() + cols[0].blue() >= 10 else None
+            c = QColor(cols[0]) if cols[0].red() + cols[0].green() + cols[0].blue() >= 10 else None
             if c is None and alpha < 255:
                 continue
             c = c or _QC("#2a2933"); c.setAlpha(alpha)
@@ -2787,7 +2787,7 @@ def paint_mouse(p, rect, cfg, t, detail=True):
             lit = c.red() + c.green() + c.blue() >= 10
             if not lit and alpha < 255:
                 continue
-            c = _QC(c) if lit else _QC("#2a2933"); c.setAlpha(alpha)
+            c = QColor(c) if lit else _QC("#2a2933"); c.setAlpha(alpha)
             p.setPen(QPen(c, width, Qt.SolidLine, Qt.FlatCap if alpha < 255 else Qt.RoundCap))
             p.drawLine(pts[i], pts[i + 1])
     inner = _mouse_path(r.adjusted(w * 0.05, h * 0.03, -w * 0.05, -h * 0.03))
@@ -2803,7 +2803,7 @@ def paint_mouse(p, rect, cfg, t, detail=True):
     wheel = QRectF(r.center().x() - w * 0.07, r.top() + h * 0.1, w * 0.14, h * 0.18)
     if wc.red() + wc.green() + wc.blue() >= 10:
         g = QRadialGradient(wheel.center(), w * 0.2)
-        a = _QC(wc); a.setAlpha(150); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
+        a = QColor(wc); a.setAlpha(150); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
         p.setPen(Qt.NoPen); p.setBrush(g); p.drawEllipse(wheel.center(), w * 0.2, w * 0.2)
     p.setPen(QPen(wc if wc.red() + wc.green() + wc.blue() >= 10 else _QC("#2a2933"), max(1.0, w * 0.02)))
     p.setBrush(_QC("#0e0e12")); p.drawRoundedRect(wheel, w * 0.06, w * 0.06)
@@ -2841,7 +2841,7 @@ def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, 
             for k in range(3):
                 ph = (t * 1.2 + k / 3) % 1.0
                 a = int(160 * (1 - ph) * min(1.0, spk ** 0.5 * 2))
-                c = _QC(lc); c.setAlpha(a)
+                c = QColor(lc); c.setAlpha(a)
                 p.setPen(QPen(c, s * 0.012)); p.setBrush(Qt.NoBrush)
                 rr = s * (0.16 + ph * 0.18)
                 p.drawArc(QRectF(cx + side * s * 0.40 - rr, cy + s * 0.12 - rr, rr * 2, rr * 2),
@@ -2850,7 +2850,7 @@ def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, 
         ex = cx + side * s * 0.36
         cup = QRectF(ex - s * 0.12, cy - s * 0.06, s * 0.24, s * 0.36)
         g = QRadialGradient(cup.center(), s * 0.30)
-        a = _QC(lc); a.setAlpha(110); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
+        a = QColor(lc); a.setAlpha(110); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
         p.setPen(Qt.NoPen); p.setBrush(g); p.drawEllipse(cup.center(), s * 0.30, s * 0.32)
         body = QLinearGradient(cup.topLeft(), cup.bottomRight())
         body.setColorAt(0, _QC("#2d2c36")); body.setColorAt(1, _QC("#121117"))
@@ -2871,7 +2871,7 @@ def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, 
     if lvl > 0.04:
         for k in range(3):
             rr = s * (0.05 + k * 0.035)
-            c = _QC(mc); c.setAlpha(int(220 * lvl * (1 - k / 3)))
+            c = QColor(mc); c.setAlpha(int(220 * lvl * (1 - k / 3)))
             p.setPen(QPen(c, s * 0.012)); p.drawArc(QRectF(tip.x() - rr, tip.y() - rr, rr * 2, rr * 2), -50 * 16, 100 * 16)
     if mic_muted:
         p.setPen(QPen(mc, s * 0.014)); p.drawLine(QPointF(tip.x() - s * 0.05, tip.y() - s * 0.05), QPointF(tip.x() + s * 0.05, tip.y() + s * 0.05))
@@ -3562,8 +3562,8 @@ class ComboCard(QPushButton):
     def _tick(self, t):
         self._n = getattr(self, "_n", 0) + 1
         win = self.window()
-        # thumbnails animate at 10 fps, and at about 2 fps while another program (a game) is in front
-        if self._n % (3 if win.isActiveWindow() else 15) == 0 and not win.isMinimized():
+        # the tile under the mouse animates at 10 fps, the others at 4 fps, all at 2 fps while another program is in front
+        if self._n % ((2 if self.underMouse() else 5) if win.isActiveWindow() else 10) == 0 and not win.isMinimized():
             self.t = t; self.update()
 
     def enterEvent(self, e):
