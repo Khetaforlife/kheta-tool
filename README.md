@@ -83,6 +83,7 @@ hozzáadhatod**.
 - **Letisztult felület (2.16):** semleges sötét és világos téma egyetlen kék kiemeléssel, egységes vonalas ikonok, új egyszínű logó; sárga és piros csak figyelmeztetésnél jelenik meg. A menüben kis LED-pont mutatja, milyen színre van állítva a billentyűzet, az egér és a többi világító eszköz.
 - **Gyorsabb (2.16.1):** a program ablaka hamarabb jelenik meg, az oldalak akadás nélkül váltanak, és a háttérben kevesebb processzoridőt használ (az NVIDIA-kártyát külön program indítása nélkül olvassa).
 - **Egyetlen futó példány és kisebb terhelés (2.16.6):** ha a program már fut, a második indítás csak előrehozza az ablakát; az animált előnézetek nagyjából feleannyi processzoridőt használnak; keskeny ablakban a színválasztók egy sorban maradnak.
+- **Nem némul el a billentyűzet (2.16.7):** Windowson az eszközlista a Windows nyilvántartásából jön, a program nem kérdezgeti hozzá az eszközöket; a Genesis Thor 303 az ismételt névkérdésektől elhallgathatott. A memória mindenhol GB-ban látszik.
 - **Mozgatható kijelző (2.14):** a képernyő-kijelzőt egérrel bármikor oda húzhatod, ahová akarod; a helyét megjegyzi. Jobb klikkel zárolhatod (akkor a bal klikk átmegy rajta; feloldás újabb jobb klikkel, Linuxon a tálcaikon menüjéből) és gyorsan állíthatod a méretét, hátterét, helyét, elrendezését.
 - **Képernyő-kijelző játék közben (2.4):** a Rendszer oldal bármelyik értéke (terhelés, hőmérsékletek, órajelek,
   ventilátorok, feszültségek, fogyasztás, hálózat …) egy kattintással kitehető a képernyő sarkába, kicsiben, a játék
@@ -323,6 +324,7 @@ New in 2.1:
 - **Calmer interface (2.16):** neutral dark and light themes with a single blue accent, one set of line icons, a new flat logo; yellow and red appear only as warnings. A small LED dot in the menu shows the colour your keyboard, mouse and other lit devices are set to.
 - **Faster (2.16.1):** the window appears sooner, pages switch without freezing, and less processor time is used in the background (NVIDIA cards are read without starting a separate program).
 - **One running copy and less load (2.16.6):** if the program is already running, a second start only brings its window forward; the animated previews use about half the processor time; colour palettes stay in one row in a narrow window.
+- **The keyboard no longer goes silent (2.16.7):** on Windows the device list comes from Windows itself, the devices are not questioned for it again and again; repeated name requests could silence the Genesis Thor 303. Memory is shown in GB everywhere.
 - **Movable display (2.14):** drag the on-screen display anywhere with the mouse at any time; the place is remembered. Right-click locks it (left clicks then pass through; right-click again to unlock, on Linux from the tray icon menu) and sets size, background, position and layout quickly.
 - **On-screen display while gaming (2.4):** any value of the System page (load, temperatures, clocks, fans, voltages,
   power, network …) can be pinned with one click to a small display in a corner of the screen, above the game.
