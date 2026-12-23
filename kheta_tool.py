@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.16.5"
+__version__ = "2.16.6"
 
 
 # ==============================================================================
@@ -274,6 +274,10 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'A Bluetooth-modul hiányzik: telepítsd a python3-bleak (Arch: python-bleak) csomagot.':
+        'The Bluetooth module is missing: install the python3-bleak (Arch: python-bleak) package.',
+    'Az eszköz nem válaszol: ellenőrizd, hogy be van-e kapcsolva, és ugyanazon a hálózaton van-e.':
+        'The device does not answer: check that it is switched on and on the same network.',
     'Mikor': 'When',
     'Adatnapló (szövegfájlba)': 'Data log (to a text file)',
     'Kisebb = egyenletesebb': 'Lower = steadier',
@@ -2958,12 +2962,16 @@ from PySide6.QtWidgets import (QAbstractSlider, QAbstractSpinBox, QApplication, 
                                QPushButton, QRadioButton, QScrollArea, QScrollBar, QWidget)
 
 NARROW = 620      # px of page width: below this the margins shrink
-_dir = {}         # id(layout) -> original direction (a layout is only ever flipped between these two)
-_responsive_grid = {}        # id(layout) -> (original column count, [(item, row, col, rowspan, colspan)])
+CARD_MIN = 270    # px: cards narrower than this are put under each other
 
 
 def _is_row(lay):
-    return isinstance(lay, QBoxLayout) and _dir.setdefault(id(lay), lay.direction()) == QBoxLayout.LeftToRight
+    if not isinstance(lay, QBoxLayout):
+        return False
+    d = getattr(lay, "_kheta_dir", None)        # the original direction (a layout is only ever flipped between the two)
+    if d is None:
+        d = lay._kheta_dir = lay.direction()
+    return d == QBoxLayout.LeftToRight
 
 
 def _min_w(item):
@@ -2987,6 +2995,8 @@ def _min_w(item):
 
 
 def _min_layout(lay):
+    if lay.objectName() == "fixed":
+        return lay.minimumSize().width()
     items = [lay.itemAt(i) for i in range(lay.count())]
     if isinstance(lay, QBoxLayout):
         ws = [_min_w(it) for it in items]
@@ -3001,7 +3011,7 @@ def _min_layout(lay):
 def _grid_info(lay):
     """(columns, entries) of a grid whose cells are blocks (cards, buttons, ...) that may re-flow; None for the
     label / value tables, which stay as they are."""
-    got = _responsive_grid.get(id(lay))
+    got = getattr(lay, "_kheta_grid", None)     # (original column count, [(item, row, col, rowspan, colspan)], count)
     if got is None or got[2] != lay.count():   # first look, or the page rebuilt the grid
         lay.__dict__.pop('_kheta_cols', None)
         entries = []
@@ -3011,8 +3021,12 @@ def _grid_info(lay):
         blocks = [e for e in entries if not (e[0].widget() is not None and isinstance(e[0].widget(), QLabel))]
         ok = lay.columnCount() >= 2 and len(blocks) * 2 > len(entries) and len(entries) >= 2
         got = (lay.columnCount(), entries if ok else None, lay.count(), lay.columnCount())
-        _responsive_grid[id(lay)] = got
+        lay._kheta_grid = got
     return got[1] and (got[0], got[1])
+
+
+def _is_card(it):
+    return it.widget() is not None and it.widget().objectName() == "card"
 
 
 def _grid_flow(lay, avail):
@@ -3020,7 +3034,7 @@ def _grid_flow(lay, avail):
     if not info:
         return False
     cols, entries = info
-    colw = max((_min_w(e[0]) for e in entries), default=0)
+    colw = max((max(_min_w(e[0]), CARD_MIN if _is_card(e[0]) else 0) for e in entries), default=0)
     sp = lay.horizontalSpacing() if lay.horizontalSpacing() >= 0 else 6
     fit = max(1, min(cols, int((avail + sp) // (colw + sp)))) if colw else cols
     if getattr(lay, "_kheta_cols", cols) == fit:
@@ -3049,6 +3063,8 @@ def _grid_flow(lay, avail):
 
 def _responsive_apply(lay, avail, narrow):
     """Decide the direction of `lay` and its descendants for `avail` pixels of width."""
+    if lay.objectName() == "fixed":            # a palette: always one row
+        return
     m = lay.contentsMargins()
     avail -= m.left() + m.right()
     items = [lay.itemAt(i) for i in range(lay.count())]
@@ -3057,6 +3073,9 @@ def _responsive_apply(lay, avail, narrow):
         shown = [it for it in items if (it.widget() is None or not it.widget().isHidden())
                  and (it.widget() is not None or it.layout() is not None)]
         need = sum(_min_w(it) for it in shown) + lay.spacing() * max(0, len(shown) - 1)
+        cards = sum(map(_is_card, shown))
+        if cards > 1 and avail < cards * CARD_MIN:
+            need = avail + 1                    # two squeezed cards side by side read worse than one above the other
         # a row of one thing or only spacers never needs to flip
         if lay.direction() == QBoxLayout.LeftToRight:
             lay._kheta_hmin = lay.minimumSize().width()      # the real width of the row laid out horizontally
@@ -3144,11 +3163,11 @@ def _wrap_buttons(page, width):
         if not lb.wordWrap() and lb.minimumWidth() != lb.maximumWidth() and lb.objectName() not in ("pill", "brand", "brandSub") \
                 and (lb.pixmap() is None or lb.pixmap().isNull()):
             lb.setWordWrap(True)
-    for cb in page.findChildren(QComboBox):                  # a drop-down is as wide as its longest entry, up to 260 px (less on a narrow page)
+    for cb in page.findChildren(QComboBox):                  # a drop-down is as wide as its longest entry, up to 340 px (less on a narrow page)
         if cb.isHidden() or cb.isEditable() or not cb.count():
             continue
         fm = cb.fontMetrics()
-        want = min(260 if width >= NARROW else max(140, width - 170), max(fm.horizontalAdvance(cb.itemText(i)) for i in range(cb.count())) + 56)
+        want = min((340 if width >= 900 else 260) if width >= NARROW else max(140, width - 170), max(fm.horizontalAdvance(cb.itemText(i)) for i in range(cb.count())) + 56)
         if cb.minimumWidth() != want:
             cb.setMinimumWidth(want)
     for c in page.findChildren(QCheckBox) + page.findChildren(QRadioButton) + page.findChildren(QPushButton):
@@ -3400,7 +3419,8 @@ class Job(QRunnable):
         except Exception as e:  # noqa: BLE001 - surface every device error in the UI
             traceback.print_exc()
             try:
-                self.signals.failed.emit(str(e))
+                self.signals.failed.emit("Az eszköz nem válaszol: ellenőrizd, hogy be van-e kapcsolva, és ugyanazon a hálózaton van-e."
+                                         if isinstance(e, TimeoutError) else str(e) or type(e).__name__)
             except RuntimeError:  # window already closed
                 pass
             return
@@ -3447,6 +3467,14 @@ def paint_color(p, rect, color):
     else:
         p.setBrush(_QC(color))
     p.drawEllipse(rect)
+
+
+def palette_row(size, fn, colors=None):
+    """The ready-made colours in one row that never breaks up in a narrow window."""
+    row = QHBoxLayout(); row.setObjectName("fixed"); row.setSpacing(8)
+    for col in colors or PRESET_COLORS:
+        s = Swatch(col, size, pickable=False); s.clicked.connect(lambda _=False, c=col: fn(c)); row.addWidget(s)
+    return row
 
 
 class Swatch(QPushButton):
@@ -3785,7 +3813,7 @@ class KeyboardPage(Page):
         r, self.speed = labeled_slider("Sebesség", 0, LEVEL_MAX, 2); l2.addLayout(r)
 
         c3, l3 = card("Szín")
-        pal = QHBoxLayout(); pal.setSpacing(12)
+        pal = QHBoxLayout(); pal.setSpacing(8); pal.setContentsMargins(0, 0, 0, 0); pal.setObjectName("fixed")
         self.palette = QButtonGroup(self)
         for i, col in enumerate(PALETTE + ["multi"]):
             s = Swatch(col, 34, pickable=False, checkable=True)
@@ -3882,10 +3910,7 @@ class MousePage(Page):
         self.color = Swatch("#8b5cff", 46)
         crow.addWidget(self.color)
         sep = QFrame(); sep.setFixedWidth(1); sep.setStyleSheet("background:#323235;"); crow.addWidget(sep)
-        for col in PRESET_COLORS:
-            s = Swatch(col, 30, pickable=False)
-            s.clicked.connect(lambda _=False, c=col: self._set_color(c))
-            crow.addWidget(s)
+        crow.addLayout(palette_row(30, self._set_color))
         crow.addStretch(1)
         lc.addLayout(crow)
         self.color_hint = QLabel(); self.color_hint.setObjectName("hint"); lc.addWidget(self.color_hint)
@@ -4245,10 +4270,7 @@ class SyncPage(Page):
         top = QHBoxLayout(); top.setSpacing(12)
         self.color = Swatch(u["color"], 52); top.addWidget(self.color)
         sep = QFrame(); sep.setFixedWidth(1); sep.setStyleSheet("background:#323235;"); top.addWidget(sep)
-        for col in PRESET_COLORS:
-            s = Swatch(col, 30, pickable=False)
-            s.clicked.connect(lambda _=False, c=col: self.color.set_color(c))
-            top.addWidget(s)
+        top.addLayout(palette_row(30, self.color.set_color))
         top.addStretch(1)
         l1.addLayout(top)
         grid, self.effect = chip_grid([UNIFIED[k][0] for k in keys], 4, keys.index(u["effect"]))
@@ -4891,6 +4913,8 @@ class MainWindow(QMainWindow):
             except Exception:  # noqa: BLE001
                 pass
 
+    _really_quit = False
+
     def _quit(self):
         self._really_quit = True; self.close()
 
@@ -5241,6 +5265,8 @@ class MainWindow(QMainWindow):
             self.run(job, done=lambda msgs: self.status(f"Mentett világítás betöltve: {', '.join(msgs)}."))
 
     def status(self, text, error=False):
+        if self._really_quit:              # closed or replaced: a late job must not touch it
+            return
         self.status_lbl.setText(no_dot(text))
         self.status_lbl.setStyleSheet("color: #f2777a;" if error else "color: #a1a1a6;")
 
@@ -5260,6 +5286,8 @@ class MainWindow(QMainWindow):
         self.status_lbl.setText("Folyamatban…"); self.status_lbl.setStyleSheet("color: #a1a1a6;")
 
         def finished(res):
+            if self._really_quit:
+                return
             try:
                 if done:
                     done(res)
@@ -8705,8 +8733,7 @@ class LedEditor(QWidget):
         lay = QVBoxLayout(self); lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(8)
         top = QHBoxLayout(); top.addWidget(QLabel("Ecset:"))
         self.brush_sw = Swatch(self.brush, 28); self.brush_sw.changed.connect(self._set_brush); top.addWidget(self.brush_sw)
-        for c in PRESET_COLORS:
-            s = Swatch(c, 24, pickable=False); s.clicked.connect(lambda _=False, c=c: self._set_brush(c)); top.addWidget(s)
+        top.addLayout(palette_row(24, self._set_brush))
         top.addStretch(1)
         top.addWidget(_btn("Mind ilyen", fn=self.fill))
         lay.addLayout(top)
@@ -8775,8 +8802,7 @@ class RgbDeviceCard(QFrame):
         self.mode.setCurrentIndex(max(0, saved.get("mode", ctrl.active_mode)))
         row.addWidget(self.mode, 1); row.addSpacing(16); row.addWidget(QLabel("Szín"))
         self.color = Swatch(saved.get("color", "#8b5cff"), 30); row.addWidget(self.color)
-        for c in PRESET_COLORS[:7]:
-            s = Swatch(c, 24, pickable=False); s.clicked.connect(lambda _=False, c=c: self.color.set_color(c)); row.addWidget(s)
+        row.addLayout(palette_row(24, self.color.set_color, PRESET_COLORS[:7]))
         lay.addLayout(row)
 
         self.editor = None
@@ -10799,9 +10825,17 @@ def ble_available():
         return False
 
 
+def _bleak():
+    try:
+        import bleak
+    except ImportError as e:
+        raise RuntimeError("A Bluetooth-modul hiányzik: telepítsd a python3-bleak (Arch: python-bleak) csomagot.") from e
+    return bleak
+
+
 def discover_ble(t=6.0):
     """Returns (recognised strips, other named Bluetooth devices that could be added by hand)."""
-    from bleak import BleakScanner
+    BleakScanner = _bleak().BleakScanner
 
     async def scan():
         return await BleakScanner.discover(timeout=t, return_adv=True)
@@ -10832,7 +10866,7 @@ def discover_ble(t=6.0):
 
 def probe_ble(address):
     """Connects and looks at the GATT services to guess the protocol. Returns (proto or None, text for the user)."""
-    from bleak import BleakClient
+    BleakClient = _bleak().BleakClient
 
     async def go():
         async with BleakClient(address, timeout=12) as c:
@@ -10943,7 +10977,7 @@ def _magichome_send(ip, payload):
 
 
 def _ble_write(address, char, packets):
-    from bleak import BleakClient
+    BleakClient = _bleak().BleakClient
 
     async def go():
         async with BleakClient(address, timeout=12) as c:
@@ -11120,8 +11154,7 @@ class StripCard(QFrame):
 
         row = QHBoxLayout(); row.addWidget(QLabel("Szín"))
         self.color = Swatch(x.get("color", "#8b5cff"), 30); row.addWidget(self.color)
-        for c in PRESET_COLORS:
-            s = Swatch(c, 24, pickable=False); s.clicked.connect(lambda _=False, c=c: self._pick(c)); row.addWidget(s)
+        row.addLayout(palette_row(24, self._pick))
         row.addSpacing(16); row.addWidget(QLabel("Fényerő"))
         self.bri = QSlider(Qt.Horizontal); self.bri.setRange(1, 100); self.bri.setValue(x.get("brightness", 100))
         row.addWidget(self.bri, 1)
@@ -13363,11 +13396,16 @@ class SystemPage(Page):
     def _toggle_fan_more(self):
         self.fan_more_w.setVisible(not self.fan_more_w.isVisible()); self._fan_more_label()
 
+    @staticmethod
+    def _caption(b, text):
+        if b.property("kheta_src") != text:
+            b.setProperty("kheta_src", text); b.setText(text)
+
     def _fan_more_label(self):
         n = self._fan_more_n
         self.fan_more_btn.setVisible(n > 0)
-        self.fan_more_btn.setText("▲  Részletek elrejtése" if self.fan_more_w.isVisible()
-                                  else f"▼  Álló ventilátorok és feszültségek mutatása ({n})")
+        self._caption(self.fan_more_btn, "▲  Részletek elrejtése" if self.fan_more_w.isVisible()
+                      else f"▼  Álló ventilátorok és feszültségek mutatása ({n})")
 
     @staticmethod
     def _fan_name(name):
@@ -13382,8 +13420,8 @@ class SystemPage(Page):
     def _temp_more_label(self):
         n = self._temp_more_n
         self.temp_more_btn.setVisible(n > 0)
-        self.temp_more_btn.setText(("▲  Részletek elrejtése" if self.temp_more_w.isVisible()
-                                    else f"▼  További szenzorok mutatása ({n}): CPU-magok, alaplap, lemezek…"))
+        self._caption(self.temp_more_btn, "▲  Részletek elrejtése" if self.temp_more_w.isVisible()
+                      else f"▼  További szenzorok mutatása ({n}): CPU-magok, alaplap, lemezek…")
 
     @staticmethod
     def _disk_kind(hw):
@@ -13724,7 +13762,6 @@ class SpeedPage(Page):
     def _work(self, ping_n, secs_d, secs_u):
         b, stop = self.bridge, self._stop.is_set
         try:
-            r0 = traffic_now()
             b.phase.emit("Hálózat felmérése…")
             loc = local_info(); inet = internet_info()
             b.info.emit({"local": loc, "inet": inet})
@@ -13736,7 +13773,6 @@ class SpeedPage(Page):
             b.phase.emit("Feltöltés mérése…")
             ul, ubytes, uload = upload(secs_u, 1, stop, lambda t, v: b.sample.emit("up", t, v))
             grade, extra = bufferbloat(pg["avg"], dload + uload)
-            rx, tx = traffic_now()
             b.done.emit({"ts": time.time(), "down": dl, "up": ul, "ping": pg["avg"], "ping_min": pg["min"],
                          "jitter": pg["jitter"], "loss": pg["loss"], "bloat": grade, "bloat_ms": extra,
                          "loaded": (sum(dload + uload) / len(dload + uload)) if (dload + uload) else None,
@@ -13938,6 +13974,14 @@ class SpeedPage(Page):
         p, _ = QFileDialog.getSaveFileName(self, "Előzmények mentése", "kheta-speedtest.csv", "CSV (*.csv)")
         if not p:
             return
+        try:
+            self._write_csv(p, hist)
+        except OSError as e:               # open in Excel, read-only folder, full disk
+            self.win.status(f"Nem sikerült menteni: {e.strerror or e}", error=True); return
+        self.win.status(f"{len(hist)} mérés elmentve: {p}")
+
+    @staticmethod
+    def _write_csv(p, hist):
         with open(p, "w", encoding="utf-8-sig", newline="") as f:
             w = csv.writer(f, delimiter=";")
             w.writerow(["Idő", "Letöltés (Mbit/s)", "Feltöltés (Mbit/s)", "Ping (ms)", "Jitter (ms)", "Csomagvesztés (%)",
@@ -13946,7 +13990,6 @@ class SpeedPage(Page):
                 w.writerow([time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(h["ts"])), f"{h['down']:.2f}".replace(".", ","),
                             f"{h['up']:.2f}".replace(".", ","), f"{h['ping']:.1f}".replace(".", ","),
                             f"{h['jitter']:.1f}".replace(".", ","), f"{h['loss']:.0f}", h.get("kind", ""), h.get("server", "")])
-        self.win.status(f"{len(hist)} mérés elmentve: {p}")
 
     def copy_result(self):
         r = self.result
@@ -15319,6 +15362,8 @@ _tasks_NOWIN = 0x08000000  # CREATE_NO_WINDOW
 
 
 def _schtasks(*args):
+    if not IS_WIN:
+        return False
     try:
         return subprocess.run(["schtasks", *args], capture_output=True, timeout=15, creationflags=_tasks_NOWIN).returncode == 0
     except (OSError, subprocess.SubprocessError):
@@ -15891,6 +15936,7 @@ class VendorEditor(QDialog):
 
     def _open_file(self, i):
         if self.changes and QMessageBox.question(self, "Nem mentett módosítás", "Eldobod a nem mentett módosításokat?") != QMessageBox.Yes:
+            self.combo.blockSignals(True); self.combo.setCurrentIndex(self.combo.findData(self.path)); self.combo.blockSignals(False)
             return
         self.path = self.combo.itemData(i)
         if not self.path:
