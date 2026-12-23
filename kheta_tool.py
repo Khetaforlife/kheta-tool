@@ -1817,6 +1817,92 @@ import time
 
 import hid
 
+# The device list. hid.enumerate() asks every interface of every device for its name, maker and serial number, each time.
+# The Thor 303 can stop for seconds (or until it is plugged in again) when it gets many of these questions, so on Windows the
+# list comes from what Windows already knows; nothing is sent to a device, except one question for the name of an unknown one.
+HID_NAMES = {(0x331A, 0x5019): ("GENESIS", "THOR 303"), (0x331A, 0x500D): ("GENESIS", "")}      # never asked
+hid_list = hid.enumerate
+if IS_WIN:
+    import ctypes
+    import ctypes.wintypes
+
+    class _HidGuid(ctypes.Structure):
+        _fields_ = [("a", ctypes.c_uint32), ("b", ctypes.c_uint16), ("c", ctypes.c_uint16), ("d", ctypes.c_ubyte * 8)]
+
+    class _HidAttr(ctypes.Structure):
+        _fields_ = [("size", ctypes.c_uint32), ("vid", ctypes.c_uint16), ("pid", ctypes.c_uint16), ("version", ctypes.c_uint16)]
+
+    class _HidCaps(ctypes.Structure):
+        _fields_ = [("usage", ctypes.c_uint16), ("page", ctypes.c_uint16), ("rest", ctypes.c_uint16 * 30)]
+
+    _hid_dll, _hid_cm = ctypes.WinDLL("hid"), ctypes.WinDLL("cfgmgr32")
+    _hid_k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    _hid_k32.CreateFileW.restype = ctypes.c_void_p
+    _hid_k32.CreateFileW.argtypes = [ctypes.c_wchar_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p, ctypes.c_uint32, ctypes.c_uint32, ctypes.c_void_p]
+    _hid_k32.CloseHandle.argtypes = [ctypes.c_void_p]
+    for _f in ("HidD_GetAttributes", "HidD_GetPreparsedData", "HidP_GetCaps"):
+        getattr(_hid_dll, _f).argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+    _hid_dll.HidD_FreePreparsedData.argtypes = [ctypes.c_void_p]
+    for _f in ("HidD_GetManufacturerString", "HidD_GetProductString"):
+        getattr(_hid_dll, _f).argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_uint32]
+    _hid_known, _hid_names = {}, dict(HID_NAMES)          # interface path -> its data; (vid, pid) -> (maker, name)
+
+    def _hid_paths():
+        g, n = _HidGuid(), ctypes.c_uint32()
+        _hid_dll.HidD_GetHidGuid(ctypes.byref(g))
+        for _try in range(4):                              # the list may grow between the two calls
+            if _hid_cm.CM_Get_Device_Interface_List_SizeW(ctypes.byref(n), ctypes.byref(g), None, 0):
+                break
+            b = ctypes.create_unicode_buffer(n.value + 1)
+            r = _hid_cm.CM_Get_Device_Interface_ListW(ctypes.byref(g), None, b, n, 0)
+            if r == 0:
+                return [x for x in b[:].split("\0") if x]
+            if r != 26:                                    # CR_BUFFER_SMALL
+                break
+        raise OSError("CM_Get_Device_Interface_List")
+
+    def _hid_read(path):
+        """One interface, from the copy Windows keeps of its descriptors. None: it cannot be opened now."""
+        f = _hid_k32.CreateFileW(path, 0, 3, None, 3, 0, None)
+        if f in (None, ctypes.c_void_p(-1).value):
+            return None
+        try:
+            a, c, q = _HidAttr(ctypes.sizeof(_HidAttr)), _HidCaps(), ctypes.c_void_p()
+            if not _hid_dll.HidD_GetAttributes(f, ctypes.byref(a)):
+                return None
+            if _hid_dll.HidD_GetPreparsedData(f, ctypes.byref(q)):
+                _hid_dll.HidP_GetCaps(q, ctypes.byref(c)); _hid_dll.HidD_FreePreparsedData(q)
+            key = (a.vid, a.pid)
+            if key not in _hid_names:
+                got = []
+                for fn in (_hid_dll.HidD_GetManufacturerString, _hid_dll.HidD_GetProductString):
+                    b = ctypes.create_unicode_buffer(127)
+                    got.append(b.value if fn(f, b, 252) else "")
+                if any(got):
+                    _hid_names[key] = tuple(got)
+            maker, name = _hid_names.get(key, ("", ""))
+            return {"path": path.encode("utf-8"), "vendor_id": a.vid, "product_id": a.pid, "usage_page": c.page, "usage": c.usage,
+                    "manufacturer_string": maker, "product_string": name}
+        finally:
+            _hid_k32.CloseHandle(f)
+
+    def hid_list(vid=0, pid=0):
+        """Like hid.enumerate(vid, pid), without a word to the devices."""
+        try:
+            paths = _hid_paths()
+        except (OSError, AttributeError):
+            return hid.enumerate(vid, pid)
+        out = []
+        for p in paths:
+            d = _hid_known.get(p) or _hid_read(p)
+            if d:
+                _hid_known[p] = d
+                if (not vid or d["vendor_id"] == vid) and (not pid or d["product_id"] == pid):
+                    out.append(dict(d))
+        for p in set(_hid_known) - set(paths):
+            _hid_known.pop(p, None)
+        return out
+
 keyboard_VID = 0x331A
 PIDS = (0x5019, 0x500D)
 REPORT_CMD = 0x0A
@@ -1861,12 +1947,12 @@ keyboard_DRIVER = None  # driver id of keyboard_TARGET ("evision" = the EVision/
 
 def keyboard_find():
     if keyboard_DRIVER == "evision" and keyboard_TARGET:
-        for d in hid.enumerate(*keyboard_TARGET):
+        for d in hid_list(*keyboard_TARGET):
             if d["usage_page"] == evision_PAGE:
                 return d
         return None
     for vid, pid in ([keyboard_TARGET] if keyboard_TARGET else sorted(keyboard_IDS)):
-        for d in hid.enumerate(vid, pid):
+        for d in hid_list(vid, pid):
             if (d["usage_page"], d["usage"]) == keyboard_PROBE:
                 return d
     return None
@@ -2299,7 +2385,7 @@ mouse_TARGET = None  # (vid, pid) chosen by the scanner (also manually added com
 
 def mouse_find():
     for vid, pid in ([mouse_TARGET] if mouse_TARGET else sorted(mouse_IDS)):
-        for d in hid.enumerate(vid, pid):
+        for d in hid_list(vid, pid):
             if d["usage_page"] == mouse_PROBE[0]:
                 return d
     return None
@@ -15396,7 +15482,7 @@ def parse_key(text):
 def compatible(vid, pid, driver):
     """True if the device exposes the HID collection the driver needs (checked before any command is sent)."""
     page, usage = DRIVERS[driver]["probe"]
-    return any(d["usage_page"] == page and (usage is None or d["usage"] == usage) for d in hid.enumerate(vid, pid))
+    return any(d["usage_page"] == page and (usage is None or d["usage"] == usage) for d in hid_list(vid, pid))
 
 
 def scan(bindings=None, kinds=None):
@@ -15404,7 +15490,7 @@ def scan(bindings=None, kinds=None):
     bindings: {'VID:PID': {'driver': id, 'kind': kind}} added by hand. kinds: {'VID:PID': kind} overrides."""
     bindings = bindings or {}
     devs = {}
-    for d in hid.enumerate(0, 0):
+    for d in hid_list(0, 0):
         vid, pid = d["vendor_id"], d["product_id"]
         if not vid:
             continue
