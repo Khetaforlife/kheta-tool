@@ -3090,14 +3090,14 @@ def _grid_flow(lay, avail):
         lay.takeAt(0)
     if fit == cols:
         for it, r, c, rs, cs in entries:
-            lay.addItem(it, r, c, rs, cs)
+            lay.addItem(it, r, c, rs, cs, it.alignment())
     else:
         pos = 0
         for it, r, c, rs, cs in sorted(entries, key=lambda e: (e[1], e[2])):
             span = min(cs, fit)
             if pos % fit + span > fit:
                 pos += fit - pos % fit
-            lay.addItem(it, pos // fit, pos % fit, 1, span)
+            lay.addItem(it, pos // fit, pos % fit, 1, span, it.alignment())
             pos += span
     st = getattr(lay, "_kheta_stretch", None)
     if st is None:
