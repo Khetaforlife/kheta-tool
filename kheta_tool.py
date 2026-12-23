@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.16.6"
+__version__ = "2.16.7"
 
 
 # ==============================================================================
@@ -1936,19 +1936,60 @@ def evision_apply(info, effect, brightness, speed, color_index, rgb):
     h = hid.device()
     h.open_path(info["path"])
     try:
-        evision_send(h, evision_packet(0x01))
-        evision_send(h, evision_packet(0x06, 0, bytes([mode, level, max(0, 4 - speed), direction, random_flag, r, g, b])))
-        evision_send(h, evision_packet(0x02))
+        try:
+            evision_send(h, evision_packet(0x01))
+            evision_send(h, evision_packet(0x06, 0, bytes([mode, level, max(0, 4 - speed), direction, random_flag, r, g, b])))
+        finally:
+            evision_send(h, evision_packet(0x02))          # also after an error: the change is always closed
     finally:
         h.close()
 
 
-def apply_effect(effect, brightness=LEVEL_MAX, speed=2, color_index=MULTICOLOR, rgb=(255, 255, 255)):
+_keyboard_lock = __import__("threading").Lock()
+_keyboard_free = 0.0       # the next lighting change may start at this time (monotonic)
+KEYBOARD_GAP = 0.5         # rest between two lighting changes: every one of them is a write into the keyboard's own memory
+
+
+def _keyboard_record():
+    return DIR / "keyboard_last.json"
+
+
+def apply_effect(effect, brightness=LEVEL_MAX, speed=2, color_index=MULTICOLOR, rgb=(255, 255, 255), if_changed=False):
+    """Sets the lighting. One change at a time, with a rest between them, and always closed with the end command.
+    `if_changed`: nothing is sent when the keyboard already got exactly this; it keeps its lighting by itself.
+    Returns whether anything was sent."""
+    global _keyboard_free
     info = keyboard_find()
     if not info:
         raise KeyboardError("Nem találom a támogatott billentyűzetet.")
     if not 0 <= effect < len(EFFECTS):
         raise KeyboardError(f"Ismeretlen effekt: {effect}")
+    want = [info["vendor_id"], info["product_id"], effect, brightness, speed, color_index, list(rgb)]
+    record = _keyboard_record()
+    with _keyboard_lock:
+        if if_changed:
+            try:
+                if json.loads(record.read_text(encoding="utf-8")) == want:
+                    return False
+            except (OSError, ValueError):
+                pass
+        time.sleep(max(0.0, _keyboard_free - time.monotonic()))
+        try:
+            record.unlink(missing_ok=True)         # a change that is cut off half-way is sent again at the next start
+        except OSError:
+            pass
+        try:
+            _keyboard_write(info, effect, brightness, speed, color_index, rgb)
+        finally:
+            _keyboard_free = time.monotonic() + KEYBOARD_GAP
+        try:
+            DIR.mkdir(parents=True, exist_ok=True); record.write_text(json.dumps(want), encoding="utf-8")
+        except OSError:
+            pass
+    return True
+
+
+def _keyboard_write(info, effect, brightness, speed, color_index, rgb):
     if keyboard_DRIVER == "evision":
         evision_apply(info, effect, max(0, min(LEVEL_MAX, int(brightness))), max(0, min(LEVEL_MAX, int(speed))), color_index, rgb)
         return
@@ -1957,6 +1998,7 @@ def apply_effect(effect, brightness=LEVEL_MAX, speed=2, color_index=MULTICOLOR, 
     color = color_index if effect in PALETTE_EFFECTS else MULTICOLOR
     h = hid.device()
     h.open_path(info["path"])
+    closed = False
     try:
         _send(h, 0x0F)
         time.sleep(0.2)
@@ -1969,9 +2011,14 @@ def apply_effect(effect, brightness=LEVEL_MAX, speed=2, color_index=MULTICOLOR, 
             r, g, b = (round(c * scale) for c in rgb)
             _send(h, 0x0B, 0x00, 0x04, r, g, b)
             time.sleep(0.2)
-        _send(h, 0x03, 0x01)
+        _send(h, 0x03, 0x01); closed = True
         time.sleep(0.02)
     finally:
+        try:
+            if not closed:
+                time.sleep(0.2); _send(h, 0x03, 0x01)      # never leave the keyboard waiting in the middle of a change
+        except (KeyboardError, OSError, ValueError):
+            pass
         h.close()
 
 
@@ -3880,9 +3927,9 @@ class KeyboardPage(Page):
         self.run(apply_keyboard, c, ok="Billentyűzet beállítva.", coalesce="kb")
 
 
-def apply_keyboard(c):
+def apply_keyboard(c, if_changed=False):
     rgb = _QC(c["rgb"])
-    apply_effect(c["effect"], c["brightness"], c["speed"], c["color_index"], (rgb.red(), rgb.green(), rgb.blue()))
+    return apply_effect(c["effect"], c["brightness"], c["speed"], c["color_index"], (rgb.red(), rgb.green(), rgb.blue()), if_changed)
 
 
 def apply_mouse(c):
@@ -5259,7 +5306,7 @@ class MainWindow(QMainWindow):
             if do_m:
                 apply_mouse(m); msgs.append("egér")
             if do_k:
-                apply_keyboard(k); msgs.append("billentyűzet")
+                apply_keyboard(k, if_changed=True); msgs.append("billentyűzet")
             return msgs
         if do_m or do_k:
             self.run(job, done=lambda msgs: self.status(f"Mentett világítás betöltve: {', '.join(msgs)}."))
