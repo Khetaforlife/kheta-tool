@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.16.4"
+__version__ = "2.16.5"
 
 
 # ==============================================================================
@@ -274,6 +274,14 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Mikor': 'When',
+    'Adatnapló (szövegfájlba)': 'Data log (to a text file)',
+    'Kisebb = egyenletesebb': 'Lower = steadier',
+    '● Kapcsolódva': '● Connected',
+    '● Fut (LibreHardwareMonitor)': '● Running (LibreHardwareMonitor)',
+    '▲  Értékek elrejtése': '▲  Hide the values',
+    'A mérés után itt látod az értékeket, és hogy mire elég a kapcsolatod.': 'After the test you see the values here, and what your connection is good for.',
+    'Az első mérés után itt látod, hogyan változik a sebesség.': 'After the first test you see here how the speed changes.',
     'Gépház RGB (alaplap, ventilátorok, memória, videókártya)': 'Case RGB (motherboard, fans, memory, graphics card)',
     '○ Nincs vezérelhető eszköz': '○ No controllable device',
     'Monitorok beolvasása…': 'Reading the monitors…',
@@ -1248,6 +1256,14 @@ EN_TEXT = {
     '+  Új profil': '+  New profile',
 }
 EN_FMT = [
+    ('A hálózati kártyád {} Mbit/s-ot tudna, de csak {} jön át: ennyit ad az előfizetésed, vagy gyenge a kábel / router. Próbálj másik kábelt, és mérj közvetlenül a routerhez dugva.', 'Your network card could do {} Mbit/s, but only {} gets through: that is what your plan gives, or the cable / router is weak. Try another cable, and test plugged straight into the router.'),
+    ('letöltés ≥ 5, feltöltés ≥ 4 Mbit/s, kis késés · feltöltés {}, ping {} ms', 'download ≥ 5, upload ≥ 4 Mbit/s, low latency · upload {}, ping {} ms'),
+    ('ping < 40 ms, jitter < 15 ms, nincs csomagvesztés · nálad {} ms / {} ms', 'ping < 40 ms, jitter < 15 ms, no packet loss · yours {} ms / {} ms'),
+    ('{} Mbit/s feltöltés ajánlott · nálad {}', '{} Mbit/s upload recommended · yours {}'),
+    ('{} Mbit/s feltöltés kell · nálad {}', '{} Mbit/s upload needed · yours {}'),
+    ('{} Mbit/s ajánlott · nálad {}', '{} Mbit/s recommended · yours {}'),
+    ('{} Mbit/s kell · nálad {}', '{} Mbit/s needed · yours {}'),
+    ('▼  Értékek kiválasztása ({} kijelölve)', '▼  Choose the values ({} selected)'),
     ('{} RGB eszköz vezérelhető az OpenRGB-n keresztül. ({} eszközt a Kheta Tool saját vezérlője kezel, azokat a saját oldalukon állítod.)', "RGB devices controllable through OpenRGB: {}. Handled by Kheta Tool's own controller, on their own pages: {}."),
     ('„{}”: nem találtam módosítható beállítás-fájlt (JSON, INI, conf, YAML, XML). A program valószínűleg zárt formátumban tárolja a beállításait – ezt csak a saját felületén lehet állítani; a „Program megnyitása” gombbal indíthatod innen.', '"{}": I found no editable config file (JSON, INI, conf, YAML, XML). The program probably stores its settings in a closed format – these can be changed only in its own interface; you can start it from here with the "Open program" button.'),
     ('A(z) „{}” ({}) világítását a Kheta Tool nem ismeri, ezért ehhez csak a a rendszer beállításai érhetők el (lent). Ha az eszközöd egy támogatott típus átnevezett változata, az Eszközök oldalon kézzel hozzárendelheted.', 'Kheta Tool does not know the lighting of "{}" ({}), so only the system settings are available for it (below). If your device is a renamed version of a supported type, you can assign it by hand on the Devices page.'),
@@ -1278,7 +1294,7 @@ EN_FMT = [
     ('{}  <<< RENDBEN: {} {} (kritikus volt {} mp-ig, csúcs {} {})', '{}  <<< OK: {} {} (was critical for {} s, peak {} {})'),
     ('{} Mbit/s (a kártya / a Wi-Fi sebessége, nem az internet)', '{} Mbit/s (the speed of the card / Wi-Fi, not the internet)'),
     ('A(z) {}. sor már nem olvasható – olvasd be újra a fájlt.', 'Line {} can no longer be read – read the file in again.'),
-    ('korábbi mérések – kék: letöltés, szürke: feltöltés ({})', 'earlier tests – blue: download, purple: upload ({})'),
+    ('korábbi mérések – kék: letöltés, szürke: feltöltés ({})', 'earlier tests – blue: download, grey: upload ({})'),
     ('{} új szalag található – kattints a „Csatlakozás”-ra.', '{} new strips found – click "Connect".'),
     ('<b>PawnIO driver</b> (alaplap / memória fényéhez): {}', '<b>PawnIO driver</b> (for the motherboard / memory lighting): {}'),
     ('▼  Álló ventilátorok és feszültségek mutatása ({})', '▼  Show stopped fans and voltages ({})'),
@@ -2627,6 +2643,11 @@ def _caps_layer(p, rect, ox, oy, s, pad, gap):
     return pm
 
 
+def _pale(c):
+    """White light on the light theme: only a darker ground makes it visible."""
+    return THEME == "light" and min(c.red(), c.green(), c.blue()) > 150 and max(c.red(), c.green(), c.blue()) - min(c.red(), c.green(), c.blue()) < 40
+
+
 def paint_keyboard(p, rect, cfg, t, detail=True):
     """Draw a lit full-size keyboard fitted into rect."""
     s = min(rect.width() / (KB_W + 1.2), rect.height() / (KB_H + 1.2))
@@ -2644,7 +2665,10 @@ def paint_keyboard(p, rect, cfg, t, detail=True):
             a = _QC(avg); a.setAlpha(40)
             p.setPen(Qt.NoPen); p.setBrush(a); p.drawRoundedRect(edge, s * 0.9, s * 0.9)
     bg = QLinearGradient(body.topLeft(), body.bottomLeft())
-    bg.setColorAt(0, _QC("#24232b")); bg.setColorAt(1, _QC("#111015"))
+    if _pale(avg):
+        bg.setColorAt(0, QColor("#b4b4bb")); bg.setColorAt(1, QColor("#a4a4ac"))
+    else:
+        bg.setColorAt(0, _QC("#24232b")); bg.setColorAt(1, _QC("#111015"))
     p.setPen(QPen(_QC("#33313d"), max(1.0, s * 0.06))); p.setBrush(bg)
     p.drawRoundedRect(body, s * 0.45, s * 0.45)
     pad = s * 0.6
@@ -2653,7 +2677,8 @@ def paint_keyboard(p, rect, cfg, t, detail=True):
         p.setRenderHint(QPainter.Antialiasing, False)
         cap = _QC("#1b1a21")
         for (x, y, kw, kh), c in zip(KB_KEYS, colors):
-            k = _QC((cap.red() + c.red() * 2) // 3, (cap.green() + c.green() * 2) // 3, (cap.blue() + c.blue() * 2) // 3)
+            k = _QC((cap.red() + c.red() * 2) // 3, (cap.green() + c.green() * 2) // 3, (cap.blue() + c.blue() * 2) // 3) \
+                if c.red() + c.green() + c.blue() > 12 else cap          # no light: the plain keycap
             p.fillRect(QRectF(ox + pad + x * s + gap, oy + pad + y * s + gap, kw * s - 2 * gap, kh * s - 2 * gap), k)
         p.setRenderHint(QPainter.Antialiasing, True)
         return
@@ -2743,6 +2768,8 @@ def paint_mouse(p, rect, cfg, t, detail=True):
     # light strip around the bottom edge: soft glow = a few wide translucent strokes, then the strip itself.
     # When the whole strip has one colour (most modes) the outline is stroked in one go: far cheaper.
     uniform = all(c == cols[0] for c in cols)
+    if uniform and _pale(cols[0]):
+        p.setPen(QPen(QColor("#a4a4ac"), pen_w + max(3.0, w * 0.05))); p.setBrush(Qt.NoBrush); p.drawPath(path)
     passes = ((w * 0.30, 28), (w * 0.17, 45), (w * 0.08, 90)) if detail else ((w * 0.2, 45),)
     for width, alpha in passes + ((pen_w, 255),):
         if uniform:
@@ -3034,13 +3061,17 @@ def _responsive_apply(lay, avail, narrow):
         if lay.direction() == QBoxLayout.LeftToRight:
             lay._kheta_hmin = lay.minimumSize().width()      # the real width of the row laid out horizontally
         hmin = getattr(lay, "_kheta_hmin", 0)                # (remembered, so a flipped row does not flip back and forth)
-        horizontal = (need <= avail and hmin <= avail + m.left() + m.right()) or len(shown) < 2
+        keep = lay.objectName() == "keep"                    # never flips: the first item gets all the room left
+        horizontal = keep or (need <= avail and hmin <= avail + m.left() + m.right()) or len(shown) < 2
         want = QBoxLayout.LeftToRight if horizontal else QBoxLayout.TopToBottom
         if lay.direction() != want:
             lay.setDirection(want)
         share = (avail - need) / max(1, len(shown)) if horizontal else 0
         for it, mn in zip(items, mins):
             sub = (mn + share) if horizontal else avail
+            if keep and it is items[0]:
+                sub = avail - (need - mn)
+            _full_width(it.widget(), not horizontal)
             _child(it, max(sub, 0), narrow)
     else:
         if isinstance(lay, QGridLayout) and _grid_flow(lay, avail):
@@ -3053,6 +3084,17 @@ def _responsive_apply(lay, avail, narrow):
             _child(it, avail, narrow)
 
 
+def _full_width(w, on):
+    """A card with a largest width (beside another one) fills the row when the two are stacked."""
+    if w is None or w.objectName() != "card":
+        return
+    base = w.property("kheta_maxw")
+    if base is None:
+        base = w.maximumWidth(); w.setProperty("kheta_maxw", base)
+    if base < 16777215 and w.maximumWidth() != (16777215 if on else base):
+        w.setMaximumWidth(16777215 if on else base)
+
+
 def _child(it, avail, narrow):
     w = it.widget()
     if w is not None:
@@ -3060,7 +3102,7 @@ def _child(it, avail, narrow):
         lay = w.layout()
         if lay is not None and not isinstance(w, QScrollArea):
             _margins(w, lay, narrow)
-            _responsive_apply(lay, avail, narrow)
+            _responsive_apply(lay, avail - 2 * (w.objectName() == "card"), narrow)      # the card's border
         return
     lay = it.layout()
     if lay is not None:
@@ -3106,7 +3148,7 @@ def _wrap_buttons(page, width):
         if cb.isHidden() or cb.isEditable() or not cb.count():
             continue
         fm = cb.fontMetrics()
-        want = min(260 if width >= NARROW else max(140, width - 170), max(fm.horizontalAdvance(cb.itemText(i)) for i in range(cb.count())) + 44)
+        want = min(260 if width >= NARROW else max(140, width - 170), max(fm.horizontalAdvance(cb.itemText(i)) for i in range(cb.count())) + 56)
         if cb.minimumWidth() != want:
             cb.setMinimumWidth(want)
     for c in page.findChildren(QCheckBox) + page.findChildren(QRadioButton) + page.findChildren(QPushButton):
@@ -3116,13 +3158,21 @@ def _wrap_buttons(page, width):
         if full is None or c.text() != c.property("kheta_shown"):
             full = c.text().replace("\n", " "); c.setProperty("kheta_full", full)     # the page set a new caption
         fm = c.fontMetrics()
-        x = c.mapTo(page, QPoint(0, 0)).x()
+        # a button's row flips when it is short of room, so it can always have the whole width of its card
+        box = c.parentWidget() if isinstance(c, QPushButton) else c
+        x = box.mapTo(page, QPoint(0, 0)).x()
+        if box is not c and box.layout() is not None:
+            x += box.layout().contentsMargins().left()
         extra = 34 if isinstance(c, (QCheckBox, QRadioButton)) else 36
         room = max(90, width - x - 18 - extra)
         want = full if fm.horizontalAdvance(full) <= room else _wrap_text(fm, full, room)
         if want != c.text():
             c.setText(want)
         c.setProperty("kheta_shown", want)
+        if c.objectName() in ("primary", "ghost") and c.maximumWidth() > 1000:      # never clipped: its row flips instead
+            need = min(c.sizeHint().width(), room + extra)
+            if c.minimumWidth() != need:
+                c.setMinimumWidth(need)
 
 
 def reflow(page, width):
@@ -3310,6 +3360,10 @@ QAbstractSpinBox::down-arrow {{ image: url("@down@"); width: 10px; height: 10px;
 QCheckBox {{ spacing: 8px; }}
 QCheckBox::indicator {{ width: 16px; height: 16px; border-radius: 4px; border: 1px solid #55555a; background: #232325; }}
 QCheckBox::indicator:checked {{ background: {ACCENT}; border-color: {ACCENT}; image: url("@tick@"); }}
+QTableWidget {{ background: #19191b; border: 1px solid #29292b; border-radius: 8px; gridline-color: #29292b;
+    selection-background-color: #3f3f43; selection-color: #ededed; }}
+QHeaderView {{ background: transparent; }}
+QHeaderView::section {{ background: #1e1e20; color: #a1a1a6; border: none; border-bottom: 1px solid #29292b; padding: 6px 4px; }}
 QMenu {{ background: #232325; border: 1px solid #323235; padding: 4px; }}
 QMenu::item {{ padding: 6px 20px; border-radius: 4px; }}
 QMenu::item:selected {{ background: #3f3f43; }}
@@ -3743,6 +3797,7 @@ class KeyboardPage(Page):
         cr.addWidget(QLabel("Egyéni szín")); self.rgb = Swatch("#8b5cff", 38); cr.addWidget(self.rgb); cr.addStretch(1)
         self.color_hint = QLabel(); self.color_hint.setObjectName("hint")
         l3.addWidget(self.pal_box); l3.addWidget(self.custom_row); l3.addWidget(self.color_hint)
+        l2.addStretch(1); l3.addStretch(1)          # the two titles stay on one line
 
         row = QHBoxLayout(); row.setSpacing(16); row.addWidget(c2, 1); row.addWidget(c3, 1)
         self.view = KeyboardView(self.config); self.view.setMinimumHeight(200)
@@ -8835,6 +8890,7 @@ class RgbPage(Page):
         c, l = card("OpenRGB kapcsolat")
         self.info = _hint(""); l.addWidget(self.info)
         r = QHBoxLayout(); self.action = _btn("", "primary", self._action); r.addWidget(self.action)
+        self.conn = QLabel(""); self.conn.setObjectName("pill"); r.addWidget(self.conn)
         self.refresh_btn = _btn("⟳  Újraolvasás", fn=self.refresh); r.addWidget(self.refresh_btn)
         r.addStretch(1)
         self.auto = QCheckBox("Bekapcsolás a Kheta Toollal együtt")
@@ -8869,12 +8925,14 @@ class RgbPage(Page):
     def _update_state(self, text=None):
         inst, run = openrgb_installed(), last_running
         if run:
-            self.action.setText("Kapcsolódva"); self.action.setEnabled(False)
+            self.conn.setText("● Kapcsolódva"); self.conn.setStyleSheet("color: #4cc38a;")
         elif inst:
             self.action.setText("OpenRGB bekapcsolása"); self.action.setEnabled(True)
         else:
             self.action.setText("OpenRGB nincs telepítve" if IS_WIN else "OpenRGB telepítési útmutató")
             self.action.setEnabled(not IS_WIN)
+            self.conn.setText("OpenRGB nincs telepítve"); self.conn.setStyleSheet("color: #85858b;")
+        self.conn.setVisible(run or (not inst and IS_WIN)); self.action.setVisible(self.conn.isHidden())     # a state is a text, not a dead button
         self.refresh_btn.setVisible(run)
         if text:
             self.info.setText(text)
@@ -9299,7 +9357,7 @@ class EqCard(QFrame):
             self.state.setText("A Windowsnak nincs beépített hangszínszabályzója. Az ingyenes, nyílt forrású "
                                "Equalizer APO-val bármilyen fejhallgatóhoz és hangszóróhoz lesz 10 sávos EQ. "
                                "A Kheta Tool telepítője magától telepíti; jelöld be a fejhallgatódat, a hangszolgáltatást pedig újraindítja (gép-újraindítás nem kell).")
-            self.action.setText("Equalizer APO nincs telepítve"); self.action.setEnabled(False); self.action.show()
+            self.action.hide()
         elif not ok:
             self.state.setText("Az Equalizer APO telepítve van. Egyszeri összekapcsolás kell (a Windows "
                                "rendszergazdai jóváhagyást kér), utána a Kheta Tool állítja az EQ-t.")
@@ -9398,7 +9456,7 @@ class LogCard(QFrame):
         self.iv.setCurrentIndex(max(0, self.iv.findData(self.cfg["interval"])))
         self.iv.currentIndexChanged.connect(lambda _i: self._set("interval", self.iv.currentData())); r.addWidget(self.iv)
         r.addWidget(QLabel("Megőrzés:"))
-        self.keep = QSpinBox(); self.keep.setRange(1, 365); self.keep.setSuffix(" nap"); self.keep.setToolTip("Ennél régebbi napi fájlokat törli (csak azokat)."); self.keep.setValue(int(self.cfg["keep_days"]))
+        self.keep = QSpinBox(); self.keep.setRange(1, 365); self.keep.setSuffix(" days" if LANG == "en" else " nap"); self.keep.setToolTip("Ennél régebbi napi fájlokat törli (csak azokat)."); self.keep.setValue(int(self.cfg["keep_days"]))
         self.keep.valueChanged.connect(lambda v: self._set("keep_days", v)); r.addWidget(self.keep)
         r.addStretch(1); lay.addLayout(r)
 
@@ -9409,7 +9467,7 @@ class LogCard(QFrame):
         r.addWidget(_btn("Mappa módosítása…", fn=self.pick_folder))
         r.addStretch(1); lay.addLayout(r)
 
-        sub = QLabel("Kritikus határok (ennél nagyobb értéknél kiemeli)"); sub.setStyleSheet("font-weight: 600; margin-top: 6px;")
+        sub = QLabel("Kritikus határok (ennél nagyobb értéknél kiemeli)"); sub.setStyleSheet("font-weight: 600;"); sub.setContentsMargins(0, 8, 0, 0)
         lay.addWidget(sub)
         g = QGridLayout(); g.setHorizontalSpacing(12); g.setVerticalSpacing(8)
         self.limit_boxes = {}
@@ -9424,18 +9482,30 @@ class LogCard(QFrame):
                             "marad (egy rövid kiugrás nem). A hőmérséklet azonnal kritikus. A határt figyeli akkor is, ha "
                             "az adott érték nincs kijelölve a naplóba."))
 
-        sub = QLabel("Mi kerüljön a naplóba"); sub.setStyleSheet("font-weight: 600; margin-top: 6px;"); lay.addWidget(sub)
+        sub = QLabel("Mi kerüljön a naplóba"); sub.setStyleSheet("font-weight: 600;"); sub.setContentsMargins(0, 8, 0, 0); lay.addWidget(sub)
         r = QHBoxLayout(); r.setSpacing(8)
         self.all = QCheckBox("Minden mért érték"); self.all.setChecked(bool(self.cfg["all"]))
         self.all.toggled.connect(lambda v: (self._set("all", v), self._items_enabled())); r.addWidget(self.all)
         r.addWidget(_btn("Alap", fn=lambda: self._preset(datalog_DEFAULTS["items"])))
         r.addWidget(_btn("Egyik sem", fn=lambda: self._preset([])))
         r.addStretch(1); lay.addLayout(r)
-        self.grid = QGridLayout(); self.grid.setHorizontalSpacing(16); self.grid.setVerticalSpacing(4); lay.addLayout(self.grid)
+        self.more_btn = _btn("", fn=self._toggle_more); lay.addWidget(self.more_btn)
+        self.more_w = QWidget(); self.more_w.setVisible(False); lay.addWidget(self.more_w)
+        self.grid = QGridLayout(self.more_w); self.grid.setContentsMargins(0, 0, 0, 0)
+        self.grid.setHorizontalSpacing(16); self.grid.setVerticalSpacing(4)
         self._ids = None; self.boxes = {}
         self.empty = _hint("Az értékek az első mérés után jelennek meg (nyisd meg a Rendszer oldalt, vagy várj egy kicsit).")
         lay.addWidget(self.empty)
-        self._refresh_where()
+        self._more_label(); self._refresh_where()
+
+    def _toggle_more(self):
+        self.more_w.setVisible(self.more_w.isHidden()); self._more_label()
+
+    def _more_label(self):
+        ids = self._ids or ()
+        n = len(ids) if self.all.isChecked() else sum(i in ids for i in self.cfg["items"])
+        self.more_btn.setVisible(bool(ids))
+        self.more_btn.setText(f"▼  Értékek kiválasztása ({n} kijelölve)" if self.more_w.isHidden() else "▲  Értékek elrejtése")
 
     # -- settings
     def _save(self):
@@ -9461,16 +9531,18 @@ class LogCard(QFrame):
         self.cfg["items"] = list(items); self._save()
         for k, b in self.boxes.items():
             b.blockSignals(True); b.setChecked(k in items); b.blockSignals(False)
+        self._more_label()
 
     def _toggle(self, mid, on):
         items = [i for i in self.cfg["items"] if i != mid]
         if on:
             items.append(mid)
-        self.cfg["items"] = items; self._save()
+        self.cfg["items"] = items; self._save(); self._more_label()
 
     def _items_enabled(self):
         for b in self.boxes.values():
             b.setEnabled(not self.all.isChecked())
+        self._more_label()
 
     # -- list of values (rebuilt when the set of measured values changes)
     def update_values(self, metrics, names):
@@ -9483,7 +9555,7 @@ class LogCard(QFrame):
         cols = 2
         for i, mid in enumerate(sorted(ids, key=lambda m: (m.split(":")[0] in ("t", "f", "v"), names.get(m, m).lower()))):
             full = tr(names.get(mid) or metrics[mid][0])
-            cb = QCheckBox(full if len(full) <= 30 else full[:29] + "…"); cb.setToolTip(full)   # a check box cannot wrap
+            cb = QCheckBox(full if len(full) <= 48 else full[:47] + "…"); cb.setToolTip(full)   # a check box cannot wrap
             cb.setChecked(mid in self.cfg["items"])
             cb.toggled.connect(lambda on, mid=mid: self._toggle(mid, on))
             self.grid.addWidget(cb, i // cols, i % cols); self.boxes[mid] = cb
@@ -12599,6 +12671,7 @@ class SystemPage(Page):
         l.addWidget(self.temp_more_btn); l.addWidget(self.temp_more_w)
         self.lhm_info = _hint(""); l.addWidget(self.lhm_info)
         r = QHBoxLayout(); self.lhm_btn = _btn("", "primary", self._lhm_action); r.addWidget(self.lhm_btn)
+        self.lhm_state = QLabel(""); self.lhm_state.setObjectName("pill"); self.lhm_state.hide(); r.addWidget(self.lhm_state); r.setSpacing(16)
         self.lhm_auto = QCheckBox("Bekapcsolás a Kheta Toollal együtt")
         self.lhm_auto.setChecked(bool(win.cfg.get("sensors_auto", False)))
         self.lhm_auto.toggled.connect(self._lhm_auto); r.addWidget(self.lhm_auto); r.addStretch(1)
@@ -12692,7 +12765,7 @@ class SystemPage(Page):
         if self._gone:
             return
         self.last, self.sens = res
-        if IS_WIN and bool(self.sens) != self.lhm_btn.text().startswith(("Fut", "Running")):  # started or stopped outside Kheta Tool too
+        if IS_WIN and bool(self.sens) != self._lhm_on:  # started or stopped outside Kheta Tool too
             self._update_lhm_state()
         self._fill_live()
 
@@ -12760,7 +12833,7 @@ class SystemPage(Page):
             return cb
         combo("Hely:", list(CORNERS.items()), "corner")
         screens = QApplication.screens()
-        combo("Monitor:", [(i, f"{i + 1}." + (" (fő)" if sc == QApplication.primaryScreen() else "") +
+        combo("Monitor:", [(i, f"{i + 1}." + ((" (main)" if LANG == "en" else " (fő)") if sc == QApplication.primaryScreen() else "") +
                             f" {sc.geometry().width()}×{sc.geometry().height()}") for i, sc in enumerate(screens)], "screen")
         combo("Méret:", [(k, v[0]) for k, v in SIZES.items()], "size")
         combo("Frissítés:", list(monitor_INTERVALS.items()), "interval")
@@ -12778,7 +12851,7 @@ class SystemPage(Page):
             cb.toggled.connect(lambda on, k=key: self._ov_set(k, on)); r.addWidget(cb); self._ovw[key] = cb
         r.addStretch(1); l.addLayout(r)
 
-        t = QLabel("Megjelenített értékek (sorrendben)"); t.setStyleSheet("font-weight: 600; margin-top: 6px;"); l.addWidget(t)
+        t = QLabel("Megjelenített értékek (sorrendben)"); t.setStyleSheet("font-weight: 600;"); t.setContentsMargins(0, 8, 0, 0); l.addWidget(t)
         self.ov_list = QVBoxLayout(); self.ov_list.setSpacing(4); l.addLayout(self.ov_list)
         l.addWidget(_hint("Bármelyik értéket a mellette lévő kis képernyő gombbal teheted ki vagy veheted le – a mérőórákon, a "
                           "fogyasztásmérőben, a hőmérsékleteknél, a ventilátoroknál és a kártyákon is. A kijelző az "
@@ -12966,8 +13039,10 @@ class SystemPage(Page):
                 "Fogyasztás: energia és költség a mérés óta")
 
     # -- LibreHardwareMonitor
+    _lhm_on = None
+
     def _update_lhm_state(self, running=None):
-        running = bool(self.sens) if running is None else running
+        running = self._lhm_on = bool(self.sens) if running is None else running
         if IS_LINUX:  # the kernel provides the sensors: no extra program; only the CPU energy counter needs a nudge
             txt, need = sensor_sources()
             self.lhm_info.setText(txt)
@@ -12975,8 +13050,9 @@ class SystemPage(Page):
             self.lhm_btn.setText("CPU-fogyasztás engedélyezése (jelszót kér)"); self.lhm_btn.setVisible(need)
             self.lhm_btn.setEnabled(need)
             return
+        self.lhm_state.setVisible(bool(running or not lhm_exe())); self.lhm_btn.setVisible(self.lhm_state.isHidden())
         if running:
-            self.lhm_btn.setText("Fut (LibreHardwareMonitor)"); self.lhm_btn.setEnabled(False)
+            self.lhm_state.setText("● Fut (LibreHardwareMonitor)"); self.lhm_state.setStyleSheet("color: #4cc38a;")
             self.lhm_info.setText("A CPU, az alaplap, a memória és a lemezek szenzorait a LibreHardwareMonitor olvassa "
                                   "(a tálcán fut, rendszergazdaként).")
         elif lhm_exe():
@@ -12986,7 +13062,7 @@ class SystemPage(Page):
                                   "töltve). Rendszergazdaként indul (Windows-jóváhagyás); első indításkor felajánlja a "
                                   "PawnIO driver telepítését – fogadd el, enélkül a CPU-hőmérséklet nem olvasható.")
         else:
-            self.lhm_btn.setText("A LibreHardwareMonitor nincs telepítve"); self.lhm_btn.setEnabled(False)
+            self.lhm_state.setText("A LibreHardwareMonitor nincs telepítve"); self.lhm_state.setStyleSheet("color: #85858b;")
             self.lhm_info.setText("A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a "
                                   "lemezek hőmérsékletéhez és a ventilátorokhoz a LibreHardwareMonitor kell, amit a telepítő "
                                   "tölt le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.")
@@ -13248,7 +13324,8 @@ class SystemPage(Page):
             for mid in list(self.pins):  # forget pins of rows that were removed
                 self.pins[mid] = [b for b in self.pins[mid] if isValid(b) and b.parent() is not None]
             for it in items:
-                r = QHBoxLayout(); r.setSpacing(12)
+                line = QHBoxLayout(); line.setSpacing(12); line.setObjectName("keep")      # the pin always stays beside its row
+                r = QHBoxLayout(); r.setSpacing(12); line.addLayout(r, 1)
                 n = QLabel(it["name"]); n.setMinimumWidth(200); r.addWidget(n)
                 if it.get("tip"):
                     n.setToolTip(it["tip"])
@@ -13258,8 +13335,8 @@ class SystemPage(Page):
                 else:
                     r.addStretch(1)
                 v = QLabel(); v.setMinimumWidth(150); v.setAlignment(Qt.AlignRight | Qt.AlignVCenter); r.addWidget(v, 1)
-                r.addWidget(Pin(self, it["id"]))
-                box.addLayout(r); cache["w"].append((n, b, v))
+                line.addWidget(Pin(self, it["id"]))
+                box.addLayout(line); cache["w"].append((n, b, v))
             if not items and empty:
                 box.addWidget(_hint(empty))
         for it, (n, b, v) in zip(items, cache["w"]):
@@ -13370,7 +13447,7 @@ class SystemPage(Page):
             extra = f"max {fmt(s['max'])}" if s["max"] else ""
             label, main = self._friendly(s["kind"], s["hw"], s["name"])
             (t_items if main else more).append({"id": f"t:{s['hw']}|{s['name']}", "name": label, "tip": f"{s['hw']} · {s['name']}",
-                            "short": self._short(s["kind"], s["hw"], s["name"]), "text": fmt(t, "°C", 1 if t % 1 else 0),
+                            "short": self._short(s["kind"], s["hw"], s["name"]), "text": fmt(t, "°C"),
                             "color": temp_color(t), "pct": max(0, min(100, t)), "extra": extra})
         self._rows(self.temp_box, t_items, "Nincs olvasható hőmérséklet-szenzor.")
         self._rows(self.temp_more, more, "")
@@ -13483,7 +13560,7 @@ class Graph(QWidget):
             y = top + (h - top - bottom) * i / 4
             p.drawLine(QPointF(left, y), QPointF(w - 4, y))
             p.setPen(_QC("#85858b")); p.drawText(QRectF(0, y - 8, left - 6, 16), Qt.AlignRight | Qt.AlignVCenter,
-                                                       f"{ymax * (4 - i) / 4:g}")
+                                                       f"{ymax * (4 - i) / 4:g}".replace(".", ","))
             p.setPen(QPen(_QC("#2a2a2c"), 1))
         for color, data in self.series.values():
             if len(data) < 2:
@@ -13556,11 +13633,14 @@ class SpeedPage(Page):
                               "csomagnál érdemes a „Gyors” hosszt választani). Közben ne töltsön semmi más a gépen."))
         right.addStretch(1)
         top.addLayout(right, 1); l.addLayout(top)
-        self.graph = Graph(130, "másodperc"); l.addWidget(self.graph)
+        self.graph = Graph(130, "másodperc"); self.graph.hide(); l.addWidget(self.graph)     # shown when a test starts
         self.outer.addWidget(c)
 
         # ---- numbers
         c, l = card("Eredmények")
+        self.res_hint = _hint("A mérés után itt látod az értékeket, és hogy mire elég a kapcsolatod."); l.addWidget(self.res_hint)
+        self.res_box = QWidget(); self.res_box.hide(); l.addWidget(self.res_box)
+        l = QVBoxLayout(self.res_box); l.setContentsMargins(0, 0, 0, 0); l.setSpacing(12)
         g = QGridLayout(); g.setHorizontalSpacing(12); g.setVerticalSpacing(12)
         self.t_down, self.t_up, self.t_ping = _tile("Letöltés"), _tile("Feltöltés"), _tile("Ping (késés)")
         self.t_jit, self.t_loss, self.t_bloat = _tile("Jitter (ingadozás)"), _tile("Csomagvesztés"), _tile("Ping terhelés alatt (A–F)")
@@ -13579,8 +13659,7 @@ class SpeedPage(Page):
         c, l = card("Mire elég a kapcsolatod?")
         self.uses = QVBoxLayout(); self.uses.setSpacing(8); l.addLayout(self.uses)
         self.tips = QVBoxLayout(); self.tips.setSpacing(8); l.addLayout(self.tips)
-        self.uses.addWidget(_hint("A mérés után itt látod, melyik feladathoz elég a sebesség és a késés."))
-        self.outer.addWidget(c)
+        self.uses_card = c; c.hide(); self.outer.addWidget(c)
 
         # ---- the network
         c, l = card("A kapcsolatod adatai")
@@ -13598,16 +13677,20 @@ class SpeedPage(Page):
         # ---- history
         c, l = card("Előzmények")
         self.trend = Graph(110, "korábbi mérések (balról jobbra: régebbi → újabb) – kék: letöltés, szürke: feltöltés")
+        self.no_hist = _hint("Az első mérés után itt látod, hogyan változik a sebesség."); l.addWidget(self.no_hist)
         l.addWidget(self.trend)
         self.table = QTableWidget(0, 6)
-        self.table.setHorizontalHeaderLabels(["Mikor", "Letöltés", "Feltöltés", "Ping", "Jitter", "Hálózat"])
+        self.table.setHorizontalHeaderLabels([tr(x) for x in ("Mikor", "Letöltés", "Feltöltés", "Ping", "Jitter", "Hálózat")])
         self.table.horizontalHeader().setStretchLastSection(True); self.table.verticalHeader().hide()
-        self.table.setEditTriggers(QTableWidget.NoEditTriggers); self.table.setMinimumHeight(180)
-        self.table.setSelectionBehavior(QTableWidget.SelectRows)
+        self.table.setEditTriggers(QTableWidget.NoEditTriggers); self.table.setColumnWidth(0, 124)
+        for i in range(1, 5):
+            self.table.setColumnWidth(i, 80)
+        self.table.horizontalHeader().setDefaultAlignment(Qt.AlignLeft | Qt.AlignVCenter)
+        self.table.setSelectionBehavior(QTableWidget.SelectRows); self.table.setShowGrid(False)
         l.addWidget(self.table)
-        r = QHBoxLayout(); r.setSpacing(8)
+        self.hist_btns = QWidget(); r = QHBoxLayout(self.hist_btns); r.setContentsMargins(0, 0, 0, 0); r.setSpacing(8)
         r.addWidget(_btn("Mentés CSV-fájlba", fn=self.export_csv)); r.addWidget(_btn("Előzmények törlése", fn=self.clear_history))
-        r.addStretch(1); l.addLayout(r)
+        r.addStretch(1); l.addWidget(self.hist_btns)
         self.outer.addWidget(c)
         self.outer.addStretch(1)
         self._fill_history()
@@ -13630,7 +13713,7 @@ class SpeedPage(Page):
         if self._thread and self._thread.is_alive():
             self._stop.set(); self.start_btn.setEnabled(False); self.phase_lbl.setText("Megállítás…")
             return
-        self._stop.clear(); self.live = {"down": [], "up": []}; self.graph.set_series({})
+        self._stop.clear(); self.live = {"down": [], "up": []}; self.graph.set_series({}); self.graph.show()
         glyph_text(self.start_btn, "■  Megállítás")
         self.ring.set(0, "—", self.unit, DOWN)
         ping_n, secs_d, secs_u = LENGTHS[self.len_cb.currentData()][0] * 3, LENGTHS[self.len_cb.currentData()][1], \
@@ -13705,6 +13788,7 @@ class SpeedPage(Page):
     # ------------------------------------------------------------------ showing results
     def _show_result(self, r, with_uses):
         u = self.unit
+        self.res_hint.hide(); self.res_box.show(); self.uses_card.show()
         _set_tile(self.t_down, f"{mbit_text(r['down'], u)} {u}", DOWN)
         _set_tile(self.t_up, f"{mbit_text(r['up'], u)} {u}", UP)
         pc = GREEN if r["ping"] < 30 else YELLOW if r["ping"] < 80 else RED
@@ -13746,7 +13830,7 @@ class SpeedPage(Page):
         def row(ok, title, why):
             mark, col = ("✔", GREEN) if ok is True else ("●", YELLOW) if ok is None else ("✖", RED)
             lab = QLabel(f"<span style='color:{col}; font-weight:600'>{mark}</span>  <b>{title}</b>  "
-                         f"<span style='color:#a1a1a6'>{why.replace('<', '&lt;')}</span>")
+                         f"<span style='color:#a1a1a6'>{tr(why).replace('<', '&lt;')}</span>")
             lab.setWordWrap(True); self.uses.addWidget(lab)
 
         def lvl(v, good, ok):
@@ -13782,9 +13866,9 @@ class SpeedPage(Page):
         if not tips:
             self.tips.addWidget(_hint("Nincs tipp: a kapcsolatod rendben van."))
         else:
-            hd = QLabel("Tippek"); hd.setStyleSheet("font-weight: 600; margin-top: 6px;"); self.tips.addWidget(hd)
+            hd = QLabel("Tippek"); hd.setStyleSheet("font-weight: 600;"); hd.setContentsMargins(0, 8, 0, 0); self.tips.addWidget(hd)
             for t in tips:
-                lab = QLabel("• " + t); lab.setWordWrap(True); self.tips.addWidget(lab)
+                lab = QLabel("• " + tr(t)); lab.setWordWrap(True); self.tips.addWidget(lab)
 
     # ------------------------------------------------------------------ network facts
     def showEvent(self, e):
@@ -13828,12 +13912,15 @@ class SpeedPage(Page):
     def _fill_history(self):
         hist = self.cfg.get("history", [])
         rows = list(reversed(hist))[:30]
+        self.no_hist.setVisible(not rows); self.table.setVisible(bool(rows)); self.hist_btns.setVisible(bool(rows))
+        self.trend.setVisible(len(rows) > 1)          # one measurement is not a line yet
         self.table.setRowCount(len(rows))
+        self.table.setFixedHeight(44 + min(max(len(rows), 1), 8) * self.table.verticalHeader().defaultSectionSize())
         for i, h in enumerate(rows):
             vals = (time.strftime("%Y-%m-%d %H:%M", time.localtime(h["ts"])), f"{mbit_text(h['down'], self.unit)} {self.unit}",
-                    f"{mbit_text(h['up'], self.unit)} {self.unit}", f"{h['ping']:.0f} ms", f"{h['jitter']:.1f} ms", h.get("kind", ""))
+                    f"{mbit_text(h['up'], self.unit)} {self.unit}", f"{h['ping']:.0f} ms", f"{h['jitter']:.1f} ms".replace(".", ","), h.get("kind", ""))
             for c, v in enumerate(vals):
-                self.table.setItem(i, c, QTableWidgetItem(v))
+                self.table.setItem(i, c, QTableWidgetItem(tr(v)))
         conv = (lambda v: v) if self.unit == "Mbit/s" else (lambda v: v / 8)
         last = hist[-30:]
         self.trend.set_series({"d": (DOWN, [(i, conv(h["down"])) for i, h in enumerate(last)]),
@@ -15170,12 +15257,13 @@ def scan(bindings=None, kinds=None):
         if dev is None:
             dev = devs[(vid, pid)] = Device(vid, pid, "", "", "other")
         dev.usages.add((d["usage_page"], d["usage"]))
-        if not dev.name and (d.get("product_string") or "").strip():
-            dev.name = d["product_string"].strip()
+        name = (d.get("product_string") or "").strip()
+        if len(name) > len(dev.name) and name.startswith(dev.name):     # one of the interfaces may answer with a cut name
+            dev.name = name
         if not dev.maker and (d.get("manufacturer_string") or "").strip():
             dev.maker = d["manufacturer_string"].strip()
     for (vid, pid), dev in devs.items():
-        if (vid, pid) in KNOWN_NAMES and (not dev.name or dev.name.lower() in ("usb device", "gaming keyboard",
+        if (vid, pid) in KNOWN_NAMES and (len(dev.name) < 5 or dev.name.lower() in ("usb device", "gaming keyboard",
                                                                               "gaming mouse", "usb gaming mouse")):
             dev.name = KNOWN_NAMES[(vid, pid)]
         dev.kind = "mouse" if (1, 2) in dev.usages else "keyboard" if (1, 6) in dev.usages else "other"
