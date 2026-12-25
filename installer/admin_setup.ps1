@@ -22,7 +22,8 @@ function Stop-Addon([string]$Name) {
     # (Get-Process gives no path of a 64-bit program here: the setup runs the 32-bit PowerShell)
     Get-CimInstance Win32_Process -Filter "Name='$Name.exe'" |
         Where-Object { $_.ExecutablePath -like '*\Kheta Tool Addons\*' -or $_.ExecutablePath -like '*\Kheta Tool\LibreHardwareMonitor\*' } |
-        ForEach-Object { Stop-Process -Id $_.ProcessId -Force; Wait-Process -Id $_.ProcessId -Timeout 5 -ErrorAction SilentlyContinue }
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force; Wait-Process -Id $_.ProcessId -Timeout 5 -ErrorAction SilentlyContinue
+                         Start-Sleep -Milliseconds 700 }      # its files are free a moment later
 }
 
 function Install-Addon([string]$From, [string]$Name) {
