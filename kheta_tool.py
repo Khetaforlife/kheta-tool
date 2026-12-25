@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.16.7"
+__version__ = "2.16.8"
 
 
 # ==============================================================================
@@ -284,8 +284,8 @@ EN_TEXT = {
     '● Kapcsolódva': '● Connected',
     '● Fut (LibreHardwareMonitor)': '● Running (LibreHardwareMonitor)',
     '▲  Értékek elrejtése': '▲  Hide the values',
-    'A mérés után itt látod az értékeket, és hogy mire elég a kapcsolatod.': 'After the test you see the values here, and what your connection is good for.',
-    'Az első mérés után itt látod, hogyan változik a sebesség.': 'After the first test you see here how the speed changes.',
+    'A mérés után itt látod az értékeket, és hogy mire elég a kapcsolatod': 'After the test you see the values here, and what your connection is good for',
+    'Az első mérés után itt látod, hogyan változik a sebesség': 'After the first test you see here how the speed changes',
     'Gépház RGB (alaplap, ventilátorok, memória, videókártya)': 'Case RGB (motherboard, fans, memory, graphics card)',
     '○ Nincs vezérelhető eszköz': '○ No controllable device',
     'Monitorok beolvasása…': 'Reading the monitors…',
@@ -310,7 +310,7 @@ EN_TEXT = {
     '  · ajánlott': '  · recommended',
     '  · natív': '  · native',
     '  · teljes támogatás': '  · full support',
-    '  · vezérelve': '  · controlled',
+    ' · vezérelve': ' · controlled',
     ' (fő)': ' (main)',
     ' (áll – kis terhelésnél normális)': ' (stopped – normal at low load)',
     ' A Windows saját éjszakai fénye külön működik, a kettő együtt is használható.': " Windows' own night light works separately; the two can be used together.",
@@ -353,13 +353,13 @@ EN_TEXT = {
     'A Kheta saját szűrője minden monitoron: melegebb, kevésbé fárasztó színek este.': "Kheta's own filter on every monitor: warmer, less tiring colours in the evening.",
     'A LibreHardwareMonitor nem indult el (a Windows-jóváhagyás elmaradt?).': 'LibreHardwareMonitor did not start (was the Windows approval missed?).',
     'A LibreHardwareMonitor nincs telepítve': 'LibreHardwareMonitor is not installed',
-    'A Linux képernyő-beállításai egy helyen, átláthatóan': 'Linux screen settings in one place, at a glance',
+    'A Linux képernyő-beállításai egy helyen': 'Linux screen settings in one place',
     'A PipeWire megvan. Egyszeri összekapcsolás kell: a Kheta Tool beír egy kis beállításfájlt a saját mappádba, és újraindítja a hangszervert (egy másodpercnyi csend). Nem kell hozzá rendszergazdai jog.': 'PipeWire is installed. A one-time link-up is needed: Kheta Tool writes a small config file into your own folder and restarts the sound server (a second of silence). No administrator rights needed.',
     'A PipeWire nem indult újra (systemctl --user). Jelentkezz ki és be újra.': 'PipeWire did not restart (systemctl --user). Sign out and back in.',
     'A Speedtest beállításai és a mérési előzmények törlődnek.': 'The Speedtest settings and the test history are deleted.',
     'A Windows a régi játékokat is HDR-ré alakítja.': 'Windows also turns old games into HDR.',
     'A Windows beállítás nem olvasható.': 'The Windows setting cannot be read.',
-    'A Windows kijelzőbeállításai egy helyen, átláthatóan': 'Windows display settings in one place, at a glance',
+    'A Windows kijelzőbeállításai egy helyen': 'Windows display settings in one place',
     'A Windows nem fogadta el a beállítást.': 'Windows did not accept the setting.',
     'A Windows nem fogadta el a dupla kattintás sebességét.': 'Windows did not accept the double-click speed.',
     'A Windows nem hajtotta végre a mikrofon némítását.': 'Windows did not carry out the microphone mute.',
@@ -384,7 +384,7 @@ EN_TEXT = {
     'A futó gyári RGB-programok átállíthatják a színeket, amit a Kheta Tool beállít. Ha a Kheta Toollal vezérled a gépházat, zárd be őket (vagy kapcsold ki bennük a világítás vezérlését).': 'Running factory RGB programs may change the colours Kheta Tool sets. If you control the case with Kheta Tool, close them (or turn off their lighting control).',
     'A fényerő, a kontraszt, a színek, a felbontás, a frissítés, a méret, a HDR és a többi beállítás visszaáll arra, amit a program az első megnyitáskor a monitoron talált. A Kheta éjszakai szűrője kikapcsol.': "Brightness, contrast, colours, resolution, refresh rate, size, HDR and the other settings return to what the program found on the monitor when first opened. Kheta's night filter turns off.",
     'A fő monitor megváltozott.': 'The main monitor changed.',
-    'A fő monitorhoz képest hol legyen ez a monitor.': 'Where this monitor should be relative to the main monitor.',
+    'A fő monitorhoz képest hol legyen ez a monitor': 'Where this monitor should be relative to the main monitor',
     'A gomb semmit nem csinál, amíg a Kheta Tool fut (pl. a Windows / Super gomb letiltása játékhoz).': 'The button does nothing while Kheta Tool is running (e.g. disabling the Windows / Super key for gaming).',
     'A gép adatait (terhelés, memória, hőmérséklet, hálózat) egy telefon vagy másik gép böngészője is mutathatja ugyanazon a hálózaton. Csak olvasható, alapból ki van kapcsolva, a cím egy véletlen titkot tartalmaz. A Windows tűzfala egyszer engedélyt kérhet.': "A phone or another computer's browser on the same network can show the computer's data (load, memory, temperature, network). It is read-only, off by default, and the address contains a random secret. Windows Firewall may ask for permission once.",
     'A görgetés soronkénti beállítása Linuxon nem létezik.': 'Setting the scroll lines does not exist on Linux.',
@@ -438,7 +438,7 @@ EN_TEXT = {
     'A mérőszerver most túl sok kérést kapott tőled (429) – próbáld újra pár perc múlva.': 'The test server got too many requests from you (429) – try again in a few minutes.',
     'A módosítás nem sikerült.': 'The change failed.',
     'A nyelv és a téma váltásához a program újratölti magát.': 'The program reloads itself to change the language or theme.',
-    'A nyilvános IP-címet és a szolgáltatót a mérőszerver adja vissza; semmi más nem megy ki rólad.': 'The public IP address and provider are returned by the test server; nothing else leaves your computer.',
+    'A nyilvános IP-címet és a szolgáltatót a mérőszerver adja vissza; semmi más nem megy ki rólad': 'The public IP address and provider are returned by the test server; nothing else leaves your computer',
     'A pkexec nem található (polkit csomag). Futtasd ezt rendszergazdaként: kheta-tool --setup-input': 'pkexec was not found (polkit package). Run this as administrator: kheta-tool --setup-input',
     'A processzor fogyasztása olvasható.': 'The CPU power can be read.',
     'A processzor és a memória terhelése akkor számít kritikusnak, ha 3 mintán át a határ fölött marad (egy rövid kiugrás nem). A hőmérséklet azonnal kritikus. A határt figyeli akkor is, ha az adott érték nincs kijelölve a naplóba.': 'CPU and memory load count as critical if they stay above the limit for 3 samples (a short spike does not). Temperature is critical at once. The limit is watched even if the value is not selected for the log.',
@@ -454,9 +454,9 @@ EN_TEXT = {
     'A szöveg mérete beállítva.': 'The text size was set.',
     'A szövegek, ikonok és ablakok mérete. Egyes programok csak újraindítás után igazodnak.': 'The size of text, icons and windows. Some programs adjust only after a restart.',
     'A szűrő magától be- és kikapcsol a megadott időpontokban.': 'The filter turns on and off by itself at the given times.',
-    'A talált szalagok már mind hozzá vannak adva.': 'All the strips found are already added.',
+    'A talált szalagok már mind hozzá vannak adva': 'All the strips found are already added',
     'A tájolás megváltozott.': 'The orientation changed.',
-    'A tálca és a legtöbb új ablak a fő monitoron jelenik meg.': 'The taskbar and most new windows appear on the main monitor.',
+    'A tálca és a legtöbb új ablak a fő monitoron jelenik meg': 'The taskbar and most new windows appear on the main monitor',
     'A ventilátor-, szalag- és videókártya-vezérlőket (Corsair, NZXT, Lian Li, Thermaltake, ASUS/MSI/Gigabyte USB-s vezérlők) az OpenRGB magától látja – fent, az eszközlistában jelennek meg. Az alaplapon és a memórián lévő fényhez az OpenRGB-nek rendszergazdaként kell futnia, és kell hozzá a PawnIO driver.': 'Fan, strip and graphics-card controllers (Corsair, NZXT, Lian Li, Thermaltake, ASUS/MSI/Gigabyte USB controllers) are seen by OpenRGB on its own – they appear above, in the device list. For the lighting on the motherboard and memory OpenRGB must run as administrator and needs the PawnIO driver.',
     'A ventilátor-, szalag- és videókártya-vezérlőket az OpenRGB magától látja – fent, az eszközlistában jelennek meg. Az alaplapon és a memórián lévő fényhez a Linux i2c-dev modulja és az openrgb udev-szabályai kellenek (a Kheta Tool csomag ezeket beállítja; utána jelentkezz ki és be, majd nyomj Újrafelismerést).': 'Fan, strip and graphics-card controllers are seen by OpenRGB on its own – they appear above, in the device list. For the lighting on the motherboard and memory Linux needs the i2c-dev module and the openrgb udev rules (the Kheta Tool package sets these up; then sign out and back in and press Detect again).',
     'A ventilátorok fordulatszámához és a feszültségekhez kapcsold be a részletes szenzorokat (fent, a Hőmérsékletek alatt).': 'For fan speeds and voltages, turn on the detailed sensors (above, under Temperatures).',
@@ -502,7 +502,7 @@ EN_TEXT = {
     'Az Equalizer APO telepítve van. Egyszeri összekapcsolás kell (a Windows rendszergazdai jóváhagyást kér), utána a Kheta Tool állítja az EQ-t.': 'Equalizer APO is installed. A one-time link-up is needed (Windows asks for administrator approval), after which Kheta Tool sets the EQ.',
     'Az ICC-profil, amit a Windows ehhez a monitorhoz használ.': 'The ICC profile Windows uses for this monitor.',
     'Az OpenRGB fut, de nem talált általa ismert RGB eszközt ezen a gépen.': 'OpenRGB is running but found no RGB device it knows on this computer.',
-    'Az OpenRGB fut, de nem talált általa vezérelhető további eszközt.': 'OpenRGB is running but found no further device it can control.',
+    'Az OpenRGB fut, de nem talált általa vezérelhető további eszközt': 'OpenRGB is running but found no further device it can control',
     'Az OpenRGB ingyenes, nyílt forrású program (openrgb.org, GPL-2.0), több mint 500 eszköz világítását ismeri (Logitech, Razer, Corsair, SteelSeries, HyperX, Redragon, ASUS, MSI…). A Kheta Tool a háttérben, ablak nélkül futtatja. Ha egy eszközöd itt sem jelenik meg, annak a vezérlését még senki nem fejtette vissza. Ha az OpenRGB-t magad futtatod (SDK szerver bekapcsolva), a kézi kapcsolattal is csatlakozhatsz.': 'OpenRGB is a free, open-source program (openrgb.org, GPL-2.0) that knows the lighting of over 500 devices (Logitech, Razer, Corsair, SteelSeries, HyperX, Redragon, ASUS, MSI…). Kheta Tool runs it in the background, without a window. If your device does not appear here either, nobody has reverse-engineered its control yet. If you run OpenRGB yourself (SDK server on), you can also connect with the manual connection.',
     'Az OpenRGB le van töltve, de nem fut.': 'OpenRGB is downloaded but not running.',
     'Az OpenRGB nem fut.': 'OpenRGB is not running.',
@@ -529,7 +529,7 @@ EN_TEXT = {
     'Az eszköz a rendszer beállításaival (érzékenység, gépelés) kezelhető, a Kheta Tool nem küld rá parancsot.': 'The device can be managed with the system settings (sensitivity, typing); Kheta Tool sends it no commands.',
     'Az xrandr elutasította.': 'xrandr rejected it.',
     'Az érték nem lehet több soros.': 'The value cannot be multi-line.',
-    'Az értékek az első mérés után jelennek meg (nyisd meg a Rendszer oldalt, vagy várj egy kicsit).': 'The values appear after the first measurement (open the System page, or wait a moment).',
+    'Az értékek az első mérés után jelennek meg (nyisd meg a Rendszer oldalt, vagy várj egy kicsit)': 'The values appear after the first measurement (open the System page, or wait a moment)',
     'Az összes programprofil törlődik.': 'Every program profile is deleted.',
     'Azok a programok, amelyeknek most nyitott hálózati kapcsolata van, adatforgalom szerint rendezve. Becsült érték: a Windows programonként csak a teljes (hálózati és lemez-) forgalmat adja meg.': 'Programs that have an open network connection right now, sorted by data rate. Estimated value: Windows reports only the total (network and disk) traffic per program.',
     'Azonnal érvényesül.': 'Takes effect at once.',
@@ -597,12 +597,12 @@ EN_TEXT = {
     'DPI elmentve az egérbe.': 'DPI saved to the mouse.',
     'DPI mentése az egérbe': 'Save DPI to the mouse',
     'DPI szintek': 'DPI levels',
-    'Dupla katt. idő': 'Double-click time',
+    'Dupla kattintás ideje': 'Double-click time',
     'EQ bekapcsolva': 'EQ on',
     'EQ összekapcsolva.': 'EQ linked up.',
     'EQ: kikapcsolva': 'EQ: off',
     'EVision / Sonix billentyűzet-protokoll (világítás; pl. Trust GXT 864, Redragon, Glorious, Ajazz)': 'EVision / Sonix keyboard protocol (lighting; e.g. Trust GXT 864, Redragon, Glorious, Ajazz)',
-    'Eddig:': 'Until:',
+    'Eddig': 'Until',
     'Effekt': 'Effect',
     'Egy kattintás: megméri a letöltést, a feltöltést és a pinget, és elmondja, mire elég a kapcsolatod. A mérés a Cloudflare nyilvános mérőszervereit használja, fiók nem kell.': "One click: it measures download, upload and ping, and tells you what your connection is good for. The test uses Cloudflare's public test servers, no account needed.",
     'Egy mentett vagy beépített kombó kerül az eszközökre (billentyűzet, egér, RGB, szalagok).': 'A saved or built-in combo is sent to the devices (keyboard, mouse, RGB, strips).',
@@ -647,13 +647,13 @@ EN_TEXT = {
     'Eszközök': 'Devices',
     'Eszközök kiválasztása (Equalizer APO)': 'Choose devices (Equalizer APO)',
     'Esőcseppek': 'Raindrops',
-    'Ettől:': 'From:',
+    'Ettől': 'From',
     'Extázis': 'Ecstasy',
     'Ez a fájl nem létezik.': 'This file does not exist.',
     'Ez a fájltípus csak olvasható itt – megnyithatod az alapértelmezett szerkesztőben.': 'This file type is read-only here – you can open it in the default editor.',
     'Ez a fájltípus nem módosítható itt.': 'This file type cannot be edited here.',
     'Ez a monitor': 'This monitor',
-    'Ez a monitor (vagy a kábel / a videókártya) nem támogatja a HDR-t.': 'This monitor (or the cable / graphics card) does not support HDR.',
+    'Ez a monitor (vagy a kábel / a videókártya) nem támogatja a HDR-t': 'This monitor (or the cable / graphics card) does not support HDR',
     'Ez a monitor nem engedi a kábelen át (DDC/CI) a beállítást. Kapcsold be a monitor saját menüjében a „DDC/CI” opciót, vagy használd a monitor gombjait.': 'This monitor does not allow setting through the cable (DDC/CI). Turn on the "DDC/CI" option in the monitor\'s own menu, or use the monitor\'s buttons.',
     'Ez a mód saját színeket használ, a választott szín nem hat rá.': 'This mode uses its own colours, the chosen colour has no effect.',
     'Ez a processzor nem ad energiaszámlálót (RAPL).': 'This processor provides no energy counter (RAPL).',
@@ -699,7 +699,7 @@ EN_TEXT = {
     'Forgás (óramutató)': 'Spin (clockwise)',
     'Frissítés letöltése…': 'Downloading update…',
     'Frissítés most': 'Update now',
-    'Frissítés:': 'Refresh:',
+    'Frissítés': 'Refresh',
     'Frissítési frekvencia': 'Refresh rate',
     'Fut (LibreHardwareMonitor)': 'Running (LibreHardwareMonitor)',
     'Futó folyamatok': 'Running processes',
@@ -727,7 +727,7 @@ EN_TEXT = {
     'Gyorsbillentyűk': 'Hotkeys',
     'Gyorsbillentyűk bekapcsolva': 'Hotkeys on',
     'Gyorsítótár': 'Cache',
-    'Gyári RGB-programot (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…) nem találtam.': 'I found no factory RGB program (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…).',
+    'Gyári RGB-programot (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…) nem találtam': 'I found no factory RGB program (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…)',
     'Gyári program beolvasása': 'Read in the factory program',
     'Gyári program elmentve.': 'Factory program saved.',
     'Gyári program kiválasztása': 'Choose the factory program',
@@ -762,13 +762,12 @@ EN_TEXT = {
     'Hangszínszabályzó (EQ)': 'Equalizer (EQ)',
     'Hangszóró': 'Speaker',
     'Használt': 'Used',
-    'Hely:': 'Position:',
     'Helyed (a szolgáltató szerint)': 'Your location (according to the provider)',
     'Helyi IP-cím': 'Local IP address',
     'Hibás': 'Faulty',
     'Hogyan működik?': 'How does it work?',
     'Hozzáadás': 'Add',
-    'Hozzáadás ezzel:': 'Add with:',
+    'Hozzáadás ezzel': 'Add with',
     'Hozzárendelés…': 'Assign…',
     'Hullám 2': 'Wave 2',
     'Hullám 3': 'Wave 3',
@@ -782,7 +781,7 @@ EN_TEXT = {
     'Hálózat és kijelzők': 'Network and displays',
     'Hálózathasználat programonként': 'Network use by program',
     'Hálózati forgalom': 'Network traffic',
-    'Háttér:': 'Background:',
+
     'Hó': 'Snow',
     'Hőmérsékletek': 'Temperatures',
     'Hűtő': 'Cooler',
@@ -802,8 +801,8 @@ EN_TEXT = {
     'Internetszolgáltató': 'Internet provider',
     'Ismeretlen eszköz': 'Unknown device',
     'Ismeretlen protokoll – add hozzá kézzel egy protokollal.': 'Unknown protocol – add it manually with a protocol.',
-    'Ismétlés késl.': 'Repeat delay',
-    'Ismétlés sebes.': 'Repeat speed',
+    'Ismétlési késleltetés': 'Repeat delay',
+    'Ismétlési sebesség': 'Repeat speed',
     'Jelentés másolása a vágólapra': 'Copy report to the clipboard',
     'Jelszint': 'Level',
     'Jitter (ingadozás)': 'Jitter (variation)',
@@ -814,7 +813,7 @@ EN_TEXT = {
     'Kapcsolati sebesség': 'Link speed',
     'Kapcsolódva': 'Connected',
     'Kapcsolódás': 'Connect',
-    'Kattints a gombokra/LED-ekre az ecset színével festéshez, majd nyomd meg az Alkalmaz gombot.': 'Click the keys/LEDs to paint them with the brush colour, then press Apply.',
+    'Kattints a gombokra/LED-ekre az ecset színével festéshez, majd nyomd meg az Alkalmaz gombot': 'Click the keys/LEDs to paint them with the brush colour, then press Apply',
     'Kattints az alkalmazáshoz': 'Click to apply',
     'Kattints egy monitorra a kiválasztásához. A számok a monitorok sorszámai (az „Azonosítás” gomb mutatja a képernyőn).': 'Click a monitor to select it. The numbers are the monitors\' serial numbers (the "Identify" button shows them on screen).',
     'Keresés': 'Scan',
@@ -827,7 +826,7 @@ EN_TEXT = {
     'Kheta Tool – kritikus érték': 'Kheta Tool – critical value',
     'Kheta Tool – képernyő-kijelző': 'Kheta Tool – on-screen display',
     'Kheta Tool – rendszerjelentés': 'Kheta Tool – system report',
-    'Ki/be gyorsbillentyű:': 'On/off hotkey:',
+    'Ki/be gyorsbillentyű': 'On/off hotkey',
     'Kiber': 'Cyber',
     'Kicsi': 'Small',
     'Kijelző': 'Display',
@@ -848,7 +847,10 @@ EN_TEXT = {
     'Képernyő-kijelző bekapcsolva': 'On-screen display on',
     'Képátló': 'Screen size',
     'Kész színösszeállítások: kattintásra a billentyűzet, az egér, a fejhallgató, a gépház és a LED-szalagok is átváltanak (amelyiknél be van jelölve: „A kombók és a Szinkron is állítsák”). A jelenlegi beállítást elmentheted saját kombóként.': 'Ready-made colour schemes: with one click the keyboard, mouse, headset, case and LED strips all switch (those that have "Combos and Sync also control it" ticked). You can save the current setup as your own combo.',
-    'Kész! Itt vannak az eredményeid.': 'Done! Here are your results.',
+    'A mérés kész': 'Test finished',
+    'Feljebb': 'Move up',
+    'Lejjebb': 'Move down',
+    'Levétel a kijelzőről': 'Remove from the display',
     'Kész.': 'Ready.',
     'Kész. Jelentkezz ki és be újra (vagy indítsd újra a gépet), hogy a változás érvényesüljön.': 'Done. Sign out and back in (or restart the computer) for the change to take effect.',
     'Készen áll a mérésre.': 'Ready to measure.',
@@ -895,7 +897,7 @@ EN_TEXT = {
     'Megnyitás': 'Open',
     'Megtartom': 'Keep',
     'Megállítás…': 'Stopping…',
-    'Megőrzés:': 'Keep:',
+    'Megőrzés': 'Keep',
     'Melyik csatlakozóról jöjjön a kép. Csak a monitor által felajánlott bemenetek jelennek meg. A jelet a monitor nem árulja el a gépnek, ezért csak akkor válts, ha tudod, hogy a másik bemeneten van jel.': 'Which connector the picture should come from. Only the inputs the monitor offers are shown. The monitor does not tell the computer which has a signal, so switch only if you know the other input has one.',
     'Memória': 'Memory',
     'Memória használat': 'Memory usage',
@@ -914,7 +916,7 @@ EN_TEXT = {
     'Minden közeli eszköz (szűrés nélkül)': 'Every nearby device (no filter)',
     'Minden márka világítása az OpenRGB-n keresztül': "Every brand's lighting through OpenRGB",
     'Minden mért érték': 'Every measured value',
-    'Mintavétel:': 'Sampling:',
+    'Mintavétel': 'Sampling',
     'Minél nagyobb a felbontás, annál élesebb a kép, de annál kisebb a szöveg. A legnagyobb a monitor saját (natív) felbontása.': "The higher the resolution, the sharper the picture but the smaller the text. The largest is the monitor's own (native) resolution.",
     'Minél több Hz, annál simább a mozgás (játékhoz és görgetéshez a legnagyobb a legjobb). Nagyobb Hz több áramot fogyaszthat.': 'The more Hz, the smoother the motion (for games and scrolling the highest is best). Higher Hz may use more power.',
     'Mire elég a kapcsolatod?': 'What is your connection good for?',
@@ -922,17 +924,17 @@ EN_TEXT = {
     'Monitor fényereje': 'Monitor brightness',
     'Monitor kontrasztja': 'Monitor contrast',
     'Monitorok': 'Monitors',
-    'Most egy program sem használja a hálózatot.': 'No program is using the network right now.',
-    'Most nincs aktív profil.': 'No profile is active now.',
+    'Most egy program sem használja a hálózatot': 'No program is using the network right now',
+    'Most nincs aktív profil': 'No profile is active now',
     'Mozi': 'Movie',
     'Mutató pontosítása (gyorsítás)': 'Enhance pointer precision (acceleration)',
-    'Mutató sebesség': 'Pointer speed',
+    'Mutató sebessége': 'Pointer speed',
     'Másik felbontás…': 'Another resolution…',
     'Másolás (ugyanaz a kép)': 'Duplicate (the same picture)',
     'Mátrix': 'Matrix',
     'Médiavezérlés': 'Media control',
     'Még nincs eredmény: indíts egy mérést.': 'No result yet: start a test.',
-    'Még nincs kiválasztott érték.': 'No value is selected yet.',
+    'Még nincs kiválasztott érték': 'No value is selected yet',
     'Még nincs mai napló: kapcsold be a naplózást, és várj egy mintavételt.': 'There is no log for today yet: turn logging on and wait for one sample.',
     'Még nincs makró. Kattints az „Új makró” gombra, vagy válassz egy ötletet lent.': 'There is no macro yet. Click "New macro", or choose an idea below.',
     'Még nincs mentett eredeti állapot ehhez a monitorhoz.': 'There is no saved original state for this monitor yet.',
@@ -940,9 +942,8 @@ EN_TEXT = {
     'Még nincs profil. Kattints az „Új profil” gombra.': 'No profile yet. Click "New profile".',
     'Mégse': 'Cancel',
     'Méret (nagyítás)': 'Size (scaling)',
-    'Méret:': 'Size:',
-    'Mértékegység:': 'Unit:',
-    'Mérés hossza:': 'Test length:',
+    'Mértékegység': 'Unit',
+    'Mérés hossza': 'Test length',
     'Mérőszerver': 'Test server',
     'Mód': 'Mode',
     'Módosítások mentése': 'Save changes',
@@ -950,7 +951,8 @@ EN_TEXT = {
     'Nagy': 'Large',
     'Nagyon nagy': 'Very large',
     'Napló mappája': 'Log folder',
-    'Napló megnyitása (mai)': "Open the log (today's)",
+    'Mai napló megnyitása': "Open today's log",
+    'Ecset': 'Brush',
     'Naplózás bekapcsolva': 'Logging on',
     'Natív': 'Native',
     'Nem elérhető': 'Not reachable',
@@ -964,7 +966,7 @@ EN_TEXT = {
     'Nem találom a mikrofont.': 'I cannot find the microphone.',
     'Nem találom a támogatott billentyűzetet.': 'I cannot find a supported keyboard.',
     'Nem találom a támogatott egeret.': 'I cannot find a supported mouse.',
-    'Nem találtam billentyűzetet vagy egeret.': 'I found no keyboard or mouse.',
+    'Nem találtam billentyűzetet vagy egeret': 'I found no keyboard or mouse',
     'Nem találtam csatlakoztatott monitort.': 'I found no connected monitor.',
     'Nem változik': 'No change',
     'Neon lila': 'Neon purple',
@@ -1085,7 +1087,7 @@ EN_TEXT = {
     'További hőmérsékletek': 'More temperatures',
     'További ventilátorok, feszültségek': 'More fans, voltages',
     'Tájolás': 'Orientation',
-    'Tápegység hatásfoka:': 'Power supply efficiency:',
+    'Tápegység hatásfoka': 'Power supply efficiency',
     'Tárolók': 'Storage',
     'Távoli nézet (böngészőből)': 'Remote view (from a browser)',
     'Távoli nézet bekapcsolva': 'Remote view on',
@@ -1213,7 +1215,7 @@ EN_TEXT = {
     'Állítsd arra a színre, amilyennel a fejhallgatód világít (csak a képhez)': 'Set it to the colour your headset glows (for the picture only)',
     'Álló': 'Portrait',
     'Álló, fordított': 'Portrait, flipped',
-    'Áram ára:': 'Electricity price:',
+    'Áram ára': 'Electricity price',
     'ÉLŐ ELŐNÉZET · AZ ASZTALOD': 'LIVE PREVIEW · YOUR DESK',
     'Éjszakai szűrő': 'Night filter',
     'Éjszakai szűrő és színhőmérséklet': 'Night filter and colour temperature',
@@ -1268,7 +1270,7 @@ EN_FMT = [
     ('{} Mbit/s ajánlott · nálad {}', '{} Mbit/s recommended · yours {}'),
     ('{} Mbit/s kell · nálad {}', '{} Mbit/s needed · yours {}'),
     ('▼  Értékek kiválasztása ({} kijelölve)', '▼  Choose the values ({} selected)'),
-    ('{} RGB eszköz vezérelhető az OpenRGB-n keresztül. ({} eszközt a Kheta Tool saját vezérlője kezel, azokat a saját oldalukon állítod.)', "RGB devices controllable through OpenRGB: {}. Handled by Kheta Tool's own controller, on their own pages: {}."),
+    ('OpenRGB-vel vezérelhető eszközök: {}. A saját oldalukon állíthatók: {}', 'Devices controlled through OpenRGB: {}. Set on their own pages: {}'),
     ('„{}”: nem találtam módosítható beállítás-fájlt (JSON, INI, conf, YAML, XML). A program valószínűleg zárt formátumban tárolja a beállításait – ezt csak a saját felületén lehet állítani; a „Program megnyitása” gombbal indíthatod innen.', '"{}": I found no editable config file (JSON, INI, conf, YAML, XML). The program probably stores its settings in a closed format – these can be changed only in its own interface; you can start it from here with the "Open program" button.'),
     ('A(z) „{}” ({}) világítását a Kheta Tool nem ismeri, ezért ehhez csak a a rendszer beállításai érhetők el (lent). Ha az eszközöd egy támogatott típus átnevezett változata, az Eszközök oldalon kézzel hozzárendelheted.', 'Kheta Tool does not know the lighting of "{}" ({}), so only the system settings are available for it (below). If your device is a renamed version of a supported type, you can assign it by hand on the Devices page.'),
     ('Némításkor letiltja a mikrofont a(z) {} rendszerben. Olyan fejhallgatókhoz kell, amelyek figyelmen kívül hagyják a rendszer némítását. Az ismert ilyen típusoknál magától bekapcsol.', 'When muted it disables the microphone in {}. Needed for headsets that ignore the system mute. It turns on by itself for the known types.'),
@@ -1282,7 +1284,6 @@ EN_FMT = [
     ('{} bit csatornánként. Ezt a videókártya vezérlője állítja (NVIDIA / AMD / Intel), a Windows csak kijelzi.', "{} bits per channel. The graphics card's controller (NVIDIA / AMD / Intel) sets this, Windows only displays it."),
     ("Mérés óta ({}): <b>{}</b> · <b>{}</b> <span style='color:#85858b'>· most óránként {}</span>", "Since measuring began ({}): <b>{}</b> · <b>{}</b> <span style='color:#85858b'>· now {} per hour</span>"),
     ('Nem sikerült csatlakozni ({}). Ha a telefonos app épp csatlakozik hozzá, azt zárd be.', 'Could not connect ({}). If the phone app is connected to it right now, close it.'),
-    (' ({} eszközt a Kheta Tool saját vezérlője kezel, azokat a saját oldalukon állítod.)', " ({} devices are managed by Kheta Tool's own controller; you set those on their own pages.)"),
     ('Már a router is lassan válaszol ({} ms): a gép és a router közötti szakasz lassít ', 'Even the router responds slowly ({} ms): the stretch between the computer and the router slows things down '),
     ('{} minden fényzónája (alsó csík, görgő, logó) egyszerre kapja meg a színt.', '{} gets the colour on every light zone (bottom strip, wheel, logo) at once.'),
     ('Nem találtam {}. Csatlakoztasd, és a Kheta Tool automatikusan felismeri.', 'I did not find {}. Connect it and Kheta Tool recognises it automatically.'),
@@ -1302,7 +1303,7 @@ EN_FMT = [
     ('{} új szalag található – kattints a „Csatlakozás”-ra.', '{} new strips found – click "Connect".'),
     ('<b>PawnIO driver</b> (alaplap / memória fényéhez): {}', '<b>PawnIO driver</b> (for the motherboard / memory lighting): {}'),
     ('▼  Álló ventilátorok és feszültségek mutatása ({})', '▼  Show stopped fans and voltages ({})'),
-    ('{} RGB eszköz vezérelhető az OpenRGB-n keresztül.', '{} RGB devices can be controlled through OpenRGB.'),
+    ('OpenRGB-vel vezérelhető eszközök: {}', 'Devices controlled through OpenRGB: {}'),
     ('v{} telepítése – a Kheta Tool magától újraindul.', 'Installing v{} – Kheta Tool restarts by itself.'),
     ('<b>I²C busz</b> (alaplap / memória fényéhez): {}', '<b>I²C bus</b> (for the motherboard / memory lighting): {}'),
     ('{} módosítás elmentve (az eredeti mentése: {}).', '{} changes saved (backup of the original: {}).'),
@@ -1355,8 +1356,8 @@ EN_FMT = [
     ('„{}” kombó elmentve.', 'Combo "{}" saved.'),
     ('Sorozat ({} leütés)', 'Sequence ({} keystrokes)'),
     ('{} {} (határ {} {})', '{} {} (limit {} {})'),
-    ('{}  ·  {} kapcsolat', '{}  ·  {} connection(s)'),
-    ('  ⚠ Nem írható: {}', '  ⚠ Not writable: {}'),
+    ('{} · {} kapcsolat', '{} · {} connection(s)'),
+    ('  ·  Nem írható: {}', '  ·  Not writable: {}'),
     ('Gyári program – {}', 'Factory program – {}'),
     ('becsült · {} modul', 'estimated · {} modules'),
     ('becsült · {} forog', 'estimated · {} spinning'),
@@ -2286,6 +2287,14 @@ def nav_icon(kind, color="#a1a1a6", size=40, active=None):
         p.drawPolyline(QPolygonF([QPointF(19.5 * s, 3.5 * s), QPointF(19.5 * s, 8 * s), QPointF(15 * s, 8 * s)]))
     elif kind == "play":
         p.setBrush(_QC(color)); p.drawPolygon(QPolygonF([QPointF(8 * s, 5.5 * s), QPointF(18 * s, 12 * s), QPointF(8 * s, 18.5 * s)]))
+    elif kind in ("down", "up", "right", "check", "close", "plus", "to_up", "to_down"):
+        for line in {"down": ((6, 9.5, 12, 15.5, 18, 9.5),), "up": ((6, 14.5, 12, 8.5, 18, 14.5),), "right": ((9.5, 6, 15.5, 12, 9.5, 18),),
+                     "check": ((5, 12.5, 10, 17.5, 19, 7),), "close": ((6.5, 6.5, 17.5, 17.5), (17.5, 6.5, 6.5, 17.5)),
+                     "plus": ((12, 5, 12, 19), (5, 12, 19, 12)), "to_up": ((12, 19, 12, 5), (6.5, 10.5, 12, 5, 17.5, 10.5)),
+                     "to_down": ((12, 5, 12, 19), (6.5, 13.5, 12, 19, 17.5, 13.5))}[kind]:
+            p.drawPolyline(QPolygonF([QPointF(x * s, y * s) for x, y in zip(line[::2], line[1::2])]))
+    elif kind == "dot":
+        p.setPen(Qt.NoPen); p.setBrush(_QC(color)); p.drawEllipse(QPointF(12 * s, 12 * s), 4 * s, 4 * s)
     elif kind == "stop":
         p.setBrush(_QC(color)); p.drawRect(QRectF(7 * s, 7 * s, 10 * s, 10 * s))
     elif kind == "gear":  # two sliders: settings
@@ -2296,16 +2305,21 @@ def nav_icon(kind, color="#a1a1a6", size=40, active=None):
     return QIcon(pm)
 
 
-GLYPHS = {"↺": "reset", "⟳": "refresh", "▶": "play", "■": "stop", "⚙": "gear"}
+GLYPHS = {"↺": "reset", "⟳": "refresh", "▶": "play", "■": "stop", "⚙": "gear", "▼": "down", "▲": "up", "►": "right",
+          "+": "plus", "↑": "to_up", "↓": "to_down", "×": "close"}
+GLYPHS_END = {"▾": "down", "►": "right"}
 
 
 def glyph_text(btn, text):
-    """Caption of a button whose text starts with a symbol: the symbol becomes an icon of the icon set."""
+    """Caption of a button whose text starts (or ends) with a symbol: the symbol becomes an icon of the icon set."""
     t = tr(text)
-    kind = GLYPHS.get(t[:1])
+    kind, tail = GLYPHS.get(t[:1]), False
+    if not kind and t[-1:] in GLYPHS_END:                    # the icon stands after the text
+        btn.setLayoutDirection(Qt.RightToLeft)
+        kind, t, tail = GLYPHS_END[t[-1]], t[:-1].strip(), True
     if not kind:
         btn.setText(text); return
-    btn.setText("\u00a0" + t[1:].strip() if t[1:].strip() else ""); btn.setIcon(nav_icon(kind, "#141415" if btn.objectName() == "primary" else "#ededed", 36))
+    btn.setText(t + "\u00a0" if tail else "\u00a0" + t[1:].strip() if t[1:].strip() else ""); btn.setIcon(nav_icon(kind, "#141415" if btn.objectName() == "primary" else "#ededed", 36))
     btn.setIconSize(_QSizeI(16, 16))
 
 
@@ -3571,9 +3585,9 @@ def card(title=None):
     return f, lay
 
 
-def labeled_slider(text, lo, hi, value, suffix=""):
-    row = QHBoxLayout()
-    lab = QLabel(text); lab.setFixedWidth(96)
+def labeled_slider(text, lo, hi, value, suffix="", label=96):
+    row = QHBoxLayout(); row.setContentsMargins(0, 0, 0, 0)
+    lab = QLabel(text); lab.setFixedWidth(label)
     s = QSlider(Qt.Horizontal); s.setRange(lo, hi); s.setValue(value)
     val = QLabel(f"{value}{suffix}"); val.setFixedWidth(44); val.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
     s.valueChanged.connect(lambda v: val.setText(f"{v}{suffix}"))
@@ -3887,8 +3901,8 @@ class TypingCard(WinCard):
 
     def __init__(self, win):
         super().__init__(win)
-        r, self.delay = labeled_slider("Ismétlés késl.", 0, 3, 1); self.lay.addLayout(r)
-        r, self.rate = labeled_slider("Ismétlés sebes.", 0, 31, 31); self.lay.addLayout(r)
+        r, self.delay = labeled_slider("Ismétlési késleltetés", 0, 3, 1, label=136); self.lay.addLayout(r)
+        r, self.rate = labeled_slider("Ismétlési sebesség", 0, 31, 31, label=136); self.lay.addLayout(r)
         h = QLabel("Mennyi idő után és milyen gyorsan ismétlődik egy lenyomva tartott billentyű. "
                    "Minden billentyűzetre érvényes."); h.setObjectName("hint"); h.setWordWrap(True); self.lay.addWidget(h)
         self.delay.valueChanged.connect(lambda v: self._later("set_keyboard_delay", v))
@@ -3904,13 +3918,13 @@ class PointerCard(WinCard):
 
     def __init__(self, win):
         super().__init__(win)
-        r, self.speed = labeled_slider("Mutató sebesség", 1, 20, 10); self.lay.addLayout(r)
-        r, self.wheel = labeled_slider("Görgetés (sor)", 1, 20, 3)
+        r, self.speed = labeled_slider("Mutató sebessége", 1, 20, 10, label=136); self.lay.addLayout(r)
+        r, self.wheel = labeled_slider("Görgetés (sor)", 1, 20, 3, label=136)
         if IS_WIN:  # no such desktop setting on Linux
             self.lay.addLayout(r)
         else:
             self.wheel.hide()
-        r, self.dbl = labeled_slider("Dupla katt. idő", 200, 900, 500, " ms"); self.lay.addLayout(r)
+        r, self.dbl = labeled_slider("Dupla kattintás ideje", 200, 900, 500, " ms", 136); self.lay.addLayout(r)
         row = QHBoxLayout()
         self.precision = QCheckBox("Mutató pontosítása (gyorsítás)"); row.addWidget(self.precision)
         self.swap = QCheckBox("Bal és jobb gomb csere"); row.addWidget(self.swap); row.addStretch(1)
@@ -4037,6 +4051,7 @@ class MousePage(Page):
         self.dir = QCheckBox("Fordított irány")
         for w in (self.speed_w, self.bri_w, self.dir):
             l1.addWidget(w)
+        l1.addStretch(1)
 
         cc, lc = card("Szín")
         crow = QHBoxLayout(); crow.setSpacing(12)
@@ -4052,17 +4067,17 @@ class MousePage(Page):
         c2, l2 = card("DPI szintek")
         hint = QLabel("A kijelölt szint az aktív. A DPI gombbal az egéren ezek között lépkedsz.")
         hint.setObjectName("hint"); l2.addWidget(hint)
-        g = QGridLayout(); g.setHorizontalSpacing(16); g.setVerticalSpacing(8)
+        g = QGridLayout(); g.setHorizontalSpacing(12); g.setVerticalSpacing(12)
         self.level_dpi = []
         self.active = QButtonGroup(self)
         for i in range(LEVELS):
-            col = QVBoxLayout(); col.setAlignment(Qt.AlignHCenter)
-            lab = QLabel(f"{i + 1}. szint"); lab.setAlignment(Qt.AlignCenter); lab.setObjectName("hint")
+            col = QVBoxLayout(); col.setSpacing(8)
+            lab = QLabel(f"{i + 1}. szint"); lab.setObjectName("hint")
             cb = QComboBox(); cb.addItems([str(v) for v in DPI_VALUES]); cb.setCurrentText("1600")
             rb = QCheckBox("aktív"); rb.setObjectName("hint")
             self.active.addButton(rb, i)
             for w in (lab, cb, rb):
-                col.addWidget(w, 0, Qt.AlignHCenter)
+                col.addWidget(w)
             self.level_dpi.append(cb)
             g.addLayout(col, 0, i)
         self.active.button(0).setChecked(True)
@@ -4126,8 +4141,7 @@ class MousePage(Page):
         m = MODES[self.modes.checkedId()]
         self.speed_w.setVisible(m[4]); self.bri_w.setVisible(m[5]); self.dir.setVisible(m[6])
         self.color.setEnabled(m[3])
-        who = f"A(z) {self.dev.title}" if getattr(self, "dev", None) else "Az egér"
-        self.color_hint.setText(f"{who} minden fényzónája (alsó csík, görgő, logó) egyszerre kapja meg a színt." if m[3]
+        self.color_hint.setText("Az egér minden fényzónája (alsó csík, görgő, logó) egyszerre kapja meg a színt." if m[3]
                                 else "Ez a mód saját színeket használ, a választott szín nem hat rá.")
 
     def _set_color(self, c):
@@ -4425,7 +4439,7 @@ class SyncPage(Page):
                    "A jelenlegi beállítást elmentheted saját kombóként.")
         h.setObjectName("hint"); h.setWordWrap(True); self.l2.addWidget(h)
         self.grid = QGridLayout(); self.grid.setSpacing(12); self.l2.addLayout(self.grid)
-        sb = QPushButton("+  Jelenlegi mentése kombóként"); sb.setObjectName("ghost"); sb.setCursor(Qt.PointingHandCursor)
+        sb = QPushButton(); sb.setObjectName("ghost"); glyph_text(sb, "+  Jelenlegi mentése kombóként"); sb.setCursor(Qt.PointingHandCursor)
         sb.clicked.connect(self.save_combo)
         sr = QHBoxLayout(); sr.addWidget(sb); sr.addStretch(1); self.l2.addLayout(sr)
 
@@ -4591,7 +4605,7 @@ class DevicesPage(Page):
         b = QPushButton(); b.setObjectName("ghost"); glyph_text(b, "⟳  Újraszkennelés"); b.setCursor(Qt.PointingHandCursor)
         b.clicked.connect(lambda: win.rescan(manual=True)); btns.addWidget(b)
         btns.addStretch(1)
-        b = QPushButton("+  Eszköz hozzáadása kézzel"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+        b = QPushButton(); b.setObjectName("primary"); glyph_text(b, "+  Eszköz hozzáadása kézzel"); b.setCursor(Qt.PointingHandCursor)
         b.clicked.connect(lambda: self.add_manual()); btns.addWidget(b)
         l.addLayout(btns)
 
@@ -4634,8 +4648,8 @@ class DevicesPage(Page):
         for d in main:
             self.list_lay.addWidget(self._row(d))
         if not main:
-            lab = QLabel("Nem találtam billentyűzetet vagy egeret."); lab.setObjectName("hint"); self.list_lay.addWidget(lab)
-        self.other_btn.setText(f"{'▼' if self.other_btn.isChecked() else '►'}  Egyéb USB eszközök ({len(other)})")
+            lab = QLabel("Nem találtam billentyűzetet vagy egeret"); lab.setObjectName("hint"); self.list_lay.addWidget(lab)
+        glyph_text(self.other_btn, f"{'▼' if self.other_btn.isChecked() else '►'}  Egyéb USB eszközök ({len(other)})")
         self.other_btn.setVisible(bool(other))
         if self.other_btn.isChecked():
             for d in other:
@@ -4648,7 +4662,7 @@ class DevicesPage(Page):
         h.addWidget(ic)
         t = QVBoxLayout(); t.setSpacing(1)
         active = self.pick.get(d.kind) is d
-        name = QLabel(d.title + ("  · vezérelve" if active else "")); name.setStyleSheet("font-weight:600;")
+        name = QLabel(d.title + (" · vezérelve" if active else "")); name.setStyleSheet("font-weight:600;")
         sub = QLabel(" · ".join(x for x in (KIND_HU[d.kind], d.maker, d.key, "kézzel hozzáadva" if d.manual else "") if x))
         sub.setObjectName("hint")
         t.addWidget(name); t.addWidget(sub); h.addLayout(t, 1)
@@ -4673,7 +4687,7 @@ class DevicesPage(Page):
         # vendor software launcher: for everything not fully controlled by Kheta Tool / OpenRGB
         va = get(self.win.cfg, d.key)
         if va:
-            b = QPushButton("Gyári program ►"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
+            b = QPushButton(); b.setObjectName("primary"); glyph_text(b, "Gyári program ►"); b.setCursor(Qt.PointingHandCursor)
             b.setToolTip(va["target"]); b.clicked.connect(lambda _=False, t=va["target"]: self._open_vendor(t)); h.addWidget(b)
         if va or not d.driver:
             b = QPushButton(); b.setObjectName("ghost"); glyph_text(b, "⚙" if va else "Gyári program…"); b.setCursor(Qt.PointingHandCursor)
@@ -4707,7 +4721,7 @@ class DevicesPage(Page):
             w = QWidget(); r = QHBoxLayout(w); r.setContentsMargins(0, 0, 0, 0); r.addWidget(b); r.addStretch(1)
             self.rgb_lay.addWidget(w)
         elif not ctrls:
-            self.rgb_lay.addWidget(QLabel("Az OpenRGB fut, de nem talált általa vezérelhető további eszközt."))
+            self.rgb_lay.addWidget(QLabel("Az OpenRGB fut, de nem talált általa vezérelhető további eszközt"))
         for c in ctrls:
             name = QLabel(f"●&nbsp; <b>{self.win.rgb.title_of(c)}</b> <span style='color:#85858b'>· "
                           f"{len(c.leds)} LED{' · billentyűnként színezhető' if c.keymap else ''}</span>")
@@ -4872,7 +4886,7 @@ class MainWindow(QMainWindow):
         main = QVBoxLayout(); main.setContentsMargins(0, 0, 0, 0); main.setSpacing(0)
         main.addWidget(self.stack, 1)
         bar = QFrame(); bar.setObjectName("statusBar"); bl = QHBoxLayout(bar); bl.setContentsMargins(36, 8, 36, 8)
-        self.status_lbl = QLabel("Kész"); bl.addWidget(self.status_lbl, 1)
+        self.status_lbl = QLabel(""); self._status_t = QTimer(self); self._status_t.setSingleShot(True); self._status_t.timeout.connect(self.status_lbl.clear); bl.addWidget(self.status_lbl, 1)
         self.upd_btn = QPushButton(); self.upd_btn.setObjectName("primary"); self.upd_btn.setCursor(Qt.PointingHandCursor)
         self.upd_btn.setStyleSheet("padding: 4px 14px; font-size: 12px;"); self.upd_btn.hide()
         self.upd_btn.clicked.connect(lambda: self.install_update(self._update_info)); bl.addWidget(self.upd_btn)
@@ -5402,6 +5416,9 @@ class MainWindow(QMainWindow):
             return
         self.status_lbl.setText(no_dot(text))
         self.status_lbl.setStyleSheet("color: #f2777a;" if error else "color: #a1a1a6;")
+        self._status_t.stop()
+        if not error and not text.endswith("…"):               # a finished step does not stay there for ever
+            self._status_t.start(8000)
 
     def run(self, fn, *a, ok=None, done=None, coalesce=None, **kw):
         """Run a device job on the worker thread. Jobs with the same `coalesce` key replace each other
@@ -8923,7 +8940,7 @@ class LedEditor(QWidget):
         self.brush = "#8b5cff"
         self.buttons = {}
         lay = QVBoxLayout(self); lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(8)
-        top = QHBoxLayout(); top.addWidget(QLabel("Ecset:"))
+        top = QHBoxLayout(); top.addWidget(QLabel("Ecset"))
         self.brush_sw = Swatch(self.brush, 28); self.brush_sw.changed.connect(self._set_brush); top.addWidget(self.brush_sw)
         top.addLayout(palette_row(24, self._set_brush))
         top.addStretch(1)
@@ -8940,7 +8957,7 @@ class LedEditor(QWidget):
             for i in range(len(ctrl.leds)):
                 grid.addWidget(self._led_button(i), i // 8, i % 8)
         lay.addLayout(grid)
-        lay.addWidget(_hint("Kattints a gombokra/LED-ekre az ecset színével festéshez, majd nyomd meg az Alkalmaz gombot."))
+        lay.addWidget(_hint("Kattints a gombokra/LED-ekre az ecset színével festéshez, majd nyomd meg az Alkalmaz gombot"))
 
     def _led_button(self, idx, small=False):
         name = self.ctrl.leds[idx].replace("Key: ", "")
@@ -9220,9 +9237,9 @@ class RgbPage(Page):
         for c in shown:
             self.list.addWidget(RgbDeviceCard(self, c, saved.get(self.key_of(c), {})))
         n_own = len(self.controllers) - len(shown)
-        txt = f"{len(shown)} RGB eszköz vezérelhető az OpenRGB-n keresztül."
+        txt = f"OpenRGB-vel vezérelhető eszközök: {len(shown)}"
         if n_own:
-            txt += f" ({n_own} eszközt a Kheta Tool saját vezérlője kezel, azokat a saját oldalukon állítod.)"
+            txt += f". A saját oldalukon állíthatók: {n_own}"
         if not self.controllers:
             txt = "Az OpenRGB fut, de nem talált általa ismert RGB eszközt ezen a gépen."
         self._update_state(txt)
@@ -9667,20 +9684,20 @@ class LogCard(QFrame):
         r = QHBoxLayout(); r.setSpacing(12)
         self.on = QCheckBox("Naplózás bekapcsolva"); self.on.setChecked(bool(self.cfg["enabled"]))
         self.on.toggled.connect(lambda v: self._set("enabled", v)); r.addWidget(self.on)
-        r.addWidget(QLabel("Mintavétel:"))
+        r.addWidget(QLabel("Mintavétel"))
         self.iv = QComboBox()
         for k, v in datalog_INTERVALS.items():
             self.iv.addItem(v, k)
         self.iv.setCurrentIndex(max(0, self.iv.findData(self.cfg["interval"])))
         self.iv.currentIndexChanged.connect(lambda _i: self._set("interval", self.iv.currentData())); r.addWidget(self.iv)
-        r.addWidget(QLabel("Megőrzés:"))
+        r.addWidget(QLabel("Megőrzés"))
         self.keep = QSpinBox(); self.keep.setRange(1, 365); self.keep.setSuffix(" days" if LANG == "en" else " nap"); self.keep.setToolTip("Ennél régebbi napi fájlokat törli (csak azokat)."); self.keep.setValue(int(self.cfg["keep_days"]))
         self.keep.valueChanged.connect(lambda v: self._set("keep_days", v)); r.addWidget(self.keep)
         r.addStretch(1); lay.addLayout(r)
 
         self.where = _hint(""); lay.addWidget(self.where)
         r = QHBoxLayout(); r.setSpacing(8)
-        r.addWidget(_btn("Napló megnyitása (mai)", "primary", self.open_file))
+        r.addWidget(_btn("Mai napló megnyitása", fn=self.open_file))
         r.addWidget(_btn("Mappa megnyitása", fn=self.open_folder))
         r.addWidget(_btn("Mappa módosítása…", fn=self.pick_folder))
         r.addStretch(1); lay.addLayout(r)
@@ -9707,12 +9724,12 @@ class LogCard(QFrame):
         r.addWidget(_btn("Alap", fn=lambda: self._preset(datalog_DEFAULTS["items"])))
         r.addWidget(_btn("Egyik sem", fn=lambda: self._preset([])))
         r.addStretch(1); lay.addLayout(r)
-        self.more_btn = _btn("", fn=self._toggle_more); lay.addWidget(self.more_btn)
+        self.more_btn = _btn("", fn=self._toggle_more); lay.addWidget(self.more_btn, 0, Qt.AlignLeft)
         self.more_w = QWidget(); self.more_w.setVisible(False); lay.addWidget(self.more_w)
         self.grid = QGridLayout(self.more_w); self.grid.setContentsMargins(0, 0, 0, 0)
         self.grid.setHorizontalSpacing(16); self.grid.setVerticalSpacing(4)
         self._ids = None; self.boxes = {}
-        self.empty = _hint("Az értékek az első mérés után jelennek meg (nyisd meg a Rendszer oldalt, vagy várj egy kicsit).")
+        self.empty = _hint("Az értékek az első mérés után jelennek meg (nyisd meg a Rendszer oldalt, vagy várj egy kicsit)")
         lay.addWidget(self.empty)
         self._more_label(); self._refresh_where()
 
@@ -9723,7 +9740,7 @@ class LogCard(QFrame):
         ids = self._ids or ()
         n = len(ids) if self.all.isChecked() else sum(i in ids for i in self.cfg["items"])
         self.more_btn.setVisible(bool(ids))
-        self.more_btn.setText(f"▼  Értékek kiválasztása ({n} kijelölve)" if self.more_w.isHidden() else "▲  Értékek elrejtése")
+        glyph_text(self.more_btn, f"▼  Értékek kiválasztása ({n} kijelölve)" if self.more_w.isHidden() else "▲  Értékek elrejtése")
 
     # -- settings
     def _save(self):
@@ -9782,7 +9799,7 @@ class LogCard(QFrame):
     # -- files
     def _refresh_where(self):
         p = self.log.path or os.path.join(self.log.folder(), "kheta-" + __import__("time").strftime("%Y-%m-%d") + ".txt")
-        err = f"  ⚠ Nem írható: {self.log.error}" if self.log.error else ""
+        err = f"  ·  Nem írható: {self.log.error}" if self.log.error else ""
         soft = p.replace("\\", "\\\u200b").replace("/", "/\u200b")   # lets a long path wrap at its separators
         self.where.setText(f"Fájl: {soft}{err}")
 
@@ -11408,7 +11425,7 @@ class StripPage(Page):
         self.allw_btn = _btn("Minden WiFi-eszköz", fn=self.scan_all_lan); ra.addWidget(self.allw_btn)
         if not ble_available():
             self.allb_btn.setEnabled(False)
-        ra.addWidget(QLabel("Hozzáadás ezzel:"))
+        ra.addWidget(QLabel("Hozzáadás ezzel"))
         self.all_proto = QComboBox(); self.all_proto.addItem("Automatikus felismerés", None)
         for k, v in PROTOCOLS.items():
             self.all_proto.addItem(v, k)
@@ -11515,7 +11532,7 @@ class StripPage(Page):
         for f in new:
             self.results.addLayout(self._row(f))
         if self.found and not new:
-            self.results.addWidget(_hint("A talált szalagok már mind hozzá vannak adva."))
+            self.results.addWidget(_hint("A talált szalagok már mind hozzá vannak adva"))
         if self.other and kind == "Bluetooth":
             self.results.addWidget(_hint(f"Mellette még {len(self.other)} másik Bluetooth-eszköz van a közelben – "
                                          "azokat lent, a „Minden közeli eszköz” kártyán látod, és kézzel is hozzáadhatod."))
@@ -11598,7 +11615,7 @@ class CaseCard(QFrame):
                                           "Ha a Kheta Toollal vezérled a gépházat, zárd be őket (vagy kapcsold ki bennük a "
                                           "világítás vezérlését)."))
         else:
-            self.body.addWidget(_hint("Gyári RGB-programot (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…) nem találtam."))
+            self.body.addWidget(_hint("Gyári RGB-programot (Armoury Crate, MSI Center, RGB Fusion, iCUE, NZXT CAM…) nem találtam"))
         if IS_LINUX:
             ok = "<span style='color:#4cc38a'>elérhető</span>" if s["pawnio"] else "<span style='color:#f2777a'>nem elérhető</span>"
             self.body.addWidget(QLabel(f"<b>I²C busz</b> (alaplap / memória fényéhez): {ok}"))
@@ -12871,11 +12888,11 @@ class SystemPage(Page):
         self.pw_energy = QLabel("—"); r.addWidget(self.pw_energy, 1); r.addWidget(Pin(self, "pw_energy")); l.addLayout(r)
         r = QHBoxLayout(); r.setSpacing(12)
         pc = win.cfg.get("power") or {}
-        r.addWidget(QLabel("Áram ára:"))
+        r.addWidget(QLabel("Áram ára"))
         self.price = QDoubleSpinBox(); self.price.setRange(0, 500); self.price.setDecimals(1); self.price.setSuffix(" Ft/kWh")
         self.price.setLocale(QLocale(QLocale.English if LANG == "en" else QLocale.Hungarian))      # 36.0 / 36,0 as in the other texts
         self.price.setValue(float(pc.get("price", 36.0))); self.price.valueChanged.connect(self._power_cfg); r.addWidget(self.price)
-        r.addWidget(QLabel("Tápegység hatásfoka:"))
+        r.addWidget(QLabel("Tápegység hatásfoka"))
         self.eff = QSpinBox(); self.eff.setRange(50, 99); self.eff.setSuffix("%"); self.eff.setValue(int(pc.get("eff", 87)))
         self.eff.valueChanged.connect(self._power_cfg); r.addWidget(self.eff)
         b = _btn("Nullázás", fn=self._reset_energy); r.addStretch(1); r.addWidget(b)
@@ -12896,7 +12913,7 @@ class SystemPage(Page):
         self.temp_more_w = QWidget(); self.temp_more = QVBoxLayout(self.temp_more_w)
         self.temp_more.setContentsMargins(0, 0, 0, 0); self.temp_more.setSpacing(4); self.temp_more_w.setVisible(False)
         self.temp_more_btn = _btn("", fn=self._toggle_temp_more); self._temp_more_n = 0
-        l.addWidget(self.temp_more_btn); l.addWidget(self.temp_more_w)
+        l.addWidget(self.temp_more_btn, 0, Qt.AlignLeft); l.addWidget(self.temp_more_w)
         self.lhm_info = _hint(""); l.addWidget(self.lhm_info)
         r = QHBoxLayout(); self.lhm_btn = _btn("", "primary", self._lhm_action); r.addWidget(self.lhm_btn)
         self.lhm_state = QLabel(""); self.lhm_state.setObjectName("pill"); self.lhm_state.hide(); r.addWidget(self.lhm_state); r.setSpacing(16)
@@ -12909,7 +12926,7 @@ class SystemPage(Page):
         self.fan_more_w = QWidget(); self.fan_more = QVBoxLayout(self.fan_more_w)
         self.fan_more.setContentsMargins(0, 0, 0, 0); self.fan_more.setSpacing(4); self.fan_more_w.setVisible(False)
         self.fan_more_btn = _btn("", fn=self._toggle_fan_more); self._fan_more_n = 0
-        l2.addWidget(self.fan_more_btn); l2.addWidget(self.fan_more_w)
+        l2.addWidget(self.fan_more_btn, 0, Qt.AlignLeft); l2.addWidget(self.fan_more_w)
         self.outer.addWidget(c); self.outer.addWidget(c2)
 
         # hardware cards (filled when the static info arrives)
@@ -13041,7 +13058,7 @@ class SystemPage(Page):
         self.ov_on = QCheckBox("Bekapcsolva"); self.ov_on.setChecked(bool(self.ov.get("enabled")))
         self.ov_on.toggled.connect(lambda on: self._ov_set("enabled", on)); r.addWidget(self.ov_on); r.addSpacing(16)
         self._ovw = {"enabled": self.ov_on}
-        r.addWidget(QLabel("Ki/be gyorsbillentyű:"))
+        r.addWidget(QLabel("Ki/be gyorsbillentyű"))
         self.ov_hk = QComboBox()
         for k in HOTKEYS:
             self.ov_hk.addItem(k, k)
@@ -13059,16 +13076,16 @@ class SystemPage(Page):
             cb.currentIndexChanged.connect(lambda _i: self._ov_set(key, cb.currentData())); r.addWidget(cb)
             self._ovw[key] = cb
             return cb
-        combo("Hely:", list(CORNERS.items()), "corner")
+        combo("Hely", list(CORNERS.items()), "corner")
         screens = QApplication.screens()
-        combo("Monitor:", [(i, f"{i + 1}." + ((" (main)" if LANG == "en" else " (fő)") if sc == QApplication.primaryScreen() else "") +
+        combo("Monitor", [(i, f"{i + 1}." + ((" (main)" if LANG == "en" else " (fő)") if sc == QApplication.primaryScreen() else "") +
                             f" {sc.geometry().width()}×{sc.geometry().height()}") for i, sc in enumerate(screens)], "screen")
-        combo("Méret:", [(k, v[0]) for k, v in SIZES.items()], "size")
-        combo("Frissítés:", list(monitor_INTERVALS.items()), "interval")
+        combo("Méret", [(k, v[0]) for k, v in SIZES.items()], "size")
+        combo("Frissítés", list(monitor_INTERVALS.items()), "interval")
         r.addStretch(1); l.addLayout(r)
 
         r = QHBoxLayout(); r.setSpacing(12)
-        r.addWidget(QLabel("Háttér:"))
+        r.addWidget(QLabel("Háttér"))
         sl = QSlider(Qt.Horizontal); sl.setRange(0, 100); sl.setValue(int(self.ov.get("opacity", 60))); sl.setFixedWidth(160)
         val = QLabel(f"{sl.value()}%"); val.setMinimumWidth(40)
         sl.valueChanged.connect(lambda v: (val.setText(f"{v}%"), self._ov_set("opacity", v)))
@@ -13106,15 +13123,15 @@ class SystemPage(Page):
         self._ovlist_sig = sig
         _clear(self.ov_list)
         if not items:
-            self.ov_list.addWidget(_hint("Még nincs kiválasztott érték."))
+            self.ov_list.addWidget(_hint("Még nincs kiválasztott érték"))
         for i, mid in enumerate(items):
             r = QHBoxLayout(); r.setSpacing(8)
             name = self.mnames.get(mid) or "(most nem mérhető)"
             r.addWidget(QLabel(f"{i + 1}.  {name}"), 1)
-            for txt, fn, en in (("↑", lambda _=False, i=i: self._move(i, -1), i > 0),
-                                ("↓", lambda _=False, i=i: self._move(i, 1), i < len(items) - 1),
-                                ("×", lambda _=False, m=mid: self.pin(m, False), True)):
-                b = _btn(txt); b.setFixedSize(30, 26); b.setStyleSheet("padding: 0px; font-size: 13px;")
+            for txt, tip, fn, en in (("↑", "Feljebb", lambda _=False, i=i: self._move(i, -1), i > 0),
+                                     ("↓", "Lejjebb", lambda _=False, i=i: self._move(i, 1), i < len(items) - 1),
+                                     ("×", "Levétel a kijelzőről", lambda _=False, m=mid: self.pin(m, False), True)):
+                b = _btn(txt); b.setFixedSize(32, 28); b.setStyleSheet("padding: 0px;"); b.setToolTip(tip); b.setAccessibleName(tr(tip))
                 b.setEnabled(en); b.clicked.connect(fn); r.addWidget(b)
             self.ov_list.addLayout(r)
 
@@ -13597,7 +13614,7 @@ class SystemPage(Page):
     @staticmethod
     def _caption(b, text):
         if b.property("kheta_src") != text:
-            b.setProperty("kheta_src", text); b.setText(text)
+            b.setProperty("kheta_src", text); glyph_text(b, text)
 
     def _fan_more_label(self):
         n = self._fan_more_n
@@ -13853,12 +13870,12 @@ class SpeedPage(Page):
                               "kapcsolatod. A mérés a Cloudflare nyilvános mérőszervereit használja, fiók nem kell."); right.addWidget(self.live_lbl)
         self.start_btn = _btn("▶  Mérés indítása", "primary", self.toggle); right.addWidget(self.start_btn, 0, Qt.AlignLeft)
         opt = QHBoxLayout(); opt.setSpacing(8)
-        opt.addWidget(QLabel("Mértékegység:"))
+        opt.addWidget(QLabel("Mértékegység"))
         self.unit_cb = QComboBox(); self.unit_cb.addItem("Mbit/s (az internetszolgáltatók így adják meg)", "Mbit/s")
         self.unit_cb.addItem("MB/s (ennyi a fájlletöltés sebessége)", "MB/s")
         self.unit_cb.setCurrentIndex(max(0, self.unit_cb.findData(self.unit)))
         self.unit_cb.currentIndexChanged.connect(self._unit_changed); opt.addWidget(self.unit_cb)
-        opt.addWidget(QLabel("Mérés hossza:"))
+        opt.addWidget(QLabel("Mérés hossza"))
         self.len_cb = QComboBox()
         for k in LENGTHS:
             self.len_cb.addItem(k, k)
@@ -13874,7 +13891,7 @@ class SpeedPage(Page):
 
         # ---- numbers
         c, l = card("Eredmények")
-        self.res_hint = _hint("A mérés után itt látod az értékeket, és hogy mire elég a kapcsolatod."); l.addWidget(self.res_hint)
+        self.res_hint = _hint("A mérés után itt látod az értékeket, és hogy mire elég a kapcsolatod"); l.addWidget(self.res_hint)
         self.res_box = QWidget(); self.res_box.hide(); l.addWidget(self.res_box)
         l = QVBoxLayout(self.res_box); l.setContentsMargins(0, 0, 0, 0); l.setSpacing(12)
         g = QGridLayout(); g.setHorizontalSpacing(12); g.setVerticalSpacing(12)
@@ -13907,13 +13924,13 @@ class SpeedPage(Page):
                                  "Mérőszerver", "IPv6")):
             self.v[key] = _kv(self.kv, i, key, "—")
         r = QHBoxLayout(); r.addWidget(_btn("⟳  Hálózati adatok frissítése", fn=self.refresh_net)); r.addStretch(1); l.addLayout(r)
-        l.addWidget(_hint("A nyilvános IP-címet és a szolgáltatót a mérőszerver adja vissza; semmi más nem megy ki rólad."))
+        l.addWidget(_hint("A nyilvános IP-címet és a szolgáltatót a mérőszerver adja vissza; semmi más nem megy ki rólad"))
         self.outer.addWidget(c)
 
         # ---- history
         c, l = card("Előzmények")
         self.trend = Graph(110, "korábbi mérések (balról jobbra: régebbi → újabb) – kék: letöltés, szürke: feltöltés")
-        self.no_hist = _hint("Az első mérés után itt látod, hogyan változik a sebesség."); l.addWidget(self.no_hist)
+        self.no_hist = _hint("Az első mérés után itt látod, hogyan változik a sebesség"); l.addWidget(self.no_hist)
         l.addWidget(self.trend)
         self.table = QTableWidget(0, 6)
         self.table.setHorizontalHeaderLabels([tr(x) for x in ("Mikor", "Letöltés", "Feltöltés", "Ping", "Jitter", "Hálózat")])
@@ -14008,7 +14025,7 @@ class SpeedPage(Page):
         self.start_btn.setEnabled(True); glyph_text(self.start_btn, "▶  Új mérés")
         self.result = r
         self.ring.set(pct_of(r["down"]), mbit_text(r["down"], self.unit), f"letöltés · {self.unit}", DOWN)
-        self.phase_lbl.setText("Kész! Itt vannak az eredményeid.")
+        self.phase_lbl.setText("A mérés kész")
         self.live_lbl.setText("")
         hist = self.cfg.setdefault("history", [])
         hist.append({k: r[k] for k in ("ts", "down", "up", "ping", "jitter", "loss", "kind", "server")})
@@ -14062,10 +14079,12 @@ class SpeedPage(Page):
         d, u, p, j, loss = r["down"], r["up"], r["ping"], r["jitter"], r["loss"]
 
         def row(ok, title, why):
-            mark, col = ("✔", GREEN) if ok is True else ("●", YELLOW) if ok is None else ("✖", RED)
-            lab = QLabel(f"<span style='color:{col}; font-weight:600'>{mark}</span>  <b>{title}</b>  "
+            mark, col = ("check", GREEN) if ok is True else ("dot", YELLOW) if ok is None else ("close", RED)
+            line = QHBoxLayout(); line.setSpacing(8); m = QLabel(); m.setPixmap(nav_icon(mark, col, 36).pixmap(16, 16)); m.setFixedWidth(16)
+            line.addWidget(m, 0, Qt.AlignTop)
+            lab = QLabel(f"<b>{title}</b>  "
                          f"<span style='color:#a1a1a6'>{tr(why).replace('<', '&lt;')}</span>")
-            lab.setWordWrap(True); self.uses.addWidget(lab)
+            lab.setWordWrap(True); line.addWidget(lab, 1); self.uses.addLayout(line)
 
         def lvl(v, good, ok):
             return True if v >= good else None if v >= ok else False
@@ -14316,8 +14335,8 @@ def _title(text, desc=""):
 
 class MonitorPage(Page):
     def __init__(self, win):
-        super().__init__(win, "monitor", "Monitor", "A Windows kijelzőbeállításai egy helyen, átláthatóan" if IS_WIN
-                         else "A Linux képernyő-beállításai egy helyen, átláthatóan")
+        super().__init__(win, "monitor", "Monitor", "A Windows kijelzőbeállításai egy helyen" if IS_WIN
+                         else "A Linux képernyő-beállításai egy helyen")
         self.pill.hide()
         self.cfg = win.cfg.setdefault("display", {})
         self.bridge = _pages6_Bridge(); self.bridge.ret.connect(lambda cb, r: cb(r) if cb else None)
@@ -14633,8 +14652,8 @@ class MonitorPage(Page):
                              lambda v: f"{v / 100:.2f}".replace(".", ","), lambda v: self._filter("gamma", v))
             l.addWidget(_switch("Automatikus ütemezés", "A szűrő magától be- és kikapcsol a megadott időpontokban.", f["auto"],
                                 lambda on: self._filter("auto", on)))
-            row = QHBoxLayout(); row.addWidget(QLabel("Ettől:")); a = QTimeEdit(QTime.fromString(f["from"], "HH:mm")); row.addWidget(a)
-            row.addWidget(QLabel("Eddig:")); b = QTimeEdit(QTime.fromString(f["to"], "HH:mm")); row.addWidget(b); row.addStretch(1)
+            row = QHBoxLayout(); row.addWidget(QLabel("Ettől")); a = QTimeEdit(QTime.fromString(f["from"], "HH:mm")); row.addWidget(a)
+            row.addWidget(QLabel("Eddig")); b = QTimeEdit(QTime.fromString(f["to"], "HH:mm")); row.addWidget(b); row.addStretch(1)
             a.timeChanged.connect(lambda t: self._filter("from", t.toString("HH:mm"))); b.timeChanged.connect(lambda t: self._filter("to", t.toString("HH:mm")))
             l.addLayout(row)
             L.addWidget(c)
@@ -14650,7 +14669,7 @@ class MonitorPage(Page):
                     self._slider_row(l, "Hagyományos (SDR) tartalom fényereje", "HDR bekapcsolva ennyire fényes a hagyományos kép.", 80, 480, nits,
                                      lambda v: f"{v} nit", lambda v, d=dev: self.run(lambda: display_set_sdr_level(d, v)))
             else:
-                l.addWidget(_hint("Ez a monitor (vagy a kábel / a videókártya) nem támogatja a HDR-t."))
+                l.addWidget(_hint("Ez a monitor (vagy a kábel / a videókártya) nem támogatja a HDR-t"))
             if "gpu" in display_FEATURES:
                 l.addWidget(_switch("Automatikus HDR", "A Windows a régi játékokat is HDR-ré alakítja.", bool(self.sysopts.get("autohdr")),
                                     lambda on: self._gpu("autohdr", on)))
@@ -14888,7 +14907,7 @@ class MonitorPage(Page):
         if len(self.mons) > 1:
             if "primary" in display_FEATURES:
                 card_, l = card("Fő monitor")
-                l.addWidget(_hint("A tálca és a legtöbb új ablak a fő monitoron jelenik meg."))
+                l.addWidget(_hint("A tálca és a legtöbb új ablak a fő monitoron jelenik meg"))
                 old = next((x["dev"] for x in self.mons if x["primary"]), None)
                 ch = Chips([(f"{i + 1} · {x['label']}", x["dev"]) for i, x in enumerate(self.mons)], old); l.addWidget(ch)
                 ch.chosen.connect(lambda d, o=old: self._risky("A fő monitor megváltozott.", lambda: display_set_primary(d),
@@ -14897,7 +14916,7 @@ class MonitorPage(Page):
             if "place" in display_FEATURES and not m["primary"]:
                 ref = next((x for x in self.mons if x["primary"]), self.mons[0])
                 card_, l = card(f"A(z) {self.sel + 1}. monitor helye")
-                l.addWidget(_hint("A fő monitorhoz képest hol legyen ez a monitor."))
+                l.addWidget(_hint("A fő monitorhoz képest hol legyen ez a monitor"))
                 ch = Chips([("Jobbra", "right"), ("Balra", "left"), ("Fölötte", "above"), ("Alatta", "below")], None); l.addWidget(ch)
                 old = dict(m)
                 ch.chosen.connect(lambda side, d=dev, r=ref, o=old: self._risky(
@@ -15181,7 +15200,7 @@ class ProfilePage(Page):
     def _state(self):
         a = self.win.pmgr.active if hasattr(self.win, "pmgr") else None
         p = next((x for x in self.win.cfg.get("app_profiles", []) if x.get("exe", "").lower() == a), None) if a else None
-        self.state.setText(f"Most aktív: {p.get('name') or p['exe']}" if p else "Most nincs aktív profil.")
+        self.state.setText(f"Most aktív: {p.get('name') or p['exe']}" if p else "Most nincs aktív profil")
 
     def summary(self, p):
         bits = []
@@ -15201,7 +15220,7 @@ class ProfilePage(Page):
         _clear(self.list)
         lst = self.win.cfg.setdefault("app_profiles", [])
         if not lst:
-            self.list.addWidget(_hint("Még nincs profil. Kattints az „Új profil” gombra."))
+            c, l = card(); l.addWidget(_hint("Még nincs profil. Kattints az „Új profil” gombra.")); self.list.addWidget(c)
         for i, p in enumerate(lst):
             c, l = card()
             row = QHBoxLayout()
@@ -15295,10 +15314,10 @@ class NetAppsCard(QFrame):
         _clear(self.rows)
         for name, (rate, n) in top:
             r = QHBoxLayout(); a = QLabel(name); r.addWidget(a, 1)
-            b = QLabel(f"{human_rate(rate)}  ·  {n} kapcsolat"); b.setObjectName("hint"); b.setMinimumWidth(210); b.setAlignment(Qt.AlignRight); r.addWidget(b)
-            w = QWidget(); w.setLayout(r); self.rows.addWidget(w)
+            b = QLabel(f"{human_rate(rate)} · {n} kapcsolat"); b.setObjectName("hint"); b.setMinimumWidth(210); b.setAlignment(Qt.AlignRight); r.addWidget(b)
+            r.setContentsMargins(0, 0, 0, 0); w = QWidget(); w.setLayout(r); self.rows.addWidget(w)
         if not top:
-            self.rows.addWidget(_hint("Most egy program sem használja a hálózatot."))
+            self.rows.addWidget(_hint("Most egy program sem használja a hálózatot"))
 
 
 # ------------------------------------------------------------------ remote view (browser on the same network)
