@@ -275,6 +275,83 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Lámpa': 'Lamp',
+    'A Kheta Tool a helyi hálózaton és Bluetooth-on keresi a szalagokat, nem kell hozzá fiók. WiFi-n ismeri: WLED, Philips Hue, LIFX, WiZ, TP-Link Kasa, Nanoleaf, Twinkly, Elgato, Shelly, Tasmota, Magic Home / Zengge, Govee (az appban kapcsold be a „LAN Control”-t), Yeelight („LAN vezérlés”). Bluetooth-on: ELK-BLEDOM / duoCo / Lotus Lantern, Triones / Happy Lighting, iLink, LEDnetWF, Govee, SP LED (SP6xxE), SP110E, BJ_LED, LEDDMX, iDeal LED, Playbulb, Hello Fairy. Bluetooth-nál a telefonos app ne legyen épp csatlakozva a lámpához.':
+        'Kheta Tool looks for strips on the local network and over Bluetooth, no account is needed. Known over WiFi: WLED, Philips Hue, LIFX, WiZ, TP-Link Kasa, Nanoleaf, Twinkly, Elgato, Shelly, Tasmota, Magic Home / Zengge, Govee (turn on "LAN Control" in the app), Yeelight ("LAN control"). Over Bluetooth: ELK-BLEDOM / duoCo / Lotus Lantern, Triones / Happy Lighting, iLink, LEDnetWF, Govee, SP LED (SP6xxE), SP110E, BJ_LED, LEDDMX, iDeal LED, Playbulb, Hello Fairy. With Bluetooth the phone app must not be connected to the lamp at the same time.',
+    'A Beolvasás gombbal kérdezi le az eszközt. Addig a program nem küld neki semmit.':
+        'The Read button asks the device. Until then the program sends nothing to it.',
+    'A Hue-hídat a „Csatlakozás” gombbal add hozzá.': 'Add the Hue bridge with the "Connect" button.',
+    'A Hue-hídhoz még nincs lámpa párosítva.': 'No lamp is paired with the Hue bridge yet.',
+    'A Tasmota-eszköz nem érti a parancsot, vagy jelszót kér.':
+        'The Tasmota device does not understand the command, or asks for a password.',
+    'A WiZ-lámpa elutasította a kérést. Az appban kapcsold be a helyi vezérlést („Allow local communication”).':
+        'The WiZ lamp refused the request. Turn on local control in the app ("Allow local communication").',
+    'A billentyűzet VIA-változata túl régi, vagy nincs benne a VIA bekapcsolva.':
+        'The VIA version of the keyboard is too old, or VIA is not enabled in it.',
+    'A billentyűzet saját (QMK/VIA) beállításai; a billentyűzetben maradnak, más gépen is érvényesek.':
+        "The keyboard's own (QMK/VIA) settings; they stay in the keyboard and apply on other computers too.",
+    'A fejhallgató ki van kapcsolva, vagy nincs a vevő közelében.':
+        'The headset is switched off or not near its receiver.',
+    'A fejhallgató nem ismeri ezt a beállítást.': 'The headset does not know this setting.',
+    'A fejhallgató nem árulja el, mire van állítva; az itt beállított érték érvényes.':
+        'The headset does not tell what it is set to; the value set here applies.',
+    'A lámpa jelszót kér, vagy elutasította a kérést.': 'The lamp asks for a password or refused the request.',
+    'A lámpa érthetetlen választ adott.': 'The lamp gave an answer that makes no sense.',
+    'A vevőhöz párosított, bekapcsolt eszközöket mutatja. Ha a gyári program (G HUB, Options+) profilt használ, az visszaállíthatja az értékeket.':
+        "Shows the devices that are paired with the receiver and switched on. If the maker's program (G HUB, Options+) uses a profile, it can set the values back.",
+    'Ha a gyári program (G HUB, Options+) profilt használ, az visszaállíthatja az értékeket.':
+        "If the maker's program (G HUB, Options+) uses a profile, it can set the values back.",
+    'Alsó fény': 'Underglow',
+    'Billentyűfény': 'Key lighting',
+    'Háttérfény': 'Backlight',
+    'LED-mátrix': 'LED matrix',
+    'Az SP LED vezérlőnek nem ismerem a típusát. Írd be a nevébe (pl. SP611E), és add hozzá újra.':
+        'The type of this SP LED controller is not known. Put it into its name (e.g. SP611E) and add it again.',
+    'Az egér nem ismeri ezt a beállítást.': 'The mouse does not know this setting.',
+    'Az eszköz most nem engedi ezt a beállítást (a gyári program profilja lehet az ok).':
+        "The device does not allow this setting now (a profile of the maker's program may be the reason).",
+    'Az eszköz nem válaszol. Kapcsold be, ébreszd fel (mozdítsd meg), majd próbáld újra.':
+        'The device does not answer. Switch it on, wake it up (move it), then try again.',
+    'Beolvasás': 'Read',
+    'Beszélő visszajelzés': 'Voice prompts',
+    'Bővített támogatás': 'Extended support',
+    '● Bővített támogatás': '● Extended support',
+    'Egy párosított eszköz sem válaszolt. Kapcsold be, mozdítsd meg, majd próbáld újra. (A 2010 előtti típusok nem tudják ezt.)':
+        'None of the paired devices answered. Switch it on, move it, then try again. (Models from before 2010 cannot do this.)',
+    'Ennek a billentyűzetnek nincs VIA-ból állítható világítása.':
+        'This keyboard has no lighting that can be set through VIA.',
+    'Erős': 'Strong',
+    'Halvány': 'Dim',
+    'Ez a Govee-lámpa Bluetooth-on titkosítva beszél, így nem vezérelhető. Ha tud WiFi-t, kapcsold be az appban a „LAN Control”-t, és a WiFi-s keresővel add hozzá.':
+        'This Govee lamp uses encrypted Bluetooth, so it cannot be controlled. If it has WiFi, turn on "LAN Control" in the app and add it with the WiFi search.',
+    'Ez a Shelly-eszköz nem lámpa.': 'This Shelly device is not a lamp.',
+    'Ez az egér nem árulja el a mostani beállításait, csak állítani lehet. A DPI minden szintje ezt az egy értéket kapja.':
+        'This mouse does not tell its present settings, they can only be set. Every DPI level gets this one value.',
+    'Fények': 'Lights',
+    'Kikapcsolás tétlenül': 'Turn off when idle',
+    'Lekérdezés': 'Polling rate',
+    'Saját hang': 'Sidetone',
+    'Logitech eszköz': 'Logitech device',
+    'Logitech vevő': 'Logitech receiver',
+    'QMK / VIA billentyűzet': 'QMK / VIA keyboard',
+    'Nem sikerült megnyitni az eszközt. Zárd be a gyári programját, majd próbáld újra.':
+        "The device could not be opened. Close the maker's program, then try again.",
+    'Nincs jog az eszközhöz: húzd ki és dugd vissza (a telepítő udev-szabálya után).':
+        'No permission for the device: unplug it and plug it back in (after the installer has set up the udev rule).',
+    'Nyomd meg a Hue-híd nagy gombját, majd fél percen belül kattints újra a „Csatlakozás”-ra.':
+        'Press the big button of the Hue bridge, then click "Connect" again within half a minute.',
+    'Tartsd nyomva a Nanoleaf bekapcsológombját 5-7 másodpercig, amíg villogni nem kezd, majd fél percen belül kattints újra a „Csatlakozás”-ra.':
+        'Hold the power button of the Nanoleaf for 5-7 seconds until it starts to blink, then click "Connect" again within half a minute.',
+    'Philips Hue (híd)': 'Philips Hue (bridge)',
+    'Shelly RGB / fényerő (WiFi)': 'Shelly RGB / dimmer (WiFi)',
+    'Tasmota-lámpa (WiFi)': 'Tasmota lamp (WiFi)',
+    'az eszköz saját beállításai (akkumulátor, DPI, lekérdezés, saját hang, szín – amit tud) az Egér, Billentyűzet, Fejhallgató vagy LED-szalagok oldalon.':
+        "the device's own settings (battery, DPI, polling rate, sidetone, colour – whatever it can do) on the Mouse, Keyboard, Headset or LED strips page.",
+    'az eszköz saját beállításai a saját oldalán (DPI, akkumulátor… – amit az eszköz tud)':
+        "the device's own settings on its own page (DPI, battery… – whatever it can do)",
+    'nincs adat': 'no data',
+    'töltés alatt': 'charging',
+    'Soha': 'Never',
     'A Bluetooth-modul hiányzik: telepítsd a python3-bleak (Arch: python-bleak) csomagot.':
         'The Bluetooth module is missing: install the python3-bleak (Arch: python-bleak) package.',
     'Az eszköz nem válaszol: ellenőrizd, hogy be van-e kapcsolva, és ugyanazon a hálózaton van-e.':
@@ -1281,6 +1358,19 @@ EN_TEXT = {
     '+  Új profil': '+  New profile',
 }
 EN_FMT = [
+    ('A Hue-híd hibát jelzett: {}', 'The Hue bridge reported an error: {}'),
+    ('A lámpa hibát jelzett ({}).', 'The lamp reported an error ({}).'),
+    ('A(z) „{}” saját beállításai a lenti kártyán vannak. A világítását az OpenRGB vezérelheti, ha ismeri.', 'The own settings of "{}" are on the card below. OpenRGB can control its lighting if it knows it.'),
+    ('Akkumulátor: {} · tölt', 'Battery: {} · charging'),
+    ('Akkumulátor: {}', 'Battery: {}'),
+    ('{}: beolvasva.', '{}: read.'),
+    ('{}: beállítva.', '{}: set.'),
+    ('„{}” csatlakoztatva.', '"{}" connected.'),
+    ('{}: fényerő', '{}: brightness'),
+    ('{}: effekt', '{}: effect'),
+    ('{}: sebesség', '{}: speed'),
+    ('{}: szín', '{}: colour'),
+    ('{} · Lekérdezés', '{} · Polling rate'),
     ('A hálózati kártyád {} Mbit/s-ot tudna, de csak {} jön át: ennyit ad az előfizetésed, vagy gyenge a kábel / router. Próbálj másik kábelt, és mérj közvetlenül a routerhez dugva.', 'Your network card could do {} Mbit/s, but only {} gets through: that is what your plan gives, or the cable / router is weak. Try another cable, and test plugged straight into the router.'),
     ('letöltés ≥ 5, feltöltés ≥ 4 Mbit/s, kis késés · feltöltés {}, ping {} ms', 'download ≥ 5, upload ≥ 4 Mbit/s, low latency · upload {}, ping {} ms'),
     ('ping < 40 ms, jitter < 15 ms, nincs csomagvesztés · nálad {} ms / {} ms', 'ping < 40 ms, jitter < 15 ms, no packet loss · yours {} ms / {} ms'),
@@ -1904,7 +1994,7 @@ if IS_WIN:
                     _hid_names[key] = tuple(got)
             maker, name = _hid_names.get(key, ("", ""))
             return {"path": path.encode("utf-8"), "vendor_id": a.vid, "product_id": a.pid, "usage_page": c.page, "usage": c.usage,
-                    "manufacturer_string": maker, "product_string": name}
+                    "feature_len": c.rest[2], "manufacturer_string": maker, "product_string": name}
         finally:
             _hid_k32.CloseHandle(f)
 
@@ -3840,6 +3930,7 @@ class Page(QWidget):
 
     PILLS = {"full": ("● Teljes támogatás", "color:#4cc38a;"),
              "openrgb": ("● Teljes támogatás (OpenRGB)", "color:#4cc38a;"),
+             "extended": ("● Bővített támogatás", "color:#4cc38a;"),
              "basic": ("● Alap támogatás", "color:#e5b454;"),
              "empty": ("○ Nincs vezérelhető eszköz", "color:#85858b;"),
              None: ("○ Nincs csatlakoztatva", "color:#85858b;")}
@@ -3862,6 +3953,12 @@ def box(*widgets):
     return w, lay
 
 
+def gear_slot(outer):
+    """Place of the cards of the devices with extended support; takes no room while it is empty."""
+    w = QWidget(); lay = QVBoxLayout(w); lay.setContentsMargins(0, 0, 0, 0); lay.setSpacing(16); w.hide(); outer.addWidget(w)
+    return w
+
+
 def unsupported_card(win, what):
     c, l = card("Világítás")
     lab = QLabel(); lab.setObjectName("hint"); lab.setWordWrap(True); l.addWidget(lab)
@@ -3877,12 +3974,14 @@ def openrgb_running():
     return last_running
 
 
-def set_unsupported_text(c, dev, rgb=False):
+def set_unsupported_text(c, dev, rgb=False, gear=None):
     if dev is None:
         c.label.setText(f"Nem találtam {c.what}. Csatlakoztasd, és a Kheta Tool automatikusan felismeri.")
     elif rgb:
         c.label.setText(f"A(z) „{dev.title}” világítását az OpenRGB vezérli: lent állíthatod (effektek, színek és ha az "
                         "eszköz tudja, billentyűnkénti / LED-enkénti színezés), alatta a rendszer beállításai.")
+    elif gear:
+        c.label.setText(f"A(z) „{dev.title}” saját beállításai a lenti kártyán vannak. A világítását az OpenRGB vezérelheti, ha ismeri.")
     else:
         c.label.setText(f"A(z) „{dev.title}” ({dev.key}) világítását a Kheta Tool nem ismeri, ezért ehhez csak a "
                         "a rendszer beállításai érhetők el (lent). Ha az eszközöd egy támogatott típus átnevezett "
@@ -4023,7 +4122,8 @@ class KeyboardPage(Page):
         self.light_box, _ = box(self.pcard, c1, row, btns)
         self.unsupported = unsupported_card(win, "billentyűzetet")
         self.typing = TypingCard(win)
-        self.outer.addWidget(self.light_box); self.outer.addWidget(self.unsupported); self.outer.addWidget(self.typing)
+        self.outer.addWidget(self.light_box); self.outer.addWidget(self.unsupported)
+        self.gear_slot = gear_slot(self.outer); self.outer.addWidget(self.typing)
         self.outer.addStretch(1)
         self.load(win.cfg["keyboard"])
         self.set_device(None, searching=True)
@@ -4033,13 +4133,13 @@ class KeyboardPage(Page):
         ok = bool(dev and dev.driver)
         self.light_box.setVisible(ok)
         self.unsupported.setVisible(not ok and not searching)
-        set_unsupported_text(self.unsupported, dev, self.win.has_rgb(dev))
+        set_unsupported_text(self.unsupported, dev, self.win.has_rgb(dev), self.win.gear_for(dev))
         self.sub.setText("Keresés…" if searching else
                          f"{dev.title}{' · ' + dev.maker if dev.maker else ''} · {dev.key}" if dev else "Nincs csatlakoztatva")
         ctrl = None if ok else self.win.rgb_ctrl_for(dev)
         if getattr(self, "orgb", None):
             self.orgb.set_controller(ctrl)
-        self.set_present(None if not dev else "full" if ok else "openrgb" if ctrl else "basic")
+        self.set_present(None if not dev else "full" if ok else "openrgb" if ctrl else "extended" if self.win.gear_for(dev) else "basic")
         if dev:
             set_card_title(self.pcard, f"Élő előnézet · így világít: {dev.title}")
 
@@ -4150,7 +4250,8 @@ class MousePage(Page):
         self.light_box, _ = box(top, cc, c2, btns)
         self.unsupported = unsupported_card(win, "egeret")
         self.pointer = PointerCard(win)
-        self.outer.addWidget(self.light_box); self.outer.addWidget(self.unsupported); self.outer.addWidget(self.pointer)
+        self.outer.addWidget(self.light_box); self.outer.addWidget(self.unsupported)
+        self.gear_slot = gear_slot(self.outer); self.outer.addWidget(self.pointer)
         self.outer.addStretch(1)
         self.load(win.cfg["mouse"])
         self.dev = None
@@ -4161,13 +4262,13 @@ class MousePage(Page):
         self.dev = dev
         self.light_box.setVisible(ok)
         self.unsupported.setVisible(not ok and not searching)
-        set_unsupported_text(self.unsupported, dev, self.win.has_rgb(dev))
+        set_unsupported_text(self.unsupported, dev, self.win.has_rgb(dev), self.win.gear_for(dev))
         self.sub.setText("Keresés…" if searching else
                          f"{dev.title}{' · ' + dev.maker if dev.maker else ''} · {dev.key}" if dev else "Nincs csatlakoztatva")
         ctrl = None if ok else self.win.rgb_ctrl_for(dev)
         if getattr(self, "orgb", None):
             self.orgb.set_controller(ctrl)
-        self.set_present(None if not dev else "full" if ok else "openrgb" if ctrl else "basic")
+        self.set_present(None if not dev else "full" if ok else "openrgb" if ctrl else "extended" if self.win.gear_for(dev) else "basic")
         if dev:
             set_card_title(self.pcard, f"Élő előnézet · {dev.title}")
             self._sync()
@@ -4271,7 +4372,7 @@ class HeadsetPage(Page):
         pl.addLayout(lr); pc.setMaximumWidth(300); pc.setMinimumWidth(1)
         right = QVBoxLayout(); right.setSpacing(16); right.addWidget(c1); right.addWidget(c2)
         row = QHBoxLayout(); row.setSpacing(16); row.addWidget(pc); row.addLayout(right, 1)
-        self.outer.addLayout(row)
+        self.outer.addLayout(row); self.gear_slot = gear_slot(self.outer)
 
         c3, l3 = card("Hangeszközök")
         g = QGridLayout(); g.setHorizontalSpacing(16); g.setVerticalSpacing(12)
@@ -4667,6 +4768,8 @@ class DevicesPage(Page):
         c3, l3 = card("Mit jelent?")
         for color, title, text in (
                 ("#4cc38a", "Teljes támogatás", "a világítás (színek, effektek) és – egérnél – a DPI is állítható."),
+                ("#4cc38a", "Bővített támogatás", "az eszköz saját beállításai (akkumulátor, DPI, lekérdezés, saját hang, szín – amit "
+                                                  "tud) az Egér, Billentyűzet, Fejhallgató vagy LED-szalagok oldalon."),
                 ("#e5b454", "Alap támogatás", "a gyártó saját vezérlése nem ismert, de a rendszer beállításai "
                                               "(mutató sebesség, görgetés, gépelés, hang) állíthatók."),
                 ("#a1a1a6", "Kézi hozzáadás", "ha egy eszközt nem ismer fel automatikusan (pl. átnevezett típus), "
@@ -4696,8 +4799,8 @@ class DevicesPage(Page):
 
     def _render(self):
         self._clear(self.list_lay); self._clear(self.other_lay)
-        main = [d for d in self.devices if d.kind in ("keyboard", "mouse")]
-        other = [d for d in self.devices if d.kind == "other"]
+        main = [d for d in self.devices if d.kind in ("keyboard", "mouse") or self.win.gear_for(d)]
+        other = [d for d in self.devices if d not in main]
         for d in main:
             self.list_lay.addWidget(self._row(d))
         if not main:
@@ -4711,22 +4814,25 @@ class DevicesPage(Page):
     def _row(self, d):
         f = QFrame(); f.setObjectName("row")
         h = QHBoxLayout(f); h.setContentsMargins(16, 12, 16, 12); h.setSpacing(12)
-        ic = QLabel(); ic.setPixmap(nav_icon(d.kind if d.kind != "other" else "scan", "#a1a1a6", 24).pixmap(24, 24))
+        ic = QLabel(); ic.setPixmap(nav_icon(d.kind if d.kind != "other" else "headset" if (g := self.win.gear_for(d)) and "headset" in g.kinds else "strip" if g else "scan", "#a1a1a6", 24).pixmap(24, 24))
         h.addWidget(ic)
         t = QVBoxLayout(); t.setSpacing(1)
         active = self.pick.get(d.kind) is d
         name = QLabel(d.title + (" · vezérelve" if active else "")); name.setStyleSheet("font-weight:600;")
-        sub = QLabel(" · ".join(x for x in (KIND_HU[d.kind], d.maker, d.key, "kézzel hozzáadva" if d.manual else "") if x))
+        gear = None if d.driver else self.win.gear_for(d)
+        kind = "Fejhallgató" if gear and "headset" in gear.kinds else "Lámpa" if gear and "lamp" in gear.kinds else KIND_HU[d.kind]
+        sub = QLabel(" · ".join(x for x in (kind, d.maker, d.key, "kézzel hozzáadva" if d.manual else "") if x))
         sub.setObjectName("hint")
         t.addWidget(name); t.addWidget(sub); h.addLayout(t, 1)
         ctrl = None if d.driver else self.win.rgb_ctrl_for(d)
-        if d.kind != "other" or ctrl:
-            level = "full" if d.driver else "openrgb" if ctrl else "basic"
-            chip = QLabel({"full": "Teljes támogatás", "openrgb": "Teljes (OpenRGB)", "basic": "Alap támogatás"}[level])
+        if d.kind != "other" or ctrl or gear:
+            level = "full" if d.driver else "openrgb" if ctrl else "extended" if gear else "basic"
+            chip = QLabel({"full": "Teljes támogatás", "openrgb": "Teljes (OpenRGB)", "extended": "Bővített támogatás", "basic": "Alap támogatás"}[level])
             chip.setObjectName("pill"); chip.setStyleSheet(Page.PILLS[level][1]); h.addWidget(chip)
             why = QLabel({"full": "Kheta Tool saját vezérlő: világítás, effektek" + (", DPI" if d.kind == "mouse" else ""),
                           "openrgb": f"világítás az OpenRGB-n át ({len(ctrl.leds)} LED"
                                      f"{', billentyűnként' if ctrl and ctrl.keymap else ''})" if ctrl else "",
+                          "extended": "az eszköz saját beállításai a saját oldalán (DPI, akkumulátor… – amit az eszköz tud)",
                           "basic": "a rendszer beállításai működnek; a világítás gyártói vezérlését "
                                    + ("az OpenRGB sem ismeri" if self.win.rgb_shown or openrgb_running() else
                                       "az OpenRGB még nem vizsgálta")}[level])
@@ -4734,7 +4840,7 @@ class DevicesPage(Page):
         if d.manual:
             b = QPushButton("Eltávolítás"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda _=False, k=d.key: self.remove_binding(k)); h.addWidget(b)
-        elif not d.driver:
+        elif not d.driver and not (gear and d.kind == "other"):
             b = QPushButton("Hozzárendelés…"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda _=False, k=d.key: self.add_manual(k)); h.addWidget(b)
         # vendor software launcher: for everything not fully controlled by Kheta Tool / OpenRGB
@@ -4823,6 +4929,7 @@ class MainWindow(QMainWindow):
         self._jobs = set()
         self._latest = {}
         self.pool = QThreadPool.globalInstance(); self.pool.setMaxThreadCount(1)
+        self.gears, self._gear_sig, self.gear_cards = [], [], []
         self.setWindowTitle("Kheta Tool")
         self.setWindowIcon(logo_icon())
         self.resize(1180, 940); self.setMinimumSize(420, 420)
@@ -5435,6 +5542,29 @@ class MainWindow(QMainWindow):
     def _auto_changed(self, v):
         self.cfg["apply_on_start"] = v; settings_save(self.cfg)
 
+    def gear_for(self, dev):
+        """The extended support of a scanned device, or None."""
+        return next((g for g in self.gears if g.key == dev.key), None) if dev else None
+
+    def show_gears(self, gears):
+        """Cards of the connected devices with extended support; a card already shown keeps what was read."""
+        sig = [(g.key, sorted(map(str, (getattr(g, a, None) for a in ("path", "paths", "long", "short"))))) for g in gears]
+        if sig == self._gear_sig:
+            return
+        old = {repr(s): g for s, g in zip(self._gear_sig, self.gears)}
+        self._gear_sig, self.gears, self.gear_cards = sig, [old.get(repr(s), g) for s, g in zip(sig, gears)], []
+        for page, kind in ((self.kb, "keyboard"), (self.ms, "mouse"), (self.hs, "headset"), (self.strips, "lamp")):
+            _clear(page.gear_slot.layout())
+            for g in self.gears:
+                if kind in g.kinds:
+                    c = GearCard(self, g); self.gear_cards.append(c); page.gear_slot.layout().addWidget(c)
+            page.gear_slot.setVisible(any(kind in g.kinds for g in self.gears))
+
+    def gear_changed(self, gear):
+        for c in self.gear_cards:
+            if c.gear is gear:
+                c.render()
+
     def supported(self, kind):
         d = self.pick.get(kind)
         return bool(d and d.driver)
@@ -5470,7 +5600,12 @@ class MainWindow(QMainWindow):
                 names = hs.names()
             except Exception:  # noqa: BLE001
                 names = {}
-            return devs, pick, names
+            try:
+                gears = gear_find()                         # only looks at the list, asks nothing from the devices
+            except Exception:  # noqa: BLE001 - an odd device must not stop the scan
+                traceback.print_exc()
+                gears = []
+            return devs, pick, names, gears
         job = Job(job); job.setAutoDelete(False); self._scan_job = job
         job.signals.done.connect(lambda res: self._scanned(res, manual))
         job.signals.failed.connect(lambda msg: (setattr(self, "_scanning", False), self.status(f"Hiba: {msg}", error=True)))
@@ -5478,7 +5613,8 @@ class MainWindow(QMainWindow):
 
     def _scanned(self, res, manual):
         self._scanning = False
-        devs, pick, names = res
+        devs, pick, names, gears = res
+        self.show_gears(gears)
         old = {k: (d.key if d else None, bool(d and d.driver)) for k, d in self.pick.items()}
         self.devices, self.pick = devs, pick
         self.kb.set_device(pick.get("keyboard")); self.ms.set_device(pick.get("mouse"))
@@ -5560,9 +5696,9 @@ class MainWindow(QMainWindow):
         if not error and not text.endswith("…"):               # a finished step does not stay there for ever
             self._status_t.start(8000)
 
-    def run(self, fn, *a, ok=None, done=None, coalesce=None, **kw):
+    def run(self, fn, *a, ok=None, done=None, fail=None, coalesce=None, **kw):
         """Run a device job on the worker thread. Jobs with the same `coalesce` key replace each other
-        while waiting, so fast slider/colour changes send only the newest state."""
+        while waiting, so fast slider/colour changes send only the newest state. fail(): called after an error."""
         if coalesce:
             inner = fn
             token = object()
@@ -5590,7 +5726,7 @@ class MainWindow(QMainWindow):
         self._jobs.add(job)
         job.setAutoDelete(False)
         job.signals.done.connect(finished)
-        job.signals.failed.connect(lambda msg: self.status(f"Hiba: {msg}", error=True))
+        job.signals.failed.connect(lambda msg: self._really_quit or ((fail or bool)(), self.status(f"Hiba: {msg}", error=True)))
         job.signals.done.connect(lambda *_: self._jobs.discard(job))
         job.signals.failed.connect(lambda *_: self._jobs.discard(job))
         self.pool.start(job)
@@ -11127,13 +11263,19 @@ def summary():
 #   WiFi  WLED (mDNS _wled._tcp), Magic Home / Zengge (UDP 48899), Govee (LAN API, UDP 4001/4002 - "LAN control"
 #         must be on in the Govee app), Yeelight (SSDP 1982 - "LAN control" on in the Yeelight app)
 #   BT    ELK-BLEDOM / duoCo / Lotus Lantern (service FFF0), Triones / Happy Lighting / LEDBLE (FFD5/FFD9),
-#         iLink lamps (service A032)
+#         iLink lamps (service A032), and lamps known by name (Govee, LEDnetWF, SP LED, BJ_LED, LEDDMX, iDeal, ...)
 # Devices that are found but not recognised can be added by hand with one of these protocols.
+import base64
+import colorsys
 import json
+import os
+import re
 import socket
 import struct
 import threading
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import asdict, dataclass
 
@@ -11142,18 +11284,40 @@ PROTOCOLS = {
     "magichome": "Magic Home / Zengge (WiFi)",
     "govee": "Govee LAN (WiFi)",
     "yeelight": "Yeelight (WiFi)",
+    "hue": "Philips Hue (híd)",
+    "lifx": "LIFX (WiFi)",
+    "wiz": "WiZ / Philips WiZ (WiFi)",
+    "kasa": "TP-Link Kasa (WiFi)",
+    "nanoleaf": "Nanoleaf (WiFi)",
+    "twinkly": "Twinkly (WiFi)",
+    "elgato": "Elgato Key Light / Light Strip (WiFi)",
+    "shelly": "Shelly RGB / fényerő (WiFi)",
+    "tasmota": "Tasmota-lámpa (WiFi)",
     "ble_elk": "ELK-BLEDOM / duoCo / Lotus Lantern (Bluetooth)",
     "ble_triones": "Triones / Happy Lighting (Bluetooth)",
     "ble_magic": "Magic Home BLE / FFE5-FFE9 (Bluetooth)",
     "ble_ilink": "iLink (Bluetooth)",
+    "ble_lednet": "LEDnetWF / Surplife (Bluetooth)",
+    "ble_govee": "Govee (Bluetooth)",
+    "ble_banlanx": "SP LED / BanlanX SP6xxE (Bluetooth)",
+    "ble_sp110": "SP110E / SP107E (Bluetooth)",
+    "ble_bj": "BJ_LED / MohuanLED (Bluetooth)",
+    "ble_leddmx": "LEDDMX (Bluetooth)",
+    "ble_ideal": "iDeal LED (Bluetooth)",
+    "ble_playbulb": "MiPow Playbulb (Bluetooth)",
+    "ble_fairy": "Hello Fairy (Bluetooth)",
 }
-BLE_NAMES = {"ble_elk": ("ELK-", "BLEDOM", "MELK", "ELK_", "DUOCO", "LEDNETWF"),
+BLE_NAMES = {"ble_elk": ("ELK-", "BLEDOM", "MELK", "ELK_", "DUOCO"),
              "ble_triones": ("TRIONES", "LEDBLE", "QHM-", "HAPPY", "DREAM")}
 ELK_CHAR = "0000fff3-0000-1000-8000-00805f9b34fb"
 TRIONES_CHAR = "0000ffd9-0000-1000-8000-00805f9b34fb"
 MAGIC_CHAR = "0000ffe9-0000-1000-8000-00805f9b34fb"
 ILINK_CHAR = "0000a040-0000-1000-8000-00805f9b34fb"
-BLE_CHARS = {"ble_elk": ELK_CHAR, "ble_triones": TRIONES_CHAR, "ble_magic": MAGIC_CHAR, "ble_ilink": ILINK_CHAR}
+BLE_CHARS = {"ble_elk": ELK_CHAR, "ble_triones": TRIONES_CHAR, "ble_magic": MAGIC_CHAR, "ble_ilink": ILINK_CHAR,
+             "ble_govee": "00010203-0405-0607-0809-0a0b0c0d2b11", "ble_ideal": "d44bc439-abfd-45a2-b575-925416129600",
+             "ble_fairy": "49535343-8841-43f4-a8d4-ecbe34729bb3", "ble_bj": "0000ee01-0000-1000-8000-00805f9b34fb",
+             "ble_playbulb": "0000fffc-0000-1000-8000-00805f9b34fb", "ble_lednet": "0000ff01-0000-1000-8000-00805f9b34fb"}
+SERIAL_CHAR = "0000ffe1-0000-1000-8000-00805f9b34fb"      # used by many gadgets, so it tells nothing about the lamp
 
 
 @dataclass
@@ -11163,6 +11327,7 @@ class Strip:
     name: str
     model: str = ""
     info: str = ""      # e.g. signal strength / MAC of a device found by the "everything nearby" scans
+    key: str = ""       # Hue bridge / Nanoleaf: what the lamp gave after its button was pressed
 
     @property
     def id(self):
@@ -11173,7 +11338,10 @@ class Strip:
         return "Bluetooth" if (self.proto or "").startswith("ble") or ":" in self.address else "WiFi"
 
     def to_dict(self):
-        return asdict(self)
+        d = asdict(self)
+        if not d["key"]:
+            del d["key"]            # an older version can still read the list
+        return d
 
 
 # --------------------------------------------------------------------------- WiFi discovery
@@ -11256,33 +11424,16 @@ def _mdns_query(name):
     return q + b"\0" + struct.pack(">HH", 12, 0x8001)  # PTR, class IN with "unicast response" bit
 
 
-def _wled(found, t):
-    s = _udp(0.5)
-    ips = set()
-    try:
-        s.sendto(_mdns_query("_wled._tcp.local"), ("224.0.0.251", 5353))
-        _collect(s, time.time() + t, lambda data, ip: ips.add(ip) if b"_wled" in data else None)
-    finally:
-        s.close()
-    for ip in ips:
-        name = "WLED"
-        try:
-            with urllib.request.urlopen(f"http://{ip}/json/info", timeout=2) as r:
-                name = json.loads(r.read()).get("name") or name
-        except OSError:
-            pass
-        found.append(Strip("wled", ip, name, "WLED"))
-
-
 def discover_wifi(t=2.5):
     found = []
-    threads = [threading.Thread(target=f, args=(found, t), daemon=True) for f in (_magichome, _govee, _yeelight, _wled)]
+    threads = [threading.Thread(target=f, args=(found, t), daemon=True) for f in WIFI_FINDERS]
     for th in threads:
         th.start()
+    end = time.time() + t + 7
     for th in threads:
-        th.join(t + 4)
+        th.join(max(0, end - time.time()))
     uniq = {}
-    for s in found:
+    for s in list(found):
         uniq.setdefault(s.id, s)
     return list(uniq.values())
 
@@ -11342,8 +11493,10 @@ def discover_ble(t=6.0):
         info = ble_signal(rssi)
         uuids = " ".join(adv.service_uuids or []).lower()
         up = name.upper()
-        proto = None
-        if "0000fff0" in uuids or any(up.startswith(p) for p in BLE_NAMES["ble_elk"]):
+        proto, model = ble_lamp(name, adv.manufacturer_data or {}) or (None, "")
+        if proto:
+            pass
+        elif "0000fff0" in uuids or any(up.startswith(p) for p in BLE_NAMES["ble_elk"]):
             proto = "ble_elk"
         elif "0000ffd5" in uuids or "0000ffd0" in uuids or any(up.startswith(p) for p in BLE_NAMES["ble_triones"]):
             proto = "ble_triones"
@@ -11351,7 +11504,7 @@ def discover_ble(t=6.0):
             proto = "ble_ilink"
             name = "iLink lámpa" if name.lower() in ("", "app") else name    # many of them are called just " app"
         if proto:
-            strips.append(Strip(proto, addr, name or "Bluetooth LED", "", info))
+            strips.append(Strip(proto, addr, name or "Bluetooth LED", model, info))
         else:  # everything else nearby is listed too (also nameless ones): it can still be tried by hand
             d = Strip(None, addr, name or "Névtelen Bluetooth-eszköz", "", info)
             d.what = ble_what(name, adv.manufacturer_data or {}, uuids)
@@ -11398,11 +11551,626 @@ def probe_wifi(host):
                 return "wled"
     except Exception:  # noqa: BLE001
         pass
+    for proto, port, path, word in (("hue", 80, "/api/0/config", "bridgeid"), ("shelly", 80, "/shelly", "type"),
+                                    ("shelly", 80, "/shelly", "gen"), ("twinkly", 80, "/xled/v1/gestalt", "product_name"),
+                                    ("elgato", 9123, "/elgato/accessory-info", "productName")):
+        try:
+            if word in _http(_base(host, port) + path, t=1.2) and (proto != "shelly" or _shelly_model(host)):
+                return proto
+        except (OSError, RuntimeError, TypeError, AttributeError):
+            pass
+    if _is_tasmota(host):
+        return "tasmota"
+    if tcp(16021):
+        return "nanoleaf"
+    try:
+        if _kasa_model(_kasa_ask(host, {"system": {"get_sysinfo": {}}})["system"]["get_sysinfo"]):
+            return "kasa"
+    except (OSError, ValueError, KeyError, struct.error):
+        pass
+    for proto, port, q in (("wiz", 38899, b'{"method":"getPilot","params":{}}'), ("lifx", 56700, _lifx_packet(2))):
+        try:
+            _udp_ask(host, port, q, 2, 0.5)
+            return proto
+        except OSError:
+            pass
     if tcp(55443):
         return "yeelight"
     if tcp(5577):
         return "magichome"
     return None
+
+
+# --------------------------------------------------------------------------- more WiFi lamps (all local, no cloud account)
+_lan = urllib.request.build_opener(urllib.request.ProxyHandler({}))      # a lamp at home is never behind a proxy
+
+
+def _base(a, port=80):
+    """"192.168.1.5" (or "ip:port", or "ip/lamp" of a Hue bridge) -> "http://192.168.1.5:80"."""
+    a = a.split("/")[0]
+    return f"http://{a}" if ":" in a else f"http://{a}:{port}"
+
+
+def _http(url, data=None, method=None, headers=None, t=4):
+    """Asks a lamp in JSON. data: dict = sent as JSON. An empty answer is {}."""
+    h = {"Content-Type": "application/json", **(headers or {})}
+    req = urllib.request.Request(url, None if data is None else json.dumps(data).encode(), h, method=method)
+    try:
+        with _lan.open(req, timeout=t) as r:
+            body = r.read(400_000)
+    except urllib.error.HTTPError as e:
+        code = e.code; e.close()
+        raise LampError(code, "A lámpa jelszót kér, vagy elutasította a kérést." if code in (401, 403) else
+                        f"A lámpa hibát jelzett ({code}).") from None
+    except urllib.error.URLError:
+        raise TimeoutError from None
+    except http.client.HTTPException:
+        raise LampError(0, "A lámpa érthetetlen választ adott.") from None
+    try:
+        return json.loads(body) if body.strip() else {}
+    except ValueError:
+        raise LampError(0, "A lámpa érthetetlen választ adott.") from None
+
+
+class LampError(RuntimeError):
+    def __init__(self, code, text):
+        super().__init__(text)
+        self.code = code
+
+
+def _hsv(color):
+    """(r, g, b) 0-255 -> hue 0-360, saturation 0-100 (the brightness has its own slider)."""
+    h, s, _v = colorsys.rgb_to_hsv(*(c / 255 for c in color))
+    return h * 360, s * 100
+
+
+def _udp_ask(ip, port, data, tries=3, t=0.7):
+    """One question, one answer over UDP; asked again when a packet is lost."""
+    s = _udp(t)
+    try:
+        for _i in range(tries):
+            s.sendto(data, (ip, port))
+            until = time.time() + t
+            while time.time() < until:
+                try:
+                    got, (who, _p) = s.recvfrom(4096)
+                except socket.timeout:
+                    break
+                except OSError:                 # Windows: "port unreachable" of the packet before
+                    time.sleep(0.05); continue
+                if who == ip:
+                    return got
+    finally:
+        s.close()
+    raise TimeoutError
+
+
+def _ip_port(a, port):
+    host, _, p = a.split("/")[0].partition(":")
+    return host, int(p) if p.isdigit() else port
+
+
+# LIFX: 36-byte header, then the values (documented by the maker)
+def _lifx_packet(kind, body=b"", seq=0):
+    return struct.pack("<HHI8s6sBB8sHH", 36 + len(body), 0x3400, 0x4B484554, b"", b"", 1 if kind in (2, 23, 101) else 2,
+                       seq, b"", kind, 0) + body
+
+
+def _lifx_label(ip):
+    try:
+        d = _udp_ask(ip, 56700, _lifx_packet(23), 2, 0.5)
+        return d[36:68].split(b"\0")[0].decode(errors="replace") if struct.unpack_from("<H", d, 32)[0] == 25 else ""
+    except (OSError, struct.error):
+        return ""
+
+
+def _lifx(found, t):
+    s, ips = _udp(0.5), set()
+    try:
+        s.sendto(_lifx_packet(2), ("255.255.255.255", 56700))
+        _collect(s, time.time() + t, lambda d, ip: ips.add(ip) if len(d) >= 36 and struct.unpack_from("<H", d, 32)[0] == 3
+                 else None)
+    finally:
+        s.close()
+    for ip in ips:
+        found.append(Strip("lifx", ip, _lifx_label(ip) or "LIFX"))
+
+
+def _wiz_ask(ip, method, params=None):
+    host, port = _ip_port(ip, 38899)
+    return json.loads(_udp_ask(host, port, json.dumps({"method": method, "params": params or {}}).encode()))
+
+
+def _wiz(found, t):
+    s, ips = _udp(0.5), set()
+    try:
+        s.sendto(b'{"method":"getPilot","params":{}}', ("255.255.255.255", 38899))
+        _collect(s, time.time() + t, lambda d, ip: ips.add(ip) if "mac" in json.loads(d).get("result", {}) else None)
+    finally:
+        s.close()
+    for ip in ips:
+        try:
+            mod = str(_wiz_ask(ip, "getSystemConfig").get("result", {}).get("moduleName", ""))
+        except (OSError, ValueError):
+            mod = ""
+        if "SOCKET" not in mod.upper():         # a smart plug is no lamp: a combo must not switch it off
+            found.append(Strip("wiz", ip, f"WiZ {mod}".strip(), mod))
+
+
+def _kasa_code(data):
+    k, out = 171, bytearray()
+    for b in data:
+        k ^= b; out.append(k)
+    return bytes(out)
+
+
+def _kasa_decode(data):
+    k, out = 171, bytearray()
+    for b in data:
+        out.append(b ^ k); k = b
+    return bytes(out)
+
+
+def _kasa_model(info):
+    """sysinfo -> "strip", "bulb", "white" (no colours), or None when it is a plug or a switch."""
+    if "light_state" not in info and "bulb" not in str(info.get("mic_type", info.get("type", ""))).lower():
+        return None
+    return "white" if not info.get("is_color") else "strip" if info.get("length") else "bulb"
+
+
+def _kasa_ask(a, cmd):
+    msg = _kasa_code(json.dumps(cmd).encode())
+    with socket.create_connection(_ip_port(a, 9999), timeout=3) as c:
+        c.sendall(struct.pack(">I", len(msg)) + msg)
+        buf = b""
+        while len(buf) < 4 or len(buf) < 4 + min(65536, struct.unpack_from(">I", buf)[0]):
+            part = c.recv(8192)
+            if not part:
+                break
+            buf += part
+    return json.loads(_kasa_decode(buf[4:]))
+
+
+def _kasa(found, t):
+    s = _udp(0.5)
+    try:
+        s.sendto(_kasa_code(b'{"system":{"get_sysinfo":{}}}'), ("255.255.255.255", 9999))
+
+        def got(data, ip):
+            i = json.loads(_kasa_decode(data))["system"]["get_sysinfo"]
+            m = _kasa_model(i)
+            if m:
+                found.append(Strip("kasa", ip, i.get("alias") or f"Kasa {i.get('model', '')}".strip(), m))
+        _collect(s, time.time() + t, got)
+    finally:
+        s.close()
+
+
+def _twinkly(found, t):
+    s, ips = _udp(0.5), {}
+    try:
+        s.sendto(b"\x01discover", ("255.255.255.255", 5555))
+        _collect(s, time.time() + t, lambda d, ip: ips.setdefault(ip, d[6:].split(b"\0")[0].decode(errors="replace"))
+                 if d[4:6] == b"OK" else None)
+    finally:
+        s.close()
+    for ip, name in ips.items():
+        found.append(Strip("twinkly", ip, name or "Twinkly"))
+
+
+def _shelly_model(a):
+    """"1:color" / "1:white" (first generation), "2:rgb" / "2:rgbw" / "2:light" (newer), None = no lamp."""
+    b = _base(a)
+    i = _http(b + "/shelly", t=2)
+    if i.get("gen", 1) >= 2:
+        st = _http(b + "/rpc/Shelly.GetStatus", t=3)
+        return next((f"2:{k}" for k in ("rgb", "rgbw", "light") if f"{k}:0" in st), None)
+    typ = str(i.get("type", ""))
+    if typ.startswith(("SHBLB", "SHCB")):
+        return "1:color"
+    if typ.startswith("SHRGBW"):
+        return "1:color" if _http(b + "/settings", t=3).get("mode", "color") == "color" else "1:white"
+    return "1:white" if typ.startswith(("SHDM", "SHBDUO", "SHVIN")) else None
+
+
+def _mdns(found, t):
+    """WLED, Shelly, Elgato, Nanoleaf and Hue all announce themselves on the network; one question for each."""
+    kinds = {b"_wled": set(), b"_shelly": set(), b"_elg": set(), b"_nanoleafapi": set(), b"_hue": set()}
+    s = _udp(0.5)
+
+    def got(data, ip):
+        for k, ips in kinds.items():
+            if bytes([len(k)]) + k in data:
+                ips.add(ip)
+    try:
+        for _again in range(2):
+            for k in kinds:
+                s.sendto(_mdns_query(k.decode() + "._tcp.local"), ("224.0.0.251", 5353))
+            _collect(s, time.time() + t / 2, got)
+    finally:
+        s.close()
+
+    def look(job):
+        k, ip = job
+        try:
+            if k == b"_wled":
+                found.append(Strip("wled", ip, _http(f"http://{ip}/json/info", t=2).get("name") or "WLED", "WLED"))
+            elif k == b"_shelly":
+                m = _shelly_model(ip)
+                if m:
+                    found.append(Strip("shelly", ip, _http(f"http://{ip}/shelly", t=2).get("name") or "Shelly", m))
+            elif k == b"_elg":
+                i = _http(_base(ip, 9123) + "/elgato/accessory-info", t=2)
+                found.append(Strip("elgato", ip, i.get("displayName") or i.get("productName") or "Elgato"))
+            elif k == b"_nanoleafapi":
+                found.append(Strip("nanoleaf", ip, "Nanoleaf"))
+            else:
+                found.append(Strip("hue", ip, _http(f"http://{ip}/api/0/config", t=2).get("name") or "Hue"))
+        except (OSError, RuntimeError, AttributeError):
+            if k in (b"_wled", b"_hue"):
+                found.append(Strip(k.decode()[1:], ip, "WLED" if k == b"_wled" else "Hue"))
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(8) as ex:
+        list(ex.map(look, [(k, ip) for k, ips in kinds.items() for ip in ips]))
+
+
+def _is_tasmota(ip, t=1.2):
+    try:
+        return "HSBColor" in _http(_base(ip) + "/cm?cmnd=HSBColor", t=t)     # only a question; plugs do not know it
+    except (OSError, RuntimeError, ValueError, TypeError):
+        return False
+
+
+def _tasmota(found, _t):
+    from concurrent.futures import ThreadPoolExecutor
+    ips = list(_arp_table())[:128]
+    with ThreadPoolExecutor(32) as ex:
+        found += [Strip("tasmota", ip, f"Tasmota {ip.split('.')[-1]}") for ip, ok in zip(ips, ex.map(_is_tasmota, ips)) if ok]
+
+
+def strip_join(d):
+    """Hue bridge / Nanoleaf: they give a key only after a button on them was pressed. Returns the lamps to add."""
+    if d.proto == "hue":
+        r = _http(_base(d.address) + "/api", {"devicetype": "kheta_tool#pc"}, "POST")
+        r = r[0] if isinstance(r, list) and r else {}
+        key = r.get("success", {}).get("username")
+        if not key:
+            raise RuntimeError("Nyomd meg a Hue-híd nagy gombját, majd fél percen belül kattints újra a „Csatlakozás”-ra.")
+        lamps = _http(f"{_base(d.address)}/api/{key}/lights")
+        out = [Strip("hue", f"{d.address}/{n}", v.get("name") or f"Hue {n}",
+                     "" if "color" in str(v.get("type", "")).lower() else "white", "", key)
+               for n, v in lamps.items() if "plug" not in str(v.get("type", "")).lower()]
+        if not out:
+            raise RuntimeError("A Hue-hídhoz még nincs lámpa párosítva.")
+        return out
+    if d.proto == "nanoleaf":
+        try:
+            key = _http(_base(d.address, 16021) + "/api/v1/new", {}, "POST").get("auth_token")
+        except LampError as e:
+            if e.code not in (401, 403):
+                raise
+            key = None
+        if not key:
+            raise RuntimeError("Tartsd nyomva a Nanoleaf bekapcsológombját 5-7 másodpercig, amíg villogni nem kezd, majd fél "
+                               "percen belül kattints újra a „Csatlakozás”-ra.")
+        return [Strip(d.proto, d.address, d.name, d.model, "", key)]
+    return [d]
+
+
+def needs_join(d):
+    return d.proto in ("hue", "nanoleaf") and not d.key
+
+
+def strip_has_color(d):
+    """False for lamps that are surely only white: their card has no colours."""
+    if d.model == "white" or (d.proto == "shelly" and d.model.endswith((":white", ":light"))):
+        return False
+    if d.proto == "ble_lednet":
+        return _lednet_model(d)[0] not in LEDNET_WHITE
+    if d.proto == "ble_banlanx":
+        return _banlanx_model(d) not in BANLANX_WHITE
+    return True
+
+
+def _set_wifi_lamp(p, strip, color, bri, on):
+    a, (h, s) = strip.address, _hsv(color)
+    if p == "lifx":
+        ip = _ip_port(a, 56700)
+        body = [(117, struct.pack("<HI", 65535 if on else 0, 300))]
+        if on:
+            body.insert(0, (102, struct.pack("<BHHHHI", 0, round(h / 360 * 65535) & 0xFFFF, round(s / 100 * 65535),
+                                             max(655, round(bri / 100 * 65535)), 5000, 300)))
+        for n, (kind, b) in enumerate(body):
+            _udp_ask(*ip, _lifx_packet(kind, b, n + 1))              # it says "got it"; asked again when it does not
+    elif p == "wiz":
+        par = {"state": False}
+        if on:
+            par = {"state": True, "dimming": max(10, bri),
+                   **({"temp": 5000} if s < 1 else dict(zip("rgb", color)))}
+        r = _wiz_ask(a, "setPilot", par)
+        if "error" in r or not r.get("result", {}).get("success", True):
+            raise RuntimeError("A WiZ-lámpa elutasította a kérést. Az appban kapcsold be a helyi vezérlést "
+                               "(„Allow local communication”).")
+    elif p == "kasa":
+        m = strip.model or _kasa_model(_kasa_ask(a, {"system": {"get_sysinfo": {}}})["system"]["get_sysinfo"])
+        st = {"on_off": 1 if on else 0, "transition_period": 300}
+        if on:
+            st.update(brightness=max(1, bri), ignore_default=1)
+            if m != "white":
+                st.update(hue=round(h) % 360, saturation=round(s), color_temp=0)
+        svc, cmd = (("smartlife.iot.lightStrip", "set_light_state") if m == "strip" else
+                    ("smartlife.iot.smartbulb.lightingservice", "transition_light_state"))
+        r = _kasa_ask(a, {svc: {cmd: st}}).get(svc, {}).get(cmd, {})
+        if r.get("err_code"):
+            raise RuntimeError(f"A lámpa hibát jelzett ({r['err_code']}).")
+    elif p == "elgato":
+        url = _base(a, 9123) + "/elgato/lights"
+        now = _http(url).get("lights") or [{}]
+        new = {"on": 1 if on else 0}
+        if on:
+            new["brightness"] = max(3, bri)
+            if "hue" in now[0]:                                      # Light Strip; Key Light keeps its warmth
+                new.update(hue=round(h, 1), saturation=round(s, 1))
+        _http(url, {"numberOfLights": len(now), "lights": [new] * len(now)}, "PUT")
+    elif p == "tasmota":
+        cmd = f"Backlog Power 1;HSBColor {round(h) % 360},{round(s)},{max(1, bri)}" if on else "Power 0"
+        r = _http(f"{_base(a)}/cm?cmnd={urllib.parse.quote(cmd)}")
+        if "Command" in r or "WARNING" in r:
+            raise RuntimeError("A Tasmota-eszköz nem érti a parancsot, vagy jelszót kér.")
+    elif p == "shelly":
+        m = strip.model or _shelly_model(a) or ""
+        b, r, g, bl = _base(a), *color
+        if m.startswith("2:"):
+            kind = m[2:]
+            par = {"id": 0, "on": bool(on)}
+            if on:
+                par["brightness"] = max(1, bri)
+                if kind != "light":
+                    par["rgb"] = [r, g, bl]
+            _http(f"{b}/rpc/{ {'rgb': 'RGB', 'rgbw': 'RGBW'}.get(kind, 'Light') }.Set", par, "POST")
+        elif m == "1:color":
+            _http(b + "/color/0?turn=" + (f"on&red={r}&green={g}&blue={bl}&white=0&gain={max(1, bri)}" if on else "off"))
+        elif m == "1:white":
+            _http(b + "/light/0?turn=" + (f"on&brightness={max(1, bri)}" if on else "off"))
+        else:
+            raise RuntimeError("Ez a Shelly-eszköz nem lámpa.")
+    elif p == "nanoleaf":
+        st = {"on": {"value": bool(on)}}
+        if on:
+            st.update(brightness={"value": max(1, bri)}, hue={"value": round(h) % 360}, sat={"value": round(s)})
+        _http(f"{_base(a, 16021)}/api/v1/{strip.key}/state", st, "PUT")
+    elif p == "twinkly":
+        b = _base(a) + "/xled/v1/"
+        r = _http(b + "login", {"challenge": base64.b64encode(os.urandom(32)).decode()}, "POST")
+        hd = {"X-Auth-Token": r["authentication_token"]}
+        _http(b + "verify", {"challenge-response": r.get("challenge-response", "")}, "POST", hd)
+        if on:
+            _http(b + "led/color", dict(zip(("red", "green", "blue"), color)), "POST", hd)
+            _http(b + "led/out/brightness", {"mode": "enabled", "type": "A", "value": max(1, bri)}, "POST", hd)
+        _http(b + "led/mode", {"mode": "color" if on else "off"}, "POST", hd)
+    elif p == "hue":
+        ip, _, n = a.partition("/")
+        if not n:
+            raise RuntimeError("A Hue-hídat a „Csatlakozás” gombbal add hozzá.")
+        st = {"on": bool(on)}
+        if on:
+            st["bri"] = max(1, round(bri * 2.54))
+            if strip.model != "white":
+                st.update(hue=round(h / 360 * 65535) % 65536, sat=round(s * 2.54))
+        r = _http(f"{_base(ip)}/api/{strip.key}/lights/{n}/state", st, "PUT")
+        err = next((x["error"] for x in r if isinstance(x, dict) and "error" in x), None) if isinstance(r, list) else None
+        if err:
+            raise RuntimeError(f"A Hue-híd hibát jelzett: {err.get('description', '')}")
+
+
+# --------------------------------------------------------------------------- more Bluetooth lamps
+# LEDnetWF (Magic Home / Surplife Bluetooth): which colour command a model takes. pid -> firmware it needs for the newer one.
+LEDNET_V2 = {53: 8, 14: 8, 30: 8, 51: 9, 8: 1, 6: 2, 7: 2, 41: 8, 62: 8, 72: 2, 60: 1, 77: 8, 85: 8, 164: 1, 166: 1, 16: 1, 26: 1,
+             **dict.fromkeys((163, 170, 171, 172, 173, 174, 175, 179, 57, 61, 181, 182, 183, 184, 185, 186, 187, 188, 69, 76,
+                              86, 83), 0)}
+LEDNET_WHITE = {33, 82, 9, 22, 23, 28, 65, 98, 54, 55, 71, 73, 70, 79, 178}
+LEDNET_SHORT = {68: (0, 0xF0), 84: (0, 0xF0), 6: (0, 0xF0), 72: (0, 0xF0), 51: (0, 0), 8: (0, 0), 161: (0, 0), 60: (0, 0)}
+BANLANX_WHITE = {"SP631E", "SP641E", "SP632E", "SP642E", "SP636E", "SP646E", "SP637E", "SP647E"}
+BANLANX_IDS = {i: f"SP{n}E" for i, n in zip(range(0x1F, 0x2A), (630, 631, 632, 633, 634, 635, 636, 637, 638, 639, "63A"))}
+BANLANX_IDS.update({i: f"SP{n}E" for i, n in zip(range(0x2C, 0x36), (641, 642, 643, 644, 645, 646, 647, 648, 649, "64A"))})
+GOVEE_PERCENT = {"H6004", "H6061", "H6088", "H6102", "H600B"}         # brightness 0-100 there, 0-255 elsewhere
+GOVEE_CRYPT = {"H61F6", "H6870", "H6871", "H600B"}                    # these talk in a secret code
+IDEAL_KEY = bytes.fromhex("34522A5B7A6E492C08090A9D8D2A23F8")
+
+
+def ble_lamp(name, makers):
+    """Lamps known by their name or by the maker data they send. Returns (proto, model) or None."""
+    up = name.upper()
+    m = re.search(r"\bSP6[0-6][0-9A]E", up)
+    if m:
+        return "ble_banlanx", m.group(0)
+    d = bytes(makers.get(0x5053, b""))
+    if len(d) >= 2 and d[1] == 0x10 and d[0] in BANLANX_IDS:
+        return "ble_banlanx", BANLANX_IDS[d[0]]
+    if up.startswith(("SP110E", "SP107E")):
+        return "ble_sp110", up[:6]
+    if up.startswith("BJ_LED"):
+        return "ble_bj", ""
+    if up.startswith("LEDDMX"):
+        return "ble_leddmx", ""
+    if up.startswith(("LEDNETWF", "IOTWF")):
+        d = next((bytes(v) for v in makers.values() if len(v) >= 12), b"")
+        return "ble_lednet", f"{d[8] << 8 | d[9]}:{d[11]}" if d else ""
+    m = re.match(r"(?:IHOMENT|GOVEE|MINGER|GBK)_?(H[0-9A-Z]{4})", up)
+    if m and m.group(1)[:2] in ("H6", "H7", "H8"):
+        return "ble_govee", m.group(1)
+    d = bytes(makers.get(0x5254, b""))
+    if d[:2] == b"\x00\x61" and len(d) > 2:
+        if d[2] in (0x0D, 0x0E, 0x18, 0x19, 0x1A, 0x1B, 0x1C):
+            return "ble_ideal", "1"
+        return ("ble_ideal", "2") if d[2] in (0x10, 0x11) else None
+    if bytes(makers.get(0x05D6, b""))[:2] == b"AT":
+        return "ble_ideal", "2"
+    if up.startswith(("ISP-", "IDL-", "ULK-")):
+        return "ble_ideal", "1"
+    if "PLAYBULB" in up:
+        return "ble_playbulb", ""
+    if up.startswith("HELLO FAIRY"):
+        return "ble_fairy", ""
+    return None
+
+
+def _lednet_model(d):
+    try:
+        pid, _, ver = d.model.partition(":")
+        return int(pid), int(ver or 0)
+    except ValueError:
+        return 0, 0
+
+
+def _banlanx_model(d):
+    m = re.search(r"SP6[0-6][0-9A]E", f"{d.model} {d.name}".upper())
+    return m.group(0) if m else ""
+
+
+def _plus_sum(*p):
+    return [*p, sum(p) & 0xFF]
+
+
+def _aes_block(key, block):
+    """AES-128, one block. Only iDeal LED lamps need it, so no crypto library is carried for them."""
+    if not _aes_block.box:
+        p = q = 1
+        box = [0x63] * 256
+        while True:
+            p = p ^ (p << 1) & 0xFF ^ (0x1B if p & 0x80 else 0)
+            for n in (1, 2, 4):
+                q ^= q << n & 0xFF
+            if q & 0x80:
+                q ^= 0x09
+            box[p] = q ^ (q << 1 | q >> 7) & 0xFF ^ (q << 2 | q >> 6) & 0xFF ^ (q << 3 | q >> 5) & 0xFF ^ (q << 4 | q >> 4) & 0xFF ^ 0x63
+            if p == 1:
+                break
+        _aes_block.box = box
+    box = _aes_block.box
+    w, rcon = [list(key[i:i + 4]) for i in range(0, 16, 4)], 1
+    for i in range(4, 44):
+        t = w[-1]
+        if i % 4 == 0:
+            t = [box[t[1]] ^ rcon, box[t[2]], box[t[3]], box[t[0]]]
+            rcon = rcon << 1 ^ (0x11B if rcon & 0x80 else 0)
+        w.append([a ^ b for a, b in zip(w[i - 4], t)])
+    rk = [sum(w[i:i + 4], []) for i in range(0, 44, 4)]
+    s = [a ^ b for a, b in zip(block, rk[0])]
+    for r in range(1, 11):
+        s = [box[s[(i + 4 * (i % 4)) % 16]] for i in range(16)]
+        if r < 10:
+            out = []
+            for c in range(0, 16, 4):
+                a = s[c:c + 4]
+                x = [v << 1 & 0xFF ^ (0x1B if v & 0x80 else 0) for v in a]
+                out += [x[i] ^ x[(i + 1) % 4] ^ a[(i + 1) % 4] ^ a[(i + 2) % 4] ^ a[(i + 3) % 4] for i in range(4)]
+            s = out
+        s = [a ^ b for a, b in zip(s, rk[r])]
+    return bytes(s)
+
+
+_aes_block.box = None
+
+
+def _ble_lamp_packets(strip, color, bri, on):
+    """What the lamp gets, in order."""
+    p, (r, g, b), k = strip.proto, color, bri / 100
+    lvl = max(1, round(bri * 2.55))
+    R, G, B = round(r * k), round(g * k), round(b * k)
+    if p == "ble_bj":
+        return [[0x69, 0x96, 0x02, 0x01, 1 if on else 0]] + ([[0x69, 0x96, 0x05, 0x02, R, G, B]] if on else [])
+    if p == "ble_leddmx":
+        out = [[0x7B, 0xFF, 0x04, 3 if on else 2, 0xFF, 0xFF, 0xFF, 0xFF, 0xBF]]
+        if on:
+            out += [[0x7B, 0xFF, 0x07, r, g, b, 0, 0xFF, 0xBF],
+                    [0x7B, 0xFF, 0x01, max(1, bri * 32 // 100), max(1, bri), 0, 0xFF, 0xFF, 0xBF]]
+        return out
+    if p == "ble_sp110":
+        if (strip.model or strip.name.upper()).startswith("SP107E"):
+            return [[0, 0, 0, 0xAA], [0xB5, 0, 0, 8], [r, g, b, 0x0C], [lvl, 0, 0, 0x0A]] if on else [[0, 0, 0, 0xBB]]
+        return [[0, 0, 0, 0xAA], [r, g, b, 0x1E], [lvl, 0, 0, 0x2A]] if on else [[0, 0, 0, 0xAB]]
+    if p == "ble_banlanx":
+        m = _banlanx_model(strip)
+        o = 1 if on else 0
+        if m in ("SP611E", "SP617E", "SP620E", "SP621E"):
+            return [[0xA0, 0x62, 1, o]] + ([[0xA0, 0x63, 1, 0xBE], [0xA0, 0x66, 1, lvl], [0xA0, 0x69, 4, r, g, b, lvl]] if on else [])
+        if m in ("SP613E", "SP614E", "SP623E", "SP624E"):
+            return [[0x0F, 1, o]] + ([[0x15, 1, 0x63], [0x12, 1, lvl], [0x13, 4, r, g, b, lvl]] if on else [])
+        if m == "SP601E":
+            return [[0xAA, 0x22, 2, 0xFF, o]] + ([[0xAA, 0x23, 2, 0xFF, 0x19], [0xAA, 0x25, 2, 0xFF, lvl],
+                                                  [0xAA, 0x29, 5, 0xFF, r, g, b, 0xFF]] if on else [])
+        if m in ("SP602E", "SP608E"):
+            return [[0x88, 0x82, 2, 0xFF, o]] + ([[0x88, 0x83, 2, 0xFF, 0x19], [0x88, 0x85, 2, 0xFF, lvl],
+                                                  [0x88, 0x89, 5, 0xFF, r, g, b, 0xFF]] if on else [])
+        if re.match(r"SP6[34][0-9A]E", m):
+            def f(cmd, *d):
+                return [0x53, cmd, 0, 1, 0, len(d), *d]
+            if not on:
+                return [f(0x50, 0)]
+            if m in BANLANX_WHITE:
+                return [f(0x50, 1), f(0x51, 1, lvl)]
+            return [f(0x50, 1), f(0x53, 1, 1), f(0x51, 0, lvl), f(0x52, r, g, b, lvl)]
+        raise RuntimeError("Az SP LED vezérlőnek nem ismerem a típusát. Írd be a nevébe (pl. SP611E), és add hozzá újra.")
+    if p == "ble_govee":
+        m = strip.model or (re.search(r"H[678][0-9A-Z]{3}", strip.name.upper()) or [""])[0]
+        if m in GOVEE_CRYPT:
+            raise RuntimeError("Ez a Govee-lámpa Bluetooth-on titkosítva beszél, így nem vezérelhető. Ha tud WiFi-t, kapcsold be "
+                               "az appban a „LAN Control”-t, és a WiFi-s keresővel add hozzá.")
+
+        def gv(*d):
+            d = [0x33, *d] + [0] * (18 - len(d))
+            x = 0
+            for v in d:
+                x ^= v
+            return d + [x]
+        if not on:
+            return [gv(1, 0)]
+        if m in ("H6004", "H6005"):
+            col = gv(5, 0x0D, r, g, b)
+        elif m == "H6061":
+            col = gv(5, 0x15, 1, r, g, b, 0, 0, 0xFF, 0x03)
+        elif m == "H6088":
+            col = gv(5, 0x15, 1, r, g, b, 0, 0, 0, 0, 0, 0x3F)
+        elif m in ("H6053", "H6072", "H6102", "H6199", "H619D"):
+            col = gv(5, 0x15, 1, r, g, b, 0, 0, 0, 0, 0, 0xFF, 0x7F)
+        else:
+            col = gv(5, 2, r, g, b)
+        return [gv(1, 1), col, gv(4, max(1, bri) if m in GOVEE_PERCENT else lvl)]
+    if p == "ble_lednet":
+        pid, ver = _lednet_model(strip)
+        cmds = [_plus_sum(0x71, 0x23 if on else 0x24, 0x0F)]
+        if on and pid in LEDNET_V2 and ver >= LEDNET_V2[pid]:
+            h, s = _hsv(color)
+            hs = (round(h) % 360) << 7 | round(s)
+            cmds.append(_plus_sum(0x3B, 0xA1, hs >> 8, hs & 0xFF, max(1, bri), 0, 0, 0, 0, 0, 0, 0))
+        elif on and pid == 162:
+            cmds.append(_plus_sum(0x46, R, G, B, 0, 0))
+        elif on and pid not in LEDNET_WHITE:
+            cmds.append(_plus_sum(0x31, R, G, B, *LEDNET_SHORT.get(pid, (0, 0, 0xF0)), 0x0F))
+        return [[0, n, 0x80, 0, 0, len(c), len(c) + 1, 0x0B, *c] for n, c in enumerate(cmds)]
+    if p == "ble_ideal":
+        if strip.model == "2":
+            cmds = [b"\x05TURN" + bytes([1 if on else 0])]
+            if on:
+                cmds.append(b"\x0fSGLS" + bytes([0, 0, 100, 50, R, G, B, R, G, B, max(5, bri)]))
+        else:
+            cmds = [b"\x06LEDON"] if on else [b"\x06LEDOFF"]
+            if on:
+                cmds += [b"\x07COLO" + bytes([g, r, b]), b"\x06LIGHT" + bytes([max(1, bri)])]
+        return [_aes_block(IDEAL_KEY, c.ljust(16, b"\0")) for c in cmds]
+    if p == "ble_playbulb":
+        return [[0, R, G, B] if on else [0, 0, 0, 0]]
+    if p == "ble_fairy":
+        if not on:
+            return [_plus_sum(0xAA, 2, 1, 0)]
+        h, s = _hsv(color)
+        h, s, v = round(h) % 360, round(s * 10), max(10, bri * 10)
+        return [_plus_sum(0xAA, 2, 1, 1), _plus_sum(0xAA, 3, 7, 1, h >> 8, h & 255, s >> 8, s & 255, v >> 8, v & 255)]
+    raise RuntimeError("Ismeretlen protokoll – add hozzá kézzel egy protokollal.")
+
+
+WIFI_FINDERS = (_magichome, _govee, _yeelight, _mdns, _lifx, _wiz, _kasa, _twinkly, _tasmota)
 
 
 # --------------------------------------------------------------------------- every device of the LAN (no filtering)
@@ -11550,6 +12318,13 @@ def set_state(strip, color=(255, 255, 255), brightness=100, on=True, effect="sta
         if on:
             pk += [_ilink_packet(0x03, 0x08, 0x02, r, g, b), _ilink_packet(0x01, 0x08, 0x01, max(1, round(bri * 2.55)))]
         _ble_write(a, ILINK_CHAR, pk)
+    elif p in PROTOCOLS and p.startswith("ble_"):
+        _ble_write(a, BLE_CHARS.get(p, SERIAL_CHAR), _ble_lamp_packets(strip, (r, g, b), bri, on))
+    elif p in PROTOCOLS:
+        try:
+            _set_wifi_lamp(p, strip, (r, g, b), bri, on)
+        except (KeyError, TypeError, AttributeError, ValueError, IndexError, struct.error) as e:
+            raise RuntimeError("A lámpa érthetetlen választ adott.") from e
     else:
         raise RuntimeError("Ismeretlen protokoll – add hozzá kézzel egy protokollal.")
 
@@ -11558,10 +12333,11 @@ def strips_ping(strip):
     """Quick reachability check for WiFi strips (Bluetooth ones are checked when used)."""
     if isinstance(strip, dict):
         strip = Strip(**strip)
-    port = {"wled": 80, "magichome": 5577, "yeelight": 55443}.get(strip.proto)
+    port = {"wled": 80, "magichome": 5577, "yeelight": 55443, "kasa": 9999, "elgato": 9123, "nanoleaf": 16021, "hue": 80,
+            "shelly": 80, "tasmota": 80, "twinkly": 80}.get(strip.proto)
     if not port:
         return True
-    host = strip.address
+    host = strip.address.split("/")[0]
     if host.count(":") == 1:  # "ip:port" given by hand
         host, port = host.split(":")[0], int(host.split(":")[1])
     try:
@@ -11663,10 +12439,14 @@ class StripCard(QFrame):
         self.on = QCheckBox("Bekapcsolva"); self.on.setChecked(x.get("on", True)); head.addWidget(self.on)
         lay.addLayout(head)
 
-        row = QHBoxLayout(); row.addWidget(QLabel("Szín"))
-        self.color = Swatch(x.get("color", "#8b5cff"), 30); row.addWidget(self.color)
-        row.addLayout(palette_row(24, self._pick))
-        row.addSpacing(16); row.addWidget(QLabel("Fényerő"))
+        row = QHBoxLayout()
+        self.color = Swatch(x.get("color", "#8b5cff"), 30)
+        if strip_has_color(d):
+            row.addWidget(QLabel("Szín")); row.addWidget(self.color)
+            row.addLayout(palette_row(24, self._pick)); row.addSpacing(16)
+        else:
+            self.color.setParent(self); self.color.hide()       # a white lamp: only on/off and brightness
+        row.addWidget(QLabel("Fényerő"))
         self.bri = QSlider(Qt.Horizontal); self.bri.setRange(1, 100); self.bri.setValue(x.get("brightness", 100))
         row.addWidget(self.bri, 1)
         self.effect = QComboBox(); self.effect.addItem("Állandó szín", "static"); self.effect.addItem("Szivárvány", "rainbow")
@@ -11703,9 +12483,11 @@ class StripPage(Page):
         self.found, self.other = [], []
         c, l = card("Keresés")
         l.addWidget(_hint("A Kheta Tool a helyi hálózaton és Bluetooth-on keresi a szalagokat, nem kell hozzá fiók. "
-                          "Ismeri: WLED, Magic Home / Zengge, Govee (az appban kapcsold be a „LAN Control”-t), Yeelight "
-                          "(„LAN vezérlés”), ELK-BLEDOM / duoCo / Lotus Lantern, Triones / Happy Lighting és iLink Bluetooth-os "
-                          "szalagok. Bluetooth-nál a telefonos app ne legyen épp csatlakozva a szalaghoz."))
+                          "WiFi-n ismeri: WLED, Philips Hue, LIFX, WiZ, TP-Link Kasa, Nanoleaf, Twinkly, Elgato, Shelly, Tasmota, "
+                          "Magic Home / Zengge, Govee (az appban kapcsold be a „LAN Control”-t), Yeelight („LAN vezérlés”). "
+                          "Bluetooth-on: ELK-BLEDOM / duoCo / Lotus Lantern, Triones / Happy Lighting, iLink, LEDnetWF, Govee, "
+                          "SP LED (SP6xxE), SP110E, BJ_LED, LEDDMX, iDeal LED, Playbulb, Hello Fairy. Bluetooth-nál a telefonos "
+                          "app ne legyen épp csatlakozva a lámpához."))
         r = QHBoxLayout()
         self.wifi_btn = _btn("WiFi-s szalagok keresése", "primary", self.scan_wifi); r.addWidget(self.wifi_btn)
         self.ble_btn = _btn("Bluetooth-os szalagok keresése", fn=self.scan_ble); r.addWidget(self.ble_btn)
@@ -11713,7 +12495,7 @@ class StripPage(Page):
             self.ble_btn.setEnabled(False); self.ble_btn.setToolTip("A Bluetooth-modul hiányzik ebből a változatból.")
         r.addStretch(1); l.addLayout(r)
         self.results = QVBoxLayout(); self.results.setSpacing(8); l.addLayout(self.results)
-        self.outer.addWidget(c)
+        self.outer.addWidget(c); self.gear_slot = gear_slot(self.outer)
 
         ca, la = card("Minden közeli eszköz (szűrés nélkül)")
         la.addWidget(_hint("A fenti keresés csak a felismert szalagokat mutatja. Itt minden Bluetooth-eszköz és minden "
@@ -11753,41 +12535,53 @@ class StripPage(Page):
     def scan_wifi(self):
         self.wifi_btn.setEnabled(False); self.wifi_btn.setText("Keresés…")
 
-        def done(found):
+        def back():
             self.wifi_btn.setEnabled(True); self.wifi_btn.setText("WiFi-s szalagok keresése")
+
+        def done(found):
+            back()
             self.found = [f for f in self.found if f.kind != "WiFi"] + found
             self._show_results("WiFi", found)
-        self.win.run(discover_wifi, done=done)
+        self.win.run(discover_wifi, done=done, fail=back)
 
     def scan_ble(self):
         self.ble_btn.setEnabled(False); self.ble_btn.setText("Keresés… (6 mp)")
 
-        def done(res):
+        def back():
             self.ble_btn.setEnabled(True); self.ble_btn.setText("Bluetooth-os szalagok keresése")
+
+        def done(res):
+            back()
             found, self.other = res
             self.found = [f for f in self.found if f.kind != "Bluetooth"] + found
             self._show_results("Bluetooth", found)
             if self.other:
                 self._show_all(found + self.other, "Bluetooth")
-        self.win.run(discover_ble, done=done)
+        self.win.run(discover_ble, done=done, fail=back)
         self.win.status("Bluetooth-keresés…")
 
     def scan_all_ble(self):
         self.allb_btn.setEnabled(False); self.allb_btn.setText("Keresés… (8 mp)")
 
-        def done(res):
+        def back():
             self.allb_btn.setEnabled(True); self.allb_btn.setText("Minden Bluetooth")
+
+        def done(res):
+            back()
             found, self.other = res
             self._show_all(found + self.other, "Bluetooth")
-        self.win.run(discover_ble, 8.0, done=done)
+        self.win.run(discover_ble, 8.0, done=done, fail=back)
 
     def scan_all_lan(self):
         self.allw_btn.setEnabled(False); self.allw_btn.setText("Keresés…")
 
-        def done(res):
+        def back():
             self.allw_btn.setEnabled(True); self.allw_btn.setText("Minden WiFi-eszköz")
+
+        def done(res):
+            back()
             self._show_all(res, "WiFi")
-        self.win.run(discover_lan, done=done)
+        self.win.run(discover_lan, done=done, fail=back)
 
     def _show_all(self, devs, kind):
         _clear(self.all_results)
@@ -11827,7 +12621,7 @@ class StripPage(Page):
         """Adds a device from the full list: with the chosen protocol, or guesses it (automatic)."""
         proto = d.proto or self.all_proto.currentData()
         if proto:
-            self.add(Strip(proto, d.address, d.name)); return
+            self.add(Strip(proto, d.address, d.name, d.model if d.proto else "")); return
         self.win.status(f"„{d.name}” vezérlésének felismerése…")
         wifi = d.kind == "WiFi"
 
@@ -11874,6 +12668,10 @@ class StripPage(Page):
     # -- saved strips
     def add(self, d):
         """Adds the strip and connects to it right away: it lights up in the accent colour when it worked."""
+        if needs_join(d):
+            self.win.status(f"Csatlakozás: {d.name}…")
+            self.win.run(strip_join, d, done=lambda lamps: [self.add(x) for x in lamps])
+            return
         lst = self.win.cfg.setdefault("strips", [])
         lst[:] = [x for x in lst if x["dev"]["address"] != d.address]
         x = {"dev": d.to_dict(), "color": "#8b5cff", "brightness": 100, "on": True, "in_combos": True, "effect": "static"}
@@ -11882,7 +12680,8 @@ class StripPage(Page):
         if self.found:
             self._show_results(d.kind, [])
         self.win.status(f"Csatlakozás: {d.name}…")
-        self.win.run(apply_strip, x, ok=f"„{d.name}” csatlakoztatva – lilán kell világítania.")
+        self.win.run(apply_strip, x, ok=f"„{d.name}” csatlakoztatva – lilán kell világítania." if strip_has_color(d) else
+                     f"„{d.name}” csatlakoztatva.")
 
     def remove(self, x):
         self.win.cfg["strips"].remove(x); settings_save(self.win.cfg); self.render()
@@ -15775,6 +16574,1334 @@ class WebCard(QFrame):
             srv, self.srv = self.srv, None
             srv.shutdown(); srv.server_close()          # returns within half a second; the port is free afterwards
         self.tm.stop(); self.url.setText("")
+
+
+# ==============================================================================
+# devices/gear.py
+# ==============================================================================
+# Extended support: battery, DPI, polling rate, sidetone, colours ... of mice, keyboards, headsets and desk lamps of other
+# makers, over their own USB commands. Written from the documented protocols (OpenRazer, Solaar, rivalcfg, HeadsetControl,
+# QMK/VIA, litra-rs - see THIRD_PARTY_NOTICES.md); no code was taken from them.
+#
+# Rules: only exactly recognised products (vendor + product number + the collection meant for commands), nothing is sent
+# before the user presses something, and a value that can be read is read back after it was set.
+import re
+import time
+
+import hid
+
+# product, highest DPI, id of the DPI command, polling type (2 = up to 8000 Hz), ids of polling write / read / battery,
+# c = tells charging, v = other DPI store, name
+RAZER_MICE = """
+0024 6400 FF 1 FF FF FF c- Mamba 2012 (USB)
+0025 6400 FF 1 FF FF FF c- Mamba 2012 (2.4 GHz)
+002F 6400 FF 1 FF FF - -v Imperator
+0032 8200 FF 1 FF FF FF c- Ouroboros
+0034 8200 FF 1 FF FF - -- Taipan
+0039 6400 FF 1 FF FF - -v Orochi 2013
+003E 8200 FF 1 FF FF FF c- Naga Epic Chroma
+003F 8200 FF 1 FF FF FF c- Naga Epic Chroma Dock
+0040 8200 FF 1 FF FF - -- Naga 2014
+0043 10000 FF 1 FF FF - -- DeathAdder Chroma
+0044 16000 FF 1 3F FF FF c- Mamba (USB)
+0045 16000 FF 1 3F FF FF c- Mamba (2.4 GHz)
+0046 16000 FF - - - - -- Mamba TE (USB)
+0048 8200 FF 1 FF FF - -- Orochi Chroma
+004C 16000 FF - - - - -- Diamondback Chroma
+004F 2000 FF 1 FF FF - -- DeathAdder 2000
+0050 16000 3F 1 3F 3F - -- Naga Hex V2
+0053 16000 FF 1 FF FF - -- Naga Chroma
+0054 3500 FF 1 FF FF - -- DeathAdder 3500
+0059 16000 3F 1 3F 3F 3F c- Lancehead (USB)
+005A 16000 3F 1 3F 3F 3F c- Lancehead (2.4 GHz)
+005B 5000 FF 1 FF FF - -- Abyssus V2
+005C 16000 3F 1 3F 3F - -- DeathAdder Elite
+005E 2000 FF 1 FF FF - -- Abyssus 2000
+005F 2000 FF 1 FF FF - -- DeathAdder 2000
+0060 16000 3F 1 3F 3F - -- Lancehead TE (USB)
+0062 7200 1F 1 1F 1F 1F -- Atheris (2.4 GHz)
+0064 16000 3F 1 3F 3F - -- Basilisk
+0065 6400 3F 1 3F 3F - -- Basilisk Essential
+0067 16000 FF 1 FF FF - -- Naga Trinity
+006A 7200 FF 1 FF FF - -- Abyssus Elite D.Va Edition
+006B 7200 FF 1 FF FF - -- Abyssus Essential
+006C 16000 1F 1 FF FF - -- Mamba Elite
+006E 6400 FF 1 FF FF - -- DeathAdder Essential
+006F 16000 3F 1 3F 3F 1F c- Lancehead Wireless (2.4 GHz)
+0070 16000 3F 1 3F 3F 1F c- Lancehead Wireless (USB)
+0071 6400 FF 1 FF FF - -- DeathAdder Essential White Edition
+0072 16000 3F 1 3F 3F 3F c- Mamba Wireless (2.4 GHz)
+0073 16000 3F 1 3F 3F 3F c- Mamba Wireless (USB)
+0077 16000 1F 1 1F 1F 1F c- Pro Click (2.4 GHz)
+0078 16000 FF 1 FF FF - -- Viper
+007A 20000 FF 1 FF FF FF c- Viper Ultimate (USB)
+007B 20000 FF 1 FF FF FF c- Viper Ultimate (2.4 GHz)
+007C 20000 3F 1 3F 3F 3F c- DeathAdder V2 Pro (USB)
+007D 20000 3F 1 3F 3F 3F c- DeathAdder V2 Pro (2.4 GHz)
+0080 16000 1F 1 1F 1F 1F c- Pro Click (USB)
+0083 16000 FF 1 FF FF FF -- Basilisk X HyperSpeed
+0084 20000 3F 1 3F 3F - -- DeathAdder V2
+0085 20000 1F 1 1F 1F - -- Basilisk V2
+0086 20000 1F 1 1F FF 1F c- Basilisk Ultimate (USB)
+0088 20000 1F 1 1F FF 1F c- Basilisk Ultimate (2.4 GHz)
+008A 8500 FF 1 FF FF - -- Viper Mini
+008C 8500 3F 1 3F 3F - -- DeathAdder V2 Mini
+008D 20000 1F 1 1F 1F - -- Naga Left Handed 2020
+008F 20000 1F 1 1F 1F 1F c- Naga Pro (USB)
+0090 20000 1F 1 1F 1F 1F c- Naga Pro (2.4 GHz)
+0091 20000 FF 2a FF 1F - -- Viper 8K
+0094 18000 1F 1 1F 1F 1F -- Orochi V2 (2.4 GHz)
+0095 18000 1F 1 1F 1F 1F -- Orochi V2 Bluetooth
+0096 18000 1F 1 1F 1F - -- Naga X
+0098 6400 FF 1 FF FF - -- DeathAdder Essential 2021
+0099 26000 1F 1 1F 1F - -- Basilisk V3
+009A 12000 1F 1 1F 1F 1F c- Pro Click Mini (2.4 GHz)
+009C 14000 1F 1 1F 1F 1F -- DeathAdder V2 X HyperSpeed
+009E 30000 1F 2 1F 1F 1F c- Viper Mini SE (USB)
+009F 30000 1F 2 1F 1F 1F c- Viper Mini SE (2.4 GHz)
+00A1 8500 1F 1 1F 1F - -- DeathAdder V2 Lite
+00A3 8500 FF 1 FF FF - -- Cobra
+00A5 30000 1F 1 1F 1F 1F c- Viper V2 Pro (USB)
+00A6 30000 1F 1 1F 1F 1F c- Viper V2 Pro (2.4 GHz)
+00A7 30000 1F 1 1F 1F 1F c- Naga V2 Pro (USB)
+00A8 30000 1F 1 1F 1F 1F c- Naga V2 Pro (2.4 GHz)
+00AA 30000 1F 1 1F 1F 1F c- Basilisk V3 Pro (USB)
+00AB 30000 1F 1 1F 1F 1F c- Basilisk V3 Pro (2.4 GHz)
+00AF 30000 1F 1 1F 1F 1F c- Cobra Pro (USB)
+00B0 30000 1F 1 1F 1F 1F c- Cobra Pro (2.4 GHz)
+00B2 30000 1F 2 1F 1F - -- DeathAdder V3
+00B3 30000 1F 2a FF 1F 1F c- HyperPolling Dongle (2.4 GHz)
+00B4 30000 1F 1 1F 1F 1F -- Naga V2 HyperSpeed (2.4 GHz)
+00B6 35000 1F 1 1F 1F 1F c- DeathAdder V3 Pro (USB)
+00B7 35000 1F 1 1F 1F 1F c- DeathAdder V3 Pro (2.4 GHz)
+00B8 30000 1F 1 1F 1F 1F -- Viper V3 HyperSpeed
+00B9 18000 1F 1 1F 1F 1F -- Basilisk V3 X HyperSpeed
+00BE 45000 1F 2 1F 1F 1F c- DeathAdder V4 Pro (USB)
+00BF 45000 1F 2 1F 1F 1F c- DeathAdder V4 Pro (2.4 GHz)
+00C0 35000 1F 1 1F 1F 1F c- Viper V3 Pro (USB)
+00C1 35000 1F 2 1F 1F 1F c- Viper V3 Pro (2.4 GHz)
+00C2 35000 1F 1 1F 1F 1F c- DeathAdder V3 Pro (USB)
+00C3 35000 1F 2a FF 1F 1F c- DeathAdder V3 Pro (2.4 GHz)
+00C4 26000 1F 1 1F 1F 1F c- DeathAdder V3 HyperSpeed (USB)
+00C5 26000 1F 1 1F 1F 1F c- DeathAdder V3 HyperSpeed (2.4 GHz)
+00C7 30000 1F 1 1F 1F 1F c- Pro Click V2 Vertical Edition (USB)
+00C8 30000 1F 1 1F 1F 1F c- Pro Click V2 Vertical Edition (2.4 GHz)
+00CB 35000 1F 1 1F 1F 1F -- Basilisk V3 35K
+00CC 35000 1F 1 1F 1F 1F c- Basilisk V3 Pro 35K (USB)
+00CD 35000 1F 1 1F 1F 1F c- Basilisk V3 Pro 35K (2.4 GHz)
+00D0 30000 1F 1 1F 1F 1F c- Pro Click V2 (USB)
+00D1 30000 1F 1 1F 1F 1F c- Pro Click V2 (2.4 GHz)
+00D3 18000 1F 1 1F 1F 1F -- Basilisk Mobile (USB)
+00D4 18000 1F 1 1F 1F 1F -- Basilisk Mobile (2.4 GHz)
+00D6 35000 1F 1 1F 1F 1F c- Basilisk V3 Pro 35K Phantom Green Edition (USB)
+00D7 35000 1F 1 1F 1F 1F c- Basilisk V3 Pro 35K Phantom Green Edition (2.4 GHz)
+00DA 26000 1F 1 1F 1F 1F c- Cobra HyperSpeed (USB)
+00DB 26000 1F 1 1F 1F 1F c- Cobra HyperSpeed (2.4 GHz)
+00DE 35000 1F 1 1F 1F 1F c- Viper V3 Pro SE (USB)
+00DF 35000 1F 1 1F 1F 1F c- Viper V3 Pro SE (2.4 GHz)
+00E0 18000 1F 1 1F 1F 1F -- Orochi V2 2026 (2.4 GHz)
+00E5 50000 1F 2 1F 1F 1F c- Viper V4 Pro (USB)
+00E6 50000 1F 2 1F 1F 1F c- Viper V4 Pro (2.4 GHz)
+"""
+
+STEEL_CORE = bytes.fromhex("0406080b0d0f121416191b1d20222427292b2e30323437393b3e40424547494c4e505355575a5c5e616365686a6c6f717376787a7d7f818486888b8d8f929496999b9da0a2a4a7a9abadb0b2b4b7b9bcbec0c3c5")      # 200, 300, ... 8500 DPI
+STEEL_AIR = bytes.fromhex("00020304050607090a0b0c0d0e1011121314161718191a1b1d1e1f20212325262728292a2c2d2e2f30323334353638393a3b3c3e3f40414244454647484a4b4c4d4e5051525354565758595a5c5d5e5f60626364656668696a6b6c6e6f70717274757677787a7b7c7d7e8081828384868788898a8c8d8e8f90929394959698999a9b9c9e9fa0a1a2a4a5a6a7a8aaabacadaeb0b1b2b3b4b5b6b7b8b9babbbcbdbfc0c2c3c4c5c6c7c9cacbcccdcfd0d1d2d3d5d6")      # 100, 200, ... 18000 DPI
+
+STEEL_MICE = (    # name, {product: flag of the radio mode}, interface, DPI, polling rate, colours, brightness, first, save, battery, length
+    ("Aerox 3", {0x1836: 0}, 3,
+     (["2d"], (200, 8500, 100), "core", 1, "n", 1, ""),
+     ("2b", {125: 4, 250: 3, 500: 2, 1000: 1}), [("2101", ""), ("2102000000", ""), ("2104000000000000", "")],
+     (["23"], 100, 1), [], "1100", "", 0),
+    ("Aerox 3 Wireless", {0x183A: 0, 0x187A: 0, 0x1838: 0x40, 0x1878: 0x40}, 3,
+     (["2d"], (100, 18000, 100), "air", 1, "n", 0, ""),
+     ("2b", {125: 3, 250: 2, 500: 1, 1000: 0}), [("210100", ""), ("210101", ""), ("210102", "")],
+     None, [], "1100", "a", 0),
+    ("Aerox 5", {0x1850: 0}, 3,
+     (["2d"], (100, 18000, 100), "air", 1, "n", 0, ""),
+     ("2b", {125: 4, 250: 3, 500: 2, 1000: 1}), [("2101", ""), ("2102000000", ""), ("2104000000000000", "")],
+     (["23"], 100, 1), [], "1100", "", 0),
+    ("Aerox 5 Wireless", {0x1854: 0, 0x185E: 0, 0x1862: 0, 0x1852: 0x40, 0x185C: 0x40, 0x1860: 0x40}, 3,
+     (["2d"], (100, 18000, 100), "air", 1, "n", 0, ""),
+     ("2b", {125: 3, 250: 2, 500: 1, 1000: 0}), [("210100", ""), ("210101", ""), ("210102", "")],
+     None, [], "1100", "a", 0),
+    ("Aerox 9 Wireless", {0x185A: 0, 0x1876: 0, 0x1858: 0x40, 0x1874: 0x40}, 3,
+     (["2d"], (100, 18000, 100), "air", 1, "n", 0, ""),
+     ("2b", {125: 3, 250: 2, 500: 1, 1000: 0}), [("210100", ""), ("210101", ""), ("210102", "")],
+     None, [], "1100", "a", 0),
+    ("Kana v2", {0x137A: 0}, 0,
+     (["0301", "0302"], {400: 8, 800: 7, 1200: 6, 1600: 5, 2000: 4, 2400: 3, 3200: 2, 4000: 1}, None, 1, "one", 0, ""),
+     ("0400", {125: 4, 250: 3, 500: 2, 1000: 1}), [],
+     (["0501", "0502"], {"off": 1, "low": 2, "medium": 3, "high": 4}, 1), [], "0900", "", 0),
+    ("Kinzu v2", {0x1366: 0, 0x1378: 0}, 0,
+     (["0301", "0302"], {400: 4, 800: 3, 1600: 2, 3200: 1}, None, 1, "one", 0, ""),
+     ("0400", {125: 4, 250: 3, 500: 2, 1000: 1}), [],
+     None, [], "0900", "", 0),
+    ("Prime", {0x182E: 0, 0x182A: 0, 0x1856: 0}, 0,
+     (["61"], (50, 18000, 50), 1, 2, "n", 0, ""),
+     ("5d", {125: 4, 250: 3, 500: 2, 1000: 1}), [("6201", "000000000000000000000000000000ff")],
+     (["5f"], 256, 2), [], "59", "", 0),
+    ("Prime Mini", {0x184D: 0}, 3,
+     (["2d"], (50, 18000, 50), 1, 2, "n", 0, ""),
+     ("2b", {125: 4, 250: 3, 500: 2, 1000: 1}), [("2100", "")],
+     None, [], "1100", "", 0),
+    ("Prime+", {0x182C: 0}, 0,
+     (["61"], (50, 18000, 50), 1, 2, "n", 0, ""),
+     ("5d", {125: 4, 250: 3, 500: 2, 1000: 1}), [("6201", "000000000000000000000000000000ff")],
+     (["5f"], 256, 2), [], "59", "", 0),
+    ("Prime Wireless", {0x1842: 0, 0x184A: 0, 0x1840: 0x40, 0x1848: 0x40}, 3,
+     (["2d"], (100, 18000, 100), "air", 1, "n", 0, ""),
+     ("2b", {125: 3, 250: 2, 500: 1, 1000: 0}), [("210100", "")],
+     None, [], "1100", "a", 0),
+    ("Rival 100 / Rival 105", {0x1702: 0, 0x170A: 0, 0x170B: 0, 0x170C: 0, 0x1814: 0}, 0,
+     (["0301", "0302"], {250: 8, 500: 7, 1000: 6, 1250: 5, 1500: 4, 1750: 3, 2000: 2, 4000: 1}, None, 1, "one", 0, ""),
+     ("0400", {125: 4, 250: 3, 500: 2, 1000: 1}), [("0500", "")],
+     None, ["070001"], "0900", "", 0),
+    ("Rival 110 / Rival 106", {0x1729: 0, 0x1816: 0, 0x1810: 0}, 0,
+     (["0301", "0302"], (200, 7200, 100), "core", 1, "one", 0, ""),
+     ("0400", {125: 4, 250: 3, 500: 2, 1000: 1}), [("0500", "")],
+     None, ["070001"], "0900", "", 32),
+    ("Rival 3", {0x1824: 0, 0x184C: 0}, 3,
+     (["0b00"], (200, 8500, 100), "core", 1, "n", 1, ""),
+     ("0400", {125: 4, 250: 3, 500: 2, 1000: 1}), [("050001", "64"), ("050002", "64"), ("050003", "64"), ("050004", "64")],
+     None, ["060004"], "0900", "", 0),
+    ("Rival 300 / Rival", {0x1384: 0, 0x1392: 0, 0x1710: 0, 0x1712: 0, 0x171C: 0, 0x1394: 0, 0x171A: 0, 0x1716: 0, 0x1714: 0, 0x1718: 0}, 0,
+     (["0301", "0302"], (50, 6500, 50), 1, 1, "one", 0, ""),
+     ("0400", {125: 4, 250: 3, 500: 2, 1000: 1}), [("0801", ""), ("0802", "")],
+     None, ["070101", "070201"], "0900", "", 0),
+    ("Rival 310", {0x1720: 0, 0x171E: 0, 0x1736: 0}, 0,
+     (["530001", "530002"], (100, 12000, 100), 0, 1, "one", 0, "0042"),
+     ("5400", {125: 4, 250: 3, 500: 2, 1000: 1}), [],
+     None, [], "5900", "", 0),
+    ("Rival 3 Gen 2", {0x1870: 0}, 3,
+     (["34"], (200, 8500, 100), "core", 1, "xyxy", 0, ""),
+     ("2b", {125: 4, 250: 3, 500: 2, 1000: 1}), [("2101", ""), ("2102000000", ""), ("2104000000000000", "")],
+     (["23"], 100, 1), [], "1100", "", 0),
+    ("Rival 3 Wireless", {0x1830: 0}, 3,
+     (["20"], (100, 18000, 100), "air", 2, "n", 1, ""),
+     ("17", {125: 3, 250: 2, 500: 1, 1000: 0}), [],
+     None, [], "09", "r", 0),
+    ("Rival 3 Wireless Gen 2", {0x1872: 0}, 3,
+     (["2c"], (100, 18000, 100), "air", 1, "xxyy", 1, ""),
+     ("17", {125: 3, 250: 2, 500: 1, 1000: 0}), [],
+     None, [], "09", "r", 0),
+    ("Rival 5", {0x183C: 0, 0x183E: 0}, 0,
+     (["2d"], (100, 18000, 100), "air", 1, "n", 0, ""),
+     ("2b", {125: 4, 250: 3, 500: 2, 1000: 1}), [("210100", ""), ("210200000000", ""), ("210400000000000000", ""), ("210800000000000000000000", ""), ("211000000000000000000000000000", ""), ("212000000000000000000000000000000000", ""), ("214000000000000000000000000000000000000000", ""), ("218000000000000000000000000000000000000000000000", ""), ("210001000000000000000000000000000000000000000000000000", ""), ("210002000000000000000000000000000000000000000000000000000000", "")],
+     (["23"], {"100": 100, "75": 50, "50": 25, "25": 12, "0": 0}, 1), [], "1100", "", 0),
+    ("Rival 500", {0x170E: 0}, 0,
+     (["030001", "030002"], (100, 12000, 100), 0, 1, "one", 0, "0042"),
+     ("0400", {125: 4, 250: 3, 500: 2, 1000: 1}), [],
+     None, [], "0900", "", 0),
+    ("Rival 600", {0x1724: 0, 0x172E: 0}, 0,
+     (["030001", "030002"], (100, 12000, 100), 0, 1, "one", 0, "0042"),
+     ("0400", {125: 4, 250: 3, 500: 2, 1000: 1}), [],
+     None, [], "0900", "", 0),
+    ("Rival 650 Wireless", {0x172B: 0, 0x1726: 0}, 0,
+     (["1501", "1502"], (100, 12000, 100), 0, 1, "one", 0, ""),
+     ("17", {125: 4, 250: 3, 500: 2, 1000: 1}), [],
+     None, [], "09", "r", 0),
+    ("Rival 700 / Rival 710", {0x1700: 0, 0x1730: 0}, 0,
+     (["030001", "030002"], (100, 12000, 100), 0, 1, "one", 0, "0042"),
+     ("0400", {125: 4, 250: 3, 500: 2, 1000: 1}), [],
+     None, [], "0900", "", 0),
+    ("Rival 95 / Rival 100 PC Bang", {0x1706: 0, 0x1707: 0, 0x1704: 0, 0x1708: 0}, 0,
+     (["0301", "0302"], {250: 8, 500: 7, 1000: 6, 1250: 5, 1500: 4, 1750: 3, 2000: 2, 4000: 1}, None, 1, "one", 0, ""),
+     ("0400", {125: 4, 250: 3, 500: 2, 1000: 1}), [],
+     None, [], "0900", "", 0),
+    ("Sensei 310", {0x1722: 0}, 0,
+     (["530001", "530002"], (100, 12000, 100), 0, 1, "one", 0, "0042"),
+     ("5400", {125: 4, 250: 3, 500: 2, 1000: 1}), [],
+     None, [], "5900", "", 0),
+    ("Sensei [RAW]", {0x1369: 0, 0x1362: 0, 0x136D: 0, 0x136F: 0, 0x1380: 0, 0x1390: 0}, 0,
+     (["0301", "0302"], (90, 5670, 90), 1, 1, "one", 0, ""),
+     ("0400", {125: 4, 250: 3, 500: 2, 1000: 1}), [],
+     (["0501"], {"off": 1, "low": 2, "medium": 3, "high": 4}, 1), [], "0900", "", 0),
+    ("Sensei TEN", {0x1832: 0, 0x1834: 0}, 0,
+     (["5500"], (50, 18000, 50), 1, 2, "flag", 1, ""),
+     ("5400", {125: 4, 250: 3, 500: 2, 1000: 1}), [],
+     None, [], "5900", "", 0),
+)
+
+STEEL_WORDS = {"off": "Kikapcsolva", "low": "Halvány", "medium": "Közepes", "high": "Erős"}
+
+
+class GearError(RuntimeError):
+    pass
+
+
+NO_ANSWER = "Az eszköz nem válaszol. Kapcsold be, ébreszd fel (mozdítsd meg), majd próbáld újra."
+
+
+def _iface(d):
+    """Number of the USB interface of an entry of hid_list."""
+    n = d.get("interface_number")
+    if n is None:
+        m = re.search(r"[&_]mi_([0-9a-f]{2})", d["path"].decode(errors="replace").lower())
+        return int(m.group(1), 16) if m else 0
+    return max(0, n)
+
+
+class _Port:
+    """One open collection. Closed again at once: the maker's own program can go on using it."""
+    def __init__(self, path):
+        self.h = hid.device()
+        try:
+            self.h.open_path(path)
+        except OSError:
+            raise GearError("Nem sikerült megnyitni az eszközt. Zárd be a gyári programját, majd próbáld újra." if IS_WIN else
+                            "Nincs jog az eszközhöz: húzd ki és dugd vissza (a telepítő udev-szabálya után).") from None
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        self.h.close()
+
+    def write(self, data, size=0):
+        data = bytes(data)
+        if self.h.write(list(data.ljust(size, b"\0"))) < 0:
+            raise GearError(NO_ANSWER)
+
+    def feature(self, data, size=0):
+        if self.h.send_feature_report(list(bytes(data).ljust(size, b"\0"))) < 0:
+            raise GearError(NO_ANSWER)
+
+    def read(self, ms=1000, size=128):
+        try:
+            return bytes(self.h.read(size, ms) or b"")
+        except (OSError, ValueError):
+            raise GearError(NO_ANSWER) from None
+
+    def drain(self):
+        for _i in range(50):
+            if not self.read(1):
+                return
+
+    def ask(self, data, size=0, ok=None, ms=1000, feature=False):
+        """Writes, then reads until an answer comes that ok() accepts (other reports, e.g. key presses, are skipped)."""
+        self.drain()
+        (self.feature if feature else self.write)(data, size)
+        until = time.time() + ms / 1000
+        while True:
+            left = int((until - time.time()) * 1000)
+            r = self.read(max(1, left)) if left > 0 else b""
+            if not r:
+                raise GearError(NO_ANSWER)
+            if ok is None or ok(r):
+                return r
+
+
+def ctl(cid, label, kind, **kw):
+    """A setting of a device: kind = range (lo, hi, step, suffix) / choice (options) / switch / color; value None = unknown."""
+    return {"id": cid, "label": label, "kind": kind, "value": None, **kw}
+
+
+def _rates(hz):
+    return [(h, f"{h} Hz") for h in sorted(hz)]
+
+
+def _near(v, values):
+    return min(values, key=lambda x: abs(x - v))
+
+
+class Gear:
+    readable = True                 # False: the device cannot tell its settings, they can only be set
+
+    def __init__(self, name, key, kinds, note=""):
+        self.name, self.key, self.kinds, self.note = name, key, set(kinds), note
+        self.controls, self.battery = [], None          # battery: (percent or None, charging)
+
+    def read(self):
+        """Asks the device; fills self.controls and self.battery."""
+
+    def write(self, cid, value):
+        """Sets one value. Returns what the device says it is now, or None when it cannot tell."""
+
+
+# --------------------------------------------------------------------------- Razer mice (90-byte feature report)
+def _razer_table():
+    out = {}
+    for line in RAZER_MICE.strip().split("\n"):
+        pid, top, dpi, q, pw, pr, bat, fl, name = line.split(" ", 8)
+        out[int(pid, 16)] = {"name": name, "max": int(top), "dpi": int(dpi, 16), "rate": q, "charging": "c" in fl, "store": "v" in fl,
+                             **{k: None if v == "-" else int(v, 16) for k, v in (("pw", pw), ("pr", pr), ("bat", bat))}}
+    return out
+
+
+RAZER = _razer_table()
+RAZER_RATE1 = {1000: 1, 500: 2, 125: 8}
+RAZER_RATE2 = {8000: 1, 4000: 2, 2000: 4, 1000: 8, 500: 0x10, 125: 0x40}
+
+
+def razer_packet(tid, cls, cmd, size, args=()):
+    p = bytearray(91)                                   # [0] is the report number
+    p[2], p[6], p[7], p[8] = tid, size, cls, cmd
+    p[9:9 + len(args)] = bytes(args)
+    for b in p[3:89]:
+        p[89] ^= b
+    return bytes(p)
+
+
+class RazerMouse(Gear):
+    def __init__(self, pid, devs):
+        self.m = RAZER[pid]
+        super().__init__(f"Razer {self.m['name']}", f"1532:{pid:04X}", ("mouse",))
+        size = [d for d in devs if d.get("feature_len") == 91]
+        self.paths = list(dict.fromkeys(d["path"] for d in (size if any("feature_len" in d for d in devs) else devs)))
+        self.good = None
+
+    def _ask(self, tid, cls, cmd, size, args=()):
+        q, last = razer_packet(tid, cls, cmd, size, args), NO_ANSWER
+        for path in [self.good] if self.good else self.paths:
+            try:
+                with _Port(path) as p:
+                    p.feature(q)
+                    for wait in (0.02, 0.03, 0.05, 0.1, 0.2, 0.3):
+                        time.sleep(wait)
+                        r = bytes(p.h.get_feature_report(0, 91))
+                        if len(r) < 91 or r[7] != q[7] or r[8] != q[8] or r[1] in (0, 1):
+                            continue                    # still busy, or the answer to an earlier question
+                        if r[1] == 2:
+                            self.good = path
+                            return r[9:89]
+                        last = "Az egér nem ismeri ezt a beállítást." if r[1] in (3, 5) else NO_ANSWER
+                        break
+            except (GearError, OSError, ValueError) as e:
+                last = str(e) if isinstance(e, GearError) else last
+        raise GearError(last)
+
+    def _dpi(self):
+        a = self._ask(self.m["dpi"], 4, 0x85, 7, (1 if self.m["store"] else 0,))
+        return a[1] << 8 | a[2]
+
+    def _rate(self):
+        two = self.m["rate"].startswith("2")
+        a = self._ask(self.m["pr"], 0, 0xC0 if two else 0x85, 1)
+        for i in ((1, 0) if two else (0,)):
+            hz = next((h for h, c in (RAZER_RATE2 if two else RAZER_RATE1).items() if c == a[i]), None)
+            if hz:
+                return hz
+        return None
+
+    def read(self):
+        dpi = ctl("dpi", "DPI", "range", lo=100, hi=self.m["max"], step=50 if self.m["max"] < 20000 else 100)
+        dpi["value"] = self._dpi()                      # it always works: a failure here is the device being asleep
+        self.controls = [dpi]
+        if self.m["rate"] != "-" and self.m["pr"] is not None:
+            try:
+                self.controls.append({**ctl("rate", "Lekérdezés", "choice", options=_rates(
+                    RAZER_RATE2 if self.m["rate"][0] == "2" else RAZER_RATE1)), "value": self._rate()})
+            except GearError:
+                pass
+        if self.m["bat"] is not None:
+            try:
+                pct = round(self._ask(self.m["bat"], 7, 0x80, 2)[1] / 2.55)
+                on = bool(self._ask(self.m["bat"], 7, 0x84, 2)[1]) if self.m["charging"] else False
+                self.battery = (pct, on)
+            except GearError:
+                self.battery = None
+
+    def write(self, cid, v):
+        if cid == "dpi":
+            hi, lo = v >> 8, v & 255
+            self._ask(self.m["dpi"], 4, 5, 7, (1, hi, lo, hi, lo))
+            return self._dpi()
+        if self.m["rate"].startswith("2"):
+            self._ask(self.m["pw"], 0, 0x40, 2, (1 if self.m["rate"].endswith("a") else 0, RAZER_RATE2[v]))
+        else:
+            self._ask(self.m["pw"], 0, 5, 1, (RAZER_RATE1[v],))
+        return self._rate()
+
+
+# --------------------------------------------------------------------------- SteelSeries mice
+class SteelMouse(Gear):
+    readable = False
+
+    def __init__(self, pid, row, path):
+        name, pids, _iface_no, self.dpi, self.rate, self.colors, self.bri, self.pre, self.save, self.bat, self.pad = row
+        self.flag, self.path = pids[pid], path
+        super().__init__(f"SteelSeries {name}", f"1038:{pid:04X}", ("mouse",),
+                         "Ez az egér nem árulja el a mostani beállításait, csak állítani lehet. A DPI minden szintje ezt az egy "
+                         "értéket kapja.")
+        self.readable = bool(self.bat)                  # only the battery can be asked
+        d = self.dpi[1]
+        self.controls = [ctl("dpi", "DPI", "choice", options=[(k, f"{k} DPI") for k in d]) if isinstance(d, dict) else
+                         ctl("dpi", "DPI", "range", lo=d[0], hi=d[1], step=d[2]),
+                         ctl("rate", "Lekérdezés", "choice", options=_rates(self.rate[1]))]
+        if self.colors:
+            self.controls.append(ctl("color", "Szín", "color"))
+        if self.bri:
+            b = self.bri[1]
+            self.controls.append(ctl("bri", "Fényerő", "choice", options=[(c, STEEL_WORDS.get(t, f"{t} %")) for t, c in b.items()])
+                                 if isinstance(b, dict) else ctl("bri", "Fényerő", "range", lo=0, hi=100, step=1, suffix="%"))
+
+    def _pk(self, cmd, data=b""):
+        c = bytes.fromhex(cmd)
+        out = bytes([0, c[0] | self.flag]) + c[1:] + bytes(data)
+        return out.ljust(self.pad + 1, b"\0") if self.pad else out
+
+    def packets(self, cid, v):
+        if cid == "dpi":
+            cmds, values, table, width, mode, first, suffix = self.dpi
+            if isinstance(values, dict):
+                n = values[v]
+            else:
+                i = (v - values[0]) // values[2]
+                n = STEEL_CORE[i] if table == "core" else STEEL_AIR[i] if table == "air" else table + i
+            n = n.to_bytes(width, "little")
+            if mode == "xyxy":
+                d = bytes([1, first]) + n + n
+            elif mode == "xxyy":
+                d = bytes([1, first]) + n.ljust(5 * width, b"\0") * 2
+            else:
+                d = n if mode == "one" else bytes([1, first]) + n
+            out = [self._pk(c, d + bytes.fromhex(suffix)) for c in cmds]
+        elif cid == "rate":
+            out = [self._pk(self.rate[0], [self.rate[1][v]])]
+        elif cid == "color":
+            out = [self._pk(c) for c in self.pre] + [self._pk(c, bytes(v) + bytes.fromhex(s)) for c, s in self.colors]
+        else:
+            cmds, values, width = self.bri
+            n = v if isinstance(values, dict) else round(v * values / 100)
+            out = [self._pk(c, n.to_bytes(width, "little")) for c in cmds]
+        return out + [self._pk(self.save)]
+
+    def write(self, cid, v):
+        with _Port(self.path) as p:
+            for d in self.packets(cid, v):
+                p.write(d)
+                time.sleep(0.05)
+        return None
+
+    def read(self):
+        if not self.bat:
+            return
+        cmd = "92" if self.bat == "a" else "aa01"
+        with _Port(self.path) as p:
+            r = p.ask(self._pk(cmd), ok=(lambda r: len(r) > 1 and r[0] in (0x92, 0xD2)) if self.bat == "a" else
+                      lambda r: len(r) > 2, ms=700)
+        pct, on = (((r[1] & 0x7F) - 1) * 5, bool(r[1] & 0x80)) if self.bat == "a" else (r[0], bool(r[2]))
+        if not 0 <= pct <= 100:
+            raise GearError(NO_ANSWER)                  # the mouse itself is switched off
+        self.battery = (pct, on)
+
+
+# --------------------------------------------------------------------------- Logitech HID++ 2.0 (mice, keyboards, receivers)
+LOGI_RECEIVERS = {0xC52B, 0xC532, 0xC52F, 0xC518, 0xC51A, 0xC51B, 0xC521, 0xC525, 0xC526, 0xC52E, 0xC531, 0xC534, 0xC535, 0xC537,
+                  0xC539, 0xC53A, 0xC53D, 0xC53F, 0xC541, 0xC545, 0xC547, 0xC548, 0xC54D}
+LOGI_VOLT = ((4186, 100), (4067, 90), (3989, 80), (3922, 70), (3859, 60), (3811, 50), (3778, 40), (3751, 30), (3717, 20), (3671, 10),
+             (3646, 5), (3579, 2), (3500, 0))
+LOGI_RATE2 = {0: 125, 1: 250, 2: 500, 3: 1000, 4: 2000, 5: 4000, 6: 8000}
+
+
+def _between(v, table):
+    """Percent from a voltage: straight lines between the known points. table: (mV, %) falling."""
+    if v >= table[0][0]:
+        return table[0][1]
+    for (a, pa), (b, pb) in zip(table, table[1:]):
+        if v >= b:
+            return round(pb + (pa - pb) * (v - b) / (a - b))
+    return 0
+
+
+def _dpi_values(data):
+    """The list a Logitech mouse sends: single values, or value, 0xE000 + step, last."""
+    n = [data[i] << 8 | data[i + 1] for i in range(0, len(data) - 1, 2)]
+    out, i = [], 0
+    while i < len(n) and n[i]:
+        if n[i] >> 13 == 7 and out and i + 1 < len(n) and n[i] & 0x1FFF:
+            out += range(out[-1] + (n[i] & 0x1FFF), n[i + 1] + 1, n[i] & 0x1FFF)
+            i += 2
+        else:
+            out.append(n[i])
+            i += 1
+    return out
+
+
+class HidppError(GearError):
+    pass
+
+
+class Logitech(Gear):
+    SW = 0x0B                                           # our mark: the answers to other programs carry another one
+
+    def __init__(self, pid, long_path, short_path, kinds, name):
+        self.receiver = pid in LOGI_RECEIVERS
+        super().__init__(name or ("Logitech vevő" if self.receiver else "Logitech eszköz"), f"046D:{pid:04X}", kinds,
+                         "A vevőhöz párosított, bekapcsolt eszközöket mutatja. Ha a gyári program (G HUB, Options+) profilt használ, "
+                         "az visszaállíthatja az értékeket." if self.receiver else
+                         "Ha a gyári program (G HUB, Options+) profilt használ, az visszaállíthatja az értékeket.")
+        self.long, self.short = long_path, short_path
+        self.feat, self.dpis, self.lod = {}, {}, {}
+
+    def _talk(self, ports, idx, feature, fn, *data, ms=500):
+        q = bytes([0x11, idx, feature, fn | self.SW, *data]).ljust(20, b"\0")
+        for p in ports:
+            p.drain()
+        ports[0].write(q)
+        until = time.time() + ms / 1000
+        while time.time() < until:
+            for p in ports:
+                r = p.read(15, 64)
+                if len(r) < 6 or r[1] != idx:
+                    continue
+                if r[0] == 0x11 and r[2] == feature and r[3] == q[3]:
+                    return r[4:]
+                if r[0] == 0x11 and r[2] == 0xFF and r[3] == feature and r[4] == q[3]:
+                    raise HidppError("Az eszköz most nem engedi ezt a beállítást (a gyári program profilja lehet az ok).")
+                if r[0] == 0x10 and r[2] == 0x8F and r[3] == feature and r[4] == q[3]:
+                    raise HidppError(NO_ANSWER)         # the receiver: nobody there, or switched off
+        raise GearError(NO_ANSWER)
+
+    def _ports(self):
+        class Both(list):
+            def __enter__(s):
+                return s
+
+            def __exit__(s, *a):
+                for p in s:
+                    p.h.close()
+        both = Both([_Port(self.long)])
+        if self.short and self.short != self.long:
+            try:
+                both.append(_Port(self.short))
+            except GearError:
+                pass                                    # only the errors come there: without it an empty place takes longer
+        return both
+
+    def _index(self, ports, idx, feature):
+        key = (idx, feature)
+        if key not in self.feat:
+            self.feat[key] = self._talk(ports, idx, 0, 0x00, feature >> 8, feature & 255)[0]
+        return self.feat[key]
+
+    def _call(self, ports, idx, feature, fn, *data):
+        """Function of a feature, or None when the device does not have it."""
+        i = self._index(ports, idx, feature)
+        return self._talk(ports, idx, i, fn, *data) if i else None
+
+    def _name(self, ports, idx):
+        r = self._call(ports, idx, 0x0005, 0x00)
+        n, out = (r[0] if r else 0), b""
+        while len(out) < n:
+            part = self._call(ports, idx, 0x0005, 0x10, len(out))[:16]
+            if not part.strip(b"\0"):
+                break
+            out += part
+        return out[:n].split(b"\0")[0].decode(errors="replace").strip()
+
+    def _battery(self, ports, idx):
+        r = self._call(ports, idx, 0x1004, 0x10)
+        if r:
+            return r[0] or {8: 90, 4: 50, 2: 20, 1: 5}.get(r[1]), r[2] in (1, 2)
+        r = self._call(ports, idx, 0x1000, 0x00)
+        if r:
+            return r[0] or None, r[2] in (1, 2, 4)
+        r = self._call(ports, idx, 0x1001, 0x00)
+        if r:
+            return _between(r[0] << 8 | r[1], LOGI_VOLT), bool(r[2] & 0x80)
+        return None
+
+    def _dpi_list(self, ports, idx, feature):
+        if feature == 0x2201:
+            return _dpi_values(self._call(ports, idx, feature, 0x10, 0)[1:])
+        data = b""
+        for n in range(16):
+            data += self._call(ports, idx, feature, 0x20, 0, 0, n)[3:]
+            if data[-2:] == b"\0\0":
+                break
+        return _dpi_values(data)
+
+    def _dpi(self, ports, idx, feature):
+        r = self._call(ports, idx, feature, 0x20 if feature == 0x2201 else 0x50, 0)
+        if feature == 0x2201:
+            return r[1] << 8 | r[2] or r[3] << 8 | r[4]
+        self.lod[idx] = r[9]
+        return r[1] << 8 | r[2] or r[3] << 8 | r[4]
+
+    def _rate(self, ports, idx, feature):
+        if feature == 0x8060:
+            ms = self._call(ports, idx, feature, 0x10)[0]
+            return 1000 // ms if ms else None
+        return LOGI_RATE2.get(self._call(ports, idx, feature, 0x20)[0])
+
+    def _one(self, ports, idx, label):
+        out = []
+        for feature in (0x2202, 0x2201):
+            try:
+                values = self._dpi_list(ports, idx, feature) if self._index(ports, idx, feature) else []
+            except HidppError:
+                values = []
+            if values:
+                self.dpis[idx] = (feature, values)
+                step = min((b - a for a, b in zip(values, values[1:])), default=1)
+                c = ctl(f"{idx}:dpi", label + "DPI", "range", lo=values[0], hi=values[-1], step=max(1, step)) if len(values) > 30 \
+                    else ctl(f"{idx}:dpi", label + "DPI", "choice", options=[(v, f"{v} DPI") for v in values])
+                c["value"] = self._dpi(ports, idx, feature)
+                out.append(c)
+                break
+        for feature in (0x8061, 0x8060):
+            try:
+                r = self._call(ports, idx, feature, 0x10 if feature == 0x8061 else 0x00)
+                if r:
+                    hz = [h for i, h in LOGI_RATE2.items() if (r[0] << 8 | r[1]) >> i & 1] if feature == 0x8061 else \
+                        [1000 // (i + 1) for i in range(8) if r[0] >> i & 1]
+                    if hz:
+                        out.append({**ctl(f"{idx}:rate{feature:X}", label + "Lekérdezés", "choice", options=_rates(hz)),
+                                    "value": self._rate(ports, idx, feature)})
+                        break
+            except HidppError:
+                pass
+        return out
+
+    def read(self):
+        found, self.feat = [], {}
+        with self._ports() as ports:
+            for idx in range(1, 7) if self.receiver else (0xFF,):
+                try:
+                    self._talk(ports, idx, 0, 0x10, 0, 0, 0x5A, ms=700)
+                except GearError:
+                    continue                            # no device in this place, asleep, or too old for these questions
+                try:
+                    name = self._name(ports, idx) or f"Logitech {idx}"
+                    bat = self._battery(ports, idx)
+                    found.append((name, bat, self._one(ports, idx, f"{name} · " if self.receiver else "")))
+                except HidppError:
+                    continue
+        if not found:
+            raise GearError("Egy párosított eszköz sem válaszolt. Kapcsold be, mozdítsd meg, majd próbáld újra. (A 2010 előtti típusok "
+                            "nem tudják ezt.)" if self.receiver else NO_ANSWER)
+        self.controls = []
+        for name, bat, cs in found:
+            if self.receiver:
+                self.controls.append({**ctl(f"info:{name}", name, "info"), "value": bat})
+            else:
+                self.battery = bat
+                self.name = name if name.lower().startswith("logitech") else f"Logitech {name}"
+            self.controls += cs
+
+    def write(self, cid, v):
+        idx, what = cid.split(":")
+        idx = int(idx)
+        with self._ports() as ports:
+            if what == "dpi":
+                feature, values = self.dpis[idx]
+                v = _near(v, values)
+                hi, lo = v >> 8, v & 255
+                if feature == 0x2201:
+                    self._call(ports, idx, feature, 0x30, 0, hi, lo)
+                else:
+                    two = self._call(ports, idx, feature, 0x10, 0)[2] & 1          # a separate value for up-down
+                    self._call(ports, idx, feature, 0x60, 0, hi, lo, *((hi, lo) if two else (0, 0)), self.lod.get(idx, 0))
+                return self._dpi(ports, idx, feature)
+            feature = int(what[4:], 16)
+            if feature == 0x8060:
+                self._call(ports, idx, feature, 0x20, 1000 // v)
+            else:
+                self._call(ports, idx, feature, 0x30, next(i for i, h in LOGI_RATE2.items() if h == v))
+            return self._rate(ports, idx, feature)
+
+
+# --------------------------------------------------------------------------- Logitech Litra desk lamps
+LITRA = {0xC900: ("Litra Glow", 4, 20, 250), 0xC901: ("Litra Beam", 4, 30, 400), 0xB901: ("Litra Beam", 4, 30, 400),
+         0xC903: ("Litra Beam LX", 6, 30, 400)}
+
+
+class Litra(Gear):
+    def __init__(self, pid, path):
+        name, self.f, self.lo, self.hi = LITRA[pid]
+        super().__init__(f"Logitech {name}", f"046D:{pid:04X}", ("lamp",))
+        self.path = path
+
+    def _ask(self, p, fn, *d):
+        r = p.ask([0x11, 0xFF, self.f, fn, *d], 20, lambda r: r[0] == 0x11 and r[2:4] == bytes([self.f, fn]))
+        return r[4:]
+
+    def read(self):
+        with _Port(self.path) as p:
+            on = bool(self._ask(p, 0x01)[0])
+            b, t = self._ask(p, 0x31), self._ask(p, 0x81)
+        self.controls = [{**ctl("on", "Bekapcsolva", "switch"), "value": on},
+                         {**ctl("bri", "Fényerő", "range", lo=1, hi=100, step=1, suffix="%"),
+                          "value": max(1, round(((b[0] << 8 | b[1]) - self.lo) * 100 / (self.hi - self.lo)))},
+                         {**ctl("temp", "Színhőmérséklet", "range", lo=2700, hi=6500, step=100, suffix=" K"), "value": t[0] << 8 | t[1]}]
+
+    def write(self, cid, v):
+        with _Port(self.path) as p:
+            if cid == "on":
+                p.write([0x11, 0xFF, self.f, 0x1C, 1 if v else 0], 20)
+            else:
+                n = self.lo + round(v * (self.hi - self.lo) / 100) if cid == "bri" else v
+                p.write([0x11, 0xFF, self.f, 0x4C if cid == "bri" else 0x9C, n >> 8, n & 255], 20)
+
+
+# --------------------------------------------------------------------------- keyboards with QMK / VIA firmware
+VIA_CHANNELS = {3: "Billentyűfény", 2: "Alsó fény", 1: "Háttérfény", 5: "LED-mátrix"}
+VIA_PARTS = ((1, "fényerő", 100), (2, "effekt", 0), (3, "sebesség", 100))
+VIA_OLD = {(1, 1): 0x09, (1, 2): 0x0A, (2, 1): 0x80, (2, 2): 0x81, (2, 3): 0x82, (2, 4): 0x83}     # protocol 9 and 10
+
+
+class ViaKeyboard(Gear):
+    def __init__(self, vid, pid, path, name):
+        super().__init__(name or "QMK / VIA billentyűzet", f"{vid:04X}:{pid:04X}", ("keyboard",),
+                         "A billentyűzet saját (QMK/VIA) beállításai; a billentyűzetben maradnak, más gépen is érvényesek.")
+        self.path, self.new = path, True
+
+    def _ask(self, p, *q):
+        r = p.ask(bytes([0, *q]), 33, lambda r: r[0] == q[0] or r[0] == 0xFF)
+        return None if r[0] == 0xFF else r[1:]
+
+    def _get(self, p, ch, part):
+        if self.new:
+            r = self._ask(p, 8, ch, part)
+            return r[2:4] if r and r[0] == ch and r[1] == part else None
+        old = VIA_OLD.get((ch, part))
+        r = self._ask(p, 8, old) if old else None
+        return r[1:3] if r and r[0] == old else None
+
+    def read(self):
+        with _Port(self.path) as p:
+            r = self._ask(p, 1)
+            ver = r[0] << 8 | r[1] if r else 0
+            if ver < 9:
+                raise GearError("A billentyűzet VIA-változata túl régi, vagy nincs benne a VIA bekapcsolva.")
+            self.new, self.controls = ver >= 11, []
+            for ch, name in VIA_CHANNELS.items():
+                got = []
+                for part, label, pct in VIA_PARTS:
+                    v = self._get(p, ch, part)
+                    if v is not None:
+                        got.append({**(ctl(f"{ch}:{part}", f"{name}: {label}", "range", lo=0, hi=100, step=1, suffix="%") if pct else
+                                       ctl(f"{ch}:{part}", f"{name}: {label}", "range", lo=0, hi=60, step=1)),
+                                    "value": round(v[0] / 2.55) if pct else min(60, v[0])})
+                c = self._get(p, ch, 4) if got else None
+                if c is not None:
+                    got.append({**ctl(f"{ch}:4", f"{name}: szín", "color"),
+                                "value": tuple(round(x * 255) for x in colorsys.hsv_to_rgb(c[0] / 255, c[1] / 255, 1))})
+                self.controls += got
+        if not self.controls:
+            raise GearError("Ennek a billentyűzetnek nincs VIA-ból állítható világítása.")
+
+    def write(self, cid, v):
+        ch, part = (int(x) for x in cid.split(":"))
+        if part == 4:
+            h, s, _v = colorsys.rgb_to_hsv(*(x / 255 for x in v))
+            d = (round(h * 255), round(s * 255))
+        else:
+            d = (v if part == 2 else round(v * 2.55),)
+        with _Port(self.path) as p:
+            self._ask(p, 7, *((ch, part) if self.new else (VIA_OLD[ch, part],)), *d)
+            self._ask(p, 9, *((ch,) if self.new else ()))
+            r = self._get(p, ch, part)
+        return None if r is None or part == 4 else r[0] if part == 2 else round(r[0] / 2.55)
+
+
+# --------------------------------------------------------------------------- wireless and USB headsets
+_LOGI_G = ((4100, 100), (3950, 80), (3850, 60), (3750, 40), (3650, 20), (3500, 10), (3300, 5), (3150, 0))
+_NOVA = {"sel": (0xFFC0, 1), "size": 64}
+_PRE = {"side": lambda v: [[6, 0x35, 1, 0, round(v * 0x12 / 100)] if v else [6, 0x35]], "save": [[6, 9]], "size": 31}
+_N7 = {**_NOVA, "bat": ([0, 0xB0], None, lambda r: None if r[3] == 0 else (min(100, r[2]), r[3] in (1, 2))), "sleep": lambda m: [[0, 0xA3, m]]}
+_N7_OLD = {**_N7, "bat": ([0, 0xB0], None, lambda r: None if r[3] == 0 else (min(100, r[2] * 25), r[3] in (1, 2)))}
+_N7_SIDE = {"side": lambda v: [[0, 0x39, _step(v, 3)]]}
+_N5 = {**_NOVA, "bat": ([0, 0xB0], None, lambda r: None if r[1] == 2 else (min(100, r[3]), r[4] == 1)),
+       "side": lambda v: [[0, 0x39, _step(v, 10)]], "sleep": lambda m: [[0, 0xA3, m]], "save": [[0, 9]]}
+_LOGI = {"size": 20, "sel": (0xFF43, 0x202)}
+
+
+def _step(v, top):
+    """0-100 % -> 0..top; a little is never "off"."""
+    return 0 if v <= 0 else max(1, round(v * top / 100))
+
+
+def _logi(*d):
+    return [0x11, 0xFF, *d]
+
+
+def _logi_bat(cmd, table):
+    def got(r):
+        mv = r[4] << 8 | r[5]
+        return None if r[2] == 0xFF or mv < table[-1][0] else (_between(mv, table), r[6] == 3)
+    return _logi(*cmd), lambda r: r[0] == 0x11 and (r[2] == 0xFF or r[2:4] == bytes(cmd)), got
+
+
+def _flight_level(r):
+    mv = r[3] << 8 | r[4]
+    if mv > 0x100B:
+        return None, True                               # on the cable it does not tell the level
+    if mv <= 3648:
+        return min(100, max(0, round(0.00125 * mv))), False
+    if mv > 3975:
+        return 100, False
+    v = 0.00000002547505 * mv ** 4 - 0.0003900299 * mv ** 3 + 2.238321 * mv ** 2 - 5706.256 * mv + 5452299.0
+    return min(100, max(0, round(v))), False
+
+
+def _arctis9_side(v):
+    return [[6, 0, 0xC0 + round(v * 61 / 100)]]
+
+
+# (vendor, {product: name}, how it is spoken to). sel: collection; iface: interface; bat: (question, which answer, meaning)
+HEADSETS = (
+    (0x1038, {0x12B3: "Arctis 1", 0x12B6: "Arctis 1 Xbox", 0x12D7: "Arctis 7X", 0x12D5: "Arctis 7P"},
+     {**_PRE, "sel": (0xFF43, 0x202), "bat": ([6, 0x12], None, lambda r: None if r[2] == 1 else (min(100, r[3]), r[2] == 0xFF)),
+      "sleep": lambda m: [[6, 0x53, m]]}),
+    (0x1038, {0x1260: "Arctis 7", 0x12AD: "Arctis 7 (2019)", 0x1252: "Arctis Pro", 0x1280: "Arctis Pro GameDAC"},
+     {**_PRE, "sel": (0xFF43, 0x202), "bat": ([6, 0x18], None, lambda r: (min(100, r[2]), False)), "sleep": lambda m: [[6, 0x51, m]],
+      "light": lambda on: [[6, 0x55, 1, 2 if on else 0]]}),
+    (0x1038, {0x220E: "Arctis 7+", 0x2212: "Arctis 7+ PS5", 0x2216: "Arctis 7+ Xbox", 0x2236: "Arctis 7+ Destiny"},
+     {**_NOVA, "bat": ([0, 0xB0], None, lambda r: None if r[1] == 1 else (min(100, r[2] * 25), r[3] == 1)), "save": [[0, 9]],
+      "side": lambda v: [[0, 0x39, _step(v, 3)]], "sleep": lambda m: [[0, 0xA3, m]]}),
+    (0x1038, {0x12C2: "Arctis 9", 0x12C4: "Arctis 9"},
+     {"iface": 0, "size": 31, "bat": ([0, 0x20], None, lambda r: None if r[4] == 0xFF else
+                                      (min(100, max(0, round((r[3] - 0x64) * 100 / 0x36))), r[4] == 1)),
+      "side": _arctis9_side, "sleep": lambda m: [[4, 0, m * 60 >> 8, m * 60 & 255]], "save": [[0x90, 0]]}),
+    (0x1038, {0x1290: "Arctis Pro Wireless"},
+     {"iface": 0, "size": 31, "online": ([0x41, 0xAA], lambda r: r[0] != 2), "save": [[0x90, 0xAA]],
+      "bat": ([0x40, 0xAA], None, lambda r: (min(100, r[0] * 25), False)), "side": lambda v: [[0x39, 0xAA, _step(v, 9)]],
+      "sleep": lambda m: [[0x3C, 0xAA, m // 10]]}),
+    (0x1038, {0x12E0: "Arctis Nova Pro Wireless", 0x12E5: "Arctis Nova Pro Wireless X"},
+     {"iface": 4, "size": 31, "bat": ([6, 0xB0], lambda r: len(r) > 15, lambda r: None if r[15] == 1 else (min(100, round(r[6] * 12.5)), r[15] == 2)),
+      "side": lambda v: [[6, 0x39, _step(v, 3)]], "light": lambda on: [[6, 0xBF, 10 if on else 1]], "save": [[6, 9]],
+      "sleep": lambda m: [[6, 0xC1, sum(m >= x for x in (1, 3, 8, 13, 23, 45))]]}),
+    (0x1038, {0x2290: "Arctis Nova Pro Omni"},
+     {**_NOVA, "bat": ([1, 0xB0], lambda r: r[:2] == b"\x01\xb0" and len(r) > 15, lambda r: None if r[15] == 1 else (min(100, r[6]), r[15] == 2)),
+      "side": lambda v: [[1, 0x38, 1 if v else 0, _step(v, 10)]]}),
+    (0x1038, {0x2232: "Arctis Nova 5", 0x2253: "Arctis Nova 5X"}, {**_N5, "save": [[0, 9], [0, 0x35, 1]]}),
+    (0x1038, {0x2269: "Arctis Nova 3P Wireless", 0x226D: "Arctis Nova 3X Wireless"},
+     {**_N5, "sleep": lambda m: [[0, 0xA3, max((x for x in (0, 1, 5, 10, 15, 30, 45, 60, 75, 90) if x <= m))]]}),
+    (0x1038, {0x2202: "Arctis Nova 7", 0x2206: "Arctis Nova 7X", 0x223A: "Arctis Nova 7 Diablo IV", 0x227A: "Arctis Nova 7 WoW",
+              0x22A4: "Arctis Nova 7X"}, {**_N7_OLD, **_N7_SIDE}),
+    (0x1038, {0x22A1: "Arctis Nova 7", 0x2258: "Arctis Nova 7X v2", 0x229E: "Arctis Nova 7X v2", 0x22AD: "Arctis Nova 7X v2",
+              0x22A9: "Arctis Nova 7 Diablo IV", 0x22A5: "Arctis Nova 7X"}, {**_N7, **_N7_SIDE}),
+    (0x1038, {0x227E: "Arctis Nova 7 Gen 2"}, {**_N7, **_N7_SIDE, "save": [[0, 9]]}),
+    (0x1038, {0x220A: "Arctis Nova 7P"}, _N7_OLD),
+    (0x1038, {0x22A7: "Arctis Nova 7P", 0x2298: "Arctis Nova 7P"}, _N7),
+    (0x1038, {0x230A: "Arctis GameBuds"},
+     {**_NOVA, "bat": ([0, 0xB0], lambda r: len(r) > 6, lambda r: (lambda x: (min(100, min(x)), False) if x else None)(
+         [r[i + 2] for i in (3, 4) if r[i] == 3]))}),
+    (0x1038, {0x12EC: "Arctis Nova 3"},
+     {"sel": (0xFFC0, 1), "size": 64, "feature": True, "side": lambda v: [[6, 0x39, _step(v, 3)]], "save": [[6, 9]]}),
+    (0x0951, {0x16C4: "HyperX Cloud Flight", 0x1723: "HyperX Cloud Flight"},
+     {"size": 20, "bat": ([0x21, 0xFF, 5], lambda r: len(r) in (15, 20), _flight_level)}),
+    (0x03F0, {0x098D: "HyperX Cloud Alpha Wireless"},
+     {"size": 31, "online": ([0x21, 0xBB, 3], lambda r: r[3] != 1), "charging": ([0x21, 0xBB, 0x0C], lambda r: r[3] == 1),
+      "bat": ([0x21, 0xBB, 0x0B], lambda r: r[:3] == b"\x21\xbb\x0b", lambda r: (min(100, r[3]), False)),
+      "side": lambda v: [[0x21, 0xBB, 0x10, 1], [0x21, 0xBB, 0x11, round(v * 1.28)]] if v else [[0x21, 0xBB, 0x10, 0]],
+      "sleep": lambda m: [[0x21, 0xBB, 0x12, m]]}),
+    (0x03F0, {0x0696: "HyperX Cloud II Wireless", 0x018B: "HyperX Cloud II Wireless"},
+     {"sel": (0xFF90, 0x0303), "size": 52, "charging": ([6, 0xFF, 0xBB, 3], lambda r: r[4] == 1),
+      "bat": ([6, 0xFF, 0xBB, 2], lambda r: r[:4] == b"\x06\xff\xbb\x02", lambda r: (min(100, r[7]), False)),
+      "sleep": lambda m: [[6, 0xFF, 0xBB, 0x22, m]]}),
+    (0x0951, {0x1718: "HyperX Cloud II Wireless"},
+     {"size": 62, "wake": 6, "charging": ([6, 0, 2, 0, 0x9A, 0, 0, 0x68, 0x4A, 0x8E, 0x0A, 0, 0, 0, 0xBB, 3], lambda r: r[4] == 1),
+      "bat": ([6, 0, 2, 0, 0x9A, 0, 0, 0x68, 0x4A, 0x8E, 0x0A, 0, 0, 0, 0xBB, 2],
+              lambda r: r[0] == 0x0B and r[2:4] == b"\xbb\x02", lambda r: (min(100, r[7]), False)),
+      "onoff": lambda on: [[6, 0, 2, 0, 0x9A, 0, 0, 0x68, 0x4A, 0x8E, 0x0A, 0, 0, 0, 0xBB, 0x19, 1 if on else 0]],
+      "sleep": lambda m: [[6, 0, 2, 0, 0x9A, 0, 0, 0x68, 0x4A, 0x8E, 0x0A, 0, 0, 0, 0xBB, 0x18, min(30, m)]]}),
+    (0x03F0, {0x089D: "HyperX Cloud III", 0x03CC: "HyperX Cloud III"},
+     {"size": 62, "feature": True, "onoff": lambda on: [[0x20, 0x86, 1 if on else 0]]}),
+    (0x03F0, {0x02CC: "HyperX Cloud III S Wireless"},
+     {"sel": (0x01C0, 1), "size": 64, "online": ([0x0C, 2, 3, 1, 0, 2], lambda r: r[6] == 2),
+      "charging": ([0x0C, 2, 3, 1, 0, 0x48], lambda r: r[6] == 1),
+      "bat": ([0x0C, 2, 3, 1, 0, 6], lambda r: r[0] == 0x0C and r[3] == 1 and r[5] == 6, lambda r: None if r[6] > 100 else (r[6], False)),
+      "onoff": lambda on: [[0x0C, 2, 3, 0, 0, 0x0D, 1 if on else 0]],
+      "sleep": lambda m: [[0x0C, 2, 3, 0, 0, 0x4A, (m * 60 or 0x7AC0) >> 8, (m * 60 or 0x7AC0) & 255]]}),
+    (0x046D, {0x0A9B: "Logitech G431", 0x0A9C: "Logitech G432", 0x0A6D: "Logitech G433"}, {**_LOGI, "side": lambda v: [_logi(5, 0x1E, v)]}),
+    (0x046D, {0x0A66: "Logitech G533"},
+     {**_LOGI, "bat": _logi_bat((7, 1), ((4200, 100), (3850, 50), (3790, 30), (3750, 20), (3680, 5), (3330, 0))),
+      "side_sel": (0xFF00, 1), "side_len": 20, "side_feature": lambda v: _logi(4, 0x0E, 0xFF, 5, 1, 4, 0, 200 + round(v * 0.55)),
+      "sleep": lambda m: [_logi(7, 0x21, m)]}),
+    (0x046D, {0x0AC4: "Logitech G535"},
+     {"size": 20, "sel": (0x0C, 1), "bat": _logi_bat((5, 0x0D), ((4175, 100), (3817, 50), (3766, 30), (3730, 20), (3664, 5), (3310, 0))),
+      "side": lambda v: [_logi(4, 0x1D, v)], "sleep": lambda m: [_logi(5, 0x2D, max(x for x in (0, 1, 2, 5, 10, 15, 30) if x <= m))]}),
+    (0x046D, {0x0A5C: "Logitech G633", 0x0A89: "Logitech G635", 0x0A5B: "Logitech G933", 0x0A87: "Logitech G935", 0x0AB5: "Logitech G733",
+              0x0AFE: "Logitech G733", 0x0B1F: "Logitech G733"},
+     {**_LOGI, "bat": _logi_bat((8, 0x0A), _LOGI_G), "side": lambda v: [_logi(7, 0x1A, v)],
+      "light": lambda on: [_logi(4, 0x3C, z, 2 if on else 0, 0, 0xB6, 0xFF, 0x0F, 0xA0, 0, 0x64) for z in (1, 0)]}),
+    (0x046D, {0x0AA7: "Logitech G PRO", 0x0AAA: "Logitech G PRO X", 0x0ABA: "Logitech G PRO X", 0x0AFB: "Logitech G PRO X 2",
+              0x0AFC: "Logitech G PRO X 2"},
+     {**_LOGI, "bat": _logi_bat((6, 0x0D), ((4150, 100), (3830, 50), (3780, 30), (3740, 20), (3670, 5), (3320, 0))),
+      "side": lambda v: [_logi(5, 0x1A, v)], "sleep": lambda m: [_logi(7, 0x21, m)]}),
+    (0x1B1C, dict.fromkeys((0x1B1C, 0x1B27, 0x0A14, 0x0A16, 0x0A17, 0x0A1D, 0x0A1A, 0x1B2A, 0x1B23, 0x1B29, 0x0A55, 0x0A51, 0x0A52, 0x0A38,
+                            0x0A4F, 0x0A2B, 0x0A75, 0x0A56), "Corsair Void / HS70"),
+     {"sel": (0xFFC5, 1), "size": 0, "bat": ([0xC9, 0x64], lambda r: len(r) > 4 and r[0] == 0x64,
+                                             lambda r: None if r[4] == 0 else (min(100, r[2] & 0x7F), r[4] in (4, 5))),
+      "side_sel": (0xFF00, 1), "side_feature": lambda v: [0xFF, 0x0B, 0, 0xFF, 4, 0x0E, 0xFF, 5, 1, 4, 0, 200 + round(v * 0.55)]}),
+    (0x046D, {0x0AAD: "Logitech Zone Wired", 0x0ADE: "Logitech Zone 750"},
+     {"size": 20, "feature": True, "side": lambda v: [[0x22, 0xF1, 4, 0, 4, 0x3D, _step(v, 10)]]}),
+    (0x046D, {0x0A1F: "Logitech G930"},
+     {"sel": (0xFF00, 1), "size": 64, "feature": True, "bat_get": ([0xFF, 9, 0, 0xFD, 0xF4, 0x10, 5, 0xB1, 0xBF, 0xA0, 4],
+                                                                 lambda r: (min(100, max(0, round((r[13] - 44) * 100 / 47))), False)),
+      "side": lambda v: [[0xFF, 0x0A, 0, 0xFF, 0xF4, 0x10, 5, 0xDA, 0x8F, 0xF2, 1, round(v * 1.28)]]}),
+    (0x1E7D, {0x3A37: "ROCCAT Elo 7.1 Air"},
+     {"size": 64, "sleep_max": 60, "sleep": lambda m: [[0xA1, 4, 6, 0x54, m * 60 >> 8, m * 60 & 255]],
+      "light": lambda on: [[0xFF, 2], [0xFF, 3, 0, 1, 0, 1], [0xFF, 4, 0, 0] + [0xFF if on else 0] * 3, [0xFF, 1]]}),
+    (0x1E7D, {0x3A34: "ROCCAT Elo 7.1 USB"},
+     {"size": 16, "light": lambda on: [[0xFF, 2], [0xFF, 3, 0, 1], [0xFF, 4, 0, 0, 0xF4] if on else [0xFF, 4], [0xFF, 1]]}),
+    (0x17EF, {0xA07D: "Lenovo Wireless VoIP"},
+     {"sel": (0xFF07, 0x222), "size": 61, "feature": True, "side": lambda v: [[0x24, 0x0E, 1, _step(v, 5)]],
+      "bat": ([0x24, 1], lambda r: len(r) > 7 and r[:2] == b"\x27\x01", lambda r: None if r[2] else (min(100, r[7]), False))}),
+    *((v, {p: n}, {"sel": (0xFF90, 1), "size": 64, "bat": ([0x55, 0x65, 1], lambda r: len(r) > 3 and r[:2] == b"\x55\x65" and r[3] == 2,
+                                                           lambda r: (min(100, r[2]), False))})
+      for v, p, n in ((0x3837, 0x6045, "MCHOSE X9 Wireless"), (0x291D, 0x385D, "MCHOSE V9 Pro Wireless"))),
+)
+SLEEP_MINUTES = (0, 1, 5, 10, 15, 30, 45, 60, 90)
+
+
+class Headset(Gear):
+    def __init__(self, vid, pid, name, spec, path, side_path):
+        maker = "SteelSeries " if vid == 0x1038 else ""
+        super().__init__(maker + name, f"{vid:04X}:{pid:04X}", ("headset",))
+        self.s, self.path, self.side_path = spec, path, side_path
+        self.readable = "bat" in spec or "bat_get" in spec
+        if "side" in spec or ("side_feature" in spec and side_path):
+            self.controls.append(ctl("side", "Saját hang", "range", lo=0, hi=100, step=1, suffix="%"))
+        if "onoff" in spec:
+            self.controls.append(ctl("onoff", "Saját hang", "switch"))
+        if "sleep" in spec:
+            top = 30 if pid in (0x1718, 0x0AC4) else spec.get("sleep_max", 90)
+            self.controls.append(ctl("sleep", "Kikapcsolás tétlenül", "choice", options=[
+                (m, f"{m} perc" if m else "Soha") for m in SLEEP_MINUTES if m <= top and (pid != 0x1290 or m % 10 == 0)]))
+        if "light" in spec:
+            self.controls.append(ctl("light", "Fények", "switch"))
+        self.note = "A fejhallgató nem árulja el, mire van állítva; az itt beállított érték érvényes." if self.controls else ""
+
+    def read(self):
+        s = self.s
+        with _Port(self.path) as p:
+            if "bat_get" in s:
+                p.feature(s["bat_get"][0], s["size"])
+                for _i in range(3):
+                    time.sleep(0.1)
+                    r = bytes(p.h.get_feature_report(0xFF, s["size"]))
+                if len(r) < 14 or not r[13]:
+                    raise GearError(NO_ANSWER)
+                self.battery = s["bat_get"][1](r)
+                return
+            if "wake" in s and hasattr(p.h, "get_input_report"):
+                try:
+                    p.h.get_input_report(s["wake"], 64)
+                except (OSError, ValueError):
+                    pass
+
+            def ask(q, ok=None):
+                same = ok or (lambda r: len(r) > 6 and r[:3] == bytes(q[:3]) if len(q) == 3 else len(r) > 0)
+                return p.ask(q, s["size"], same, 1500, s.get("feature", False))
+            off = OFFLINE
+            try:
+                if "online" in s and not s["online"][1](ask(s["online"][0])):
+                    raise GearError(off)
+                r = s["bat"][2](ask(s["bat"][0], s["bat"][1]))
+                if r is None:
+                    raise GearError(off)
+                if "charging" in s:
+                    q, yes = s["charging"]
+                    r = (r[0], yes(ask(q, lambda x: len(x) > 6 and x[:1] in (bytes(q[:1]), b"\x0b"))))
+            except IndexError:
+                raise GearError(NO_ANSWER) from None
+        self.battery = r
+
+    def write(self, cid, v):
+        s = self.s
+        if cid == "side" and "side_feature" in s:
+            with _Port(self.side_path) as p:
+                p.feature(s["side_feature"](v), s.get("side_len", 64))
+            return None
+        with _Port(self.path) as p:
+            for d in s[cid](v) + s.get("save", []):
+                (p.feature if s.get("feature") else p.write)(d, s["size"])
+                time.sleep(0.03)
+        return None
+
+
+OFFLINE = "A fejhallgató ki van kapcsolva, vagy nincs a vevő közelében."
+
+
+class SonyInzone(Gear):
+    MODELS = {0x0EBF: ("INZONE H5", (0xFF04, 2)), 0x0FA8: ("INZONE H9 II", (0xFF04, 1))}
+
+    def __init__(self, pid, path):
+        super().__init__(f"Sony {self.MODELS[pid][0]}", f"054C:{pid:04X}", ("headset",))
+        self.path, self.tid = path, 1
+        self.controls = [ctl("side", "Saját hang", "range", lo=0, hi=100, step=1, suffix="%")]
+        if pid == 0x0FA8:
+            self.controls.append(ctl("sleep", "Kikapcsolás tétlenül", "choice", options=[(m, f"{m} perc" if m else "Soha") for m in
+                                                                                         (0, 5, 15, 30, 60, 180)]))
+
+    def _ask(self, event, kind, *data):
+        self.tid = self.tid % 0xFFFE + 1 if self.tid > 1 else 2
+        lo, hi = self.tid & 255, self.tid >> 8
+        body = bytes([0x96, 0xC3, 0x41, event, kind, lo, hi, *data])
+        q = bytes([2, 12 + len(data), 1, 0, 0xFC, 8 + len(data)]) + body + bytes([sum(body) & 255])
+        want = (0x20, 0xA0) if kind == 2 else (0x10, 0xA0)
+        with _Port(self.path) as p:
+            r = p.ask(q, 64, lambda r: len(r) > 13 and r[0] == 2 and r[2:4] == b"\x04\xff" and r[6:8] == b"\x96\xc3" and
+                      r[9] == event and r[10] in want and r[11:13] == bytes([lo, hi]), 1500)
+        return r[13:]
+
+    def read(self):
+        r = self._ask(4, 1)
+        if len(r) < 2 or r[1] > 100:
+            raise GearError(OFFLINE)
+        self.battery = (r[1], bool(r[0]))
+        r = self._ask(0x23, 1)
+        if r and r[0] <= 50:
+            self.controls[0]["value"] = r[0] * 2
+
+    def write(self, cid, v):
+        self._ask(*((0x23, 2, _step(v, 50), 0xFF) if cid == "side" else (0x81, 2, v, v)))
+
+
+class Jabra(Gear):
+    """Jabra headsets, on their own cable or through a Link 380 / 390 dongle."""
+    MODELS = {**dict.fromkeys((0x24C7, 0x24C8, 0x24C9, 0x24CA), ("Link 380", 4, 1)), **dict.fromkeys((0x2E50, 0x2E51, 0x2E56, 0x2E57), ("Link 390", 4, 5)),
+              **dict.fromkeys((0x2517, 0x2518, 0x2519), ("Evolve2 65 Flex", 8, 1)), **dict.fromkeys((0x2546, 0x2547, 0x2548), ("Evolve3 75", 8, 5))}
+    SIDE = (-9, -6, -3, 0, 3, 6)
+
+    def __init__(self, pid, path):
+        name, self.to, _usage = self.MODELS[pid]
+        super().__init__(f"Jabra {name}", f"0B0E:{pid:04X}", ("headset",))
+        self.path, self.seq = path, 0
+
+    def _ask(self, kind, cmd, sub, *data):
+        self.seq = (self.seq + 1) & 255
+        with _Port(self.path) as p:
+            r = p.ask([5, self.to, 0, self.seq, kind << 6 | 6 + len(data), cmd, sub, *data], 64,
+                      lambda r: len(r) > 8 and r[0] == 5 and r[4] >> 6 == 3 and r[3] == self.seq, 1500)
+        if r[5] == 0xFE:
+            raise GearError(OFFLINE if r[6] in (0xF3, 0xF4, 0xF5) else "A fejhallgató nem ismeri ezt a beállítást.")
+        return r[7:7 + max(0, (r[4] & 0x3F) - 6)]
+
+    def read(self):
+        r = self._ask(1, 0x12, 2)
+        if len(r) < 2:
+            raise GearError(NO_ANSWER)
+        self.battery, self.controls = (min(100, r[1]), bool(r[0] & 1)), []
+        for cid, label, sub in (("side", "Saját hang", 0x7C), ("voice", "Beszélő visszajelzés", 0x3A), ("sleep", "Kikapcsolás tétlenül", 0x90)):
+            try:
+                r = self._ask(1, 0x13, sub)             # only what the headset itself answers to is offered
+            except GearError:
+                continue
+            if cid == "side" and len(r) > 1:
+                db = r[1] - 256 if r[1] > 127 else r[1]
+                self.controls.append({**ctl(cid, label, "choice", options=[(-99, "Kikapcsolva")] + [(d, f"{d:+d} dB") for d in self.SIDE]),
+                                      "value": -99 if r[0] else db})
+            elif cid == "voice" and r:
+                self.controls.append({**ctl(cid, label, "switch"), "value": bool(r[0])})
+            elif cid == "sleep" and r:
+                have = sorted({0, 5, 10, 15, 30, 60, 120, r[0] * 5})
+                self.controls.append({**ctl(cid, label, "choice", options=[(m, f"{m} perc" if m else "Soha") for m in have]), "value": r[0] * 5})
+
+    def write(self, cid, v):
+        self._ask(2, 0x13, *{"side": lambda: (0x7C, 1, 0) if v == -99 else (0x7C, 0, v & 255), "voice": lambda: (0x3A, 1 if v else 0),
+                             "sleep": lambda: (0x90, v // 5)}[cid]())
+
+
+class Virtuoso(Gear):
+    MODELS = {0x0A64: "Virtuoso XT", 0x0A62: "Virtuoso XT (USB)", 0x0A3E: "Virtuoso SE", 0x0A3D: "Virtuoso SE (USB)"}
+
+    def __init__(self, pid, path):
+        super().__init__(f"Corsair {self.MODELS[pid]}", f"1B1C:{pid:04X}", ("headset",))
+        self.path, self.first = path, (8, 9) if pid == 0x0A62 else (9, 8)
+        if pid in (0x0A64, 0x0A62):
+            self.controls.append(ctl("side", "Saját hang", "range", lo=0, hi=100, step=1, suffix="%"))
+        self.controls.append(ctl("sleep", "Kikapcsolás tétlenül", "choice", options=[(m, f"{m} perc" if m else "Soha") for m in SLEEP_MINUTES]))
+
+    def _ask(self, p, to, cmd, *d, ms=1000):
+        r = p.ask([2, to, cmd, *d], 64, lambda r: len(r) > 7 and r[0] == 1 and r[1] == (0 if to == 8 else 1) and r[2] == cmd, ms)
+        if r[3]:
+            raise GearError(NO_ANSWER if cmd == 2 else "A fejhallgató nem ismeri ezt a beállítást.")
+        return int.from_bytes(r[4:8], "little")
+
+    def _target(self, p):
+        for to in self.first:
+            try:
+                return to, self._ask(p, to, 2, 0x0F, ms=300)
+            except GearError:
+                pass
+        raise GearError(OFFLINE)
+
+    def read(self):
+        with _Port(self.path) as p:
+            to, level = self._target(p)
+            try:
+                on = self._ask(p, to, 2, 0x10) == 1
+            except GearError:
+                on = False
+        self.battery = (min(100, level // 10), on)
+
+    def write(self, cid, v):
+        with _Port(self.path) as p:
+            to, _level = self._target(p)
+
+            def put(prop, n):
+                self._ask(p, to, 1, prop, 0, *n.to_bytes(4, "little"))
+            put(3, 2)                                   # it takes changes in the program's mode only
+            try:
+                put(0x46 if cid == "side" else 0x0D, 1 if v else 0)
+                if v:
+                    put(*((0x47, v * 10) if cid == "side" else (0x0E, v * 60000)))
+            finally:
+                put(3, 1)
+
+
+# --------------------------------------------------------------------------- what is plugged in
+def gear_find(infos=None):
+    """The devices with extended support among the connected ones. Nothing is sent to them here."""
+    by, out = {}, []
+    for d in hid_list(0, 0) if infos is None else infos:
+        by.setdefault((d["vendor_id"], d["product_id"]), []).append(d)
+
+    def at(devs, sel):
+        return next((d["path"] for d in devs if (d["usage_page"], d["usage"]) == sel), None)
+
+    def on(devs, n):
+        """Command collection of an interface (None: any): the maker's own page first, never one that carries keys or movement."""
+        c = [d for d in devs if n in (None, _iface(d)) and (d["usage_page"], d["usage"]) not in ((1, 2), (1, 6))]
+        c.sort(key=lambda d: d["usage_page"] < 0xFF00)
+        return c[0]["path"] if c else None
+    for (vid, pid), devs in by.items():
+        name = next((d.get("product_string") or "" for d in devs if d.get("product_string")), "").strip()
+        use = {(d["usage_page"], d["usage"]) for d in devs}
+        g = None
+        if (vid, pid) in HID_NAMES:                     # the Thor 303 has its own driver, and stops when it is asked much
+            continue
+        hs = next(((names[pid], spec) for v, names, spec in HEADSETS if v == vid and pid in names), None)
+        if hs:
+            spec = hs[1]
+            path = at(devs, spec["sel"]) if "sel" in spec else on(devs, spec.get("iface"))
+            if path:
+                g = Headset(vid, pid, hs[0], spec, path, at(devs, spec["side_sel"]) if "side_sel" in spec else None)
+        elif vid == 0x054C and pid in SonyInzone.MODELS:
+            path = at(devs, SonyInzone.MODELS[pid][1])
+            g = SonyInzone(pid, path) if path else None
+        elif vid == 0x0B0E and pid in Jabra.MODELS:
+            path = at(devs, (0xFF00, Jabra.MODELS[pid][2]))
+            g = Jabra(pid, path) if path else None
+        elif vid == 0x1B1C and pid in Virtuoso.MODELS:
+            path = at(devs, (0xFF42, 1))
+            g = Virtuoso(pid, path) if path else None
+        elif vid == 0x1532 and pid in RAZER:
+            g = RazerMouse(pid, devs)
+            g = g if g.paths else None
+        elif vid == 0x1038:
+            row = next((r for r in STEEL_MICE if pid in r[1]), None)
+            path = on(devs, row[2]) if row else None
+            g = SteelMouse(pid, row, path) if path else None
+        elif vid == 0x046D and pid in LITRA:
+            path = at(devs, (0xFF43, 0x202))
+            g = Litra(pid, path) if path else None
+        elif vid == 0x046D:
+            path = at(devs, (0xFF00, 2)) or at(devs, (0xFF43, 0x202))
+            kinds = {"mouse", "keyboard"} if pid in LOGI_RECEIVERS else {"mouse"} if (1, 2) in use else {"keyboard"} if (1, 6) in use else None
+            g = Logitech(pid, path, at(devs, (0xFF00, 1)), kinds, name) if path and kinds else None
+        elif (0xFF60, 0x61) in use and (1, 6) in use:
+            g = ViaKeyboard(vid, pid, at(devs, (0xFF60, 0x61)), name)
+        if g:
+            out.append(g)
+    return out
+
+
+# --------------------------------------------------------------------------- the card on the Mouse / Keyboard / Headset / LED strips page
+class GearCard(QFrame):
+    """Settings of one device with extended support. Only what the user moves is sent."""
+    def __init__(self, win, gear):
+        super().__init__()
+        self.win, self.gear = win, gear
+        self.setObjectName("card")
+        lay = QVBoxLayout(self); lay.setContentsMargins(20, 16, 20, 20); lay.setSpacing(12)
+        head = QHBoxLayout(); head.setSpacing(12)
+        self.title = QLabel(); self.title.setObjectName("cardTitle"); head.addWidget(self.title, 1)
+        self.btn = _btn("Beolvasás", fn=self.read); head.addWidget(self.btn); lay.addLayout(head)
+        self.battery = QLabel(); lay.addWidget(self.battery)
+        self.body = QVBoxLayout(); self.body.setSpacing(12); lay.addLayout(self.body)
+        self.note = _hint(""); lay.addWidget(self.note)
+        self._todo = {}
+        self._timer = QTimer(self); self._timer.setSingleShot(True); self._timer.setInterval(250); self._timer.timeout.connect(self._send)
+        self.render()
+
+    @staticmethod
+    def battery_text(b):
+        if not b:
+            return "nincs adat"
+        pct, on = b
+        return "töltés alatt" if pct is None and on else "nincs adat" if pct is None else f"{pct} %" + (" · tölt" if on else "")
+
+    def render(self):
+        g = self.gear
+        self.title.setText(g.name)
+        self.btn.setVisible(g.readable); self.btn.setEnabled(True)
+        self.battery.setVisible(g.battery is not None)
+        if g.battery is not None:
+            self.battery.setText(f"Akkumulátor: {self.battery_text(g.battery)}")
+        _clear(self.body)
+        for c in g.controls:
+            self.body.addWidget(self._row(c))
+        note = " ".join(tr(x) for x in ("" if g.controls or g.battery else
+                                        "A Beolvasás gombbal kérdezi le az eszközt. Addig a program nem küld neki semmit.", g.note) if x)
+        self.note.setText(note); self.note.setVisible(bool(note))
+
+    def _row(self, c):
+        w = QWidget(); r = QHBoxLayout(w); r.setContentsMargins(0, 0, 0, 0); r.setSpacing(12)
+        if c["kind"] == "switch":
+            b = QCheckBox(c["label"]); b.setChecked(bool(c["value"])); b.toggled.connect(lambda v: self._set(c, v)); r.addWidget(b)
+            r.addStretch(1)
+            return w
+        lab = QLabel(c["label"]); lab.setMinimumWidth(150); r.addWidget(lab)
+        if c["kind"] == "info":
+            r.addWidget(QLabel(f"Akkumulátor: {self.battery_text(c['value'])}"), 1)
+        elif c["kind"] == "choice":
+            cb = QComboBox(); cb.setPlaceholderText("–")
+            for v, text in c["options"]:
+                cb.addItem(text, v)
+            cb.setCurrentIndex(cb.findData(c["value"]) if c["value"] is not None else -1)
+            cb.activated.connect(lambda _i: self._set(c, cb.currentData())); r.addWidget(cb); r.addStretch(1)
+        elif c["kind"] == "color":
+            sw = Swatch("#%02x%02x%02x" % tuple(c["value"] or (139, 92, 255)), 34)
+
+            def pick(h):
+                sw.set_color(h); self._set(c, hex_rgb(h))
+            sw.changed.connect(pick); r.addWidget(sw); r.addLayout(palette_row(26, pick)); r.addStretch(1)
+        else:
+            lo, step = c["lo"], c["step"]
+            s = QSlider(Qt.Horizontal); s.setRange(0, (c["hi"] - lo) // step)
+            box = QSpinBox(); box.setRange(lo, c["hi"]); box.setSingleStep(step); box.setSuffix(c.get("suffix", ""))
+            box.setKeyboardTracking(False); box.setFixedWidth(104)
+            v = c["value"] if c["value"] is not None else lo
+            s.setValue(round((v - lo) / step)); box.setValue(v)
+
+            def moved(i):
+                box.blockSignals(True); box.setValue(lo + i * step); box.blockSignals(False)
+                self._set(c, lo + i * step)
+
+            def typed(n):
+                n = lo + round((n - lo) / step) * step          # the device knows whole steps only
+                s.blockSignals(True); s.setValue((n - lo) // step); s.blockSignals(False)
+                box.blockSignals(True); box.setValue(n); box.blockSignals(False)
+                self._set(c, n)
+            s.valueChanged.connect(moved); box.valueChanged.connect(typed)
+            r.addWidget(s, 1); r.addWidget(box)
+        return w
+
+    def _set(self, c, v):
+        self._todo[c["id"]] = (c, v)
+        self._timer.start()
+
+    def _send(self):
+        todo, self._todo = self._todo, {}
+        g = self.gear
+        for cid, (c, v) in todo.items():
+            def done(got, c=c, v=v):
+                c["value"] = v if got is None else got
+                if got is not None and got != v and not self._timer.isActive():
+                    self.win.gear_changed(g)            # the device chose another value than asked for: show that
+            self.win.run(g.write, cid, v, ok=f"{g.name}: beállítva.", done=done, coalesce=f"gear {g.key} {cid}",
+                         fail=lambda: self._timer.isActive() or self.win.gear_changed(g))
+
+    def read(self):
+        self.btn.setEnabled(False)
+        self.win.run(self.gear.read, ok=f"{self.gear.name}: beolvasva.", done=lambda _r: self.win.gear_changed(self.gear),
+                     fail=lambda: self.win.gear_changed(self.gear))
 
 
 # ==============================================================================
