@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.16.8"
+__version__ = "2.16.9"
 
 
 # ==============================================================================
@@ -2811,7 +2811,6 @@ def paint_keyboard(p, rect, cfg, t, detail=True):
     avg = QColor(sum(c.red() for c in colors) // len(colors), sum(c.green() for c in colors) // len(colors),
                  sum(c.blue() for c in colors) // len(colors))
     if detail:  # soft light spill on the desk around the keyboard
-        g = QLinearGradient(body.topLeft(), body.bottomLeft())
         for edge in (body.adjusted(-s * 0.5, -s * 0.35, s * 0.5, s * 0.35), body.adjusted(-s * 0.25, -s * 0.18, s * 0.25, s * 0.18)):
             a = QColor(avg); a.setAlpha(40)
             p.setPen(Qt.NoPen); p.setBrush(a); p.drawRoundedRect(edge, s * 0.9, s * 0.9)
@@ -3550,8 +3549,14 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 
 # --------------------------------------------------------------------------- helpers
 class _Signals(QObject):
+    """Kept alive until its answer has arrived in the window's thread. Without this the finished job took it along, and an
+    answer meant for a plain function or lambda was lost (one failed reading then stopped the measuring for good)."""
     done = Signal(object)
     failed = Signal(str)
+    alive = set()
+
+    def over(self, *_a):
+        self.alive.discard(self)
 
 
 class Job(QRunnable):
@@ -3561,6 +3566,8 @@ class Job(QRunnable):
         self.signals = _Signals()
 
     def run(self):
+        s = self.signals
+        s.alive.add(s); s.done.connect(s.over); s.failed.connect(s.over)      # connected last: it is told after everybody else
         try:
             res = self.fn(*self.args, **self.kw)
         except Exception as e:  # noqa: BLE001 - surface every device error in the UI
@@ -6051,7 +6058,6 @@ if IS_WIN:
         cur = {"w": m.dmPelsWidth, "h": m.dmPelsHeight, "hz": m.dmDisplayFrequency, "bits": m.dmBitsPerPel,
                "orient": m.dmDisplayOrientation} if m else {}
         pos = (m.dmPositionX, m.dmPositionY) if m else (0, 0)
-        native = _display_dm(dev, -1)
         modes, seen, k = [], set(), 0
         while True:
             mm = _display_dm(dev, k)
@@ -6064,7 +6070,6 @@ if IS_WIN:
         info = {"dev": dev, "primary": bool(d.StateFlags & 4), "x": pos[0], "y": pos[1], "cur": cur,
                 "modes": sorted(modes, reverse=True), "name": "", "maker": "", "model": "", "inch": None, "serial": "",
                 "year": None, "tech": "", "hdr": None, "bits_color": None, "scale": None, "sdr": None}
-        mon = ctypes.windll.user32
         p = _display_path_for(dev)
         if p:
             t = display_TGT_NAME()
@@ -8506,7 +8511,6 @@ else:
             mouse = code in macros_MOUSE_CODES
             if not mouse and code >= macros_ec.BTN_MISC:  # left/right button, touch, ... : never ours
                 self._pass(d, ev); return
-            down = val != 0
             if self.recorder is not None and not mouse:
                 if val != 2:
                     self.recorder.append([code, "down" if val else "up", time.perf_counter()])
@@ -12340,6 +12344,16 @@ def nvidia_smi():
     return gpus
 
 
+class _PdhValue(ctypes.Structure):
+    _fields_ = [("status", ctypes.c_ulong), ("pad", ctypes.c_ulong), ("value", ctypes.c_double)]
+
+
+class _PdhItem(ctypes.Structure):
+    # one type for the whole run: ctypes keeps every type a pointer was made of for ever, so a new one per reading
+    # lost 12 KB each time (half a gigabyte a day with the on-screen display on)
+    _fields_ = [("name", ctypes.c_wchar_p), ("status", ctypes.c_ulong), ("pad", ctypes.c_ulong), ("value", ctypes.c_double)]
+
+
 class _CpuPerf:
     """Real current CPU clock: base clock x '% Processor Performance' (Windows performance counter, no admin)."""
 
@@ -12355,11 +12369,8 @@ class _CpuPerf:
 
     def percent(self):
         ct = self.ct
-
-        class V(ct.Structure):
-            _fields_ = [("status", ct.c_ulong), ("pad", ct.c_ulong), ("value", ct.c_double)]
         self.pdh.PdhCollectQueryData(self.q)
-        v = V()
+        v = _PdhValue()
         if self.pdh.PdhGetFormattedCounterValue(self.c, 0x00000200, None, ct.byref(v)) != 0:  # PDH_FMT_DOUBLE
             return None
         return v.value
@@ -12378,10 +12389,7 @@ class _PdhArray:
         self.pdh.PdhCollectQueryData(self.q)
 
     def read(self):
-        ct = self.ct
-
-        class Item(ct.Structure):
-            _fields_ = [("name", ct.c_wchar_p), ("status", ct.c_ulong), ("pad", ct.c_ulong), ("value", ct.c_double)]
+        ct, Item = self.ct, _PdhItem
         self.pdh.PdhCollectQueryData(self.q)
         size, count = ct.c_ulong(0), ct.c_ulong(0)
         self.pdh.PdhGetFormattedCounterArrayW(self.c, 0x200, ct.byref(size), ct.byref(count), None)
