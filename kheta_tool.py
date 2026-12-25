@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.17.1"
+__version__ = "2.17.2"
 
 
 # ==============================================================================
@@ -1052,6 +1052,11 @@ EN_TEXT = {
     'Natív': 'Native',
     'Nem elérhető': 'Not reachable',
     'iLink lámpa': 'iLink lamp',
+    'Hideg fehér': 'Cold white',
+    'Fehér': 'White',
+    'Meleg fehér': 'Warm white',
+    'Ha a lámpa színre állítva elalszik, csak fehéren tud világítani: válassz fehéret.': 'If the lamp goes dark when set to a colour, it can only glow white: choose a white.',
+    'A lámpa nem elérhető Bluetooth-on. Zárd be a telefonos appot (egyszerre csak egy eszköz csatlakozhat hozzá), áramtalanítsd a lámpát 10 másodpercre, vidd közelebb a géphez, és próbáld újra.': 'The lamp cannot be reached over Bluetooth. Close the phone app (only one device can be connected at a time), unplug the lamp for 10 seconds, bring it closer to the PC and try again.',
     'Nem ismerem fel a vezérlését (szolgáltatások: ': 'I do not recognise its control (services: ',
     'Nem ismerem fel a vezérlését – válassz protokollt a „Hozzáadás ezzel” listában.': 'I do not recognise its control – choose a protocol in the "Add with" list.',
     'Nem lassul be teli vonalon sem': 'Does not slow down even on a full line',
@@ -1418,6 +1423,7 @@ EN_FMT = [
     ('<b>I²C busz</b> (alaplap / memória fényéhez): {}', '<b>I²C bus</b> (for the motherboard / memory lighting): {}'),
     ('{} módosítás elmentve (az eredeti mentése: {}).', '{} changes saved (backup of the original: {}).'),
     ('A(z) {}. DPI szint ki van kapcsolva az egérben.', 'DPI level {} is turned off in the mouse.'),
+    ('„{}” csatlakoztatva – fehéren kell világítania.', '"{}" connected – it should glow white.'),
     ('„{}” csatlakoztatva – lilán kell világítania.', '"{}" connected – it should glow purple.'),
     ('Nem érvényes JSON ({}) – nem módosítható itt.', 'Not valid JSON ({}) – it cannot be edited here.'),
     ('{} (P0 = teljes teljesítmény, P8 = pihen)', '{} (P0 = full performance, P8 = resting)'),
@@ -11476,6 +11482,7 @@ def ble_signal(rssi):
 
 def discover_ble(t=6.0):
     """Returns (recognised strips, other named Bluetooth devices that could be added by hand)."""
+    _ble_links.drop()               # a connected lamp is silent, the search would miss it
     BleakScanner = _bleak().BleakScanner
 
     async def scan():
@@ -11517,6 +11524,7 @@ def discover_ble(t=6.0):
 
 def probe_ble(address):
     """Connects and looks at the GATT services to guess the protocol. Returns (proto or None, text for the user)."""
+    _ble_links.drop(address)
     BleakClient = _bleak().BleakClient
 
     async def go():
@@ -12242,18 +12250,160 @@ def _magichome_send(ip, payload):
         c.sendall(payload)
 
 
+BLE_AWAY = ("A lámpa nem elérhető Bluetooth-on. Zárd be a telefonos appot (egyszerre csak egy eszköz csatlakozhat hozzá), "
+            "áramtalanítsd a lámpát 10 másodpercre, vidd közelebb a géphez, és próbáld újra.")
+
+
+def _ble_away(e):
+    """Was the device simply not there (switched off, too far, or taken by the phone app)?"""
+    return isinstance(e, TimeoutError) or type(e).__name__ == "BleakDeviceNotFoundError" or "not found" in str(e).lower()
+
+
+class _BleLinks:
+    """Keeps the connection of lamps that cannot stand a new one for every command. They take a single connection, blink
+    or vanish from the air for a while when it is dropped, so it stays open and is closed after a minute of rest."""
+    REST = 60
+
+    def __init__(self):
+        self.loop, self.links, self.lock = None, {}, threading.Lock()
+
+    def call(self, coro):
+        import asyncio  # loaded only when a Bluetooth scan / write needs it (saves memory)
+        with self.lock:
+            if self.loop is None:
+                self.loop = asyncio.new_event_loop()
+                threading.Thread(target=self.loop.run_forever, daemon=True, name="ble-links").start()
+        return asyncio.run_coroutine_threadsafe(coro, self.loop).result(90)
+
+    async def open(self, address, notify):
+        """{"c": client, "say": queue of its answers, "look": what was sent last}, connected."""
+        import asyncio
+        x = self.links.get(address)
+        if x and x["c"].is_connected:
+            if x["timer"]:
+                x["timer"].cancel()
+            return x
+        if x:
+            await self.close(address)
+        for last in (False, True):
+            c = _bleak().BleakClient(address, timeout=12)
+            try:
+                await c.connect()
+                break
+            except Exception as e:  # noqa: BLE001 - BleakError, OSError, timeout: they often answer the second time
+                if last:
+                    raise RuntimeError(BLE_AWAY) if _ble_away(e) else e
+                await asyncio.sleep(1)
+        x = self.links[address] = {"c": c, "say": asyncio.Queue(), "look": None, "timer": None}
+        try:
+            await asyncio.wait_for(c.start_notify(notify, lambda _ch, d: x["say"].put_nowait(bytes(d))), 3)
+        except Exception:  # noqa: BLE001 - it can be controlled without its answers as well
+            pass
+        return x
+
+    def rest(self, address):
+        import asyncio
+        x = self.links.get(address)
+        if x:
+            x["timer"] = self.loop.call_later(self.REST, lambda: asyncio.ensure_future(self.close(address)))
+
+    async def close(self, address):
+        import asyncio
+        x = self.links.pop(address, None)
+        if x:
+            if x["timer"]:
+                x["timer"].cancel()
+            try:
+                await asyncio.wait_for(x["c"].disconnect(), 5)
+            except Exception:  # noqa: BLE001 - it is gone anyway
+                pass
+
+    def drop(self, address=None):
+        """Lets go of a lamp (or all): only then can a search or another program see it."""
+        for a in [address] if address else list(self.links):
+            if a in self.links:
+                self.call(self.close(a))
+
+
+_ble_links = _BleLinks()
+ILINK_NOTIFY = "0000a042-0000-1000-8000-00805f9b34fb"
+WHITES = {"white_cold": 1, "white": 3, "white_warm": 5}      # iLink: 1 = 6000 K ... 5 = 3000 K
+
+
+def _ilink_state(d):
+    """(on, brightness, (r, g, b)) from the lamp's status message, None for any other message."""
+    return (d[11] == 1, d[10], tuple(d[5:8])) if len(d) >= 12 and d[:5] == bytes((0x55, 0xAA, 0x09, 0x88, 0x15)) else None
+
+
+async def _ilink_set(address, on, look, bri):
+    """look: packet of the colour or white tone. Sends only what is needed: a repeated "on" or colour makes it blink."""
+    import asyncio
+    x = await _ble_links.open(address, ILINK_NOTIFY)
+    c = x["c"]
+    ch = c.services.get_characteristic(ILINK_CHAR)
+    sure = ch is not None and "write-without-response" not in ch.properties and "write" in ch.properties
+
+    async def send(p, wait):
+        try:
+            await asyncio.wait_for(c.write_gatt_char(ILINK_CHAR, bytes(p), response=sure), 1.5)
+        except (TimeoutError, asyncio.TimeoutError):
+            pass                        # the command is carried out at once, some lamps only never confirm it
+        await asyncio.sleep(wait)
+    try:
+        while not x["say"].empty():
+            x["say"].get_nowait()
+        await send(_ilink_packet(0x01, 0x08, 0x15, 0x06), 0)
+        state, end = None, time.monotonic() + 1
+        while state is None and time.monotonic() < end:
+            try:
+                state = _ilink_state(await asyncio.wait_for(x["say"].get(), 0.5))
+            except (TimeoutError, asyncio.TimeoutError):
+                pass
+        if not on:
+            await send(_ilink_packet(0x01, 0x08, 0x05, 0), 0.1)
+            x["look"] = None
+            return
+        if not (state and state[0]):
+            await send(_ilink_packet(0x01, 0x08, 0x05, 1), 0.3)
+            x["look"] = None
+        level = max(1, round(bri * 2.55))
+        same = x["look"] == look
+        if not same:
+            await send(look, 0.1)       # the lamp forgets its brightness here, so that comes after it
+        if not (same and state and state[1] == level):
+            await send(_ilink_packet(0x01, 0x08, 0x01, level), 0.1)
+        x["look"] = look
+    except Exception as e:  # noqa: BLE001 - the connection broke meanwhile: a fresh one next time
+        await _ble_links.close(address)
+        raise RuntimeError(BLE_AWAY) if _ble_away(e) else e
+    finally:
+        _ble_links.rest(address)
+
+
+def _ilink_send(address, *a):
+    try:
+        _ble_links.call(_ilink_set(address, *a))
+    except Exception as e:  # noqa: BLE001
+        if str(e) == BLE_AWAY:
+            raise
+        _ble_links.call(_ilink_set(address, *a))            # broken connection: once more on a new one
+
+
 def _ble_write(address, char, packets):
     BleakClient = _bleak().BleakClient
 
     async def go():
         async with BleakClient(address, timeout=12) as c:
-            ch = c.services.get_characteristic(char)    # iLink lamps take only confirmed writes
+            ch = c.services.get_characteristic(char)    # some take only confirmed writes
             sure = ch is not None and "write-without-response" not in ch.properties and "write" in ch.properties
             for p in packets:
                 await c.write_gatt_char(char, bytes(p), response=sure)
                 await asyncio.sleep(0.05)
     import asyncio  # loaded only when a Bluetooth scan / write needs it (saves memory)
-    asyncio.run(go())
+    try:
+        asyncio.run(go())
+    except Exception as e:  # noqa: BLE001
+        raise RuntimeError(BLE_AWAY) if _ble_away(e) else e
 
 
 def _ilink_packet(*data):
@@ -12314,10 +12464,10 @@ def set_state(strip, color=(255, 255, 255), brightness=100, on=True, effect="sta
             pk.append([0x56, round(r * k), round(g * k), round(b * k), 0x00, 0xF0, 0xAA])
         _ble_write(a, BLE_CHARS[p], pk)
     elif p == "ble_ilink":
-        pk = [_ilink_packet(0x01, 0x08, 0x05, 1 if on else 0)]
-        if on:
-            pk += [_ilink_packet(0x03, 0x08, 0x02, r, g, b), _ilink_packet(0x01, 0x08, 0x01, max(1, round(bri * 2.55)))]
-        _ble_write(a, ILINK_CHAR, pk)
+        # white has its own LEDs; many of these lamps have no others and go dark when they get a colour
+        tone = WHITES.get(effect) or (3 if r == g == b and r else 0)
+        look = _ilink_packet(0x01, 0x08, 0x09, tone) if tone else _ilink_packet(0x03, 0x08, 0x02, r, g, b)
+        _ilink_send(a, on, look, bri)
     elif p in PROTOCOLS and p.startswith("ble_"):
         _ble_write(a, BLE_CHARS.get(p, SERIAL_CHAR), _ble_lamp_packets(strip, (r, g, b), bri, on))
     elif p in PROTOCOLS:
@@ -12412,7 +12562,8 @@ def apply_combo_everywhere(win, c):
         x["on"] = effect != "off"
         if effect != "off":
             x["color"] = color
-        x["effect"] = "rainbow" if effect == "rainbow" else "static"
+        if not str(x.get("effect")).startswith("white"):      # a lamp set to white may have no colours at all
+            x["effect"] = "rainbow" if effect == "rainbow" else "static"
         win.run(apply_strip, x, coalesce=f"strip:{x['dev']['address']}")
     settings_save(win.cfg)
     win.strips.render()
@@ -12450,8 +12601,13 @@ class StripCard(QFrame):
         self.bri = QSlider(Qt.Horizontal); self.bri.setRange(1, 100); self.bri.setValue(x.get("brightness", 100))
         row.addWidget(self.bri, 1)
         self.effect = QComboBox(); self.effect.addItem("Állandó szín", "static"); self.effect.addItem("Szivárvány", "rainbow")
-        self.effect.setCurrentIndex(1 if x.get("effect") == "rainbow" else 0)
-        if d.proto not in ("wled", "magichome"):
+        if d.proto == "ble_ilink":
+            self.effect.removeItem(1)
+            for text, k in (("Hideg fehér", "white_cold"), ("Fehér", "white"), ("Meleg fehér", "white_warm")):
+                self.effect.addItem(text, k)
+            self.effect.setToolTip("Ha a lámpa színre állítva elalszik, csak fehéren tud világítani: válassz fehéret.")
+        self.effect.setCurrentIndex(max(0, self.effect.findData(x.get("effect", "static"))))
+        if d.proto not in ("wled", "magichome", "ble_ilink"):
             self.effect.setEnabled(False); self.effect.setToolTip("Ennél a típusnál csak állandó szín állítható.")
         row.addWidget(self.effect)
         lay.addLayout(row)
@@ -12461,10 +12617,15 @@ class StripCard(QFrame):
         self.combo.toggled.connect(self._combo); b.addWidget(self.combo); b.addStretch(1)
         b.addWidget(_btn("Eltávolítás", fn=lambda: page.remove(x)))
         b.addWidget(_btn("Alkalmaz", "primary", self.apply)); lay.addLayout(b)
-        self.color.changed.connect(lambda *_: self.apply())
+        self.color.changed.connect(lambda *_: self._picked())
 
     def _pick(self, c):
-        self.color.set_color(c); self.apply()
+        self.color.set_color(c); self._picked()
+
+    def _picked(self):
+        if str(self.effect.currentData()).startswith("white"):
+            self.effect.setCurrentIndex(0)          # a colour was chosen: it replaces the white tone
+        self.apply()
 
     def _combo(self, on):
         self.x["in_combos"] = on; settings_save(self.page.win.cfg)
@@ -12675,16 +12836,21 @@ class StripPage(Page):
         lst = self.win.cfg.setdefault("strips", [])
         lst[:] = [x for x in lst if x["dev"]["address"] != d.address]
         x = {"dev": d.to_dict(), "color": "#8b5cff", "brightness": 100, "on": True, "in_combos": True, "effect": "static"}
+        white = d.proto == "ble_ilink"           # every model can do white, not all of them colours
+        if white:
+            x["effect"] = "white"
         lst.append(x); settings_save(self.win.cfg)
         self.render()
         if self.found:
             self._show_results(d.kind, [])
         self.win.status(f"Csatlakozás: {d.name}…")
-        self.win.run(apply_strip, x, ok=f"„{d.name}” csatlakoztatva – lilán kell világítania." if strip_has_color(d) else
-                     f"„{d.name}” csatlakoztatva.")
+        self.win.run(apply_strip, x, ok=f"„{d.name}” csatlakoztatva – fehéren kell világítania." if white else
+                     f"„{d.name}” csatlakoztatva – lilán kell világítania." if strip_has_color(d) else f"„{d.name}” csatlakoztatva.")
 
     def remove(self, x):
         self.win.cfg["strips"].remove(x); settings_save(self.win.cfg); self.render()
+        if x["dev"]["proto"] == "ble_ilink":
+            self.win.run(_ble_links.drop, x["dev"]["address"])
 
     def render(self):
         _clear(self.list)
