@@ -83,7 +83,7 @@ Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: IsAutoUpdat
 
 [UninstallRun]
 ; the add-ons in Program Files and their tasks (one UAC prompt); PawnIO and Equalizer APO stay (system components)
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command ""Get-ScheduledTask -TaskPath '\Kheta Tool\' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false; Get-Process KhetaSensors,LibreHardwareMonitor,OpenRGB -ErrorAction SilentlyContinue | Where-Object {{ $_.Path -like '*Kheta Tool Addons*' } | Stop-Process -Force; Start-Sleep 1; foreach ($r in $env:ProgramW6432, ${{env:ProgramFiles(x86)}) {{ if ($r) {{ Remove-Item -LiteralPath (Join-Path $r 'Kheta Tool Addons') -Recurse -Force -ErrorAction SilentlyContinue } }"""; Verb: "runas"; Flags: shellexec waituntilterminated runhidden; RunOnceId: "KhetaAddons"; Check: NeedAdminStep or AddonsInstalled
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -Command ""Get-ScheduledTask -TaskPath '\Kheta Tool\' -ErrorAction SilentlyContinue | Unregister-ScheduledTask -Confirm:$false; Get-CimInstance Win32_Process | Where-Object {{ $_.ExecutablePath -like '*Kheta Tool Addons*' } | ForEach-Object {{ Stop-Process -Id $_.ProcessId -Force }; Start-Sleep 1; foreach ($r in $env:ProgramW6432, ${{env:ProgramFiles(x86)}) {{ if ($r) {{ Remove-Item -LiteralPath (Join-Path $r 'Kheta Tool Addons') -Recurse -Force -ErrorAction SilentlyContinue } }"""; Verb: "runas"; Flags: shellexec waituntilterminated runhidden; RunOnceId: "KhetaAddons"; Check: NeedAdminStep or AddonsInstalled
 
 [InstallDelete]
 ; only the newest version stays: files of older versions (renamed / removed in the new one) are removed first
@@ -173,7 +173,10 @@ end;
 
 function NeedSensors: Boolean;
 begin
-  Result := AddonsAllowed and (not SensorsPresent);
+  { also when the program it replaces is still there }
+  Result := AddonsAllowed and ((not SensorsPresent) or
+            DirExists(ExpandConstant('{commonpf32}\Kheta Tool Addons\LibreHardwareMonitor')) or
+            DirExists(ExpandConstant('{commonpf64}\Kheta Tool Addons\LibreHardwareMonitor')));
 end;
 
 function NeedPawnIO: Boolean;

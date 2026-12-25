@@ -19,9 +19,10 @@ $addons = Join-Path $pf 'Kheta Tool Addons'
 $old = Join-Path ${env:ProgramFiles(x86)} 'Kheta Tool Addons'
 
 function Stop-Addon([string]$Name) {
-    Get-Process -Name $Name -ErrorAction SilentlyContinue |
-        Where-Object { $_.Path -like '*\Kheta Tool Addons\*' -or $_.Path -like '*\Kheta Tool\LibreHardwareMonitor\*' } |
-        ForEach-Object { Stop-Process -Id $_.Id -Force; [void]$_.WaitForExit(5000) }
+    # (Get-Process gives no path of a 64-bit program here: the setup runs the 32-bit PowerShell)
+    Get-CimInstance Win32_Process -Filter "Name='$Name.exe'" |
+        Where-Object { $_.ExecutablePath -like '*\Kheta Tool Addons\*' -or $_.ExecutablePath -like '*\Kheta Tool\LibreHardwareMonitor\*' } |
+        ForEach-Object { Stop-Process -Id $_.ProcessId -Force; Wait-Process -Id $_.ProcessId -Timeout 5 -ErrorAction SilentlyContinue }
 }
 
 function Install-Addon([string]$From, [string]$Name) {
