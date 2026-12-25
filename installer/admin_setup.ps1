@@ -52,6 +52,12 @@ function Register-Elevated([string]$Name, [string]$Exe, [string]$Arguments) {
     Register-ScheduledTask -TaskPath '\Kheta Tool\' -TaskName $Name -Action $a -Principal $p -Settings $st -Force | Out-Null
 }
 
+# the driver's own setup runs while the add-ons are copied
+$pawn = $null
+if ($PawnIO -and (Test-Path -LiteralPath $PawnIO)) {
+    try { $pawn = Start-Process -FilePath $PawnIO -ArgumentList '-install' -PassThru } catch { }
+}
+
 if ($Sensors -and (Test-Path -LiteralPath $Sensors)) {
     try {
         Stop-Addon 'KhetaSensors'; Stop-Addon 'LibreHardwareMonitor'
@@ -72,10 +78,7 @@ if ($OpenRGB -and (Test-Path -LiteralPath $OpenRGB)) {
     } catch { }
 }
 
-if ($PawnIO -and (Test-Path -LiteralPath $PawnIO)) {
-    $p = Start-Process -FilePath $PawnIO -ArgumentList '-install' -PassThru
-    $p.WaitForExit()
-}
+if ($pawn) { $pawn.WaitForExit() }
 if (-not $Eq) { exit 0 }
 
 function Get-ApoPath {

@@ -3,17 +3,24 @@
 # unpacked to a temp folder at every start. Qt parts the app never uses are left out.
 # Build:  py -m PyInstaller --noconfirm kheta_tool.spec      (or run build.ps1, which also makes the installer)
 import os
+# the modules inside the exe are stored, not packed: the installer's LZMA packs them much better together, and the
+# program has nothing to unpack when it starts (read when the PyInstaller writers are first loaded)
+os.environ['PYINSTALLER_ZLIB_COMPRESSION_LEVEL'] = '0'
+import PyInstaller.archive.writers as _writers
+_writers.ZlibArchiveWriter._COMPRESSION_LEVEL = 0
+_writers.CArchiveWriter._COMPRESSION_LEVEL = 0
 from PyInstaller.utils.hooks import collect_submodules
 
 HERE = os.path.abspath(SPECPATH)
 
 # (ssl stays: updates and add-on downloads use HTTPS)
 EXCLUDE_MODULES = ['tkinter', 'unittest', 'pydoc', 'doctest', 'xmlrpc', 'lib2to3',
+                   'setuptools', 'pkg_resources', '_distutils_hack', 'packaging', 'comtypes.test',
                    'PySide6.QtNetwork', 'PySide6.QtQml', 'PySide6.QtQuick', 'PySide6.QtOpenGL',
                    'PySide6.QtPdf', 'PySide6.QtSvg', 'PySide6.QtDBus']
 
 # Qt binaries/plugins that are pulled in but not needed (vector UI, no QML/OpenGL/network/images)
-DROP = ('opengl32sw.dll', 'qt6quick', 'qt6qml', 'qt6pdf', 'qt6opengl', 'qt6network', 'qt6svg', 'qt6virtualkeyboard',
+DROP = ('opengl32sw.dll', 'qt6quick', 'qt6qml', 'qt6pdf', 'qt6opengl', 'qt6network', 'qt6svg', 'qt6virtualkeyboard', 'platforminputcontexts',
         'qdirect2d', 'qoffscreen', 'qminimal', '\\imageformats\\', '/imageformats/',
         '\\translations\\', '/translations/', '\\networkinformation\\', '\\tls\\', '\\generic\\', '\\iconengines\\')
 
@@ -26,7 +33,7 @@ def keep(entry):
 a = Analysis(
     [os.path.join(HERE, 'kheta_tool.py')],
     pathex=[HERE],
-    hiddenimports=collect_submodules('comtypes') + collect_submodules('bleak.backends.winrt') + collect_submodules('winrt'),
+    hiddenimports=collect_submodules('comtypes', filter=lambda n: not n.startswith('comtypes.test')) + collect_submodules('bleak.backends.winrt') + collect_submodules('winrt'),
     excludes=EXCLUDE_MODULES,
     optimize=2,
 )

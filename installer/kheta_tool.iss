@@ -36,12 +36,17 @@ UninstallDisplayIcon={app}\{#AppExe}
 UninstallDisplayName={#AppName}
 Compression=lzma2/ultra64
 SolidCompression=yes
+LZMAUseSeparateProcess=yes
+LZMANumFastBytes=273
+LZMADictionarySize=131072
 WizardStyle=modern dynamic
 WizardSizePercent=110
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
 CloseApplications=yes
+; the running program is found by its exe; asking Windows about every DLL too only takes time
+CloseApplicationsFilter=*.exe
 RestartApplications=no
 RestartIfNeededByRun=no
 
@@ -55,14 +60,15 @@ Name: "autostart"; Description: "{cm:AutostartTask}"; GroupDescription: "{cm:Oth
 
 [Files]
 Source: "{#DistDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+; (before the add-ons: an update that needs none of them does not have to unpack them)
+Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
+Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#VendorDir}\{#ApoSetup}"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: WantEq
 Source: "admin_setup.ps1"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: NeedAdminStep
 ; the add-ons are inside the setup (nothing is downloaded); the admin step copies them to Program Files
 Source: "{#VendorDir}\sensors\*"; DestDir: "{tmp}\sensors"; Flags: deleteafterinstall; Check: NeedSensors
 Source: "{#VendorDir}\openrgb\*"; DestDir: "{tmp}\openrgb"; Flags: deleteafterinstall recursesubdirs; Check: NeedOpenRGB
 Source: "{#VendorDir}\PawnIO_setup.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall; Check: NeedPawnIO
-Source: "licenses\*"; DestDir: "{app}\licenses"; Flags: ignoreversion
-Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"

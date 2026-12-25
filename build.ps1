@@ -42,6 +42,8 @@ if ($LASTEXITCODE) { throw "Sensor reader build failed" }
 Expand-Archive (Join-Path $vendor "OpenRGB-1.1.zip") "$raw\orgb"
 Move-Item "$raw\orgb\OpenRGB Windows 64-bit" $orgb
 Remove-Item $raw -Recurse -Force
+# Qt loads these two (13 MB) only for Direct3D 12 drawing, which OpenRGB does not use
+"dxcompiler.dll", "dxil.dll" | ForEach-Object { Remove-Item (Join-Path $orgb $_) }
 
 $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
           "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
