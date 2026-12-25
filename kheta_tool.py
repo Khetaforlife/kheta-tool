@@ -1564,8 +1564,14 @@ QScrollBar::add-line, QScrollBar::sub-line, QScrollBar::add-page, QScrollBar::su
 
 # --------------------------------------------------------------------------- helpers
 class _Signals(QObject):
+    """Kept alive until its answer has arrived in the window's thread. Without this the finished job took it along, and an
+    answer meant for a plain function or lambda was lost (one failed reading then stopped the measuring for good)."""
     done = Signal(object)
     failed = Signal(str)
+    alive = set()
+
+    def over(self, *_a):
+        self.alive.discard(self)
 
 
 class Job(QRunnable):
@@ -1575,6 +1581,8 @@ class Job(QRunnable):
         self.signals = _Signals()
 
     def run(self):
+        s = self.signals
+        s.alive.add(s); s.done.connect(s.over); s.failed.connect(s.over)      # connected last: it is told after everybody else
         try:
             res = self.fn(*self.args, **self.kw)
         except Exception as e:  # noqa: BLE001 - surface every device error in the UI
@@ -9547,6 +9555,16 @@ def nvidia():
     return gpus
 
 
+class _PdhValue(ctypes.Structure):
+    _fields_ = [("status", ctypes.c_ulong), ("pad", ctypes.c_ulong), ("value", ctypes.c_double)]
+
+
+class _PdhItem(ctypes.Structure):
+    # one type for the whole run: ctypes keeps every type a pointer was made of for ever, so a new one per reading
+    # lost 12 KB each time (half a gigabyte a day with the on-screen display on)
+    _fields_ = [("name", ctypes.c_wchar_p), ("status", ctypes.c_ulong), ("pad", ctypes.c_ulong), ("value", ctypes.c_double)]
+
+
 class _CpuPerf:
     """Real current CPU clock: base clock x '% Processor Performance' (Windows performance counter, no admin)."""
 
@@ -9564,11 +9582,8 @@ class _CpuPerf:
 
     def percent(self):
         ct = self.ct
-
-        class V(ct.Structure):
-            _fields_ = [("status", ct.c_ulong), ("pad", ct.c_ulong), ("value", ct.c_double)]
         self.pdh.PdhCollectQueryData(self.q)
-        v = V()
+        v = _PdhValue()
         if self.pdh.PdhGetFormattedCounterValue(self.c, 0x00000200, None, ct.byref(v)) != 0:  # PDH_FMT_DOUBLE
             return None
         return v.value
@@ -9588,9 +9603,6 @@ class _PdhArray:
 
     def read(self):
         ct = self.ct
-
-        class Item(ct.Structure):
-            _fields_ = [("name", ct.c_wchar_p), ("status", ct.c_ulong), ("pad", ct.c_ulong), ("value", ct.c_double)]
         self.pdh.PdhCollectQueryData(self.q)
         size, count = ct.c_ulong(0), ct.c_ulong(0)
         self.pdh.PdhGetFormattedCounterArrayW(self.c, 0x200, ct.byref(size), ct.byref(count), None)
@@ -9599,7 +9611,7 @@ class _PdhArray:
         buf = (ct.c_byte * size.value)()
         if self.pdh.PdhGetFormattedCounterArrayW(self.c, 0x200, ct.byref(size), ct.byref(count), buf) != 0:
             return {}
-        items = ct.cast(buf, ct.POINTER(Item))
+        items = ct.cast(buf, ct.POINTER(_PdhItem))
         return {items[i].name: items[i].value for i in range(count.value)}
 
 
