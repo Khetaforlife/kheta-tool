@@ -275,6 +275,32 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Alkalmaz': 'Apply',
+    'bekapcsolva': 'turned on',
+    'Mind ilyen': 'All like this',
+    'Mappa…': 'Folder…',
+    'Tippek': 'Tips',
+    'LED-szalag': 'LED strip',
+    'Kontroller': 'Controller',
+    'Jobbra': 'Right',
+    'Balra': 'Left',
+    'Alatta': 'Below',
+    'HDR bekapcsolva.': 'HDR turned on.',
+    'HDR kikapcsolva.': 'HDR turned off.',
+    'OpenRGB bekapcsolva.': 'OpenRGB turned on.',
+    'Mit mutassanak a monitorok?': 'What should the monitors show?',
+    'Gyenge kapcsolat': 'Weak connection',
+    'Lemez': 'Disk',
+    'Lemez W': 'Disk W',
+    'Folyamatok': 'Processes',
+    'Energia': 'Energy',
+    'Ismeretlen': 'Unknown',
+    'lemez': 'disk',
+    'szenzor kell': 'needs a sensor',
+    'Igen': 'Yes',
+    'az OpenRGB sem ismeri': 'OpenRGB does not know it either',
+    'pl. C:\\Games\\game.exe vagy https://…': 'e.g. C:\\Games\\game.exe or https://…',
+    "<span style='color:#e5b454'>fut</span>": "<span style='color:#e5b454'>running</span>",
     'A Bluetooth-modul hiányzik: telepítsd a python3-bleak (Arch: python-bleak) csomagot.':
         'The Bluetooth module is missing: install the python3-bleak (Arch: python-bleak) package.',
     'Az eszköz nem válaszol: ellenőrizd, hogy be van-e kapcsolva, és ugyanazon a hálózaton van-e.':
@@ -1286,6 +1312,18 @@ EN_TEXT = {
     '+  Új profil': '+  New profile',
 }
 EN_FMT = [
+    ('Már a router is lassan válaszol ({} ms): a gép és a router közötti szakasz lassít {}', 'Even the router responds slowly ({} ms): the stretch between the computer and the router slows things down {}'),
+    ('Nem találtam {}-eszközt. {}', 'I did not find a {} device. {}'),
+    ('{}  ·  Nem írható: {}', '{}  ·  Not writable: {}'),
+    ('{} nap {} óra {} perc', '{} d {} h {} min'),
+    ("  <span style='color:#4c9ffe'>LED-szalag: {}</span>", "  <span style='color:#4c9ffe'>LED strip: {}</span>"),
+    ('<b>Felismert RGB-program:</b> {} ({})', '<b>RGB program found:</b> {} ({})'),
+    ('OpenRGB-vel vezérelhető eszközök: {}. A saját oldalukon állíthatók: {}', 'Devices controlled through OpenRGB: {}. Set on their own pages: {}'),
+    ('A(z) {}. monitor helye', 'Position of monitor {}'),
+    ('{} most · alap {}', '{} now · base {}'),
+    ('Ismeretlen effekt: {}', 'Unknown effect: {}'),
+    ('KRITIKUS: {}', 'CRITICAL: {}'),
+    ('„{}” alkalmazva.', '"{}" applied.'),
     ('A hálózati kártyád {} Mbit/s-ot tudna, de csak {} jön át: ennyit ad az előfizetésed, vagy gyenge a kábel / router. Próbálj másik kábelt, és mérj közvetlenül a routerhez dugva.', 'Your network card could do {} Mbit/s, but only {} gets through: that is what your plan gives, or the cable / router is weak. Try another cable, and test plugged straight into the router.'),
     ('letöltés ≥ 5, feltöltés ≥ 4 Mbit/s, kis késés · feltöltés {}, ping {} ms', 'download ≥ 5, upload ≥ 4 Mbit/s, low latency · upload {}, ping {} ms'),
     ('ping < 40 ms, jitter < 15 ms, nincs csomagvesztés · nálad {} ms / {} ms', 'ping < 40 ms, jitter < 15 ms, no packet loss · yours {} ms / {} ms'),
@@ -1308,7 +1346,6 @@ EN_FMT = [
     ('{} bit csatornánként. Ezt a videókártya vezérlője állítja (NVIDIA / AMD / Intel), a Windows csak kijelzi.', "{} bits per channel. The graphics card's controller (NVIDIA / AMD / Intel) sets this, Windows only displays it."),
     ("Mérés óta ({}): <b>{}</b> · <b>{}</b> <span style='color:#85858b'>· most óránként {}</span>", "Since measuring began ({}): <b>{}</b> · <b>{}</b> <span style='color:#85858b'>· now {} per hour</span>"),
     ('Nem sikerült csatlakozni ({}). Ha a telefonos app épp csatlakozik hozzá, azt zárd be.', 'Could not connect ({}). If the phone app is connected to it right now, close it.'),
-    ('Már a router is lassan válaszol ({} ms): a gép és a router közötti szakasz lassít ', 'Even the router responds slowly ({} ms): the stretch between the computer and the router slows things down '),
     ('{} minden fényzónája (alsó csík, görgő, logó) egyszerre kapja meg a színt.', '{} gets the colour on every light zone (bottom strip, wheel, logo) at once.'),
     ('Nem találtam {}. Csatlakoztasd, és a Kheta Tool automatikusan felismeri.', 'I did not find {}. Connect it and Kheta Tool recognises it automatically.'),
     ('letöltés ≥ 5, feltöltés ≥ 4 Mbit/s, kis késés · feltöltés {}, ping {} ms', 'download ≥ 5, upload ≥ 4 Mbit/s, low latency · upload {}, ping {} ms'),
@@ -1363,7 +1400,6 @@ EN_FMT = [
     ('Új verzió: v{} – frissítés', 'New version: v{} – update'),
     ('„{}” világítása beállítva.', 'The lighting of "{}" was set.'),
     ('30 Mbit/s kell · nálad {}', '30 Mbit/s needed · you have {}'),
-    ('Nem találtam {}-eszközt. ', 'I did not find a {} device. '),
     ('8 Mbit/s kell · nálad {}', '8 Mbit/s needed · you have {}'),
     ('Világítás · {} (OpenRGB)', 'Lighting · {} (OpenRGB)'),
     ('Ping mérése… {}/{} minta', 'Measuring ping… {}/{} samples'),
@@ -1383,7 +1419,6 @@ EN_FMT = [
     ('Sorozat ({} leütés)', 'Sequence ({} keystrokes)'),
     ('{} {} (határ {} {})', '{} {} (limit {} {})'),
     ('{} · {} kapcsolat', '{} · {} connection(s)'),
-    ('  ·  Nem írható: {}', '  ·  Not writable: {}'),
     ('Gyári program – {}', 'Factory program – {}'),
     ('becsült · {} modul', 'estimated · {} modules'),
     ('becsült · {} forog', 'estimated · {} spinning'),
@@ -1436,7 +1471,6 @@ EN_FMT = [
     ('{}. szint', 'Level {}'),
     ('Saját {}', 'Own {}'),
     ('Hiba: {}', 'Error: {}'),
-    ('{} nap ', '{} d '),
     ('{} perc', '{} min'),
     ('▼  Valószínűleg nem szalag ({})', '▼  Probably not a strip ({})'),
     ('A(z) {}', 'The {}'),
@@ -1491,6 +1525,8 @@ def _tr_calc(s):
         if v is not None:
             return v
         for alt in (s.capitalize(), s.lower()):
+            if alt.isupper():                         # "C:\\", "M.2": it would ask the same again for ever
+                continue
             r = _tr_calc(alt)
             if r != alt:
                 return r.upper()
@@ -5906,7 +5942,12 @@ class DataLog:
             self._prune(now)
 
     def _header(self, names, now):
-        lim = ", ".join(f"{LIMIT_NAMES[k][0]} ≥ {v} {LIMIT_NAMES[k][1]}" for k, v in self.cfg["limits"].items() if v)
+        lim = ", ".join(f"{tr(LIMIT_NAMES[k][0])} ≥ {v} {LIMIT_NAMES[k][1]}" for k, v in self.cfg["limits"].items() if v)
+        if LANG == "en":
+            return (f"# Kheta Tool {__version__} data log – {OS_NAME} – {time.strftime('%Y-%m-%d', time.localtime(now))}\n"
+                    f"# Sampling: every {self.cfg.get('interval', 5)} s. Critical limits: {lim or 'none'}.\n"
+                    f"# line starting with '!!!' = critical value; '>>>' / '<<<' = start / end of the critical state.\n"
+                    f"# Values: {', '.join(tr(n) for n in names)}\n")
         return (f"# Kheta Tool {__version__} adatnapló – {OS_NAME} – {time.strftime('%Y-%m-%d', time.localtime(now))}\n"
                 f"# Mintavétel: {self.cfg.get('interval', 5)} mp. Kritikus határok: {lim or 'nincs'}.\n"
                 f"# '!!!' kezdetű sor = kritikus érték; '>>>' / '<<<' = a kritikus állapot kezdete / vége.\n"
@@ -5929,6 +5970,7 @@ class DataLog:
         watch = set(want) | {m for m in metrics if limit_for(m, limits)}
         started, events, bad = [], [], {}
         ts = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now))
+        en = LANG == "en"
         for mid in sorted(watch):
             lf = limit_for(mid, limits)
             v = self.levels.get(mid, number(metrics[mid][1])) if mid in metrics else None
@@ -5940,21 +5982,21 @@ class DataLog:
             self._streak[mid] = self._streak.get(mid, 0) + 1 if over else 0
             need = SUSTAINED if key in ("cpu", "ram") else 1
             unit = LIMIT_NAMES[key][1]
-            label = names.get(mid) or metrics[mid][0]
+            label = tr(names.get(mid) or metrics[mid][0])
             if over and self._streak[mid] >= need:
-                bad[mid] = f"{label} {metrics[mid][1]} (határ {lim} {unit})"
+                bad[mid] = f"{label} {metrics[mid][1]} ({'limit' if en else 'határ'} {lim} {unit})"
                 if mid not in self._crit:
                     self._crit[mid] = [now, v]
                     started.append((mid, bad[mid]))
-                    events.append(f"{ts}  >>> KRITIKUS KEZDET: {bad[mid]}")
+                    events.append(f"{ts}  >>> {'CRITICAL START' if en else 'KRITIKUS KEZDET'}: {bad[mid]}")
                 self._crit[mid][1] = max(self._crit[mid][1], v)
             elif mid in self._crit and not over:
                 t0, peak = self._crit.pop(mid)
-                events.append(f"{ts}  <<< RENDBEN: {label} {metrics[mid][1]} (kritikus volt {int(now - t0)} mp-ig, "
-                              f"csúcs {peak:g} {unit})")
-        parts = [f"{metrics[m][0]} {_datalog_plain(metrics[m][1])}" for m in want if m in metrics]
+                how = (f"critical for {int(now - t0)} s, peak" if en else f"kritikus volt {int(now - t0)} mp-ig, csúcs")
+                events.append(f"{ts}  <<< {'OK' if en else 'RENDBEN'}: {label} {metrics[mid][1]} ({how} {peak:g} {unit})")
+        parts = [f"{tr(metrics[m][0])} {_datalog_plain(metrics[m][1])}" for m in want if m in metrics]
         if bad:
-            line = f"{ts}  !!! KRITIKUS  " + "; ".join(bad.values()) + (" | " + " | ".join(parts) if parts else "")
+            line = f"{ts}  !!! {'CRITICAL' if en else 'KRITIKUS'}  " + "; ".join(bad.values()) + (" | " + " | ".join(parts) if parts else "")
         else:
             line = f"{ts}  " + " | ".join(parts)
         try:
