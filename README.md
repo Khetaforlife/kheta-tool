@@ -320,7 +320,7 @@ New in 2.1:
 - **System page (2.3):** on every PC it reads and shows live the CPU (model, per-core load, real clock), the GPU
   (NVIDIA, AMD, Intel: load, video memory; on NVIDIA also temperature, fan, power, clocks), RAM (per module), disks
   (health, usage, traffic), motherboard and BIOS, Windows, network, monitors and battery. CPU, motherboard, RAM and
-  disk temperatures, fans and voltages come from LibreHardwareMonitor, switched on with one click (downloaded on request).
+  disk temperatures, fans and voltages come from the sensor reader the installer sets up.
 - **Power meter (2.4):** shows the PC's power draw per part (CPU, video card, memory, drives, fans, motherboard) and
   in total, the power taken from the wall (with the power supply's efficiency), the peak, and the energy used since
   measuring started in kWh and in forints (electricity price can be set). CPU and video card are measured by the PC's
