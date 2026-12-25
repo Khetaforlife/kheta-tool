@@ -18032,9 +18032,11 @@ class GearCard(QFrame):
             lo, step = c["lo"], c["step"]
             s = QSlider(Qt.Horizontal); s.setRange(0, (c["hi"] - lo) // step)
             box = QSpinBox(); box.setRange(lo, c["hi"]); box.setSingleStep(step); box.setSuffix(c.get("suffix", ""))
-            box.setKeyboardTracking(False); box.setFixedWidth(104)
+            box.setKeyboardTracking(False); box.setFixedWidth(104); box.setProperty("ctl", c["id"])
             v = c["value"] if c["value"] is not None else lo
             s.setValue(round((v - lo) / step)); box.setValue(v)
+            if c["value"] is None:
+                box.setSpecialValueText("–")                    # not known yet
 
             def moved(i):
                 box.blockSignals(True); box.setValue(lo + i * step); box.blockSignals(False)
@@ -18050,6 +18052,9 @@ class GearCard(QFrame):
         return w
 
     def _set(self, c, v):
+        for b in self.findChildren(QSpinBox):
+            if b.property("ctl") == c["id"]:
+                b.setSpecialValueText("")
         self._todo[c["id"]] = (c, v)
         self._timer.start()
 
