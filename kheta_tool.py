@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.16.10"
+__version__ = "2.17.0"
 
 
 # ==============================================================================
@@ -5059,8 +5059,9 @@ class MainWindow(QMainWindow):
         def done(_):
             self._orgb_asleep = True
             self.rgb.controllers = []; self.rgb._update_state(); self.rgb_changed([])
-            if IS_WIN and not self.strips.admin_btn.isHidden():
-                self.strips.admin_btn.setText("OpenRGB indítása rendszergazdaként"); self.strips.admin_btn.setEnabled(True)
+            b = getattr(self.case, "admin_btn", None)     # made by the case scan
+            if b is not None:
+                b.setText("OpenRGB indítása rendszergazdaként"); b.setEnabled(True)
         j = Job(openrgb_shut); j.setAutoDelete(False); self._orgb_job = j
         j.signals.done.connect(done)
         self.poll_pool.start(j)

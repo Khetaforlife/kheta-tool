@@ -75,7 +75,7 @@ hozzáadhatod**.
   valódi órajel), a videókártyát (NVIDIA, AMD, Intel: terhelés, videómemória; NVIDIA-nál hőmérséklet, ventilátor,
   fogyasztás, órajel is), a memóriát (modulonként), a lemezeket (állapot, foglaltság, forgalom), az alaplapot és a
   BIOS-t, a Windowst, a hálózatot, a monitorokat és az akkumulátort. A CPU-, alaplap-, memória- és lemezhőmérséklethez,
-  a ventilátorokhoz és a feszültségekhez egy gombbal bekapcsolható a LibreHardwareMonitor (kérésre letöltve).
+  a ventilátorokhoz és a feszültségekhez a telepítővel felkerülő szenzormérő kell.
 - **Fogyasztásmérő (2.4):** alkatrészenként (processzor, videókártya, memória, tárolók, ventilátorok, alaplap) és
   összesen is mutatja a gép fogyasztását wattban, a konnektorból felvett teljesítményt (tápegység-hatásfokkal), a
   csúcsot, valamint a mérés óta elhasznált energiát kWh-ban és forintban (az áram ára beállítható). A processzort és a
@@ -88,6 +88,7 @@ hozzáadhatod**.
 - **Pontosabb és könnyebb sebességmérés (2.16.10):** a Speedtest nem indít segédprogramokat, a hálózati adatokat egyszer gyűjti össze, gyors vonalon is a valódi sebességet méri, és a terhelés alatti pingbe nem számít bele a kapcsolódás ideje. Két mérés közül választhatsz: Kímélő (legfeljebb 15 MB) és Normál (legfeljebb 40 MB).
 - **Színtisztítás az egérhez (2.16.10):** ha az egéren a narancs sárgának, a zöld türkiznek vagy a lila fehérnek látszik, az Egér oldalon egy csúszkával javítható. Alapból ki van kapcsolva.
 - **Átláthatóbb LED-szalag-keresés (2.16.10):** a közeli Bluetooth-eszközök közül elöl vannak azok, amelyek szalagok lehetnek; a tévék, telefonok és a távoli névtelen eszközök összecsukva.
+- **Beépített szenzormérő, minden egy telepítőben (2.17.0):** a hőmérsékleteket, ventilátorokat és feszültségeket a Kheta Tool saját, ablak nélküli mérője olvassa, nem kell hozzá külön program a tálcán, és a processzort is kevésbé terheli. Az OpenRGB csak akkor fut, ha talál hozzá való eszközt; új eszköznél magától újra keres. A telepítő mindent tartalmaz, telepítés közben semmit nem tölt le.
 - **Mozgatható kijelző (2.14):** a képernyő-kijelzőt egérrel bármikor oda húzhatod, ahová akarod; a helyét megjegyzi. Jobb klikkel zárolhatod (akkor a bal klikk átmegy rajta; feloldás újabb jobb klikkel, Linuxon a tálcaikon menüjéből) és gyorsan állíthatod a méretét, hátterét, helyét, elrendezését.
 - **Képernyő-kijelző játék közben (2.4):** a Rendszer oldal bármelyik értéke (terhelés, hőmérsékletek, órajelek,
   ventilátorok, feszültségek, fogyasztás, hálózat …) egy kattintással kitehető a képernyő sarkába, kicsiben, a játék
@@ -170,19 +171,18 @@ ez automatikusan be van kapcsolva, máshol a Fejhallgató oldalon kapcsolható.
 ### Telepítés
 
 1. Töltsd le a `Kheta-Tool-Setup-x.y.z.exe` fájlt a [**Releases**](https://github.com/Khetaforlife/kheta-tool/releases/latest) oldalról.
-2. Futtasd. A telepítő magától letölti és feltelepíti az összes kiegészítőt (semmit nem kell bejelölni):
-   - **OpenRGB** (21 MB) – minden márka RGB-eszközeihez,
-   - **LibreHardwareMonitor** (6,6 MB) – részletes hőmérsékletek és ventilátorok a Rendszer menüben,
-   - **PawnIO driver** (3,4 MB) – CPU-hőmérséklethez és az alaplap / memória fényéhez,
-   - **Equalizer APO** (a telepítőben van) – a hangszínszabályzóhoz.
+2. Futtasd. A telepítő az összes kiegészítőt tartalmazza és felteszi (nem tölt le semmit, semmit nem kell bejelölni):
+   - **Szenzormérő** – hőmérsékletek, ventilátorok és feszültségek a Rendszer menüben (a LibreHardwareMonitor könyvtárával),
+   - **OpenRGB** – minden márka RGB-eszközeihez,
+   - **PawnIO driver** – CPU-hőmérséklethez és az alaplap / memória fényéhez,
+   - **Equalizer APO** – a hangszínszabályzóhoz.
 
-   Minden letöltést ellenőrzőkóddal (SHA-256) vizsgál, csak a hivatalos forrásokból. Az egészhez a Windows **egyszer**
-   kér rendszergazdai jóváhagyást. Az OpenRGB és a LibreHardwareMonitor a `C:\Program Files\Kheta Tool Addons`
-   mappába kerül (ezt csak rendszergazda módosíthatja), és egy-egy ütemezett feladat (`\Kheta Tool\`) indítja őket
-   rendszergazdaként, így később nem kér minden indításkor jóváhagyást. Ami már fent van, azt nem tölti le újra.
-   Ha egy letöltés nem sikerül, a Kheta Tool attól még települ, és a hiányzó részt később a programból egy
-   kattintással letöltheted. Eltávolításkor a kiegészítők mappája és a feladatok is törlődnek (a PawnIO és az
-   Equalizer APO rendszerösszetevőként marad, külön távolítható el).
+   Az egészhez a Windows **egyszer** kér rendszergazdai jóváhagyást. A szenzormérő és az OpenRGB a
+   `C:\Program Files\Kheta Tool Addons` mappába kerül (ezt csak rendszergazda módosíthatja), és egy-egy ütemezett
+   feladat (`\Kheta Tool\`) indítja őket rendszergazdaként, így később nem kér minden indításkor jóváhagyást.
+   Eltávolításkor a kiegészítők mappája és a feladatok is törlődnek (a PawnIO és az Equalizer APO
+   rendszerösszetevőként marad, külön távolítható el). Ha a program magától frissül, a kiegészítőkhöz nem nyúl: a
+   2.17 előtti változatokról egyszer kézzel is futtasd le az új telepítőt, hogy a beépített mérő kerüljön fel.
 3. Indítsd el a Kheta Toolt: első indításkor az **Eszközök** oldal mutatja, mit ismert fel.
 
 Eltávolítás: Gépház → Alkalmazások, vagy Vezérlőpult.
@@ -302,7 +302,7 @@ New in 2.1:
 
 - **Lighting for every brand:** the built-in OpenRGB bridge controls 500+ devices (Logitech, Razer, Corsair,
   SteelSeries, HyperX, Redragon, ASUS, MSI…), headsets included. Devices with per-key lighting get a keyboard map
-  you can paint key by key. OpenRGB is downloaded with one click (checksum-verified) and runs hidden; a manual
+  you can paint key by key. OpenRGB comes with the installer and runs hidden; a manual
   connection can be set too.
 - **Macros and button remapping** for any keyboard and mouse: key combos, text, recorded sequences, media keys,
   launching programs, or disabling a key – on keys and on the middle/side mouse buttons.
@@ -333,6 +333,7 @@ New in 2.1:
 - **More exact and lighter speed test (2.16.10):** the speed test starts no helper programs, collects the network details once, measures the real speed on fast lines too, and connecting no longer counts as ping under load. Two tests to choose from: Gentle (at most 15 MB) and Normal (at most 40 MB).
 - **Colour purity for the mouse (2.16.10):** if orange looks yellow, green looks turquoise or violet looks white on the mouse, a slider on the Mouse page corrects it. Off by default.
 - **Clearer LED strip search (2.16.10):** nearby Bluetooth devices that may be strips come first; TVs, phones and distant nameless devices are folded away.
+- **Built-in sensor reader, everything in one installer (2.17.0):** temperatures, fans and voltages are read by Kheta Tool's own windowless reader, so no separate program sits in the tray, and it uses less processor time. OpenRGB runs only when it finds a device for it, and searches again by itself when a new device appears. The installer contains everything and downloads nothing during the installation.
 - **Movable display (2.14):** drag the on-screen display anywhere with the mouse at any time; the place is remembered. Right-click locks it (left clicks then pass through; right-click again to unlock, on Linux from the tray icon menu) and sets size, background, position and layout quickly.
 - **On-screen display while gaming (2.4):** any value of the System page (load, temperatures, clocks, fans, voltages,
   power, network …) can be pinned with one click to a small display in a corner of the screen, above the game.
@@ -414,18 +415,18 @@ be toggled on the Headset page for others.
 ### Installation
 
 1. Download `Kheta-Tool-Setup-x.y.z.exe` from the [**Releases**](https://github.com/Khetaforlife/kheta-tool/releases/latest) page.
-2. Run it. The installer downloads and installs every add-on by itself (nothing to tick):
-   - **OpenRGB** (21 MB) – RGB devices of every brand,
-   - **LibreHardwareMonitor** (6.6 MB) – detailed temperatures and fans on the System page,
-   - **PawnIO driver** (3.4 MB) – CPU temperature and motherboard / RAM lighting,
-   - **Equalizer APO** (bundled) – for the equalizer.
+2. Run it. The installer contains and installs every add-on (it downloads nothing, nothing to tick):
+   - **Sensor reader** – temperatures, fans and voltages on the System page (with the LibreHardwareMonitor library),
+   - **OpenRGB** – RGB devices of every brand,
+   - **PawnIO driver** – CPU temperature and motherboard / RAM lighting,
+   - **Equalizer APO** – for the equalizer.
 
-   Every download comes from its official source and is checked with SHA-256. Windows asks for administrator approval
-   **once** for all of it. OpenRGB and LibreHardwareMonitor go to `C:\Program Files\Kheta Tool Addons` (only
-   administrators can change it) and one scheduled task each (`\Kheta Tool\`) starts them as administrator, so they do
-   not ask for approval on every start. What is already installed is not downloaded again. If a download fails, Kheta
-   Tool still installs and you can fetch the missing part later from the app with one click. Uninstalling removes the
-   add-on folder and the tasks too (PawnIO and Equalizer APO stay as system components and can be removed separately).
+   Windows asks for administrator approval **once** for all of it. The sensor reader and OpenRGB go to
+   `C:\Program Files\Kheta Tool Addons` (only administrators can change it) and one scheduled task each
+   (`\Kheta Tool\`) starts them as administrator, so they do not ask at every start. Uninstalling removes the add-on
+   folder and the tasks too (PawnIO and Equalizer APO stay as system components and can be removed separately). An
+   automatic update does not touch the add-ons: coming from a version before 2.17, run the new installer once by hand
+   to get the built-in reader.
 3. Start Kheta Tool: on first start the **Devices** page shows what was detected.
 
 Uninstall: Settings → Apps, or Control Panel.
@@ -524,12 +525,10 @@ MIT – lásd / see [`LICENSE`](LICENSE).
   Buho Corps Systems). / The Instant-chip mouse protocol is based on the documentation of open-isy4500-customizer
   (MIT, Copyright (c) 2026 Buho Corps Systems). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - Az OpenRGB (openrgb.org, GPL-2.0) és az Equalizer APO (GPL-2.0, forráskód:
-  https://sourceforge.net/projects/equalizerapo) külön programok. Az OpenRGB-t a Kheta Tool kérésre tölti le; az
-  Equalizer APO változatlan, hivatalos telepítője a Kheta Tool telepítőjében van, és csak a választható EQ lépés
-  futtatja. Mindkettőt a nyilvános felületükön keresztül vezérli. / OpenRGB and Equalizer APO (GPL-2.0, source:
-  https://sourceforge.net/projects/equalizerapo) are separate programs. OpenRGB is downloaded on request; the
-  unmodified official Equalizer APO installer ships inside the Kheta Tool installer and only runs in the optional
-  EQ step. Both are controlled through their public interfaces.
+  https://sourceforge.net/projects/equalizerapo) külön programok. Változatlan, hivatalos kiadásuk a Kheta Tool telepítőjében van; a
+  licencek szövege és a források címe a THIRD_PARTY_NOTICES.md fájlban. Mindkettőt a nyilvános felületükön keresztül vezérli. / OpenRGB and Equalizer APO (GPL-2.0, source:
+  https://sourceforge.net/projects/equalizerapo) are separate programs. Their unmodified
+  official builds ship inside the Kheta Tool installer; licenses and source links are in THIRD_PARTY_NOTICES.md. Both are controlled through their public interfaces.
 - A Genesis Thor 303 protokollját a kompatibilitás érdekében a hivatalos szoftver vizsgálatával fejtettük vissza; a
   Kheta Tool nem tartalmaz gyártói szoftvert vagy kódot. / The Genesis Thor 303 protocol was reverse-engineered for
   interoperability; Kheta Tool contains no vendor software or code.
