@@ -84,6 +84,7 @@ hozzáadhatod**.
 - **Gyorsabb (2.16.1):** a program ablaka hamarabb jelenik meg, az oldalak akadás nélkül váltanak, és a háttérben kevesebb processzoridőt használ (az NVIDIA-kártyát külön program indítása nélkül olvassa).
 - **Egyetlen futó példány és kisebb terhelés (2.16.6):** ha a program már fut, a második indítás csak előrehozza az ablakát; az animált előnézetek nagyjából feleannyi processzoridőt használnak; keskeny ablakban a színválasztók egy sorban maradnak.
 - **Nem némul el a billentyűzet (2.16.7):** Windowson az eszközlista a Windows nyilvántartásából jön, a program nem kérdezgeti hozzá az eszközöket; a Genesis Thor 303 az ismételt névkérdésektől elhallgathatott. A memória mindenhol GB-ban látszik.
+- **Nem hízik a memóriája (2.16.9):** Windowson a videókártya mérése minden leolvasásnál memóriát hagyott lefoglalva, bekapcsolt mérésnél napi kb. fél GB-ot; ez megszűnt. Egy sikertelen leolvasás már nem állítja le a mérést, a képernyő-kijelzőt és a naplót. Egységes ikonok és rendezettebb Egér oldal (2.16.8).
 - **Mozgatható kijelző (2.14):** a képernyő-kijelzőt egérrel bármikor oda húzhatod, ahová akarod; a helyét megjegyzi. Jobb klikkel zárolhatod (akkor a bal klikk átmegy rajta; feloldás újabb jobb klikkel, Linuxon a tálcaikon menüjéből) és gyorsan állíthatod a méretét, hátterét, helyét, elrendezését.
 - **Képernyő-kijelző játék közben (2.4):** a Rendszer oldal bármelyik értéke (terhelés, hőmérsékletek, órajelek,
   ventilátorok, feszültségek, fogyasztás, hálózat …) egy kattintással kitehető a képernyő sarkába, kicsiben, a játék
@@ -325,6 +326,7 @@ New in 2.1:
 - **Faster (2.16.1):** the window appears sooner, pages switch without freezing, and less processor time is used in the background (NVIDIA cards are read without starting a separate program).
 - **One running copy and less load (2.16.6):** if the program is already running, a second start only brings its window forward; the animated previews use about half the processor time; colour palettes stay in one row in a narrow window.
 - **The keyboard no longer goes silent (2.16.7):** on Windows the device list comes from Windows itself, the devices are not questioned for it again and again; repeated name requests could silence the Genesis Thor 303. Memory is shown in GB everywhere.
+- **Memory use no longer grows (2.16.9):** on Windows every reading of the graphics card left memory behind, about half a GB a day with measuring on; this is fixed. A failed reading no longer stops the measuring, the on-screen display and the log. Uniform icons and a tidier Mouse page (2.16.8).
 - **Movable display (2.14):** drag the on-screen display anywhere with the mouse at any time; the place is remembered. Right-click locks it (left clicks then pass through; right-click again to unlock, on Linux from the tray icon menu) and sets size, background, position and layout quickly.
 - **On-screen display while gaming (2.4):** any value of the System page (load, temperatures, clocks, fans, voltages,
   power, network …) can be pinned with one click to a small display in a corner of the screen, above the game.
