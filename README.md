@@ -66,7 +66,7 @@ hozzáadhatod**.
   az effektjét közvetlenül a Fejhallgató oldalon állíthatod (az élő kép is követi).
 - **LED-szalagok WiFi-n és Bluetooth-on (2.2):** a telefonos appos szalagokat és lámpákat a Kheta Tool megkeresi és
   rácsatlakozik, fiók nélkül: WLED, Magic Home / Zengge, Govee (LAN), Yeelight, ELK-BLEDOM / duoCo / Lotus Lantern,
-  Triones / Happy Lighting. Ha a keresés nem találja, IP- vagy Bluetooth-címmel kézzel is hozzáadható.
+  Triones / Happy Lighting, iLink. Ha a keresés nem találja, IP- vagy Bluetooth-címmel kézzel is hozzáadható.
 - **Gépház RGB (2.2):** felismeri az alaplapot és a fényrendszerét (ASUS Aura, MSI Mystic Light, Gigabyte RGB Fusion,
   ASRock Polychrome), a telepített / futó gyári RGB-programokat és drivereket (Armoury Crate, MSI Center, iCUE, NZXT
   CAM, SignalRGB…) és a PawnIO drivert; a ventilátorok, szalagok, memória és videókártya fénye az OpenRGB-n át
@@ -312,7 +312,7 @@ New in 2.1:
   effect are set right on the Headset page (the live picture follows).
 - **WiFi and Bluetooth LED strips (2.2):** strips and lamps normally driven by a phone app are found and connected
   without any account: WLED, Magic Home / Zengge, Govee (LAN), Yeelight, ELK-BLEDOM / duoCo / Lotus Lantern,
-  Triones / Happy Lighting. If the search misses one, add it by IP or Bluetooth address.
+  Triones / Happy Lighting, iLink. If the search misses one, add it by IP or Bluetooth address.
 - **PC case RGB (2.2):** detects the motherboard and its lighting system (ASUS Aura, MSI Mystic Light, Gigabyte RGB
   Fusion, ASRock Polychrome), installed / running vendor RGB programs and drivers (Armoury Crate, MSI Center, iCUE,
   NZXT CAM, SignalRGB…) and the PawnIO driver; fans, strips, RAM and GPU lighting through OpenRGB (motherboard / RAM:

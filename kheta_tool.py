@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.17.0"
+__version__ = "2.17.1"
 
 
 # ==============================================================================
@@ -350,7 +350,7 @@ EN_TEXT = {
     'A DNS-kiszolgáló lassú: állíts be gyorsabbat (pl. 1.1.1.1 vagy 8.8.8.8) a hálózati beállításokban.': 'The DNS server is slow: set a faster one (e.g. 1.1.1.1 or 8.8.8.8) in the network settings.',
     'A HDR-t nem sikerült átkapcsolni.': 'HDR could not be switched.',
     'A Kheta Tool EQ kimenet nem jelent meg a PipeWire újraindítása után. Nézd meg: journalctl --user -u pipewire': 'The Kheta Tool EQ output did not appear after PipeWire restarted. Check: journalctl --user -u pipewire',
-    'A Kheta Tool a helyi hálózaton és Bluetooth-on keresi a szalagokat, nem kell hozzá fiók. Ismeri: WLED, Magic Home / Zengge, Govee (az appban kapcsold be a „LAN Control”-t), Yeelight („LAN vezérlés”), ELK-BLEDOM / duoCo / Lotus Lantern és Triones / Happy Lighting Bluetooth-os szalagok. Bluetooth-nál a telefonos app ne legyen épp csatlakozva a szalaghoz.': 'Kheta Tool looks for the strips on the local network and over Bluetooth, no account needed. It knows: WLED, Magic Home / Zengge, Govee (turn on "LAN Control" in the app), Yeelight ("LAN control"), ELK-BLEDOM / duoCo / Lotus Lantern and Triones / Happy Lighting Bluetooth strips. With Bluetooth the phone app must not be connected to the strip at the moment.',
+    'A Kheta Tool a helyi hálózaton és Bluetooth-on keresi a szalagokat, nem kell hozzá fiók. Ismeri: WLED, Magic Home / Zengge, Govee (az appban kapcsold be a „LAN Control”-t), Yeelight („LAN vezérlés”), ELK-BLEDOM / duoCo / Lotus Lantern, Triones / Happy Lighting és iLink Bluetooth-os szalagok. Bluetooth-nál a telefonos app ne legyen épp csatlakozva a szalaghoz.': 'Kheta Tool looks for the strips on the local network and over Bluetooth, no account needed. It knows: WLED, Magic Home / Zengge, Govee (turn on "LAN Control" in the app), Yeelight ("LAN control"), ELK-BLEDOM / duoCo / Lotus Lantern, Triones / Happy Lighting and iLink Bluetooth strips. With Bluetooth the phone app must not be connected to the strip at the moment.',
     'A Kheta saját szűrője minden monitoron: melegebb, kevésbé fárasztó színek este.': "Kheta's own filter on every monitor: warmer, less tiring colours in the evening.",
     'A Linux képernyő-beállításai egy helyen': 'Linux screen settings in one place',
     'A PipeWire megvan. Egyszeri összekapcsolás kell: a Kheta Tool beír egy kis beállításfájlt a saját mappádba, és újraindítja a hangszervert (egy másodpercnyi csend). Nem kell hozzá rendszergazdai jog.': 'PipeWire is installed. A one-time link-up is needed: Kheta Tool writes a small config file into your own folder and restarts the sound server (a second of silence). No administrator rights needed.',
@@ -974,6 +974,7 @@ EN_TEXT = {
     'Naplózás bekapcsolva': 'Logging on',
     'Natív': 'Native',
     'Nem elérhető': 'Not reachable',
+    'iLink lámpa': 'iLink lamp',
     'Nem ismerem fel a vezérlését (szolgáltatások: ': 'I do not recognise its control (services: ',
     'Nem ismerem fel a vezérlését – válassz protokollt a „Hozzáadás ezzel” listában.': 'I do not recognise its control – choose a protocol in the "Add with" list.',
     'Nem lassul be teli vonalon sem': 'Does not slow down even on a full line',
@@ -11125,7 +11126,8 @@ def summary():
 # Discovery (all local, no cloud account):
 #   WiFi  WLED (mDNS _wled._tcp), Magic Home / Zengge (UDP 48899), Govee (LAN API, UDP 4001/4002 - "LAN control"
 #         must be on in the Govee app), Yeelight (SSDP 1982 - "LAN control" on in the Yeelight app)
-#   BT    ELK-BLEDOM / duoCo / Lotus Lantern (service FFF0), Triones / Happy Lighting / LEDBLE (FFD5/FFD9)
+#   BT    ELK-BLEDOM / duoCo / Lotus Lantern (service FFF0), Triones / Happy Lighting / LEDBLE (FFD5/FFD9),
+#         iLink lamps (service A032)
 # Devices that are found but not recognised can be added by hand with one of these protocols.
 import json
 import socket
@@ -11143,13 +11145,15 @@ PROTOCOLS = {
     "ble_elk": "ELK-BLEDOM / duoCo / Lotus Lantern (Bluetooth)",
     "ble_triones": "Triones / Happy Lighting (Bluetooth)",
     "ble_magic": "Magic Home BLE / FFE5-FFE9 (Bluetooth)",
+    "ble_ilink": "iLink (Bluetooth)",
 }
 BLE_NAMES = {"ble_elk": ("ELK-", "BLEDOM", "MELK", "ELK_", "DUOCO", "LEDNETWF"),
              "ble_triones": ("TRIONES", "LEDBLE", "QHM-", "HAPPY", "DREAM")}
 ELK_CHAR = "0000fff3-0000-1000-8000-00805f9b34fb"
 TRIONES_CHAR = "0000ffd9-0000-1000-8000-00805f9b34fb"
 MAGIC_CHAR = "0000ffe9-0000-1000-8000-00805f9b34fb"
-BLE_CHARS = {"ble_elk": ELK_CHAR, "ble_triones": TRIONES_CHAR, "ble_magic": MAGIC_CHAR}
+ILINK_CHAR = "0000a040-0000-1000-8000-00805f9b34fb"
+BLE_CHARS = {"ble_elk": ELK_CHAR, "ble_triones": TRIONES_CHAR, "ble_magic": MAGIC_CHAR, "ble_ilink": ILINK_CHAR}
 
 
 @dataclass
@@ -11343,6 +11347,9 @@ def discover_ble(t=6.0):
             proto = "ble_elk"
         elif "0000ffd5" in uuids or "0000ffd0" in uuids or any(up.startswith(p) for p in BLE_NAMES["ble_triones"]):
             proto = "ble_triones"
+        elif "0000a032" in uuids:
+            proto = "ble_ilink"
+            name = "iLink lámpa" if name.lower() in ("", "app") else name    # many of them are called just " app"
         if proto:
             strips.append(Strip(proto, addr, name or "Bluetooth LED", "", info))
         else:  # everything else nearby is listed too (also nameless ones): it can still be tried by hand
@@ -11472,11 +11479,19 @@ def _ble_write(address, char, packets):
 
     async def go():
         async with BleakClient(address, timeout=12) as c:
+            ch = c.services.get_characteristic(char)    # iLink lamps take only confirmed writes
+            sure = ch is not None and "write-without-response" not in ch.properties and "write" in ch.properties
             for p in packets:
-                await c.write_gatt_char(char, bytes(p), response=False)
+                await c.write_gatt_char(char, bytes(p), response=sure)
                 await asyncio.sleep(0.05)
     import asyncio  # loaded only when a Bluetooth scan / write needs it (saves memory)
     asyncio.run(go())
+
+
+def _ilink_packet(*data):
+    """iLink lamps: 55 AA, mode (1 = lamp, 3 = colour), command, values, checksum (documented by donandren/ilink_light)."""
+    p = [0x55, 0xAA, *data]
+    return p + [(0xFF - sum(p)) & 0xFF]
 
 
 def set_state(strip, color=(255, 255, 255), brightness=100, on=True, effect="static"):
@@ -11530,6 +11545,11 @@ def set_state(strip, color=(255, 255, 255), brightness=100, on=True, effect="sta
         if on:
             pk.append([0x56, round(r * k), round(g * k), round(b * k), 0x00, 0xF0, 0xAA])
         _ble_write(a, BLE_CHARS[p], pk)
+    elif p == "ble_ilink":
+        pk = [_ilink_packet(0x01, 0x08, 0x05, 1 if on else 0)]
+        if on:
+            pk += [_ilink_packet(0x03, 0x08, 0x02, r, g, b), _ilink_packet(0x01, 0x08, 0x01, max(1, round(bri * 2.55)))]
+        _ble_write(a, ILINK_CHAR, pk)
     else:
         raise RuntimeError("Ismeretlen protokoll – add hozzá kézzel egy protokollal.")
 
@@ -11684,7 +11704,7 @@ class StripPage(Page):
         c, l = card("Keresés")
         l.addWidget(_hint("A Kheta Tool a helyi hálózaton és Bluetooth-on keresi a szalagokat, nem kell hozzá fiók. "
                           "Ismeri: WLED, Magic Home / Zengge, Govee (az appban kapcsold be a „LAN Control”-t), Yeelight "
-                          "(„LAN vezérlés”), ELK-BLEDOM / duoCo / Lotus Lantern és Triones / Happy Lighting Bluetooth-os "
+                          "(„LAN vezérlés”), ELK-BLEDOM / duoCo / Lotus Lantern, Triones / Happy Lighting és iLink Bluetooth-os "
                           "szalagok. Bluetooth-nál a telefonos app ne legyen épp csatlakozva a szalaghoz."))
         r = QHBoxLayout()
         self.wifi_btn = _btn("WiFi-s szalagok keresése", "primary", self.scan_wifi); r.addWidget(self.wifi_btn)
