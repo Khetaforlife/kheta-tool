@@ -5059,13 +5059,13 @@ class MainWindow(QMainWindow):
 
         def done(closed):
             if not closed:              # started by hand as administrator, or somebody else's: it stays
-                self._orgb_keep = True
                 return
-            self._orgb_asleep = True
+            self._orgb_asleep, self._orgb_keep = True, False
             self.rgb.controllers = []; self.rgb._update_state(); self.rgb_changed([])
             b = getattr(self.case, "admin_btn", None)     # made by the case scan
             if b is not None:
                 b.setText("Indítás"); b.setEnabled(True)
+        self._orgb_keep = True          # one attempt only
         j = Job(openrgb_shut); j.setAutoDelete(False); self._orgb_job = j
         j.signals.done.connect(done)
         self.poll_pool.start(j)
