@@ -849,6 +849,18 @@ EN_TEXT = {
     'Képátló': 'Screen size',
     'Kész színösszeállítások: kattintásra a billentyűzet, az egér, a fejhallgató, a gépház és a LED-szalagok is átváltanak (amelyiknél be van jelölve: „A kombók és a Szinkron is állítsák”). A jelenlegi beállítást elmentheted saját kombóként.': 'Ready-made colour schemes: with one click the keyboard, mouse, headset, case and LED strips all switch (those that have "Combos and Sync also control it" ticked). You can save the current setup as your own combo.',
     'A mérés kész': 'Test finished',
+    'erős jel': 'strong signal',
+    'közepes jel': 'medium signal',
+    'gyenge jel': 'weak signal',
+    'tévé': 'TV',
+    'billentyűzet, egér vagy kontroller': 'keyboard, mouse or controller',
+    'Apple-eszköz': 'Apple device',
+    'Windows-gép': 'Windows PC',
+    'Samsung-eszköz': 'Samsung device',
+    'LG-eszköz': 'LG device',
+    'Google-eszköz': 'Google device',
+    '▲  Elrejtés': '▲  Hide',
+    'Egyik közeli eszköz sem tűnik szalagnak. Kapcsold be a szalagot, vidd közelebb a géphez, és keress újra.': 'None of the nearby devices looks like a strip. Turn the strip on, move it closer to the PC and search again.',
     'Színtisztítás': 'Colour purity',
     'Ha az egéren a narancs sárgának, a zöld türkiznek vagy a lila fehérnek látszik, húzd feljebb, amíg jó nem lesz. 0 = nincs javítás.': 'If orange looks yellow, green looks turquoise or violet looks white on the mouse, move it up until it is right. 0 = no correction.',
     'Feljebb': 'Move up',
@@ -1347,7 +1359,7 @@ EN_FMT = [
     ('A mérés nem sikerült: {}', 'The test failed: {}'),
     ('Nem sikerült menteni: {}', 'Could not save: {}'),
     ('Érvénytelen DPI kód: {}', 'Invalid DPI code: {}'),
-    ('{} {}-eszköz található:', '{} {} devices found:'),
+    ('{} {}-eszköz található', '{} {} devices found'),
     ('+{} ms, ha tele a vonal', '+{} ms when the line is full'),
     ('{}. monitor korrekciója', 'Monitor {} correction'),
     ('Fejhallgató fénye · {}', 'Headset light · {}'),
@@ -1415,6 +1427,7 @@ EN_FMT = [
     ('Hiba: {}', 'Error: {}'),
     ('{} nap ', '{} d '),
     ('{} perc', '{} min'),
+    ('▼  Valószínűleg nem szalag ({})', '▼  Probably not a strip ({})'),
     ('A(z) {}', 'The {}'),
     ('EQ: {}', 'EQ: {}'),
 ]
@@ -11077,6 +11090,24 @@ def _bleak():
     return bleak
 
 
+# What a nearby Bluetooth device surely is when it is no light: (maker number in its advertisement, words of its name)
+BLE_MAKERS = {76: "Apple-eszköz", 6: "Windows-gép", 117: "Samsung-eszköz", 196: "LG-eszköz", 224: "Google-eszköz"}
+BLE_TV = re.compile(r"\b(TV|WEBOS|BRAVIA|ROKU|CHROMECAST)\b")
+
+
+def ble_what(name, makers, uuids=""):
+    """"tévé", "Apple-eszköz", ... or "" when it may be a light."""
+    if BLE_TV.search(name.upper()):
+        return "tévé"
+    if "00001812" in uuids:
+        return "billentyűzet, egér vagy kontroller"
+    return next((BLE_MAKERS[m] for m in makers if m in BLE_MAKERS), "")
+
+
+def ble_signal(rssi):
+    return "" if rssi is None else "erős jel" if rssi >= -65 else "közepes jel" if rssi >= -80 else "gyenge jel"
+
+
 def discover_ble(t=6.0):
     """Returns (recognised strips, other named Bluetooth devices that could be added by hand)."""
     BleakScanner = _bleak().BleakScanner
@@ -11093,7 +11124,7 @@ def discover_ble(t=6.0):
     for addr, (dev, adv) in res.items():
         name = (adv.local_name or dev.name or "").strip()
         rssi = getattr(adv, "rssi", None)
-        info = f"jel: {rssi} dBm" if rssi is not None else ""
+        info = ble_signal(rssi)
         uuids = " ".join(adv.service_uuids or []).lower()
         up = name.upper()
         proto = None
@@ -11104,8 +11135,13 @@ def discover_ble(t=6.0):
         if proto:
             strips.append(Strip(proto, addr, name or "Bluetooth LED", "", info))
         else:  # everything else nearby is listed too (also nameless ones): it can still be tried by hand
-            other.append(Strip(None, addr, name or "Névtelen Bluetooth-eszköz", "", info))
-    return strips, sorted(other, key=lambda s: (s.name.startswith("Névtelen"), s.name.lower()))
+            d = Strip(None, addr, name or "Névtelen Bluetooth-eszköz", "", info)
+            d.what = ble_what(name, adv.manufacturer_data or {}, uuids)
+            # a strip in the room has a name or at least a good signal; the rest is shown on request
+            d.unlikely = bool(d.what) or (not name and (rssi is None or rssi < -80))
+            d.rssi = rssi if rssi is not None else -999
+            other.append(d)
+    return strips, sorted(other, key=lambda s: (s.name.startswith("Névtelen"), -s.rssi))
 
 
 def probe_ble(address):
@@ -11528,14 +11564,33 @@ class StripPage(Page):
             self.all_results.addWidget(_hint(f"Nem találtam {kind}-eszközt. " + (
                 "Be van kapcsolva a Bluetooth?" if kind == "Bluetooth" else "Csatlakozik a gép a hálózathoz?")))
             return
-        self.all_results.addWidget(_hint(f"{len(devs)} {kind}-eszköz található:"))
-        for d in devs[:80]:
-            r = QHBoxLayout()
-            tag = f"  <span style='color:#4c9ffe'>LED-szalag: {PROTOCOLS.get(d.proto, '')}</span>" if d.proto else ""
-            lab = QLabel(f"<b>{d.name}</b>  <span style='color:#a1a1a6'>{d.address} · {d.info}</span>{tag}")
-            r.addWidget(lab, 1)
-            r.addWidget(_btn("Hozzáadás", "primary" if d.proto else "ghost", lambda d=d: self._add_any(d)))
-            self.all_results.addLayout(r)
+        devs = devs[:80]
+        likely = [d for d in devs if d.proto or not getattr(d, "unlikely", False)]
+        rest = [d for d in devs if d not in likely]
+        self.all_results.addWidget(_hint(f"{len(devs)} {kind}-eszköz található" if likely else
+                                         "Egyik közeli eszköz sem tűnik szalagnak. Kapcsold be a szalagot, vidd közelebb a géphez, és keress újra."))
+        for d in likely:
+            self.all_results.addWidget(self._any_row(d))
+        if not rest:
+            return
+        box = QWidget(); bl = QVBoxLayout(box); bl.setContentsMargins(0, 0, 0, 0); bl.setSpacing(4); box.hide()
+        for d in rest:
+            bl.addWidget(self._any_row(d))
+        b = _btn("")
+
+        def caption():
+            glyph_text(b, f"▼  Valószínűleg nem szalag ({len(rest)})" if box.isHidden() else "▲  Elrejtés")
+        b.clicked.connect(lambda *_: (box.setVisible(box.isHidden()), caption())); caption()
+        self.all_results.addWidget(b, 0, Qt.AlignLeft); self.all_results.addWidget(box)
+
+    def _any_row(self, d):
+        w = QWidget(); r = QHBoxLayout(w); r.setContentsMargins(0, 0, 0, 0)
+        tag = f"  <span style='color:#4c9ffe'>LED-szalag: {PROTOCOLS.get(d.proto, '')}</span>" if d.proto else ""
+        info = " · ".join(tr(x) for x in (getattr(d, "what", ""), d.info, d.address) if x)
+        lab = QLabel(f"<b>{tr(d.name)}</b>  <span style='color:#a1a1a6'>{info}</span>{tag}"); lab.setWordWrap(True)
+        r.addWidget(lab, 1)
+        r.addWidget(_btn("Hozzáadás", "primary" if d.proto else "ghost", lambda: self._add_any(d)))
+        return w
 
     def _add_any(self, d):
         """Adds a device from the full list: with the chosen protocol, or guesses it (automatic)."""
