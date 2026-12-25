@@ -5027,7 +5027,7 @@ class MainWindow(QMainWindow):
     # OpenRGB runs only while there is something for it: when a search finds nothing, it is closed and the parts of this
     # PC are remembered; it starts by itself again as soon as a part shows up that was not there at that search.
     _audio_out = None
-    _orgb_asleep = False
+    _orgb_asleep = _orgb_keep = False
 
     def openrgb_parts(self):
         out = openrgb_hardware() | {f"{d.key} {d.driver or '-'}" for d in self.devices}
@@ -5046,7 +5046,8 @@ class MainWindow(QMainWindow):
                 settings_save(self.cfg)
             self._orgb_empty = 0
             return
-        if not IS_WIN or openrgb_HOST not in ("127.0.0.1", "localhost") or not last_running or not _client:
+        if not IS_WIN or openrgb_HOST not in ("127.0.0.1", "localhost") or not last_running or not _client \
+                or self._orgb_keep:
             return
         self._orgb_empty = getattr(self, "_orgb_empty", 0) + 1
         if self._orgb_empty < 3:                    # its own detection may still be running: asked again twice
@@ -5056,19 +5057,22 @@ class MainWindow(QMainWindow):
         o["nothing_for"] = sorted(self.openrgb_parts() | set(o.get("nothing_for") or []))[-200:]
         settings_save(self.cfg)
 
-        def done(_):
+        def done(closed):
+            if not closed:              # started by hand as administrator, or somebody else's: it stays
+                self._orgb_keep = True
+                return
             self._orgb_asleep = True
             self.rgb.controllers = []; self.rgb._update_state(); self.rgb_changed([])
             b = getattr(self.case, "admin_btn", None)     # made by the case scan
             if b is not None:
-                b.setText("OpenRGB indítása rendszergazdaként"); b.setEnabled(True)
+                b.setText("Indítás"); b.setEnabled(True)
         j = Job(openrgb_shut); j.setAutoDelete(False); self._orgb_job = j
         j.signals.done.connect(done)
         self.poll_pool.start(j)
 
     def start_openrgb(self, only_if_running=False):
         """Connects to OpenRGB (starting it if enabled). Runs on the scan thread, never blocks the window."""
-        self._orgb_asleep = False
+        self._orgb_asleep = self._orgb_keep = False
 
         def job():
             if only_if_running:
@@ -8987,10 +8991,11 @@ def openrgb_shut():
     reset(); stop()
     if IS_WIN:
         tasks_end(OPENRGB)
-    admin = False
     end = time.time() + 6
     while openrgb_running_() and time.time() < end:
         time.sleep(0.4)
+    if not last_running:
+        admin = False
     return not last_running
 
 
