@@ -791,6 +791,8 @@ EN_TEXT = {
     'Indirect (kábeles)': 'Indirect (wired)',
     'Indirect (vezetéknélküli)': 'Indirect (wireless)',
     'Indítsd újra a hangszervert (vagy jelentkezz ki és be), hogy az EQ betöltődjön.': 'Restart the sound server (or sign out and back in) so the EQ loads.',
+    'Indítás': 'Start',
+    'Az OpenRGB nem indult el: a Windows engedélykérésére nem jött igen.': 'OpenRGB did not start: the Windows prompt was not accepted.',
     'Indítás bejelentkezéskor': 'Start at sign-in',
     'Indítás…': 'Starting…',
     'Indítás… (Windows-jóváhagyás)': 'Starting… (Windows approval)',
@@ -8872,15 +8874,28 @@ def start(wait=20.0):
 admin = False  # True after start_admin(): that elevated OpenRGB cannot be stopped from here
 
 
-def start_admin(wait=25.0):
-    """Starts OpenRGB as administrator (one UAC prompt): needed for motherboard and RAM lighting (SMBus).
-    Kheta Tool's own normal OpenRGB is stopped first. Returns True when it answers."""
-    global admin
+def start_admin(wait=25.0, prompt=False):
+    """Starts OpenRGB as administrator: needed for motherboard and RAM lighting (SMBus). True when it answers.
+    prompt=True (the button): Windows asks at once, and an OpenRGB that already runs is started again as administrator;
+    None when the user said no - then nothing was changed. Otherwise the setup's task starts it without a prompt."""
     if IS_LINUX:  # no administrator mode: udev rules give the user access to the lights (SMBus: i2c-dev + group)
         return start(wait)
     exe = exe_path()
     if not exe:
         return False
+    if prompt:
+        args = f"--server --server-port {PORT} --noautoconnect --startminimized"
+        if any((p.info["name"] or "").lower() == "openrgb.exe" for p in psutil.process_iter(["name"])):
+            sysdir = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32")     # closed only after the yes
+            code = _eq_runas(os.path.join(sysdir, "cmd.exe"),
+                             f'/d /c ""{sysdir}\\taskkill.exe" /f /im OpenRGB.exe & "{sysdir}\\ping.exe" -n 2 127.0.0.1 >nul & '
+                             f'start "" /min /d "{os.path.dirname(exe)}" "{exe}" {args}"')
+        else:
+            code = _eq_runas(exe, args, wait=False)
+        if code is None:
+            return None
+        reset()         # the old connection belongs to the closed one
+        return _wait_admin(wait)
     stop()
     time.sleep(0.8)
     if openrgb_running_():
@@ -8888,6 +8903,11 @@ def start_admin(wait=25.0):
     if not tasks_run(OPENRGB):  # the setup's task starts it as admin without a prompt
         if _eq_runas(exe, f'--server --server-port {PORT} --noautoconnect --startminimized', wait=False) is None:
             return False
+    return _wait_admin(wait)
+
+
+def _wait_admin(wait):
+    global admin
     admin = True
     end = time.time() + wait
     while time.time() < end:
@@ -11818,7 +11838,8 @@ class CaseCard(QFrame):
         if not s["pawnio"]:
             r.addWidget(_btn("PawnIO driver oldalának megnyitása",
                              fn=lambda: QDesktopServices.openUrl(QUrl(PAWNIO_PAGE))))
-        self.admin_btn = _btn("OpenRGB indítása rendszergazdaként", "primary", self.start_admin)
+        self.admin_btn = _btn("Indítás", "primary", self.start_admin)
+        self.admin_btn.setToolTip("OpenRGB indítása rendszergazdaként")
         self.admin_btn.setEnabled(not admin)
         if admin:
             self.admin_btn.setText("Rendszergazdaként fut")
@@ -11829,17 +11850,19 @@ class CaseCard(QFrame):
         self.admin_btn.setEnabled(False); self.admin_btn.setText("Indítás… (Windows-jóváhagyás)")
 
         def done(ok):
-            self.admin_btn.setText("Rendszergazdaként fut" if ok else "OpenRGB indítása rendszergazdaként")
+            self.admin_btn.setText("Rendszergazdaként fut" if ok else "Indítás")
             self.admin_btn.setEnabled(not ok)
             self.win.rgb._update_state()
             if ok:
+                self.win.status("OpenRGB rendszergazdaként fut – a gépház eszközei beolvasva.")
                 from PySide6.QtCore import QTimer
                 QTimer.singleShot(2500, self.win.rgb.refresh)
-        def job():
-            if not openrgb_installed():
-                raise RuntimeError("Az OpenRGB nincs telepítve: futtasd újra a telepítőt.")
-            return start_admin()
-        self.win.run(job, done=done, ok="OpenRGB rendszergazdaként fut – a gépház eszközei beolvasva.")
+            elif ok is None:
+                self.win.status("Az OpenRGB nem indult el: a Windows engedélykérésére nem jött igen.", error=True)
+            else:
+                self.win.status("Az OpenRGB nem indult el." if openrgb_installed()
+                                else "Az OpenRGB nincs telepítve: futtasd újra a telepítőt.", error=True)
+        self.win.run(start_admin, prompt=True, done=done)
 
 
 # ==============================================================================
