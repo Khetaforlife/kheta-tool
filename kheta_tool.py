@@ -486,7 +486,6 @@ EN_TEXT = {
     'Alaplap – lapkakészlet (PCH)': 'Motherboard – chipset (PCH)',
     'Alaplap – tápellátás (VRM)': 'Motherboard – power delivery (VRM)',
     'Alaplap, chipset, USB': 'Motherboard, chipset, USB',
-    'Alapos (kb. 1 perc)': 'Thorough (about 1 min)',
     'Alkalmazás': 'Apply',
     'Alkalmazás mindenre': 'Apply to everything',
     'Alkatrészek': 'Components',
@@ -681,7 +680,7 @@ EN_TEXT = {
     'Feltöltés (Mbit/s)': 'Upload (Mbit/s)',
     'Feltöltés mérése…': 'Measuring upload…',
     'Felvett billentyűsorozat': 'Recorded key sequence',
-    'Figyelem: a mérés néhány száz megabájt adatot használ el (mobilnetnél vagy korlátos csomagnál érdemes a „Gyors” hosszt választani). Közben ne töltsön semmi más a gépen.': 'Note: the test uses a few hundred megabytes of data (on mobile data or a limited plan choose the "Fast" length). Do not download anything else meanwhile.',
+    'Mobilnetnél vagy korlátos csomagnál válaszd a „Kímélő” mérést. Közben ne töltsön semmi más a gépen.': 'On mobile data or a limited plan choose the “Gentle” test. Nothing else should download on this PC meanwhile.',
     'Figyelmeztetés': 'Warning',
     'Fizikai méret': 'Physical size',
     'Foglalat': 'Socket',
@@ -723,7 +722,7 @@ EN_TEXT = {
     'Gomb letiltása': 'Disable the button',
     'Gombkiosztás és makrók – bármilyen billentyűzethez és egérhez': 'Button mapping and macros – for any keyboard and mouse',
     'Gombnevek: ctrl, shift, alt, win, enter, esc, tab, space, f1–f24, nyilak (up/down/left/right), betűk és számok. Pl. a Discord némítás gyorsgombjához.': 'Key names: ctrl, shift, alt, win, enter, esc, tab, space, f1–f24, arrows (up/down/left/right), letters and digits. E.g. for the Discord mute hotkey.',
-    'Gyors (kb. 15 mp)': 'Fast (about 15 s)',
+    'Kímélő (legfeljebb 15 MB)': 'Gentle (at most 15 MB)',
     'Gyors ötletek': 'Quick ideas',
     'Gyorsbillentyűk': 'Hotkeys',
     'Gyorsbillentyűk bekapcsolva': 'Hotkeys on',
@@ -958,7 +957,7 @@ EN_TEXT = {
     'Mégse': 'Cancel',
     'Méret (nagyítás)': 'Size (scaling)',
     'Mértékegység': 'Unit',
-    'Mérés hossza': 'Test length',
+    'Mérés': 'Test',
     'Mérőszerver': 'Test server',
     'Mód': 'Mode',
     'Módosítások mentése': 'Save changes',
@@ -1000,7 +999,7 @@ EN_TEXT = {
     'Nincs támogatott világítású eszköz csatlakoztatva.': 'No device with supported lighting is connected.',
     'Nincs változtatás megadva.': 'No change specified.',
     'Normál': 'Normal',
-    'Normál (kb. 30 mp)': 'Normal (about 30 s)',
+    'Normál (legfeljebb 40 MB)': 'Normal (at most 40 MB)',
     'Nullázás': 'Reset',
     'Nyelv': 'Language',
     'Nyelv / Language': 'Language',
@@ -10402,77 +10401,90 @@ def nettest_ping(count=20, stop=lambda: False, progress=None):
 
 
 class _Meter:
-    """Counts bytes from several threads; speed() looks at the steady part of the test (the ramp-up is ignored)."""
+    """Counts the bytes of a test; the clock starts with the first one (connecting is not part of the speed)."""
 
     def __init__(self):
-        self.lock, self.total, self.t0, self.points = threading.Lock(), 0, time.perf_counter(), []
+        self.total, self.t0, self.points = 0, None, []
         self.refused = 0                  # answers other than 200 (e.g. 429 = the test server is rate-limiting us)
 
     def add(self, n):
-        with self.lock:
-            self.total += n
+        now = time.perf_counter()
+        if self.t0 is None:
+            self.t0 = now; self.points.append((0.0, 0)); return      # what arrived before the clock started has no time
+        self.total += n
+        if now - self.t0 - self.points[-1][0] >= 0.02:
+            self.points.append((now - self.t0, self.total))
 
-    def sample(self):
-        t = time.perf_counter() - self.t0
-        with self.lock:
-            self.points.append((t, self.total))
-        return t
+    def end(self):
+        if self.t0 is not None:
+            self.points.append((time.perf_counter() - self.t0, self.total))
 
     def mbit(self, window=1.0):
         """Mbit/s over the last `window` seconds."""
-        if len(self.points) < 2:
+        pts = self.points[-60:]
+        if len(pts) < 2:
             return 0.0
-        t1, b1 = self.points[-1]
-        for t0, b0 in reversed(self.points):
+        t1, b1 = pts[-1]
+        for t0, b0 in reversed(pts):
             if t1 - t0 >= window:
                 break
         return (b1 - b0) * 8 / 1e6 / max(1e-6, t1 - t0)
 
-    def final(self):
-        """Mbit/s of the steady state: everything after the first 25 % of the time (min. 1 s)."""
-        if len(self.points) < 3 or self.points[-1][0] < 1.5:      # very short run (data cap reached fast): plain average
-            t, n = self.points[-1] if self.points else (0, 0)
-            return n * 8 / 1e6 / max(0.05, t)
-        t_end = self.points[-1][0]
-        cut = max(1.0, t_end * 0.25)
-        pts = [p for p in self.points if p[0] >= cut] or self.points
-        (t0, b0), (t1, b1) = pts[0], pts[-1]
-        return (b1 - b0) * 8 / 1e6 / max(1e-6, t1 - t0)
+    def final(self, ramp=0.25):
+        """Mbit/s of the steady state: without the first quarter of the time, while the speed still climbs."""
+        if len(self.points) < 2:
+            return 0.0
+        t1, b1 = self.points[-1]
+        t0, b0 = next(p for p in self.points if p[0] >= t1 * ramp)
+        if t1 - t0 < 0.02:
+            t0, b0 = 0.0, 0
+        return (b1 - b0) * 8 / 1e6 / max(1e-3, t1 - t0)
 
 
-def _run(workers, seconds, stop, on_sample, meter, loaded_ping=None, max_bytes=None):
-    deadline = time.perf_counter() + seconds
-    done = threading.Event()
-    threads = [threading.Thread(target=w, args=(done, meter), daemon=True) for w in workers]
-    for t in threads:
-        t.start()
-    loaded = []
-    lp = None
+def _run(worker, seconds, stop, on_sample, meter, loaded_ping=None):
+    done, over, loaded = threading.Event(), threading.Event(), []
+
+    def pinger(c):
+        while not done.wait(0.1 if not loaded else 0.7):
+            try:
+                if c is None:
+                    c = _conn(4); _rtt(c)
+                ms = _rtt(c)
+                if not over.is_set():
+                    loaded.append(ms)
+            except (OSError, http.client.HTTPException):
+                c = None
+        if c:
+            c.close()
     if loaded_ping:
-        def pinger():
+        c = None
+        try:                              # connected before the load starts: the set-up is no ping
+            c = _conn(4); _rtt(c)
+        except (OSError, http.client.HTTPException):
             c = None
-            while not done.is_set():
-                try:
-                    c = c or _conn(4)
-                    loaded.append(_rtt(c))
-                except (OSError, http.client.HTTPException):
-                    c = None
-                time.sleep(1.5)
-        lp = threading.Thread(target=pinger, daemon=True); lp.start()
+        threading.Thread(target=pinger, args=(c,), daemon=True).start()
+
+    def work():
+        try:
+            worker(done, meter)
+        finally:
+            over.set()
+    threading.Thread(target=work, daemon=True).start()
+    t0 = time.perf_counter()
     try:
-        while time.perf_counter() < deadline:
+        while time.perf_counter() - t0 < seconds and not over.wait(0.2):
             if stop():
                 raise Cancelled()
-            time.sleep(0.2)
-            t = meter.sample()
-            if on_sample:
-                on_sample(t, meter.mbit(1.0))
+            if on_sample and meter.points:
+                on_sample(meter.points[-1][0], meter.mbit(1.0))
             if meter.refused >= 2 and meter.total == 0:
                 raise OSError("A mérőszerver most túl sok kérést kapott tőled (429) – próbáld újra pár perc múlva.")
-            if max_bytes and meter.total >= max_bytes:
-                break                     # enough data moved: stop early (saves the user's data and the router)
     finally:
-        done.set()
+        over.set(); done.set()
+    if stop():
+        raise Cancelled()
+    if on_sample and meter.points:
+        on_sample(meter.points[-1][0], meter.final())
     return loaded
 
 
@@ -10480,54 +10492,57 @@ MAX_DOWN_BYTES = 30_000_000              # a download test never moves more than
 MAX_UP_BYTES = 10_000_000                # ... and an upload test never more than this
 
 
-def nettest_download(seconds=10, streams=1, stop=lambda: False, on_sample=None, loaded_ping=True):
-    """-> (Mbit/s, bytes, loaded-ping samples)."""
+def nettest_download(seconds=6, stop=lambda: False, on_sample=None, loaded_ping=True, size=MAX_DOWN_BYTES):
+    """-> (Mbit/s, bytes, loaded-ping samples). One connection, one file: when it is here, the test is over."""
     meter = _Meter()
+    size = min(size, MAX_DOWN_BYTES)
 
     def worker(done, m):
-        while not done.is_set():
+        buf = bytearray(262144)           # one buffer for the whole test
+        while not done.is_set() and m.total < size // 2:
             try:
                 c = _conn(10)
-                c.request("GET", "/__down?bytes=30000000")
+                c.request("GET", f"/__down?bytes={size - m.total}")
                 r = c.getresponse()
                 if r.status != 200:
                     r.read(); c.close(); m.refused += 1
                     done.wait(3.0)        # never hammer a server that says "too many requests"
                     continue
                 while not done.is_set():
-                    chunk = r.read(65536)
-                    if not chunk:
+                    n = r.readinto(buf)
+                    if not n:
                         break
-                    m.add(len(chunk))
-                c.close()
+                    m.add(n)
+                m.end(); c.close()
             except (OSError, http.client.HTTPException):
-                time.sleep(2.0)           # no reconnect storm when the line or router struggles
-    loaded = _run([worker] * 1, min(seconds, 6), stop, on_sample, meter, loaded_ping, MAX_DOWN_BYTES)
+                done.wait(2.0)            # no reconnect storm when the line or router struggles
+    loaded = _run(worker, min(seconds, 6), stop, on_sample, meter, loaded_ping)
     return meter.final(), meter.total, loaded
 
 
-def upload(seconds=8, streams=1, stop=lambda: False, on_sample=None, loaded_ping=True):
+def upload(seconds=5, stop=lambda: False, on_sample=None, loaded_ping=True, size=MAX_UP_BYTES):
     """-> (Mbit/s, bytes, loaded-ping samples)."""
     meter = _Meter()
-    block = os.urandom(65536)
+    size = min(size, MAX_UP_BYTES)
 
     def worker(done, m):
-        while not done.is_set():
+        block = os.urandom(65536)
+        while not done.is_set() and m.total < size // 2:
             try:
                 c = _conn(10)
-                size = 10_000_000
                 c.putrequest("POST", "/__up"); c.putheader("Content-Length", str(size))
                 c.putheader("Content-Type", "application/octet-stream"); c.endheaders()
                 sent = 0
                 while sent < size and not done.is_set():
-                    c.send(block); sent += len(block); m.add(len(block))
+                    part = block[:size - sent]
+                    c.send(part); sent += len(part); m.add(len(part))
                 if sent >= size:
-                    c.getresponse().read()
+                    c.getresponse().read(); m.end()      # only the answer proves that everything got there
                 c.close()
             except (OSError, http.client.HTTPException):
-                time.sleep(2.0)
-    loaded = _run([worker] * 1, min(seconds, 5), stop, on_sample, meter, loaded_ping, MAX_UP_BYTES)
-    return meter.final(), meter.total, loaded
+                done.wait(2.0)
+    loaded = _run(worker, min(seconds, 5), stop, on_sample, meter, loaded_ping)
+    return meter.final(0.0), meter.total, loaded
 
 
 def bufferbloat(idle_ms, loaded):
@@ -10600,6 +10615,17 @@ def _nettest_out(cmd, timeout=6):
 def _default_route():
     """-> (interface name or '', gateway ip or '')."""
     if os.name == "nt":
+        try:                              # asks Windows directly: no program has to start
+            row = (ctypes.c_uint32 * 14)()
+            with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sk:
+                sk.connect(("1.1.1.1", 53)); local = sk.getsockname()[0]        # sends nothing
+            if ctypes.windll.iphlpapi.GetBestRoute(0x01010101, 0, row) == 0:
+                name = next((n for n, addrs in psutil.net_if_addrs().items() if any(a.address == local for a in addrs)), "")
+                gw = socket.inet_ntoa(int(row[3]).to_bytes(4, "little"))
+                if name:
+                    return name, "" if gw in ("0.0.0.0", local) else gw
+        except (OSError, AttributeError):
+            pass
         out = _nettest_out(["route", "print", "-4", "0.0.0.0"])
         best = None
         for m in re.finditer(r"^\s*0\.0\.0\.0\s+0\.0\.0\.0\s+(\d+\.\d+\.\d+\.\d+)\s+(\d+\.\d+\.\d+\.\d+)\s+(\d+)", out, re.M):
@@ -10644,8 +10670,41 @@ def _wifi(iface):
     return {k: v for k, v in info.items() if v}
 
 
+class _IpAddrString(ctypes.Structure):
+    pass
+
+
+_IpAddrString._fields_ = [("next", ctypes.POINTER(_IpAddrString)), ("ip", ctypes.c_char * 16),
+                          ("mask", ctypes.c_char * 16), ("context", ctypes.c_uint32)]
+
+
+class _FixedInfo(ctypes.Structure):
+    _fields_ = [("host", ctypes.c_char * 132), ("domain", ctypes.c_char * 132), ("current", ctypes.c_void_p),
+                ("dns", _IpAddrString)]
+
+
+def _win_dns():
+    """The DNS servers from Windows itself (PowerShell needed 2 seconds for the same list)."""
+    size = ctypes.c_uint32(0); f = ctypes.windll.iphlpapi.GetNetworkParams
+    f(None, ctypes.byref(size))
+    buf = ctypes.create_string_buffer(max(size.value, ctypes.sizeof(_FixedInfo)))
+    if f(buf, ctypes.byref(size)) != 0:
+        return []
+    out, a = [], _FixedInfo.from_buffer(buf).dns
+    while True:
+        ip = a.ip.decode("ascii", "replace")
+        if ip and ip not in out:
+            out.append(ip)
+        if not a.next:
+            return out
+        a = a.next.contents
+
+
 def _dns_servers():
     if os.name == "nt":
+        found = _win_dns()
+        if found:
+            return found
         out = _nettest_out(["powershell", "-NoProfile", "-Command",
                     "(Get-DnsClientServerAddress -AddressFamily IPv4 | Where-Object {$_.ServerAddresses} | "
                     "Select-Object -ExpandProperty ServerAddresses) -join ','"], 10)
@@ -13851,7 +13910,8 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFileDialog, QFrame, QGr
 
 GREEN, YELLOW, RED, DOWN, UP = "#4cc38a", "#e5b454", "#f2777a", "#4c9ffe", "#a1a1a6"
 SCALES = (10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000)
-LENGTHS = {"Gyors (kb. 15 mp)": (4, 4, 14), "Normál (kb. 30 mp)": (8, 8, 20), "Alapos (kb. 1 perc)": (16, 16, 30)}
+LENGTHS = {"Kímélő (legfeljebb 15 MB)": (4, 11_000_000, 4_000_000), "Normál (legfeljebb 40 MB)": (6, 30_000_000, 10_000_000)}
+NORMAL = "Normál (legfeljebb 40 MB)"
 MAX_HISTORY = 100
 
 
@@ -13966,15 +14026,15 @@ class SpeedPage(Page):
         self.unit_cb.addItem("MB/s (ennyi a fájlletöltés sebessége)", "MB/s")
         self.unit_cb.setCurrentIndex(max(0, self.unit_cb.findData(self.unit)))
         self.unit_cb.currentIndexChanged.connect(self._unit_changed); opt.addWidget(self.unit_cb)
-        opt.addWidget(QLabel("Mérés hossza"))
+        opt.addWidget(QLabel("Mérés"))
         self.len_cb = QComboBox()
         for k in LENGTHS:
             self.len_cb.addItem(k, k)
-        self.len_cb.setCurrentIndex(max(0, self.len_cb.findData(self.cfg.get("length", "Normál (kb. 30 mp)"))))
+        self.len_cb.setCurrentIndex(max(0, self.len_cb.findData(NORMAL if self.cfg.get("length") not in LENGTHS else self.cfg["length"])))
         self.len_cb.currentIndexChanged.connect(lambda _i: self._save_cfg()); opt.addWidget(self.len_cb)
         opt.addStretch(1); right.addLayout(opt)
-        right.addWidget(_hint("Figyelem: a mérés néhány száz megabájt adatot használ el (mobilnetnél vagy korlátos "
-                              "csomagnál érdemes a „Gyors” hosszt választani). Közben ne töltsön semmi más a gépen."))
+        right.addWidget(_hint("Mobilnetnél vagy korlátos csomagnál válaszd a „Kímélő” mérést. "
+                              "Közben ne töltsön semmi más a gépen."))
         right.addStretch(1)
         top.addLayout(right, 1); l.addLayout(top)
         self.graph = Graph(130, "másodperc"); self.graph.hide(); l.addWidget(self.graph)     # shown when a test starts
@@ -14060,24 +14120,25 @@ class SpeedPage(Page):
         self._stop.clear(); self.live = {"down": [], "up": []}; self.graph.set_series({}); self.graph.show()
         glyph_text(self.start_btn, "■  Megállítás")
         self.ring.set(0, "—", self.unit, DOWN)
-        ping_n, secs_d, secs_u = LENGTHS[self.len_cb.currentData()][0] * 3, LENGTHS[self.len_cb.currentData()][1], \
-            LENGTHS[self.len_cb.currentData()][2] - LENGTHS[self.len_cb.currentData()][1]
-        self._thread = threading.Thread(target=self._work, args=(ping_n, secs_d, max(4, secs_u)), daemon=True)
+        self._thread = threading.Thread(target=self._work, args=LENGTHS[self.len_cb.currentData()], daemon=True)
         self._thread.start()
 
-    def _work(self, ping_n, secs_d, secs_u):
+    def _work(self, ping_n, down_max, up_max):
         b, stop = self.bridge, self._stop.is_set
         try:
             b.phase.emit("Hálózat felmérése…")
-            loc = local_info(); inet = internet_info()
-            b.info.emit({"local": loc, "inet": inet})
+            if time.monotonic() - self.net.get("at", -999) < 120 and self.net["inet"]:
+                loc, inet = self.net["local"], self.net["inet"]          # the page has just collected them
+            else:
+                loc = local_info(); inet = internet_info()
+                b.info.emit({"local": loc, "inet": inet})
             gw = gateway_ping(loc.get("gateway")); dns = dns_time()
             b.phase.emit("Ping mérése…")
             pg = nettest_ping(ping_n, stop, lambda i, n: b.sample.emit("ping", float(i), float(n)))
             b.phase.emit("Letöltés mérése…")
-            dl, dbytes, dload = nettest_download(secs_d, 1, stop, lambda t, v: b.sample.emit("down", t, v))
+            dl, dbytes, dload = nettest_download(6, stop, lambda t, v: b.sample.emit("down", t, v), size=down_max)
             b.phase.emit("Feltöltés mérése…")
-            ul, ubytes, uload = upload(secs_u, 1, stop, lambda t, v: b.sample.emit("up", t, v))
+            ul, ubytes, uload = upload(5, stop, lambda t, v: b.sample.emit("up", t, v), size=up_max)
             grade, extra = bufferbloat(pg["avg"], dload + uload)
             b.done.emit({"ts": time.time(), "down": dl, "up": ul, "ping": pg["avg"], "ping_min": pg["min"],
                          "jitter": pg["jitter"], "loss": pg["loss"], "bloat": grade, "bloat_ms": extra,
@@ -14228,6 +14289,7 @@ class SpeedPage(Page):
 
     def _got_info(self, d):
         loc, inet = d.get("local", {}), d.get("inet", {})
+        self.net = {"local": loc, "inet": inet, "at": time.monotonic()}
         w = loc.get("wifi", {})
         sp = loc.get("speed") or 0
 
