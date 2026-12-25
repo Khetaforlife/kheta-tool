@@ -34,7 +34,8 @@ SOFTWARE.
 Equalizer APO's official, unmodified installer is included in the Kheta Tool installer (optional EQ step) under
 GPL-2.0; its complete source code is available at https://sourceforge.net/projects/equalizerapo/files/1.4.2/.
 The Windows setup also contains OpenRGB 1.1 (GPL-2.0), the libraries of LibreHardwareMonitor 0.9.6 (MPL-2.0) and the
-PawnIO 2.2.0 setup (GPL-2.0), all unmodified official builds checked by their SHA-256. They are separate programs /
+PawnIO 2.2.0 setup (GPL-2.0), all unmodified official builds checked by their SHA-256 (from the OpenRGB folder
+Microsoft's optional `dxcompiler.dll` and `dxil.dll` are left out, it does not need them). They are separate programs /
 libraries and keep their own licenses; the license texts are in the `licenses` folder of the installed program
 (`installer/licenses` in this repository). Complete source code: OpenRGB https://codeberg.org/OpenRGB/OpenRGB (tag
 `release_1.1`), LibreHardwareMonitor https://github.com/LibreHardwareMonitor/LibreHardwareMonitor (tag `v0.9.6`), PawnIO
