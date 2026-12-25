@@ -352,8 +352,6 @@ EN_TEXT = {
     'A Kheta Tool EQ kimenet nem jelent meg a PipeWire újraindítása után. Nézd meg: journalctl --user -u pipewire': 'The Kheta Tool EQ output did not appear after PipeWire restarted. Check: journalctl --user -u pipewire',
     'A Kheta Tool a helyi hálózaton és Bluetooth-on keresi a szalagokat, nem kell hozzá fiók. Ismeri: WLED, Magic Home / Zengge, Govee (az appban kapcsold be a „LAN Control”-t), Yeelight („LAN vezérlés”), ELK-BLEDOM / duoCo / Lotus Lantern és Triones / Happy Lighting Bluetooth-os szalagok. Bluetooth-nál a telefonos app ne legyen épp csatlakozva a szalaghoz.': 'Kheta Tool looks for the strips on the local network and over Bluetooth, no account needed. It knows: WLED, Magic Home / Zengge, Govee (turn on "LAN Control" in the app), Yeelight ("LAN control"), ELK-BLEDOM / duoCo / Lotus Lantern and Triones / Happy Lighting Bluetooth strips. With Bluetooth the phone app must not be connected to the strip at the moment.',
     'A Kheta saját szűrője minden monitoron: melegebb, kevésbé fárasztó színek este.': "Kheta's own filter on every monitor: warmer, less tiring colours in the evening.",
-    'A LibreHardwareMonitor nem indult el (a Windows-jóváhagyás elmaradt?).': 'LibreHardwareMonitor did not start (was the Windows approval missed?).',
-    'A LibreHardwareMonitor nincs telepítve': 'LibreHardwareMonitor is not installed',
     'A Linux képernyő-beállításai egy helyen': 'Linux screen settings in one place',
     'A PipeWire megvan. Egyszeri összekapcsolás kell: a Kheta Tool beír egy kis beállításfájlt a saját mappádba, és újraindítja a hangszervert (egy másodpercnyi csend). Nem kell hozzá rendszergazdai jog.': 'PipeWire is installed. A one-time link-up is needed: Kheta Tool writes a small config file into your own folder and restarts the sound server (a second of silence). No administrator rights needed.',
     'A PipeWire nem indult újra (systemctl --user). Jelentkezz ki és be újra.': 'PipeWire did not restart (systemctl --user). Sign out and back in.',
@@ -461,8 +459,6 @@ EN_TEXT = {
     'A ventilátor-, szalag- és videókártya-vezérlőket (Corsair, NZXT, Lian Li, Thermaltake, ASUS/MSI/Gigabyte USB-s vezérlők) az OpenRGB magától látja – fent, az eszközlistában jelennek meg. Az alaplapon és a memórián lévő fényhez az OpenRGB-nek rendszergazdaként kell futnia, és kell hozzá a PawnIO driver.': 'Fan, strip and graphics-card controllers (Corsair, NZXT, Lian Li, Thermaltake, ASUS/MSI/Gigabyte USB controllers) are seen by OpenRGB on its own – they appear above, in the device list. For the lighting on the motherboard and memory OpenRGB must run as administrator and needs the PawnIO driver.',
     'A ventilátor-, szalag- és videókártya-vezérlőket az OpenRGB magától látja – fent, az eszközlistában jelennek meg. Az alaplapon és a memórián lévő fényhez a Linux i2c-dev modulja és az openrgb udev-szabályai kellenek (a Kheta Tool csomag ezeket beállítja; utána jelentkezz ki és be, majd nyomj Újrafelismerést).': 'Fan, strip and graphics-card controllers are seen by OpenRGB on its own – they appear above, in the device list. For the lighting on the motherboard and memory Linux needs the i2c-dev module and the openrgb udev rules (the Kheta Tool package sets these up; then sign out and back in and press Detect again).',
     'A ventilátorok fordulatszámához és a feszültségekhez kapcsold be a részletes szenzorokat (fent, a Hőmérsékletek alatt).': 'For fan speeds and voltages, turn on the detailed sensors (above, under Temperatures).',
-    'A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a lemezek hőmérsékletéhez és a ventilátorokhoz a LibreHardwareMonitor kell (le van töltve). Rendszergazdaként indul (Windows-jóváhagyás); első indításkor felajánlja a PawnIO driver telepítését – fogadd el, enélkül a CPU-hőmérséklet nem olvasható.': 'The graphics card temperature is always shown. For the CPU, motherboard, memory and disk temperatures and for the fans LibreHardwareMonitor is needed (it is downloaded). It starts as administrator (Windows approval); on first start it offers to install the PawnIO driver – accept it, without it the CPU temperature cannot be read.',
-    'A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a lemezek hőmérsékletéhez és a ventilátorokhoz a LibreHardwareMonitor kell, amit a telepítő tölt le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.': 'The graphics card temperature is always shown. For the CPU, motherboard, memory and disk temperatures and for the fans LibreHardwareMonitor is needed, which the installer downloads. Run the installer again (Kheta Tool Setup) and allow the add-on download at the start.',
     'A világos és a sötét részek közti különbség.': 'The difference between the light and dark parts.',
     'A világítás-vezérlőt csak akkor rendelem hozzá, ha az eszköz ugyanazt a vezérlő csatornát tartalmazza, amit ez a protokoll használ. Akkor válaszd, ha az eszközöd egy támogatott típus átnevezett változata (ugyanaz a gyártó/chip).': 'The lighting controller is only assigned if the device has the same control channel this protocol uses. Choose it if your device is a renamed version of a supported type (same manufacturer/chip).',
     'A weboldal nem nyílt meg.': 'The website did not open.',
@@ -504,13 +500,19 @@ EN_TEXT = {
     'Az OpenRGB fut, de nem talált általa ismert RGB eszközt ezen a gépen.': 'OpenRGB is running but found no RGB device it knows on this computer.',
     'Az OpenRGB fut, de nem talált általa vezérelhető további eszközt': 'OpenRGB is running but found no further device it can control',
     'Az OpenRGB ingyenes, nyílt forrású program (openrgb.org, GPL-2.0), több mint 500 eszköz világítását ismeri (Logitech, Razer, Corsair, SteelSeries, HyperX, Redragon, ASUS, MSI…). A Kheta Tool a háttérben, ablak nélkül futtatja. Ha egy eszközöd itt sem jelenik meg, annak a vezérlését még senki nem fejtette vissza. Ha az OpenRGB-t magad futtatod (SDK szerver bekapcsolva), a kézi kapcsolattal is csatlakozhatsz.': 'OpenRGB is a free, open-source program (openrgb.org, GPL-2.0) that knows the lighting of over 500 devices (Logitech, Razer, Corsair, SteelSeries, HyperX, Redragon, ASUS, MSI…). Kheta Tool runs it in the background, without a window. If your device does not appear here either, nobody has reverse-engineered its control yet. If you run OpenRGB yourself (SDK server on), you can also connect with the manual connection.',
-    'Az OpenRGB le van töltve, de nem fut.': 'OpenRGB is downloaded but not running.',
+    'Az OpenRGB telepítve van, de nem fut.': 'OpenRGB is installed but not running.',
+    'Az OpenRGB nincs telepítve. Futtasd újra a telepítőt (Kheta Tool Setup).': 'OpenRGB is not installed. Run the installer again (Kheta Tool Setup).',
+    'Az OpenRGB most nem fut, mert ezen a gépen nem talált hozzá való eszközt. Új eszköz csatlakoztatásakor magától újra keres, a gombbal bármikor te is elindíthatod.': 'OpenRGB is not running now, because it found no device for it on this computer. When a new device is connected it searches again by itself, and you can start it any time with the button.',
+    'A részletes szenzorok nincsenek telepítve': 'The detailed sensors are not installed',
+    'A részletes szenzorok nem indultak el (a Windows-jóváhagyás elmaradt?).': 'The detailed sensors did not start (was the Windows approval missed?).',
+    '● Fut (beépített mérő)': '● Running (built-in reader)',
+    'A CPU, az alaplap, a memória és a lemezek szenzorait a Kheta Tool beépített mérője olvassa (a háttérben, ablak nélkül).': 'The sensors of the CPU, motherboard, memory and disks are read by the built-in reader of Kheta Tool (in the background, without a window).',
+    'A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a lemezek hőmérsékletéhez és a ventilátorokhoz be kell kapcsolni a részletes szenzorokat (Windows-jóváhagyást kérhet).': 'The graphics card temperature is always shown. For the CPU, motherboard, memory and disk temperatures and for the fans turn on the detailed sensors (Windows may ask for approval).',
+    'A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a lemezek hőmérsékletéhez és a ventilátorokhoz futtasd újra a telepítőt (Kheta Tool Setup).': 'The graphics card temperature is always shown. For the CPU, motherboard, memory and disk temperatures and for the fans run the installer again (Kheta Tool Setup).',
     'Az OpenRGB nem fut.': 'OpenRGB is not running.',
     'Az OpenRGB nem indult el.': 'OpenRGB did not start.',
     'Az OpenRGB nincs bekapcsolva. Bekapcsolva a Kheta Tool több mint 500 márkás eszköz világítását is felismeri és állítja – azoknál az eszközöknél is teljes támogatást adhat, amelyek most „Alap” szintűek.': 'OpenRGB is not turned on. When on, Kheta Tool also recognises and controls the lighting of over 500 branded devices – it can give full support even to devices that are now "Basic".',
-    'Az OpenRGB nincs telepítve – a telepítő tölti le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.': 'OpenRGB is not installed – the installer downloads it. Run the installer again (Kheta Tool Setup) and allow the add-on download at the start.',
     'Az OpenRGB nincs telepítve. Arch: sudo pacman -S openrgb. Debian / Ubuntu / Mint: a https://openrgb.org oldalról a hozzád való .deb csomag (sudo apt install ./fájl.deb). Telepítés után jelentkezz ki és be (udev-szabályok), majd nyomd meg újra ezt a gombot.': 'OpenRGB is not installed. Arch: sudo pacman -S openrgb. Debian / Ubuntu / Mint: the .deb package for your system from https://openrgb.org (sudo apt install ./file.deb). After installing, sign out and back in (udev rules), then press this button again.',
-    'Az OpenRGB nincs telepítve: futtasd újra a telepítőt, és engedélyezd a letöltést.': 'OpenRGB is not installed: run the installer again and allow the download.',
     'Az OpenRGB nincs telepítve: futtasd újra a telepítőt.': 'OpenRGB is not installed: run the installer again.',
     'Az RGB eszközök mentett színei és módjai törlődnek.': 'The saved colours and modes of the RGB devices are deleted.',
     'Az X11 nem fogadta el a billentyű-ismétlést (xset).': 'X11 did not accept the key repeat (xset).',
@@ -4760,7 +4762,8 @@ class DevicesPage(Page):
         self._clear(self.rgb_lay)
         if not running:
             inst = openrgb_installed()
-            lab = QLabel("Az OpenRGB nincs bekapcsolva. Bekapcsolva a Kheta Tool több mint 500 márkás eszköz világítását "
+            lab = QLabel(OPENRGB_IDLE if inst and self.win.openrgb_known_empty() else
+                         "Az OpenRGB nincs bekapcsolva. Bekapcsolva a Kheta Tool több mint 500 márkás eszköz világítását "
                          "is felismeri és állítja – azoknál az eszközöknél is teljes támogatást adhat, amelyek most "
                          "„Alap” szintűek.")
             lab.setWordWrap(True); self.rgb_lay.addWidget(lab)
@@ -5021,8 +5024,50 @@ class MainWindow(QMainWindow):
         self.hs_light.set_controller(hs)
         self.kb.set_device(self.pick.get("keyboard")); self.ms.set_device(self.pick.get("mouse"))
 
+    # OpenRGB runs only while there is something for it: when a search finds nothing, it is closed and the parts of this
+    # PC are remembered; it starts by itself again as soon as a part shows up that was not there at that search.
+    _audio_out = None
+    _orgb_asleep = False
+
+    def openrgb_parts(self):
+        out = openrgb_hardware() | {f"{d.key} {d.driver or '-'}" for d in self.devices}
+        return out | ({f"audio {self._audio_out}"} if self._audio_out else set())
+
+    def openrgb_known_empty(self):
+        """True when an earlier search on exactly these parts (or more) found nothing to control."""
+        known = self.cfg["openrgb"].get("nothing_for")
+        return bool(known) and IS_WIN and self.openrgb_parts() <= set(known)
+
+    def openrgb_found(self, controllers, usable):
+        """Result of a device search on the OpenRGB page."""
+        o = self.cfg["openrgb"]
+        if usable:
+            if o.pop("nothing_for", None) is not None:
+                settings_save(self.cfg)
+            self._orgb_empty = 0
+            return
+        if not IS_WIN or openrgb_HOST not in ("127.0.0.1", "localhost") or not last_running or not _client:
+            return
+        self._orgb_empty = getattr(self, "_orgb_empty", 0) + 1
+        if self._orgb_empty < 3:                    # its own detection may still be running: asked again twice
+            self._later(15000, lambda: last_running and self.rgb.refresh(quiet=True))
+            return
+        self._orgb_empty = 0
+        o["nothing_for"] = sorted(self.openrgb_parts() | set(o.get("nothing_for") or []))[-200:]
+        settings_save(self.cfg)
+
+        def done(_):
+            self._orgb_asleep = True
+            self.rgb.controllers = []; self.rgb._update_state(); self.rgb_changed([])
+            if IS_WIN and not self.strips.admin_btn.isHidden():
+                self.strips.admin_btn.setText("OpenRGB indítása rendszergazdaként"); self.strips.admin_btn.setEnabled(True)
+        j = Job(openrgb_shut); j.setAutoDelete(False); self._orgb_job = j
+        j.signals.done.connect(done)
+        self.poll_pool.start(j)
+
     def start_openrgb(self, only_if_running=False):
         """Connects to OpenRGB (starting it if enabled). Runs on the scan thread, never blocks the window."""
+        self._orgb_asleep = False
 
         def job():
             if only_if_running:
@@ -5435,12 +5480,20 @@ class MainWindow(QMainWindow):
             ch.set_devices(devs, pick.get(kind))
         self.hs.set_names()
         self.dv.show_devices(devs, pick, names)
+        self._audio_out = names.get("out")
         first, self._first_scan = self._first_scan, False
+        if not first and self._orgb_asleep and not self.openrgb_known_empty():
+            self.start_openrgb()                    # a new part: OpenRGB looks at it
         if first:
             # every route on: OpenRGB starts by itself when it is downloaded and a device has no own driver
             need = any(not d.driver for d in devs if d.kind in ("keyboard", "mouse")) or bool(names.get("out"))
             auto = self.cfg.get("auto_routes", True) and need and openrgb_installed()
-            self.start_openrgb(only_if_running=not (self.cfg["openrgb"].get("enabled") or auto))
+            want = bool(self.cfg["openrgb"].get("enabled") or auto)
+            asleep = want and self.openrgb_known_empty()
+            self.start_openrgb(only_if_running=asleep or not want)
+            self._orgb_asleep = asleep
+            if asleep:
+                self.dv.show_rgb([], False)
             n_full = sum(1 for k in ("keyboard", "mouse") if self.supported(k))
             n_all = sum(1 for k in ("keyboard", "mouse") if pick.get(k)) + (1 if names.get("out") or names.get("in") else 0)
             self.status(f"{n_all} eszköz felismerve, ebből {n_full} teljes világítás-támogatással.")
@@ -8923,6 +8976,43 @@ def stop():
         _proc.terminate()
 
 
+OPENRGB_IDLE = ("Az OpenRGB most nem fut, mert ezen a gépen nem talált hozzá való eszközt. Új eszköz csatlakoztatásakor "
+                "magától újra keres, a gombbal bármikor te is elindíthatod.")
+
+
+def openrgb_shut():
+    """Ends the OpenRGB Kheta Tool started (as its own process or through the setup's task), nobody else's."""
+    global admin
+    reset(); stop()
+    if IS_WIN:
+        tasks_end(OPENRGB)
+    admin = False
+    end = time.time() + 6
+    while openrgb_running_() and time.time() < end:
+        time.sleep(0.4)
+    return not last_running
+
+
+def openrgb_hardware():
+    """What decides whether OpenRGB can find anything besides USB devices: board, video cards, memory size, version."""
+    out = {"openrgb " + openrgb_DOWNLOAD_SHA256[:8], f"ram {round(psutil.virtual_memory().total / 2 ** 30)}"}
+    if IS_WIN:
+        import winreg
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\BIOS") as k:
+                out.add("board " + str(winreg.QueryValueEx(k, "BaseBoardProduct")[0]))
+        except OSError:
+            pass
+        for i in range(8):
+            try:
+                with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SYSTEM\CurrentControlSet\Control\Class"
+                                    rf"\{{4d36e968-e325-11ce-bfc1-08002be10318}}\{i:04d}") as k:
+                    out.add("gpu " + str(winreg.QueryValueEx(k, "MatchingDeviceId")[0]))
+            except OSError:
+                pass
+    return out
+
+
 _client = None
 
 
@@ -9275,9 +9365,9 @@ class RgbPage(Page):
                               "https://openrgb.org oldalról a hozzád való .deb csomag (sudo apt install ./fájl.deb). "
                               "Telepítés után jelentkezz ki és be (udev-szabályok), majd nyomd meg újra ezt a gombot.")
         elif not inst:
-            self.info.setText("Az OpenRGB nincs telepítve – a telepítő tölti le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.")
+            self.info.setText("Az OpenRGB nincs telepítve. Futtasd újra a telepítőt (Kheta Tool Setup).")
         elif not run:
-            self.info.setText("Az OpenRGB le van töltve, de nem fut.")
+            self.info.setText(OPENRGB_IDLE if self.win.openrgb_known_empty() else "Az OpenRGB telepítve van, de nem fut.")
         usable = any(not self.own(c) for c in self.controllers)
         self.set_present("full" if run and usable else "empty" if run else None)
 
@@ -9294,7 +9384,7 @@ class RgbPage(Page):
             QDesktopServices.openUrl(QUrl("https://openrgb.org/"))
             return
         if not openrgb_installed():
-            self.win.status("Az OpenRGB nincs telepítve: futtasd újra a telepítőt, és engedélyezd a letöltést.", error=True)
+            self.win.status("Az OpenRGB nincs telepítve: futtasd újra a telepítőt.", error=True)
             return
         self.action.setEnabled(False)
 
@@ -9343,6 +9433,7 @@ class RgbPage(Page):
             txt = "Az OpenRGB fut, de nem talált általa ismert RGB eszközt ezen a gépen."
         self._update_state(txt)
         self.win.rgb_changed(shown)
+        self.win.openrgb_found(self.controllers, bool(shown))
 
     def apply_device(self, ctrl, cfg, save=False):
         if save:
@@ -12766,15 +12857,22 @@ LHM_CONFIG = """<?xml version="1.0" encoding="utf-8"?>
 
 
 def lhm_exe():
-    for p in (addon_path("LibreHardwareMonitor", "LibreHardwareMonitor.exe"),
+    """Kheta Tool's own windowless reader (installer/KhetaSensors.cs); the LibreHardwareMonitor program of setups
+    before 2.17 is still used until the setup is run again (an automatic update never asks for administrator rights)."""
+    for p in (addon_path("Sensors", "KhetaSensors.exe"),
+              addon_path("LibreHardwareMonitor", "LibreHardwareMonitor.exe"),
               os.path.join(LHM_HOME, "LibreHardwareMonitor.exe")):
         if os.path.exists(p):
             return p
     return None
 
 
+def lhm_own():
+    return os.path.basename(lhm_exe() or "") == "KhetaSensors.exe"
+
+
 def lhm_no_prompt():
-    """True when the setup registered the task that starts LibreHardwareMonitor without a Windows prompt."""
+    """True when the setup registered the task that starts the sensor reader without a Windows prompt."""
     return exists(SENSORS)
 
 
@@ -12796,12 +12894,12 @@ def lhm_running():
 
 
 def lhm_start(wait=40.0):
-    """Starts LibreHardwareMonitor as administrator (UAC prompt; on first start it offers to install PawnIO)."""
+    """Starts the sensor reader as administrator (UAC prompt only without the setup's task)."""
     if lhm_running():
         return True
     if not tasks_run(SENSORS):  # no task (setup without admin step): the normal Windows prompt
         exe = os.path.join(LHM_HOME, "LibreHardwareMonitor.exe")
-        if os.path.exists(exe):
+        if os.path.exists(exe) and not lhm_own():
             lhm_write_config()
         else:
             exe = lhm_exe()  # the setup's copy: its config was written by the setup
@@ -12845,7 +12943,7 @@ def _real_reading(name, typ, unit, value):
 
 
 def sysinfo_sensors():
-    """[{hw, kind, type, name, value, min, max, unit}] from LibreHardwareMonitor, or None if it is not running."""
+    """[{hw, kind, type, name, value, min, max, unit}] from the sensor reader, or None if it is not running."""
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{LHM_PORT}/data.json", timeout=2) as r:
             root = json.loads(r.read().decode("utf-8", errors="replace"))
@@ -12907,6 +13005,9 @@ if not IS_WIN:
 
     def lhm_exe():
         return None
+
+    def lhm_own():
+        return False
 
     def lhm_running():
         return False
@@ -13505,20 +13606,22 @@ class SystemPage(Page):
             return
         self.lhm_state.setVisible(bool(running or not lhm_exe())); self.lhm_btn.setVisible(self.lhm_state.isHidden())
         if running:
-            self.lhm_state.setText("● Fut (LibreHardwareMonitor)"); self.lhm_state.setStyleSheet("color: #4cc38a;")
-            self.lhm_info.setText("A CPU, az alaplap, a memória és a lemezek szenzorait a LibreHardwareMonitor olvassa "
+            own = lhm_own()
+            self.lhm_state.setText("● Fut (beépített mérő)" if own else "● Fut (LibreHardwareMonitor)")
+            self.lhm_state.setStyleSheet("color: #4cc38a;")
+            self.lhm_info.setText("A CPU, az alaplap, a memória és a lemezek szenzorait a Kheta Tool beépített mérője "
+                                  "olvassa (a háttérben, ablak nélkül)." if own else
+                                  "A CPU, az alaplap, a memória és a lemezek szenzorait a LibreHardwareMonitor olvassa "
                                   "(a tálcán fut, rendszergazdaként).")
         elif lhm_exe():
             self.lhm_btn.setText("Részletes szenzorok bekapcsolása"); self.lhm_btn.setEnabled(True)
             self.lhm_info.setText("A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a "
-                                  "lemezek hőmérsékletéhez és a ventilátorokhoz a LibreHardwareMonitor kell (le van "
-                                  "töltve). Rendszergazdaként indul (Windows-jóváhagyás); első indításkor felajánlja a "
-                                  "PawnIO driver telepítését – fogadd el, enélkül a CPU-hőmérséklet nem olvasható.")
+                                  "lemezek hőmérsékletéhez és a ventilátorokhoz be kell kapcsolni a részletes "
+                                  "szenzorokat (Windows-jóváhagyást kérhet).")
         else:
-            self.lhm_state.setText("A LibreHardwareMonitor nincs telepítve"); self.lhm_state.setStyleSheet("color: #85858b;")
+            self.lhm_state.setText("A részletes szenzorok nincsenek telepítve"); self.lhm_state.setStyleSheet("color: #85858b;")
             self.lhm_info.setText("A videókártya hőmérséklete mindig látszik. A processzor, az alaplap, a memória és a "
-                                  "lemezek hőmérsékletéhez és a ventilátorokhoz a LibreHardwareMonitor kell, amit a telepítő "
-                                  "tölt le. Futtasd újra a telepítőt (Kheta Tool Setup), és engedélyezd a kiegészítők letöltését az elején.")
+                                  "lemezek hőmérsékletéhez és a ventilátorokhoz futtasd újra a telepítőt (Kheta Tool Setup).")
 
     def _lhm_auto(self, on):
         self.win.cfg["sensors_auto"] = on; self.win.cfg["sensors_off"] = not on; settings_save(self.win.cfg)
@@ -13548,7 +13651,7 @@ class SystemPage(Page):
                     self.lhm_auto.setChecked(True)
                 self.win.status("Részletes szenzorok bekapcsolva.")
             else:
-                self.win.status("A LibreHardwareMonitor nem indult el (a Windows-jóváhagyás elmaradt?).", error=True)
+                self.win.status("A részletes szenzorok nem indultak el (a Windows-jóváhagyás elmaradt?).", error=True)
         self._job(job or lhm_start, done)
 
     # -- cards
@@ -15776,14 +15879,15 @@ def choose(devices, prefer=None):
 # ==============================================================================
 # Elevated helper programs without a UAC prompt every time.
 #
-# The Kheta Tool installer (one elevated step) copies LibreHardwareMonitor and OpenRGB into
+# The Kheta Tool installer (one elevated step) copies its own sensor reader and OpenRGB into
 # "%ProgramFiles%\Kheta Tool Addons" (writable by administrators only) and registers two scheduled tasks for the
 # user under "\Kheta Tool\" that start them with highest privileges. Kheta Tool only triggers those tasks; it cannot
 # change what they run. Without the tasks the programs are started with the normal Windows prompt.
 import os
 import subprocess
 
-ADDON_ROOT = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "Kheta Tool Addons")
+ADDON_ROOTS = [os.path.join(os.environ.get(v) or d, "Kheta Tool Addons") for v, d in (
+    ("ProgramFiles", r"C:\Program Files"), ("ProgramFiles(x86)", r"C:\Program Files (x86)"))]  # x86: setups before 2.17
 SENSORS = r"\Kheta Tool\Sensors"
 OPENRGB = r"\Kheta Tool\OpenRGB"
 _tasks_NOWIN = 0x08000000  # CREATE_NO_WINDOW
@@ -15807,8 +15911,14 @@ def tasks_run(name):
     return exists(name) and _schtasks("/run", "/tn", name)
 
 
+def tasks_end(name):
+    """Stops the program the task started (no administrator rights needed)."""
+    return _schtasks("/end", "/tn", name)
+
+
 def addon_path(*parts):
-    return os.path.join(ADDON_ROOT, *parts)
+    paths = [os.path.join(root, *parts) for root in ADDON_ROOTS]
+    return next((p for p in paths if os.path.exists(p)), paths[0])
 
 
 # ==============================================================================

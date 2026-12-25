@@ -1,26 +1,42 @@
 # Run elevated by the Kheta Tool installer (one UAC prompt for every admin step):
-#   a. copies LibreHardwareMonitor and OpenRGB (zips downloaded and SHA-256 checked by the setup) into
+#   a. copies Kheta Tool's own sensor reader and OpenRGB (both are inside the setup) into
 #      "%ProgramFiles%\Kheta Tool Addons" (only administrators can change files there) and registers two tasks
 #      "\Kheta Tool\Sensors" and "\Kheta Tool\OpenRGB" for the user, so Kheta Tool can start them as administrator
-#      without a Windows prompt every time (motherboard sensors and RAM / motherboard lighting need admin rights),
+#      without a Windows prompt every time (motherboard sensors and RAM / motherboard lighting need admin rights);
+#      the LibreHardwareMonitor program of older versions is replaced by the reader and removed,
 #   0. installs the PawnIO driver silently when -PawnIO is given (CPU temperatures, motherboard / RAM lighting),
 #   1. installs Equalizer APO silently if missing (only with -Eq),
 #   2. links it with Kheta Tool right away: adds "Include: kheta_eq.txt" to config.txt and lets the user write that
 #      file, so Kheta Tool can change the EQ later without admin rights,
 #   3. opens APO's device selector (tick your headphones/speakers there), then restarts the Windows audio service so
 #      APO is active at once (no PC restart).
-param([string]$Installer, [string]$User, [switch]$Eq, [string]$PawnIO, [string]$LhmZip, [string]$OrgbZip,
-      [string]$LhmConfig)
+param([string]$Installer, [string]$User, [switch]$Eq, [string]$PawnIO, [string]$Sensors, [string]$OpenRGB)
 $ErrorActionPreference = 'Stop'
 
-$addons = Join-Path $env:ProgramFiles 'Kheta Tool Addons'
+# the setup is a 32-bit program: its $env:ProgramFiles is "Program Files (x86)", where versions before 2.17 put the add-ons
+$pf = if ($env:ProgramW6432) { $env:ProgramW6432 } else { $env:ProgramFiles }
+$addons = Join-Path $pf 'Kheta Tool Addons'
+$old = Join-Path ${env:ProgramFiles(x86)} 'Kheta Tool Addons'
 
-function Install-Addon([string]$Zip, [string]$Name) {
-    if (-not $Zip -or -not (Test-Path -LiteralPath $Zip)) { return }
+function Stop-Addon([string]$Name) {
+    Get-Process -Name $Name -ErrorAction SilentlyContinue |
+        Where-Object { $_.Path -like '*\Kheta Tool Addons\*' -or $_.Path -like '*\Kheta Tool\LibreHardwareMonitor\*' } |
+        ForEach-Object { Stop-Process -Id $_.Id -Force; [void]$_.WaitForExit(5000) }
+}
+
+function Install-Addon([string]$From, [string]$Name) {
     $dest = Join-Path $addons $Name
     if (Test-Path -LiteralPath $dest) { Remove-Item -LiteralPath $dest -Recurse -Force }
     New-Item -ItemType Directory -Force -Path $dest | Out-Null
-    Expand-Archive -LiteralPath $Zip -DestinationPath $dest -Force
+    Copy-Item -Path (Join-Path $From '*') -Destination $dest -Recurse -Force
+}
+
+function Remove-Old([string]$Name) {
+    foreach ($root in $addons, $old) {
+        $d = Join-Path $root $Name
+        if (Test-Path -LiteralPath $d) { Remove-Item -LiteralPath $d -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+    if ((Test-Path -LiteralPath $old) -and -not (Get-ChildItem -LiteralPath $old -Force)) { Remove-Item -LiteralPath $old -Force }
 }
 
 function Register-Elevated([string]$Name, [string]$Exe, [string]$Arguments) {
@@ -34,20 +50,25 @@ function Register-Elevated([string]$Name, [string]$Exe, [string]$Arguments) {
     Register-ScheduledTask -TaskPath '\Kheta Tool\' -TaskName $Name -Action $a -Principal $p -Settings $st -Force | Out-Null
 }
 
-try {
-    Install-Addon $LhmZip 'LibreHardwareMonitor'
-    $lhm = Join-Path $addons 'LibreHardwareMonitor\LibreHardwareMonitor.exe'
-    if ($LhmConfig -and (Test-Path -LiteralPath $LhmConfig) -and (Test-Path -LiteralPath $lhm)) {
-        Copy-Item -LiteralPath $LhmConfig -Destination (Join-Path $addons 'LibreHardwareMonitor\LibreHardwareMonitor.config') -Force
-    }
-    Register-Elevated 'Sensors' $lhm ''
-} catch { }
-try {
-    Install-Addon $OrgbZip 'OpenRGB'
-    $orgb = Get-ChildItem -LiteralPath (Join-Path $addons 'OpenRGB') -Recurse -Filter 'OpenRGB.exe' -ErrorAction SilentlyContinue |
-            Select-Object -First 1
-    if ($orgb) { Register-Elevated 'OpenRGB' $orgb.FullName '--server --server-port 6742 --noautoconnect --startminimized' }
-} catch { }
+if ($Sensors -and (Test-Path -LiteralPath $Sensors)) {
+    try {
+        Stop-Addon 'KhetaSensors'; Stop-Addon 'LibreHardwareMonitor'
+        Install-Addon $Sensors 'Sensors'
+        Register-Elevated 'Sensors' (Join-Path $addons 'Sensors\KhetaSensors.exe') ''
+        Remove-Old 'LibreHardwareMonitor'
+    } catch { }
+}
+if ($OpenRGB -and (Test-Path -LiteralPath $OpenRGB)) {
+    try {
+        Stop-Addon 'OpenRGB'
+        Install-Addon $OpenRGB 'OpenRGB'
+        Register-Elevated 'OpenRGB' (Join-Path $addons 'OpenRGB\OpenRGB.exe') '--server --server-port 6742 --noautoconnect --startminimized'
+        if (Test-Path -LiteralPath (Join-Path $old 'OpenRGB')) {
+            Remove-Item -LiteralPath (Join-Path $old 'OpenRGB') -Recurse -Force -ErrorAction SilentlyContinue
+            Remove-Old 'nothing'
+        }
+    } catch { }
+}
 
 if ($PawnIO -and (Test-Path -LiteralPath $PawnIO)) {
     $p = Start-Process -FilePath $PawnIO -ArgumentList '-install' -PassThru

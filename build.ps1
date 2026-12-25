@@ -10,15 +10,38 @@ py make_icon.py
 py -m PyInstaller --noconfirm --distpath dist --workpath $Work kheta_tool.spec
 if ($LASTEXITCODE) { throw "PyInstaller build failed" }
 
-# Equalizer APO installer bundled for the optional EQ step (official build, checked against its SHA-256)
-$apo = "installer\vendor\EqualizerAPO-x64-1.4.2.exe"
-$apoSha = "7403BE7427BBE1936A40DDED082829B6E217FC4F5990FEE5CBA501F0AE055AFA"
-if (-not (Test-Path $apo) -or (Get-FileHash $apo).Hash -ne $apoSha) {
-    New-Item -ItemType Directory -Force "installer\vendor" | Out-Null
-    Invoke-WebRequest -UseBasicParsing -UserAgent "Wget/1.21" -OutFile $apo `
-        "https://downloads.sourceforge.net/project/equalizerapo/1.4.2/EqualizerAPO-x64-1.4.2.exe"
-    if ((Get-FileHash $apo).Hash -ne $apoSha) { Remove-Item $apo; throw "Equalizer APO checksum mismatch" }
+# Add-ons bundled in the installer: official, unmodified builds, each checked against its SHA-256
+$vendor = Join-Path $PSScriptRoot "installer\vendor"
+New-Item -ItemType Directory -Force $vendor | Out-Null
+$addons = @(
+    @("EqualizerAPO-x64-1.4.2.exe", "7403BE7427BBE1936A40DDED082829B6E217FC4F5990FEE5CBA501F0AE055AFA",
+      "https://downloads.sourceforge.net/project/equalizerapo/1.4.2/EqualizerAPO-x64-1.4.2.exe"),
+    @("LibreHardwareMonitor-0.9.6.zip", "086D9F1B5A99E643EDC2CFAAAC16051685B551E4C5AC0B32A57C58C0E529C001",
+      "https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases/download/v0.9.6/LibreHardwareMonitor.zip"),
+    @("OpenRGB-1.1.zip", "63291726C6FC84EB479EF2EE752E97E1187F6CE9C49FD27EEE40DED588A8172A",
+      "https://codeberg.org/OpenRGB/OpenRGB/releases/download/release_1.1/OpenRGB_1.1_Windows_64_8e16de2.zip"),
+    @("PawnIO_setup.exe", "1F519A22E47187F70A1379A48CA604981C4FCF694F4E65B734AAA74A9FBA3032",
+      "https://github.com/namazso/PawnIO.Setup/releases/download/2.2.0/PawnIO_setup.exe"))
+foreach ($a in $addons) {
+    $f = Join-Path $vendor $a[0]
+    if (-not (Test-Path $f) -or (Get-FileHash $f).Hash -ne $a[1]) {
+        Invoke-WebRequest -UseBasicParsing -UserAgent "Wget/1.21" -OutFile $f $a[2]
+        if ((Get-FileHash $f).Hash -ne $a[1]) { Remove-Item $f; throw "$($a[0]): checksum mismatch" }
+    }
 }
+# the sensor reader: our own program (installer\KhetaSensors.cs) + only the libraries LibreHardwareMonitorLib needs
+$raw = Join-Path $vendor "lhm"; $sensors = Join-Path $vendor "sensors"; $orgb = Join-Path $vendor "openrgb"
+foreach ($d in $raw, $sensors, $orgb) { if (Test-Path $d) { Remove-Item $d -Recurse -Force } }
+Expand-Archive (Join-Path $vendor "LibreHardwareMonitor-0.9.6.zip") $raw
+New-Item -ItemType Directory $sensors | Out-Null
+"LibreHardwareMonitorLib", "BlackSharp.Core", "DiskInfoToolkit", "HidSharp", "RAMSPDToolkit-NDD", "System.Buffers", "System.Memory",
+"System.Numerics.Vectors", "System.Runtime.CompilerServices.Unsafe" | ForEach-Object { Copy-Item "$raw\$_.dll" $sensors }
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ /codepage:65001 `
+    "/win32icon:kheta.ico" "/out:$sensors\KhetaSensors.exe" "/r:$sensors\LibreHardwareMonitorLib.dll" "installer\KhetaSensors.cs"
+if ($LASTEXITCODE) { throw "Sensor reader build failed" }
+Expand-Archive (Join-Path $vendor "OpenRGB-1.1.zip") "$raw\orgb"
+Move-Item "$raw\orgb\OpenRGB Windows 64-bit" $orgb
+Remove-Item $raw -Recurse -Force
 
 $iscc = @("$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe", "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe",
           "$env:ProgramFiles\Inno Setup 6\ISCC.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
