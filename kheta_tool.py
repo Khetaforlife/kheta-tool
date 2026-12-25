@@ -1091,7 +1091,7 @@ EN_TEXT = {
     'Sík': 'Flat',
     'Sötét': 'Dark',
     'Tallózás…': 'Browse…',
-    'Telepíted most?': 'Install it now?',
+    'Letöltöd most? A program közben nem indul újra, az új verzió a következő indításkor nyílik meg.': 'Download it now? The program does not restart, the new version opens at the next start.',
     'Telepítve': 'Installed',
     'Telepítési útmutató': 'Setup guide',
     'Teli vonalon nagyon megugrik a késés (bufferbloat): ilyenkor a letöltés közben a játék és a videóhívás is akadozik. Ha a routered tudja, kapcsold be az SQM / Smart Queue / QoS funkciót.': 'Latency jumps a lot on a full line (bufferbloat): then games and video calls stutter while downloading. If your router can, turn on SQM / Smart Queue / QoS.',
@@ -1318,7 +1318,8 @@ EN_FMT = [
     ('<b>PawnIO driver</b> (alaplap / memória fényéhez): {}', '<b>PawnIO driver</b> (for the motherboard / memory lighting): {}'),
     ('▼  Álló ventilátorok és feszültségek mutatása ({})', '▼  Show stopped fans and voltages ({})'),
     ('OpenRGB-vel vezérelhető eszközök: {}', 'Devices controlled through OpenRGB: {}'),
-    ('v{} telepítése – a Kheta Tool magától újraindul.', 'Installing v{} – Kheta Tool restarts by itself.'),
+    ('A Kheta Tool frissült: v{}', 'Kheta Tool was updated: v{}'),
+    ('v{} kész, a következő indításkor nyílik meg', 'v{} is ready, it opens at the next start'),
     ('<b>I²C busz</b> (alaplap / memória fényéhez): {}', '<b>I²C bus</b> (for the motherboard / memory lighting): {}'),
     ('{} módosítás elmentve (az eredeti mentése: {}).', '{} changes saved (backup of the original: {}).'),
     ('A(z) {}. DPI szint ki van kapcsolva az egérben.', 'DPI level {} is turned off in the mouse.'),
@@ -4963,10 +4964,11 @@ class MainWindow(QMainWindow):
         self._saved_dump = json.dumps(self.cfg, sort_keys=True, ensure_ascii=False)
         self.autosave = QTimer(self); self.autosave.timeout.connect(self.save_state); self.autosave.start(45000)
         self.sync_macros()
-        # updates: first check shortly after start, then every 30 minutes (one small request to GitHub); a new version is offered
+        # updates: first check shortly after start, then every 10 minutes (one small request to GitHub). A new version is
+        # downloaded in the background; the running program is never restarted, the next start opens the new version
         self._update_info = None
-        self.upd_timer = QTimer(self); self.upd_timer.timeout.connect(lambda: self.check_update(auto=False))
-        self.upd_timer.start(30 * 60 * 1000)
+        self.upd_timer = QTimer(self); self.upd_timer.timeout.connect(lambda: self.check_update(auto=True))
+        self.upd_timer.start(10 * 60 * 1000)
         self._later(4000, lambda: self.check_update(auto=True))
         self._later(2600, lambda: self.sysp.last or self.sysp.tick())     # the System page is filled before it is opened
         self._later(3400, self._warm_start)
@@ -5160,8 +5162,32 @@ class MainWindow(QMainWindow):
 
     def _upd_changed(self, v):
         self.cfg["auto_update"] = v; settings_save(self.cfg)
+        if v:
+            self.check_update(auto=True)
+
+    def _can_auto(self, info):
+        """Without questions only when it is safe: checksum known, no admin prompt needed, not failed in the last day."""
+        import time as _t
+        tried = self.cfg.get("update_try") or {}
+        again = tried.get("version") == info["version"] and _t.time() - int(tried.get("time", 0)) < 24 * 3600
+        return bool(self.cfg.get("auto_update", True) and can_install() and info.get("sha256") and not again and app_writable())
+
+    def _after_update(self):
+        """The first start of the new version says so."""
+        done = self.cfg.pop("update_restart", None)
+        if not done:
+            return False
+        settings_save(self.cfg)
+        if done.get("version") == __version__:
+            self._later(1500, lambda: self.status(f"A Kheta Tool frissült: v{__version__}"))
+        return bool(done.get("hidden"))
+
+    def _show_ready(self, version):
+        self.upd_btn.setEnabled(False); self.upd_btn.setText(f"v{version} kész, a következő indításkor nyílik meg"); self.upd_btn.show()
 
     def check_update(self, auto):
+        if getattr(self, "_upd_busy", False):
+            return
 
         def job():
             return updater_check()
@@ -5172,8 +5198,11 @@ class MainWindow(QMainWindow):
             if not info:
                 return
             self._update_info = info
-            self.upd_btn.setText(f"Új verzió: v{info['version']} – frissítés"); self.upd_btn.show()
-            if auto and self.cfg.get("auto_update", True) and can_install():
+            ready = self.cfg.get("update_ready") or {}
+            if ready.get("version") == info["version"] and os.path.exists(ready.get("path", "")):
+                self._show_ready(info["version"]); return
+            self.upd_btn.setEnabled(True); self.upd_btn.setText(f"Új verzió: v{info['version']} – frissítés"); self.upd_btn.show()
+            if auto and self._can_auto(info):
                 self.install_update(info)
             else:
                 self.offer_update(info)
@@ -5197,7 +5226,7 @@ class MainWindow(QMainWindow):
             return
         box = QMessageBox(self); box.setWindowTitle("Új verzió érhető el")
         box.setText(f"Elérhető a Kheta Tool v{info['version']} (most: v{__version__}).")
-        box.setInformativeText("Telepíted most?" if can_install() else "A letöltési oldalon vagy a csomagkezelővel frissíthetsz.")
+        box.setInformativeText("Letöltöd most? A program közben nem indul újra, az új verzió a következő indításkor nyílik meg." if can_install() else "A letöltési oldalon vagy a csomagkezelővel frissíthetsz.")
         yes = box.addButton("Frissítés most" if can_install() else "Megnyitás", QMessageBox.AcceptRole)
         box.addButton("Később", QMessageBox.RejectRole)
         box.exec()
@@ -5205,22 +5234,25 @@ class MainWindow(QMainWindow):
             self.install_update(info)
 
     def install_update(self, info):
-        if not info:
+        if not info or getattr(self, "_upd_busy", False):
             return
         if not can_install():
             import webbrowser
             webbrowser.open(PAGE); return
+        self._upd_busy = True
         self.upd_btn.setEnabled(False); self.upd_btn.setText("Frissítés letöltése…")
 
         def job():
             return updater_download(info)
 
         def done(path):
-            self.status(f"v{info['version']} telepítése – a Kheta Tool magától újraindul.")
-            updater_install(path)
-            QTimer.singleShot(800, self._quit)
+            self._upd_busy = False
+            self.cfg["update_ready"] = {"version": info["version"], "path": path, "sha256": info.get("sha256")}
+            settings_save(self.cfg)
+            self._show_ready(info["version"])
 
         def failed(msg):
+            self._upd_busy = False
             self.upd_btn.setEnabled(True); self.upd_btn.setText(f"Új verzió: v{info['version']} – frissítés")
             self.status(f"A frissítés nem sikerült: {msg}", error=True)
         job = Job(job); job.setAutoDelete(False); self._upd_dl = job
@@ -5644,6 +5676,8 @@ def main():
     app._kheta_one = one = OneInstance()
     if not one.first(show="--minimized" not in sys.argv):
         return
+    if install_ready("--minimized" in sys.argv):
+        return
     set_look()
     install_dialogs()
     responsive_install(app)
@@ -5665,7 +5699,8 @@ def main():
         app.commitDataRequest.connect(save_everything)   # Windows sign-out / shutdown: write before the session ends
     except (AttributeError, RuntimeError):
         pass
-    if "--minimized" in sys.argv:  # started with Windows: restore the lighting quietly on the taskbar
+    hidden = w._after_update()
+    if "--minimized" in sys.argv or hidden:  # started with Windows: restore the lighting quietly on the taskbar
         w.showMinimized()
     elif getattr(w, "_want_max", False):
         w.showMaximized()
@@ -15760,7 +15795,7 @@ def addon_path(*parts):
 #
 # The newest release is asked from the GitHub API; if it is newer than this build, its installer
 # (Kheta-Tool-Setup-x.y.z.exe) is downloaded, checked against the SHA-256 GitHub publishes for the file,
-# and run silently. The installer closes Kheta Tool, updates it and starts it again (/AUTOUPDATE).
+# and kept. It runs silently at the next start of Kheta Tool, before the window opens (/AUTOUPDATE opens the new version).
 import os
 import subprocess
 import sys
@@ -15770,6 +15805,7 @@ import tempfile
 REPO = "Khetaforlife/kheta-tool"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 PAGE = f"https://github.com/{REPO}/releases/latest"
+LOCAL_BUILD = False      # True in a build with own changes: a release must not replace it, new versions are only announced
 
 
 def _ver(text):
@@ -15797,7 +15833,46 @@ def updater_check():
 
 def can_install():
     """Only the installed (packaged) Windows app updates itself; Linux and source checkouts just get a notice."""
-    return IS_WIN and getattr(sys, "frozen", False)
+    return IS_WIN and getattr(sys, "frozen", False) and not LOCAL_BUILD
+
+
+def app_writable():
+    """False for an all-users install (Program Files): updating it needs the admin prompt, so it is offered, not forced."""
+    try:
+        with tempfile.TemporaryFile(dir=os.path.dirname(sys.executable)):
+            return True
+    except OSError:
+        return False
+
+
+def install_ready(hidden):
+    """Called at the start, before the window exists: a version downloaded earlier is installed now and the installer
+    opens it. True: this (old) copy has to end. Each download is tried once, so a failed update cannot repeat for ever."""
+    import hashlib
+    import time as _t
+    if not can_install():
+        return False
+    cfg = settings_load()
+    new = cfg.pop("update_ready", None)
+    if not new:
+        return False
+    ok = False
+    try:
+        if _ver(new["version"]) > _ver(__version__) and new.get("sha256"):
+            with open(new["path"], "rb") as f:
+                ok = hashlib.sha256(f.read()).hexdigest().lower() == new["sha256"].lower()
+    except (OSError, KeyError, TypeError):
+        pass                                 # the file was cleaned away: it is downloaded again
+    if ok:
+        cfg["update_try"] = {"version": new["version"], "time": int(_t.time())}
+        cfg["update_restart"] = {"version": new["version"], "hidden": hidden}
+    settings_save(cfg)
+    if ok:
+        try:
+            updater_install(new["path"])
+        except OSError:
+            return False
+    return ok
 
 
 def updater_download(info, progress=None):
@@ -15807,7 +15882,7 @@ def updater_download(info, progress=None):
 
 
 def updater_install(path):
-    """Runs the installer silently; it closes this app, updates it and starts the new version."""
+    """Runs the installer silently; it updates the program and starts the new version."""
     subprocess.Popen([path, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/CLOSEAPPLICATIONS", "/AUTOUPDATE"],
                      creationflags=0x00000008 | 0x00000200)  # DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP
 

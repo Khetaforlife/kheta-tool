@@ -98,7 +98,7 @@ hozzáadhatod**.
 - **Kombók mindenre (2.2):** a kombók és a Szinkron a fejhallgatót, a gépházat és a LED-szalagokat is átállítják –
   eszközönként bejelölhető, melyik vegyen részt.
 - **Több eszköz:** ha több billentyűzet vagy egér van csatlakoztatva, kiválaszthatod, melyiket állítod.
-- **Automatikus frissítés:** a program magától letölti (ellenőrzőkóddal) és telepíti az új verziót.
+- **Automatikus frissítés:** a program 10 percenként megnézi, van-e új verzió, és a háttérben letölti (ellenőrzőkóddal). Futás közben nem indul újra: a következő indításkor már az új verzió nyílik meg. A telepítőt csak egyszer, az elején kell használni.
 
 További funkciók:
 
@@ -339,7 +339,7 @@ New in 2.1:
 - **Combos for everything (2.2):** combos and Sync also set the headset, the case and the LED strips – choose per
   device which ones take part.
 - **Several devices:** if more than one keyboard or mouse is connected, choose which one to control.
-- **Automatic updates:** new versions are downloaded (checksum-verified) and installed automatically.
+- **Automatic updates:** the program looks for a new version every 10 minutes and downloads it in the background (checksum-verified). It never restarts while running: the next start opens the new version. The installer is needed only once, at the beginning.
 
 Also:
 
