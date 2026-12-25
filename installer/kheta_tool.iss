@@ -3,7 +3,7 @@
 ; and with the add-ons in installer\vendor - build.ps1 downloads, checks and prepares them)
 
 #define AppName "Kheta Tool"
-#define AppVersion "2.17.2"
+#define AppVersion "2.17.3"
 #define AppExe "Kheta Tool.exe"
 #define ApoSetup "EqualizerAPO-x64-1.4.2.exe"
 #ifndef DistDir

@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.17.2"
+__version__ = "2.17.3"
 
 
 # ==============================================================================
@@ -1376,6 +1376,7 @@ EN_FMT = [
     ('{}: sebesség', '{}: speed'),
     ('{}: szín', '{}: colour'),
     ('{} · Lekérdezés', '{} · Polling rate'),
+    ('„{}” beállítva: a lámpa teljes fényerőt jelez. Ha a szín így is halvány, a lámpa színes LED-jei ennyit tudnak.', '"{}" set: the lamp reports full brightness. If the colour is still faint, this is all its colour LEDs can do.'),
     ('A hálózati kártyád {} Mbit/s-ot tudna, de csak {} jön át: ennyit ad az előfizetésed, vagy gyenge a kábel / router. Próbálj másik kábelt, és mérj közvetlenül a routerhez dugva.', 'Your network card could do {} Mbit/s, but only {} gets through: that is what your plan gives, or the cable / router is weak. Try another cable, and test plugged straight into the router.'),
     ('letöltés ≥ 5, feltöltés ≥ 4 Mbit/s, kis késés · feltöltés {}, ping {} ms', 'download ≥ 5, upload ≥ 4 Mbit/s, low latency · upload {}, ping {} ms'),
     ('ping < 40 ms, jitter < 15 ms, nincs csomagvesztés · nálad {} ms / {} ms', 'ping < 40 ms, jitter < 15 ms, no packet loss · yours {} ms / {} ms'),
@@ -12336,7 +12337,8 @@ def _ilink_state(d):
 
 
 async def _ilink_set(address, on, look, bri):
-    """look: packet of the colour or white tone. Sends only what is needed: a repeated "on" or colour makes it blink."""
+    """look: packet of the colour or white tone. Sends only what is needed: a repeated "on" or colour makes it blink.
+    Returns the brightness the lamp itself reports afterwards (0-255), None if it does not say."""
     import asyncio
     x = await _ble_links.open(address, ILINK_NOTIFY)
     c = x["c"]
@@ -12349,7 +12351,8 @@ async def _ilink_set(address, on, look, bri):
         except (TimeoutError, asyncio.TimeoutError):
             pass                        # the command is carried out at once, some lamps only never confirm it
         await asyncio.sleep(wait)
-    try:
+
+    async def ask():
         while not x["say"].empty():
             x["say"].get_nowait()
         await send(_ilink_packet(0x01, 0x08, 0x15, 0x06), 0)
@@ -12359,10 +12362,13 @@ async def _ilink_set(address, on, look, bri):
                 state = _ilink_state(await asyncio.wait_for(x["say"].get(), 0.5))
             except (TimeoutError, asyncio.TimeoutError):
                 pass
+        return state
+    try:
+        state = await ask()
         if not on:
             await send(_ilink_packet(0x01, 0x08, 0x05, 0), 0.1)
             x["look"] = None
-            return
+            return None
         if not (state and state[0]):
             await send(_ilink_packet(0x01, 0x08, 0x05, 1), 0.3)
             x["look"] = None
@@ -12371,8 +12377,21 @@ async def _ilink_set(address, on, look, bri):
         if not same:
             await send(look, 0.1)       # the lamp forgets its brightness here, so that comes after it
         if not (same and state and state[1] == level):
-            await send(_ilink_packet(0x01, 0x08, 0x01, level), 0.1)
+            dim = _ilink_packet(0x01, 0x08, 0x01, level)
+            await send(dim, 0.1)
+            for _ in range(3):          # sent while it still fades to the colour it can be lost, and the colour stays dim
+                if state is None:       # a lamp that never answers: once more, without asking
+                    await asyncio.sleep(0.3)
+                    await send(dim, 0.1)
+                    break
+                now = await ask()
+                state = now or state
+                if now is None or abs(now[1] - level) <= 3:
+                    break
+                await asyncio.sleep(0.3)
+                await send(dim, 0.1)
         x["look"] = look
+        return state[1] if state else None
     except Exception as e:  # noqa: BLE001 - the connection broke meanwhile: a fresh one next time
         await _ble_links.close(address)
         raise RuntimeError(BLE_AWAY) if _ble_away(e) else e
@@ -12382,11 +12401,11 @@ async def _ilink_set(address, on, look, bri):
 
 def _ilink_send(address, *a):
     try:
-        _ble_links.call(_ilink_set(address, *a))
+        return _ble_links.call(_ilink_set(address, *a))
     except Exception as e:  # noqa: BLE001
         if str(e) == BLE_AWAY:
             raise
-        _ble_links.call(_ilink_set(address, *a))            # broken connection: once more on a new one
+        return _ble_links.call(_ilink_set(address, *a))     # broken connection: once more on a new one
 
 
 def _ble_write(address, char, packets):
@@ -12466,8 +12485,11 @@ def set_state(strip, color=(255, 255, 255), brightness=100, on=True, effect="sta
     elif p == "ble_ilink":
         # white has its own LEDs; many of these lamps have no others and go dark when they get a colour
         tone = WHITES.get(effect) or (3 if r == g == b and r else 0)
+        top = max(r, g, b)
+        if top:         # its colour LEDs are weak: the colour goes out at full strength, only the slider makes it darker
+            r, g, b = (round(v * 255 / top) for v in (r, g, b))
         look = _ilink_packet(0x01, 0x08, 0x09, tone) if tone else _ilink_packet(0x03, 0x08, 0x02, r, g, b)
-        _ilink_send(a, on, look, bri)
+        return _ilink_send(a, on, look, bri)
     elif p in PROTOCOLS and p.startswith("ble_"):
         _ble_write(a, BLE_CHARS.get(p, SERIAL_CHAR), _ble_lamp_packets(strip, (r, g, b), bri, on))
     elif p in PROTOCOLS:
@@ -12571,7 +12593,7 @@ def apply_combo_everywhere(win, c):
 
 
 def apply_strip(x):
-    set_state(x["dev"], hex_rgb(x.get("color", "#ffffff")), x.get("brightness", 100), x.get("on", True),
+    return set_state(x["dev"], hex_rgb(x.get("color", "#ffffff")), x.get("brightness", 100), x.get("on", True),
                      x.get("effect", "static"))
 
 
@@ -12634,8 +12656,14 @@ class StripCard(QFrame):
         self.x.update(on=self.on.isChecked(), color=self.color.color, brightness=self.bri.value(),
                       effect=self.effect.currentData())
         settings_save(self.page.win.cfg)
-        self.page.win.run(apply_strip, self.x, coalesce=f"strip:{self.x['dev']['address']}",
-                          ok=f"„{self.x['dev']['name']}” beállítva.")
+        x, name = dict(self.x), self.x["dev"]["name"]
+
+        def done(level):
+            full = (x["dev"]["proto"] == "ble_ilink" and x["on"] and x["effect"] == "static" and x["brightness"] == 100
+                    and (level or 0) >= 250)
+            self.page.win.status(f"„{name}” beállítva: a lámpa teljes fényerőt jelez. Ha a szín így is halvány, a lámpa "
+                                 "színes LED-jei ennyit tudnak." if full else f"„{name}” beállítva.")
+        self.page.win.run(apply_strip, self.x, coalesce=f"strip:{x['dev']['address']}", done=done)
 
 
 class StripPage(Page):
