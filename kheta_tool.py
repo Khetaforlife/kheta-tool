@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.19.1"
+__version__ = "2.19.2"
 
 
 # ==============================================================================
@@ -284,7 +284,7 @@ EN_TEXT = {
     'A lenyomott billentyű vörösen villan': 'The pressed key flashes red',
     'Zöld fénypont pásztáz sorról sorra': 'A green light scans row by row',
     'Űrcsata': 'Space battle',
-    'Csillagok közt piros és kék lövések': 'Red and blue shots among the stars',
+    'Csillagok közt gyorsan villogó, színes lövések': 'Fast flashing, colourful shots among the stars',
     'Méreg': 'Poison',
     'Lüktető mérgeszöld': 'Pulsing toxic green',
     'Villámlás': 'Lightning',
@@ -306,7 +306,7 @@ EN_TEXT = {
     'Csak egér': 'Mouse only',
     'Fehér egér, a billentyűzet nem világít': 'White mouse, the keyboard is off',
     'Prizma': 'Prism',
-    'Minden eszköz együtt, lassan vált színt': 'Every device slowly changes colour',
+    'Nagyon lassan úszó színek, lassan színt váltó egér': 'Colours drifting very slowly, a mouse that slowly changes colour',
     'Kaleidoszkóp': 'Kaleidoscope',
     'Körbeforgó színek, hullámzó egér': 'Turning colours, a rippling mouse',
     'Korallzátony': 'Coral reef',
@@ -2614,7 +2614,7 @@ combos_PRESETS = [
     {"name": "Lávafolyam", "keyboard": _combos_k(10, "#ff0000", speed=2), "mouse": _m("static", "#ff4a00")},
     {"name": "Lézer", "keyboard": _combos_k(15, "#ff0000", speed=4), "mouse": _m("static", "#ff0000")},
     {"name": "Radar", "keyboard": _combos_k(10, "#00ff00", speed=1), "mouse": _m("breathing", "#00ff00", speed=2)},
-    {"name": "Űrcsata", "keyboard": _combos_k(14, "#ffffff", speed=3), "mouse": _m("startrek", speed=3)},
+    {"name": "Űrcsata", "keyboard": _combos_k(14, "#ffffff", speed=3), "mouse": _m("flicker", speed=5)},
     {"name": "Méreg", "keyboard": _combos_k(13, "#00ff00", speed=2), "mouse": _m("breathing", "#9dff00", speed=2)},
     {"name": "Villámlás", "keyboard": _combos_k(14, "#00ffff", speed=4), "mouse": _m("breathing", "#ffffff", speed=5)},
     {"name": "Portál", "keyboard": _combos_k(STEADY, "#0078ff"), "mouse": _m("static", "#ff7a00")},
@@ -2626,7 +2626,7 @@ combos_PRESETS = [
     {"name": "Moziest", "keyboard": _combos_k(STEADY, "#4060ff", brightness=1), "mouse": _m("off")},
     {"name": "Csak billentyűzet", "keyboard": _combos_k(STEADY, "#ffffff", brightness=3), "mouse": _m("off")},
     {"name": "Csak egér", "keyboard": _combos_k(STEADY, "#000000", brightness=0), "mouse": _m("static", "#ffffff")},
-    {"name": "Prizma", "keyboard": _combos_k(0, color_index=MULTICOLOR, speed=1), "mouse": _m("spectrum", speed=1)},
+    {"name": "Prizma", "keyboard": _combos_k(4, color_index=MULTICOLOR, speed=0), "mouse": _m("spectrum", speed=1)},
     {"name": "Kaleidoszkóp", "keyboard": _combos_k(6, color_index=MULTICOLOR, speed=2), "mouse": _m("ripple", speed=2)},
     # more nature
     {"name": "Korallzátony", "keyboard": _combos_k(STEADY, "#ff6a5a"), "mouse": _m("static", "#00d0c0")},
@@ -2656,7 +2656,7 @@ COMBO_INFO = {
     "Lávafolyam": "Vörös fénycsík kígyózik a billentyűkön, izzó egérrel",
     "Lézer": "A lenyomott billentyű vörösen villan",
     "Radar": "Zöld fénypont pásztáz sorról sorra",
-    "Űrcsata": "Csillagok közt piros és kék lövések",
+    "Űrcsata": "Csillagok közt gyorsan villogó, színes lövések",
     "Méreg": "Lüktető mérgeszöld",
     "Villámlás": "Gyors, hideg felvillanások",
     "Portál": "Kék billentyűzet, narancs egér",
@@ -2667,7 +2667,7 @@ COMBO_INFO = {
     "Moziest": "Alig látható kék, az egér sötét",
     "Csak billentyűzet": "Fehér billentyűk, az egér nem világít",
     "Csak egér": "Fehér egér, a billentyűzet nem világít",
-    "Prizma": "Minden eszköz együtt, lassan vált színt",
+    "Prizma": "Nagyon lassan úszó színek, lassan színt váltó egér",
     "Kaleidoszkóp": "Körbeforgó színek, hullámzó egér",
     "Korallzátony": "Korallpiros és tengerzöld",
     "Levendula": "Halvány, puha lila",
