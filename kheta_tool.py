@@ -295,6 +295,13 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Egy szín mindenen': 'One colour everywhere',
+    'Egy szín, mozgó fénnyel': 'One colour, moving light',
+    'Két szín együtt': 'Two colours together',
+    'Szivárvány és sok szín': 'Rainbow and many colours',
+    'Évszakok és ünnepek': 'Seasons and holidays',
+    'Kevés fény': 'Little light',
+    'Saját kombók': 'Your own combos',
     'Lávafolyam': 'Lava flow',
     'Vörös fénycsík kígyózik a billentyűkön, izzó egérrel': 'A red streak winds along the keys, with a glowing mouse',
     'Lézer': 'Laser',
@@ -2669,6 +2676,20 @@ combos_PRESETS = [
     {"name": "Karácsony", "keyboard": _combos_k(STEADY, "#ff0000"), "mouse": _m("static", "#00c832")},
     {"name": "Szilveszter", "keyboard": _combos_k(3, color_index=MULTICOLOR, speed=3), "mouse": _m("flicker", speed=3)},
 ]
+# The groups of the Sync page; in each one the colours follow each other from red to pink.
+COMBO_GROUPS = [
+    ("Egy szín mindenen", ["Éjszakai mód", "Mandarin", "Kávéház", "Olvasólámpa", "Arany", "Fókusz", "Mátrix", "Smaragd",
+                           "Mentazöld", "Lagúna", "Holdfény", "Királykék", "Neon lila", "Levendula", "Rózsakvarc", "Málna"]),
+    ("Egy szín, mozgó fénnyel", ["Vörös riadó", "Lézer", "Lávafolyam", "Vulkán", "Gyertyafény", "Szentjánosbogár", "Méreg", "Radar",
+                                 "Villámkéz", "Nyári eső", "Villámlás", "Vízesés", "Óceán", "Nyugalom", "Neonfény", "Csillagos ég"]),
+    ("Két szín együtt", ["Tűz", "Naplemente", "Korallzátony", "Napraforgó", "Erdő", "Északi fény", "Jég", "Portál",
+                         "Kiber", "Galaxis", "Vaporwave", "Rágógumi"]),
+    ("Szivárvány és sok szín", ["Szivárvány", "Hullámvasút", "Prizma", "Kaleidoszkóp", "Tornádó", "Játékterem", "Szilveszter", "Űrcsata"]),
+    ("Évszakok és ünnepek", ["Téli reggel", "Hó", "Valentin-nap", "Tavasz", "Húsvét", "Őszi avar", "Halloween", "Karácsony"]),
+    ("Kevés fény", ["Csak billentyűzet", "Csak egér", "Moziest", "Lopakodó"]),
+]
+_combo_order = [n for _, names in COMBO_GROUPS for n in names]
+combos_PRESETS.sort(key=lambda c: _combo_order.index(c["name"]))      # every list of combos has this order
 COMBO_INFO = {
     "Lávafolyam": "Vörös fénycsík kígyózik a billentyűkön, izzó egérrel",
     "Lézer": "A lenyomott billentyű vörösen villan",
@@ -5146,7 +5167,10 @@ class SyncPage(Page):
                    "LED-szalagok is átváltanak (amelyiknél be van jelölve: „A kombók és a Szinkron is állítsák”). "
                    "A jelenlegi beállítást elmentheted saját kombóként.")
         h.setObjectName("hint"); h.setWordWrap(True); self.l2.addWidget(h)
-        self.grid = QGridLayout(); self.grid.setSpacing(12); self.l2.addLayout(self.grid)
+        by_name = {c["name"]: c for c in combos_PRESETS}
+        for title, names in COMBO_GROUPS:
+            self._add_tiles(self._combo_group(title)[1], [by_name[n] for n in names])
+        self.own_title, self.grid = self._combo_group("Saját kombók")
         sb = QPushButton(); sb.setObjectName("ghost"); glyph_text(sb, "+  Jelenlegi mentése kombóként"); sb.setCursor(Qt.PointingHandCursor)
         sb.clicked.connect(self.save_combo)
         sr = QHBoxLayout(); sr.addWidget(sb); sr.addStretch(1); self.l2.addLayout(sr)
@@ -5170,20 +5194,31 @@ class SyncPage(Page):
         if t:
             t.setText(f"Élő előnézet · {combo['name']}" if combo else "Élő előnézet · az asztalod")
 
-    def build_combos(self):
-        while self.grid.count():
-            w = self.grid.takeAt(0).widget()
-            if w:
-                w.deleteLater()
-        items = [(c, False) for c in combos_PRESETS] + [(c, True) for c in self.win.cfg.get("combos", [])]
-        for i, (c, custom) in enumerate(items):
+    def _combo_group(self, title):
+        t = QLabel(title); t.setObjectName("cardTitle"); t.setContentsMargins(0, 12, 0, 0)
+        g = QGridLayout(); g.setSpacing(12)
+        self.l2.addWidget(t); self.l2.addLayout(g)
+        return t, g
+
+    def _add_tiles(self, grid, combos, custom=False):
+        for i, c in enumerate(combos):
             t = ComboCard(c, self._light, custom)
             t.hovered.connect(self._hovered)
             t.clicked.connect(lambda _=False, c=c: self.win.apply_combo(c))
             if custom:
                 t.setContextMenuPolicy(Qt.CustomContextMenu)
                 t.customContextMenuRequested.connect(lambda pos, c=c, t=t: self._combo_menu(c, t, pos))
-            self.grid.addWidget(t, i // 4, i % 4)
+            grid.addWidget(t, i // 4, i % 4)
+
+    def build_combos(self):
+        """The user's own combos (the ready-made ones never change)."""
+        while self.grid.count():
+            w = self.grid.takeAt(0).widget()
+            if w:
+                w.deleteLater()
+        own = self.win.cfg.get("combos", [])
+        self.own_title.setVisible(bool(own))
+        self._add_tiles(self.grid, own, custom=True)
 
     def _combo_menu(self, combo, tile, pos):
         m = QMenu(self)
