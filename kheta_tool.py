@@ -16467,7 +16467,8 @@ class MonitorPage(Page):
         self.bridge = _pages6_Bridge(); self.bridge.ret.connect(self._ret)
         self.mons, self.sel, self.ctrl, self.topo, self.sysopts = [], 0, {}, "single", {}
         self.profiles, self.cur_profile = [], {}
-        self._loaded_at, self._busy, self._undo, self._left = 0.0, False, None, 0
+        self._busy, self._undo, self._left = False, None, 0
+        self._dirty, self._noted, self._again = False, [], True
         self._steps, self._filter_lock, self._filter_n = threading.Lock(), threading.Lock(), 0
         self._timers = []
         self._ov = None            # a program profile may force the night filter on / off while it runs
@@ -16505,6 +16506,14 @@ class MonitorPage(Page):
         self.ftimer = QTimer(self); self.ftimer.setInterval(60000); self.ftimer.timeout.connect(self.apply_filter)
         self.ftimer.start(); QTimer.singleShot(4000, self.apply_filter)
         QTimer.singleShot(2500, self.register_hotkeys)
+        # the monitors are read once per start; after that only on the button, our own changes, or another monitor / resolution
+        self.screens = QTimer(self); self.screens.setSingleShot(True); self.screens.setInterval(3000)
+        self.screens.timeout.connect(self._screens_changed)
+        app = QApplication.instance()
+        app.screenAdded.connect(self._watch_screen); app.screenRemoved.connect(self._screen_event)
+        for s in app.screens():
+            self._watch_screen(s)
+        QTimer.singleShot(1500, self, self._first_read)
         self.enable_reset((), "A fényerő, a kontraszt, a színek, a felbontás, a frissítés, a méret, a HDR és a többi beállítás "
                               "visszaáll arra, amit a program az első megnyitáskor a monitoron talált. A Kheta éjszakai szűrője kikapcsol.",
                           custom=self.reset_original)
@@ -16536,16 +16545,62 @@ class MonitorPage(Page):
         for i, b in enumerate(self.tabbtns):
             b.setChecked(i == n)
         self.cfg["tab"] = n
+        self._sync()
 
     def showEvent(self, e):
         super().showEvent(e)
-        if time.monotonic() - self._loaded_at > 8:
-            QTimer.singleShot(120, self, lambda: self.isVisible() and self.refresh())    # the page appears first
+        QTimer.singleShot(120, self, lambda: self.isVisible() and (self._first_read(), self._sync()))    # the page appears first
+
+    _last = None        # (reading, screens): a rebuilt window (language, theme) goes on with it
+
+    @staticmethod
+    def _screen_sig():
+        return sorted((s.name(), s.geometry().getRect(), round(s.refreshRate()), s.logicalDotsPerInch()) for s in QApplication.screens())
+
+    def _first_read(self):
+        if self.mons or self._busy:
+            return
+        last = MonitorPage._last
+        if last and last[1] == self._screen_sig():
+            self._take(last[0])
+        else:
+            self.refresh()
+
+    def _watch_screen(self, s):
+        s.geometryChanged.connect(self._screen_event); s.refreshRateChanged.connect(self._screen_event)
+        self._screen_event()
+
+    def _screen_event(self, *_a):
+        self.screens.start()       # several events come at once, and a monitor needs a moment before it answers
+
+    def _screens_changed(self):
+        if self._busy:
+            self.screens.start(); return
+        last = MonitorPage._last
+        if last and last[1] != self._screen_sig():
+            self.refresh()
+
+    def _put(self, dev, key, value, laptop=False):
+        """Sets a value on the monitor and remembers it, so the page is right without asking the monitor again."""
+        ok = display_set_control(dev, key, value, laptop)
+        if ok is not False:
+            self._noted.append((dev, key, value)); self._note(dev, key, value)
+        return ok
+
+    def _note(self, dev, key, value):
+        ctl = self.ctrl.get(dev, {})
+        if key in ctl:
+            ctl[key] = (value, ctl[key][1]); self._dirty = True
+
+    def _sync(self, *_a):
+        """Shows the remembered values if something changed them since the page was built."""
+        if self._dirty and self.mons and self.isVisible():
+            self.rebuild()
 
     def refresh(self, then=None):
         if self._busy:
             return
-        self._busy = True
+        self._busy = True; self._noted = []
 
         def read():
             ms = display_monitors()
@@ -16571,18 +16626,25 @@ class MonitorPage(Page):
                 if not self.mons:
                     self.info.setText("")
                 self.say(f"A monitorok beolvasása nem sikerült: {r}", True); return
-            self.mons, self.ctrl, self.topo, self.sysopts, self.profiles, self.cur_profile = r
-            self._snapshot()
-            self._loaded_at = time.monotonic()
-            self.sel = min(self.sel, max(0, len(self.mons) - 1))
-            state = repr((r, self.sel))
-            if state != self._built:             # nothing new since the page was built: leave it as it is
-                self.rebuild(); self._built = state
+            MonitorPage._last = (r, self._screen_sig())
+            self._take(r)
+            if IS_WIN and self._again and not all(r[1].values()):    # right after sign-in a monitor may not answer yet
+                self._again = False; QTimer.singleShot(10000, self, self.refresh)
             if then:
                 then()
         built = getattr(self, "_built", None)
         self.run(read, done)
         self._built = built
+
+    def _take(self, r):
+        self.mons, self.ctrl, self.topo, self.sysopts, self.profiles, self.cur_profile = r
+        for x in self._noted:                    # set while the monitors were being read
+            self._note(*x)
+        self._snapshot()
+        self.sel = min(self.sel, max(0, len(self.mons) - 1))
+        state = repr((r, self.sel))
+        if state != getattr(self, "_built", None):      # nothing new since the page was built: leave it as it is
+            self.rebuild(); self._built = state
 
     # ------------------------------------------------------------------ original values (reset)
     CTL_KEYS = ("brightness", "contrast", "red", "green", "blue", "sharpness", "preset")
@@ -16688,6 +16750,10 @@ class MonitorPage(Page):
         return self.mons[self.sel] if self.mons else None
 
     def rebuild(self):
+        for t in self._timers:
+            if t.isActive():                     # a slider moved just now: its value must not get lost
+                t.stop(); t.fire()
+        self._dirty = False
         _clear(self.chooser)
         for i, m in enumerate(self.mons):
             b = QPushButton(f"{i + 1} · {m['label']}" + (" (fő)" if m["primary"] else "")); b.setCheckable(True)
@@ -16725,7 +16791,7 @@ class MonitorPage(Page):
         lab.setStyleSheet("font-size:16px;font-weight:600;"); row.addWidget(lab)
         box.addLayout(row); lay.addLayout(box)
         tm = QTimer(self); tm.setSingleShot(True); tm.setInterval(220)
-        tm.timeout.connect(lambda: commit(s.value())); self._timers.append(tm)
+        tm.fire = lambda: commit(s.value()); tm.timeout.connect(tm.fire); self._timers.append(tm)
         s.valueChanged.connect(lambda v: (lab.setText(fmt(v)), tm.start()))
         return s
 
@@ -16743,7 +16809,7 @@ class MonitorPage(Page):
                 if key in ctl:
                     cur, mx = ctl[key]
                     self._slider_row(l, name, desc, 0, mx, cur, lambda v, s=suf: f"{v}{s}",
-                                     lambda v, k=key, d=dev, lp=lap: self.run(lambda: display_set_control(d, k, v, lp)))
+                                     lambda v, k=key, d=dev, lp=lap: self.run(lambda: self._put(d, k, v, lp)))
             if "preset" in ctl:
                 l.addWidget(_title("Színmód (a monitor saját előbeállítása)", "A monitor menüjében lévő színhőmérséklet-előbeállítások."))
                 cb = QComboBox(); cur = ctl["preset"][0]
@@ -16751,14 +16817,16 @@ class MonitorPage(Page):
                     if k <= ctl["preset"][1] or k == cur:
                         cb.addItem(v, k)
                 cb.setCurrentIndex(max(0, cb.findData(cur)))
-                cb.activated.connect(lambda _i, d=dev, w=cb: self.run(lambda: display_set_control(d, "preset", w.currentData())))
+                cb.activated.connect(lambda _i, d=dev, w=cb: self.run(
+                    lambda v=w.currentData(): self._put(d, "preset", v),
+                    lambda _r: QTimer.singleShot(1000, self, self.refresh)))      # the monitor changes its colour values with it
                 l.addWidget(cb)
             if all(k in ctl for k in ("red", "green", "blue")):
                 l.addWidget(_title("Szín-egyensúly (piros, zöld, kék)", "Ha a kép túl sárgás vagy kékes, itt finomíthatod. Középen (50) a gyári."))
                 for key, name in (("red", "Piros"), ("green", "Zöld"), ("blue", "Kék")):
                     cur, mx = ctl[key]
                     self._slider_row(l, name, "", 0, mx, cur, str,
-                                     lambda v, k=key, d=dev: self.run(lambda: display_set_control(d, k, v)))
+                                     lambda v, k=key, d=dev: self.run(lambda: self._put(d, k, v)))
             if "input" in ctl:
                 l.addWidget(_title("Bemenet", "Melyik csatlakozóról jöjjön a kép. Csak a monitor által felajánlott bemenetek jelennek meg. A jelet a monitor nem árulja el a gépnek, ezért csak akkor válts, ha tudod, hogy a másik bemeneten van jel."))
                 cb = QComboBox(); cur = ctl["input"][0]
@@ -16807,7 +16875,7 @@ class MonitorPage(Page):
                 if h["enabled"] and m.get("sdr"):
                     nits = round(m["sdr"] * 80 / 1000)
                     self._slider_row(l, "Hagyományos (SDR) tartalom fényereje", "HDR bekapcsolva ennyire fényes a hagyományos kép.", 80, 480, nits,
-                                     lambda v: f"{v} nit", lambda v, d=dev: self.run(lambda: display_set_sdr_level(d, v)))
+                                     lambda v: f"{v} nit", lambda v, d=dev, mm=m: (mm.__setitem__("sdr", v * 1000 / 80), self.run(lambda: display_set_sdr_level(d, v))))
             else:
                 l.addWidget(_hint("Ez a monitor (vagy a kábel / a videókártya) nem támogatja a HDR-t"))
             if "gpu" in display_FEATURES:
@@ -16834,11 +16902,12 @@ class MonitorPage(Page):
                 != QMessageBox.Yes:
             cb.setCurrentIndex(cb.findData(cb._cur)); return
         cb._cur = cb.currentData()
-        self.run(lambda: display_set_control(dev, "input", cb.currentData()))
+        self.run(lambda v=cb.currentData(): self._put(dev, "input", v))
 
     def _profile(self, m, prof):
         self.run(lambda: display_set_profile(m["path"], prof),
-                 lambda ok: self.say("Színprofil beállítva." if ok is True else "A színprofilt nem sikerült beállítani.", ok is not True))
+                 lambda ok: (ok is True and self.cur_profile.__setitem__(m["dev"], prof),
+                             self.say("Színprofil beállítva." if ok is True else "A színprofilt nem sikerült beállítani.", ok is not True)))
 
     def _hdr(self, dev, on):
         self.run(lambda: display_set_hdr(dev, on),
@@ -16846,6 +16915,7 @@ class MonitorPage(Page):
                                       ok is not True), self.refresh()))
 
     def _gpu(self, key, on):
+        self.sysopts[key] = on
         self.run(lambda: display_set_gpu_option(display_GPU_OPTIONS[key], on),
                  lambda ok: self.say("Beállítva." if ok is True else "Nem sikerült.", ok is not True))
 
@@ -16895,7 +16965,7 @@ class MonitorPage(Page):
             cur, mx = ctl[key]
             new = round((value + (offs.get(m["dev"], 0) if key == "brightness" else 0)) * mx / 100) if value is not None else cur + round(delta * mx / 100)
             new = max(0, min(mx, new))
-            display_set_control(m["dev"], key, new, "laptop" in ctl)
+            self._put(m["dev"], key, new, "laptop" in ctl)
             return round(new * 100 / max(1, mx))
 
         def work():
@@ -16925,11 +16995,11 @@ class MonitorPage(Page):
         k, d, _vk = MON_HK[hid]
         if k == "filter":
             f = self.cfg.setdefault("filter", {"on": False, "kelvin": 4500, "gamma": 100, "dim": 100, "auto": False, "from": "21:00", "to": "07:00"})
-            new = not f.get("on"); f["auto"] = False; self._filter("on", new)
+            new = not f.get("on"); f["auto"] = False; self._filter("on", new); self._dirty = True; self._sync()
             self.win.toast_text("Éjszakai szűrő: bekapcsolva" if new else "Éjszakai szűrő: kikapcsolva"); return
         name = "Fényerő" if k == "bright" else "Hangerő"
         self.run(self.set_all_brightness(delta=d, key="brightness" if k == "bright" else "volume"),
-                 lambda r: self.win.toast_text(f"{name}: {r}%" if isinstance(r, int) else "A monitor nem engedi a beállítást"))
+                 lambda r: (self._sync(), self.win.toast_text(f"{name}: {r}%" if isinstance(r, int) else "A monitor nem engedi a beállítást")))
 
     def _hk_card(self, L):
         h = self.cfg.setdefault("hk", {"on": False, "mods": "Ctrl+Alt"})
@@ -17021,11 +17091,11 @@ class MonitorPage(Page):
             if self.sysopts.get("text"):
                 self._slider_row(l, "Szöveg mérete", "Csak a szöveg nagysága, a többit nem változtatja (Windows: Kisegítő lehetőségek).",
                                  100, 225, self.sysopts["text"], lambda v: f"{v}%",
-                                 lambda v: self.run(lambda: display_set_text_scale(v),
+                                 lambda v: self.run(lambda: (self.sysopts.__setitem__("text", v), display_set_text_scale(v))[1],
                                                     lambda ok: self.say("A szöveg mérete beállítva." if ok is True else "Nem sikerült.", ok is not True)))
             if self.sysopts.get("cleartype") is not None:
                 l.addWidget(_switch("ClearType", "A betűk szélének élesítése, olvashatóbb szöveg.", self.sysopts["cleartype"],
-                                    lambda on: self.run(lambda: display_set_cleartype(on))))
+                                    lambda on: (self.sysopts.__setitem__("cleartype", on), self.run(lambda: display_set_cleartype(on)))))
             if "gpu" in display_FEATURES:
                 l.addWidget(_switch("Változó frissítési frekvencia", "A játék és a monitor szinkronban frissít (kevesebb szaggatás), ha a monitor támogatja.",
                                     bool(self.sysopts.get("vrr")), lambda on: self._gpu("vrr", on)))
@@ -17233,8 +17303,8 @@ class ProfileManager(QObject):
                         base["mon"].setdefault(m["dev"], {}).setdefault(key, ctl[key][0])
                         settings_save(cfg)
                         new = round((val + (offs.get(m["dev"], 0) if key == "brightness" else 0)) * ctl[key][1] / 100)
-                        display_set_control(m["dev"], key, max(0, min(ctl[key][1], new)), "laptop" in ctl)
-            mp.run(mon)
+                        mp._put(m["dev"], key, max(0, min(ctl[key][1], new)), "laptop" in ctl)
+            mp.run(mon, mp._sync)
         if p.get("filter") in ("on", "off"):
             base["filter"] = True; mp._ov = p["filter"] == "on"; mp.apply_filter()
         if p.get("eq") is not None:
@@ -17264,8 +17334,8 @@ class ProfileManager(QObject):
                 for dev, vals in base["mon"].items():
                     ctl = display_controls(dev, vals)
                     for key, v in vals.items():
-                        display_set_control(dev, key, v, "laptop" in ctl)
-            mp.run(mon)
+                        mp._put(dev, key, v, "laptop" in ctl)
+            mp.run(mon, mp._sync)
         if base.get("filter"):
             mp._ov = None; mp.apply_filter()
         if base.get("eq"):
