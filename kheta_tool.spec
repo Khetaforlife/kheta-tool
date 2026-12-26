@@ -33,6 +33,9 @@ def keep(entry):
 a = Analysis(
     [os.path.join(HERE, 'kheta_tool.py')],
     pathex=[HERE],
+    # controllers: SDL 3 (build.ps1 fetches it) and the button layouts of SDL_GameControllerDB
+    binaries=[(os.path.join(HERE, 'installer', 'vendor', 'sdl', 'SDL3.dll'), '.')],
+    datas=[(os.path.join(HERE, 'data', 'gamecontrollerdb.txt'), '.')],
     hiddenimports=collect_submodules('comtypes', filter=lambda n: not n.startswith('comtypes.test')) + collect_submodules('bleak.backends.winrt') + collect_submodules('winrt'),
     excludes=EXCLUDE_MODULES,
     optimize=2,

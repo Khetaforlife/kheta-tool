@@ -7,6 +7,16 @@ Set-Location $PSScriptRoot
 
 py -m pip install --user --disable-pip-version-check -q -r requirements.txt
 py make_icon.py
+
+# SDL 3 (controllers): official, unmodified build, checked against its SHA-256
+$sdlDir = Join-Path $PSScriptRoot "installer\vendor\sdl"; $sdlZip = Join-Path $PSScriptRoot "installer\vendor\SDL3-3.4.22-win32-x64.zip"
+$sdlHash = "274A51D063F1E66DC4A529AF80E52E5F9DE382BE3F045B84F0560D76B277F417"
+New-Item -ItemType Directory -Force $sdlDir | Out-Null
+if (-not (Test-Path $sdlZip) -or (Get-FileHash $sdlZip).Hash -ne $sdlHash) {
+    Invoke-WebRequest -UseBasicParsing -OutFile $sdlZip "https://github.com/libsdl-org/SDL/releases/download/release-3.4.22/SDL3-3.4.22-win32-x64.zip"
+    if ((Get-FileHash $sdlZip).Hash -ne $sdlHash) { Remove-Item $sdlZip; throw "SDL3: checksum mismatch" }
+}
+Expand-Archive $sdlZip $sdlDir -Force
 py -m PyInstaller --noconfirm --distpath dist --workpath $Work kheta_tool.spec
 if ($LASTEXITCODE) { throw "PyInstaller build failed" }
 

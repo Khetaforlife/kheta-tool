@@ -15,6 +15,7 @@ install -d "$D/DEBIAN" "$D/usr/lib/kheta-tool" "$D/usr/bin" "$D/usr/share/applic
   "$D/usr/lib/udev/rules.d" "$D/usr/share/doc/$PKG"
 # program: everything except Windows-only modules and caches
 ( cd "$ROOT" && tar --exclude='__pycache__' --exclude='*.pyc' -cf - kheta_tool.py ) | tar -xf - -C "$D/usr/lib/kheta-tool"
+install -m 0644 "$ROOT/data/gamecontrollerdb.txt" "$D/usr/lib/kheta-tool/gamecontrollerdb.txt"
 install -m 0755 "$HERE/kheta-tool" "$D/usr/bin/kheta-tool"
 install -m 0644 "$HERE/kheta-tool.desktop" "$D/usr/share/applications/kheta-tool.desktop"
 install -m 0644 "$HERE/70-kheta-tool.rules" "$D/usr/lib/udev/rules.d/70-kheta-tool.rules"
@@ -37,7 +38,7 @@ Architecture: all
 Maintainer: Khetaforlife <353056575+Khetaforlife@users.noreply.github.com>
 Installed-Size: $SIZE
 Depends: python3 (>= 3.10), python3-pyside6.qtcore, python3-pyside6.qtgui, python3-pyside6.qtwidgets, python3-hid, python3-psutil, pulseaudio-utils
-Recommends: openrgb, x11-xserver-utils, python3-evdev, python3-bleak, pipewire-bin, wireplumber, lm-sensors, pciutils, usbutils, xdotool | wtype, pkexec | policykit-1
+Recommends: libsdl3-0, steam-devices, openrgb, x11-xserver-utils, python3-evdev, python3-bleak, pipewire-bin, wireplumber, lm-sensors, pciutils, usbutils, xdotool | wtype, pkexec | policykit-1
 Homepage: https://github.com/Khetaforlife/kheta-tool
 Description: Peripheral controller: lighting, sound, macros and system monitor
  Kheta Tool controls the lighting and settings of supported keyboards, mice and

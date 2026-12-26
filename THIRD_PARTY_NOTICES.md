@@ -89,6 +89,8 @@ Kheta Tool's own sensor reader (`installer/KhetaSensors.cs`, MIT) uses LibreHard
 | Library | License |
 |---|---|
 | Qt 6 / PySide6 | LGPL-3.0 |
+| SDL 3.4.22 (`SDL3.dll`, controllers; official build, unmodified) | zlib |
+| SDL_GameControllerDB (`gamecontrollerdb.txt`, the Windows and Linux lines) | zlib |
 | hidapi (Python binding and C library) | BSD-3-Clause / GPL-3.0 / HIDAPI license (choice) |
 | pycaw | MIT |
 | comtypes | MIT |
@@ -107,6 +109,8 @@ files. Nothing else is bundled: the libraries and programs below are installed f
 |---|---|---|
 | Qt 6 / PySide6 | LGPL-3.0 | User interface (distribution package `python3-pyside6.*` / `pyside6`) |
 | hidapi (`python3-hid` / `python-hidapi`) | BSD-3-Clause / GPL-3.0 / HIDAPI license (choice) | USB HID access for the supported keyboard and mouse |
+| SDL 3 (`libsdl3-0` / `sdl3`) | zlib | Optional: game controllers |
+| SDL_GameControllerDB | zlib | Button layouts of controllers; a copy of its Windows and Linux lines is part of the package |
 | psutil | BSD-3-Clause | System load, memory, disks, network |
 | python-evdev | BSD-3-Clause | Optional: reading input events and a virtual keyboard (macros, hotkey) |
 | bleak | MIT | Optional: Bluetooth LE strips |
