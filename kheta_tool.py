@@ -294,6 +294,10 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Gombok': 'Buttons',
+    'Melyik gomb mit csináljon egér módban': 'What each button does in mouse mode',
+    'Kurzor sebessége': 'Pointer speed',
+    'Csak a kontrollerrel mozgatott kurzorra hat, a rendes egérre nem': 'Only for the pointer moved with the controller, not for the normal mouse',
     '○ Még be kell tanítani': '○ Has to be taught first',
     'Gombok betanítása': 'Teach the buttons',
     'Betanítás': 'Teach',
@@ -5643,7 +5647,7 @@ PAD_MAP = {"south": "lclick", "east": "rclick", "west": "enter", "north": "osk",
            "ls": "mclick", "rs": "esc", "up": "up", "down": "down", "left": "left", "right": "right"}
 if not IS_WIN:
     PAD_ACTIONS.pop("osk"); PAD_MAP["north"] = "tab"
-PAD_DEFAULTS = {"color": "#7c5cff", "led": False, "in_combos": True, "mouse": False, "pause": True, "speed": 5, "strong": 70, "weak": 70,
+PAD_DEFAULTS = {"color": "#7c5cff", "led": False, "in_combos": True, "mouse": False, "pause": True, "cursor": 50, "strong": 70, "weak": 70,
                 "map": PAD_MAP, "maps": {}}
 
 
@@ -6067,7 +6071,7 @@ class PadMouse:
         r = self.rest
         for p in pads:
             x, y = pad_curve(p.axes[0], p.axes[1]); sx, sy = pad_curve(p.axes[2], p.axes[3])
-            v = 260 * cfg.get("speed", 5) * dt * (1 - 0.75 * p.axes[4]) * (1 + 1.2 * p.axes[5])
+            v = 26 * cfg.get("cursor", 50) * dt * (1 - 0.75 * p.axes[4]) * (1 + 1.2 * p.axes[5])
             r[0] += x * v; r[1] += y * v; r[2] += sx * 2600 * dt; r[3] -= sy * 2600 * dt
         if not pads:
             r[:] = [0.0] * 4; return
@@ -6267,6 +6271,8 @@ class ControllerPage(Page):
     def __init__(self, win):
         super().__init__(win, "controller", "Kontroller", "Gombok, karok, rezgés, fény, és egér a kontrollerről")
         c = win.cfg.setdefault("controller", {})
+        if "speed" in c:                        # it was 1-10 at first
+            c.setdefault("cursor", max(1, min(100, int(c.pop("speed") * 10))))
         for k, v in PAD_DEFAULTS.items():
             c.setdefault(k, dict(v) if isinstance(v, dict) else v)
         self.cfg, self.sel = c, None
@@ -6331,13 +6337,19 @@ class ControllerPage(Page):
         self.mouse = _switch("Egér mód", "A bal kar az egeret mozgatja, a jobb kar görget. A bal ravasz lassít, a jobb gyorsít. "
                              "Szünet és folytatás: tartsd nyomva egy másodpercig a Select és a Start gombot", c["mouse"], self._mouse)
         l.addWidget(self.mouse)
+        self.speed = QSlider(Qt.Horizontal); self.speed.setRange(1, 100); self.speed.setValue(c["cursor"])
+        self.speed.setMinimumWidth(90); self.speed.setMaximumWidth(280)
+        val = QLabel(str(c["cursor"])); val.setFixedWidth(28); val.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
+        self.speed.valueChanged.connect(lambda v: (val.setText(str(v)), self._set("cursor", v)))
+        speed = self._row("Kurzor sebessége", "Csak a kontrollerrel mozgatott kurzorra hat, a rendes egérre nem", self.speed, val)
         self.paused = _hint("Az egér mód szünetel"); self.paused.setStyleSheet("color:#e5b454;"); self.paused.hide(); l.addWidget(self.paused)
+        l.addWidget(self._line()); l.addWidget(speed); l.addWidget(self._line())
         if IS_WIN:
             l.addWidget(_switch("Szünet teljes képernyős programnál", "Játék és film közben a kontroller a programé marad.", c["pause"],
                                 lambda on: self._set("pause", on)))
-        r, self.speed = labeled_slider("Sebesség", 1, 10, c["speed"]); l.addLayout(r)
-        self.speed.valueChanged.connect(lambda v: self._set("speed", v))
-        self.map_btn = _btn("▼  Gombok beállítása", fn=self._fold); l.addWidget(self.map_btn, 0, Qt.AlignLeft)
+            l.addWidget(self._line())
+        self.map_btn = _btn("▼  Gombok beállítása", fn=self._fold)
+        l.addWidget(self._row("Gombok", "Melyik gomb mit csináljon egér módban", self.map_btn))
         self.map_box = QWidget(); g = QGridLayout(self.map_box); g.setContentsMargins(0, 0, 0, 0); g.setSpacing(12); self.map_box.hide()
         for i, b in enumerate(PAD_MAP):
             w = QWidget(); v = QVBoxLayout(w); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(4)
@@ -6361,6 +6373,18 @@ class ControllerPage(Page):
         pad_engine.changed.connect(self.refresh); pad_engine.paused.connect(self._paused); pad_engine.failed.connect(self._failed)
         self.enable_reset(("controller",), "A kontroller fénye, a rezgés és az egér mód beállításai az alapértékekre állnak, a betanított kiosztások törlődnek.")
         self.refresh(); self._needs()
+
+    @staticmethod
+    def _row(title, desc, *controls):
+        """Looks like a switch row: name and hint on the left, the controls at the right edge."""
+        f = QFrame(); h = QHBoxLayout(f); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(12); h.addWidget(_title(title, desc), 1)
+        for w in controls:
+            h.addWidget(w, 1 if isinstance(w, QSlider) else 0, Qt.AlignVCenter)
+        return f
+
+    @staticmethod
+    def _line():
+        f = QFrame(); f.setFixedHeight(1); f.setStyleSheet("background:rgba(128,128,128,46);"); return f
 
     # ---- what is needed from the thread
     def _needs(self):
