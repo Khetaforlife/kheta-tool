@@ -191,6 +191,7 @@ settings_DEFAULTS = {
     "mouse": {"mode": "static", "speed": 2, "brightness": 7, "direction": 0, "color": "#7c5cff"},
     "mouse_pure": 0,                      # up to 2.19.0; a value set by hand is taken over into "led_pure_mouse"
     "led_pure_keyboard": 4, "led_pure_mouse": 4,       # screen colour -> LED: how much the weaker parts are lowered, 0-10
+    "led_blue_keyboard": 4,               # the keyboard shows a weak blue too strongly (pink looked violet, emerald blue), 0-10
     "led_white_keyboard": 0, "led_white_mouse": 0,     # shade of white and pale colours, -5 (colder) .. 5 (warmer)
     "unified": {"effect": "steady", "color": "#7c5cff", "brightness": 100, "speed": 50},
     "combos": [],
@@ -1195,6 +1196,8 @@ EN_TEXT = {
     'Színtisztítás': 'Colour purity',
     'Ha a narancs sárgásnak vagy a halvány szín fehérnek látszik az eszközön, húzd feljebb; ha túl vörös vagy túl erős, lejjebb.': 'If orange looks yellowish or a pale colour looks white on the device, move it up; if it is too red or too strong, move it down.',
     'Fehér árnyalata': 'Shade of white',
+    'Kék visszafogása': 'Less blue',
+    'Ha a rózsaszín lilának vagy a zöld kékesnek látszik, húzd feljebb; ha túl kevés a kék, lejjebb.': 'If pink looks violet or green looks bluish, move it up; if there is too little blue, move it down.',
     'Ha a fehér kékes, húzd jobbra; ha sárgás, balra.': 'If white looks bluish, move it right; if yellowish, left.',
     'Feljebb': 'Move up',
     'Lejjebb': 'Move down',
@@ -2322,8 +2325,9 @@ LEVEL_MAX = 4  # brightness / speed steps 0..4
 # The number of a screen colour is not its light: half the number is about a fifth of the light on a screen, but half the
 # light on an LED. Sent as it is, orange looks yellow and pale colours look white. The parts are therefore lowered to what
 # the screen shows (level 4 = exponent 2.2), measured from the strongest part, so the brightness does not change.
-PURE_MAX, WHITE_MAX = 10, 5
-led_fix = {"keyboard": {"pure": 4, "white": 0}, "mouse": {"pure": 4, "white": 0}}
+PURE_MAX, WHITE_MAX, BLUE_MAX = 10, 5, 10
+LED_FIX = {"keyboard": {"pure": 4, "blue": 4, "white": 0}, "mouse": {"pure": 4, "white": 0}}
+led_fix = {k: dict(v) for k, v in LED_FIX.items()}
 
 
 def led_rgb(rgb, kind):
@@ -2333,6 +2337,7 @@ def led_rgb(rgb, kind):
         return 0, 0, 0
     f = led_fix[kind]
     out = [top * (v / top) ** (1 + 0.3 * f["pure"]) for v in rgb]
+    out[2] = top * (out[2] / top) ** (1 + 0.2 * f.get("blue", 0))    # only a blue weaker than the other parts: white and blue stay
     pale = min(out) / top * abs(f["white"]) / WHITE_MAX           # pure colours have no white in them and stay as they are
     cut = (0.0, 0.18, 0.40) if f["white"] > 0 else (0.40, 0.12, 0.0)
     return tuple(round(v * (1 - c * pale)) for v, c in zip(out, cut))
@@ -2602,7 +2607,7 @@ combos_PRESETS = [
     {"name": "Neonfény", "keyboard": _combos_k(13, "#ff00ff", speed=2), "mouse": _m("breathing", "#ff00ff", speed=2)},
     # two colours
     {"name": "Vaporwave", "keyboard": _combos_k(STEADY, "#ff4fd8"), "mouse": _m("static", "#00e5ff")},
-    {"name": "Rózsakvarc", "keyboard": _combos_k(STEADY, "#ff6f9f"), "mouse": _m("static", "#ff6f9f")},
+    {"name": "Rózsakvarc", "keyboard": _combos_k(STEADY, "#ff8fb8"), "mouse": _m("static", "#ff6f9f")},
     {"name": "Arany", "keyboard": _combos_k(STEADY, "#ffb000"), "mouse": _m("static", "#ffb000")},
     {"name": "Jég", "keyboard": _combos_k(STEADY, "#a0ecff"), "mouse": _m("static", "#00a8ff")},
     # more for games
@@ -2625,12 +2630,12 @@ combos_PRESETS = [
     {"name": "Kaleidoszkóp", "keyboard": _combos_k(6, color_index=MULTICOLOR, speed=2), "mouse": _m("ripple", speed=2)},
     # more nature
     {"name": "Korallzátony", "keyboard": _combos_k(STEADY, "#ff6a5a"), "mouse": _m("static", "#00d0c0")},
-    {"name": "Levendula", "keyboard": _combos_k(STEADY, "#b08cff"), "mouse": _m("static", "#b08cff")},
+    {"name": "Levendula", "keyboard": _combos_k(STEADY, "#b4a0ff"), "mouse": _m("static", "#b4a0ff")},
     {"name": "Napraforgó", "keyboard": _combos_k(STEADY, "#ffc800"), "mouse": _m("static", "#3fae2a")},
     {"name": "Vízesés", "keyboard": _combos_k(7, "#0000ff", speed=3), "mouse": _m("static", "#00b4ff")},
     {"name": "Szentjánosbogár", "keyboard": _combos_k(14, "#ffff00", speed=1), "mouse": _m("breathing", "#d4ff3c", speed=1)},
     {"name": "Vulkán", "keyboard": _combos_k(7, "#ff0000", speed=1), "mouse": _m("breathing", "#ff5000", speed=2)},
-    {"name": "Málna", "keyboard": _combos_k(STEADY, "#e0115f"), "mouse": _m("static", "#e0115f")},
+    {"name": "Málna", "keyboard": _combos_k(STEADY, "#e0117f"), "mouse": _m("static", "#e0115f")},
     {"name": "Mandarin", "keyboard": _combos_k(STEADY, "#ff7a00"), "mouse": _m("static", "#ff7a00")},
     # plain colours and festive days
     {"name": "Rágógumi", "keyboard": _combos_k(STEADY, "#ff5ac8"), "mouse": _m("static", "#5ac8ff")},
@@ -4577,23 +4582,28 @@ class LedFix(QWidget):
         l = QVBoxLayout(self); l.setContentsMargins(0, 0, 0, 0)
         r, self.pure = labeled_slider("Színtisztítás", 0, PURE_MAX, 4); l.addLayout(r)
         l.addWidget(_hint("Ha a narancs sárgásnak vagy a halvány szín fehérnek látszik az eszközön, húzd feljebb; ha túl vörös vagy túl erős, lejjebb."))
+        self.sliders = {"pure": self.pure}
+        if "blue" in LED_FIX[kind]:
+            r, self.blue = labeled_slider("Kék visszafogása", 0, BLUE_MAX, 4); l.addLayout(r); self.sliders["blue"] = self.blue
+            l.addWidget(_hint("Ha a rózsaszín lilának vagy a zöld kékesnek látszik, húzd feljebb; ha túl kevés a kék, lejjebb."))
         r, self.white = labeled_slider("Fehér árnyalata", -WHITE_MAX, WHITE_MAX, 0); l.addLayout(r)
         l.addWidget(_hint("Ha a fehér kékes, húzd jobbra; ha sárgás, balra."))
-        for s in (self.pure, self.white):
+        self.sliders["white"] = self.white
+        for s in self.sliders.values():
             s.valueChanged.connect(self._set)
         self.load()
 
     def load(self):
         self._loading = True
-        for name, s in (("pure", self.pure), ("white", self.white)):
+        for name, s in self.sliders.items():
             v = self.win.cfg.get(f"led_{name}_{self.kind}")
-            s.setValue(v if isinstance(v, int) else {"pure": 4, "white": 0}[name]); led_fix[self.kind][name] = s.value()
+            s.setValue(v if isinstance(v, int) else LED_FIX[self.kind][name]); led_fix[self.kind][name] = s.value()
         self._loading = False
 
     def _set(self, *_):
         if self._loading:
             return
-        for name, s in (("pure", self.pure), ("white", self.white)):
+        for name, s in self.sliders.items():
             led_fix[self.kind][name] = self.win.cfg[f"led_{name}_{self.kind}"] = s.value()
         self.changed.emit()
 
@@ -5500,7 +5510,7 @@ class MainWindow(QMainWindow):
                  (self.mc, "macro", "Makrók"),
                  (self.sysp, "system", "Rendszer"), (self.speed, "speed", "Speedtest"))
         resets = {self.monitor: None,
-                  self.kb: (("keyboard", "led_pure_keyboard", "led_white_keyboard"), "A billentyűzet világítása (effekt, szín, fényerő, sebesség) az alapértékekre áll."),
+                  self.kb: (("keyboard", "led_pure_keyboard", "led_blue_keyboard", "led_white_keyboard"), "A billentyűzet világítása (effekt, szín, fényerő, sebesség) az alapértékekre áll."),
                   self.ms: (("mouse", "led_pure_mouse", "led_white_mouse"), "Az egér világítása és beállításai az alapértékekre állnak."),
                   self.hs: (("headset", "audio", "eq"), "A fejhallgató világítása, a kiválasztott hangeszközök és az equalizer az alapértékekre állnak."),
                   self.sy: (("unified", "combos"), "A közös (szinkron) világítás és a mentett kombók törlődnek."),
