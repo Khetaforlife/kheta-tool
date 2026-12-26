@@ -10938,7 +10938,7 @@ def dns_time(names=("www.google.com", "www.cloudflare.com", "www.wikipedia.org")
 # --------------------------------------------------------------------------- local network (Windows + Linux)
 def _nettest_out(cmd, timeout=6):
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout, creationflags=_nettest_NOWIN,
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, creationflags=_nettest_NOWIN,
                               errors="replace").stdout or ""
     except (OSError, subprocess.SubprocessError):
         return ""
