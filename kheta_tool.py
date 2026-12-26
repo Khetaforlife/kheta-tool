@@ -1436,7 +1436,7 @@ EN_FMT = [
     ('Nem sikerült csatlakozni ({}). Ha a telefonos app épp csatlakozik hozzá, azt zárd be.', 'Could not connect ({}). If the phone app is connected to it right now, close it.'),
     ('{} minden fényzónája (alsó csík, görgő, logó) egyszerre kapja meg a színt.', '{} gets the colour on every light zone (bottom strip, wheel, logo) at once.'),
     ('Nem találtam {}. Csatlakoztasd, és a Kheta Tool automatikusan felismeri.', 'I did not find {}. Connect it and Kheta Tool recognises it automatically.'),
-    ('▼  További szenzorok mutatása ({}): CPU-magok, alaplap, lemezek…', '▼  Show more sensors ({}): CPU cores, motherboard, disks…'),
+    ('▼  További szenzorok mutatása ({}): CPU-magok, alaplap, lemezek…', '▼  More sensors ({}): CPU cores, motherboard, disks…'),
     ('Átváltod a monitort erre: {}?\nHa nincs rajta jel, a kép eltűnik.', 'Switch the monitor to {}?\\nIf there is no signal on it, the picture disappears.'),
     ('A kiválasztott eszköz lesz a(z) {} alapértelmezett hangeszköze.', 'The selected device becomes the default sound device of {}.'),
     ('Új verzió érhető el: v{}. Nyisd meg a programot a frissítéshez.', 'Kheta Tool v{} is available. Open the program to update.'),
@@ -6611,7 +6611,7 @@ if IS_WIN:
     def _display_wmi_ps(script):
         try:
             r = subprocess.run(["powershell", "-NoProfile", "-NonInteractive", "-Command", script], capture_output=True,
-                               text=True, timeout=15, creationflags=display_NO_WINDOW)
+                               text=True, errors="replace", timeout=15, creationflags=display_NO_WINDOW)
             return r.stdout.strip()
         except (OSError, subprocess.SubprocessError):
             return ""
@@ -6825,7 +6825,7 @@ else:
 
     def _display_x(*args):
         try:
-            r = subprocess.run(["xrandr", *args], capture_output=True, text=True, timeout=10)
+            r = subprocess.run(["xrandr", *args], capture_output=True, text=True, errors="replace", timeout=10)
             return r.returncode == 0, r.stdout
         except (OSError, subprocess.SubprocessError):
             return False, ""
@@ -8030,7 +8030,7 @@ def enabled():
 def _pkexec(script):
     if not shutil.which("pkexec"):
         raise RuntimeError("A pkexec nem található (polkit csomag). Futtasd ezt rendszergazdaként: kheta-tool --setup-input")
-    r = subprocess.run(["pkexec", "sh", "-c", script], capture_output=True, text=True, timeout=180)
+    r = subprocess.run(["pkexec", "sh", "-c", script], capture_output=True, text=True, errors="replace", timeout=180)
     if r.returncode != 0:
         raise RuntimeError("A jogosultság megadása nem sikerült (megszakítottad a jelszókérést?).")
 
@@ -10938,7 +10938,7 @@ def dns_time(names=("www.google.com", "www.cloudflare.com", "www.wikipedia.org")
 # --------------------------------------------------------------------------- local network (Windows + Linux)
 def _nettest_out(cmd, timeout=6):
     try:
-        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, creationflags=_nettest_NOWIN,
+        return subprocess.run(cmd, capture_output=True, text=True, errors="replace", timeout=timeout, creationflags=_nettest_NOWIN,
                               errors="replace").stdout or ""
     except (OSError, subprocess.SubprocessError):
         return ""
@@ -11224,7 +11224,7 @@ def _processes():
                 out.add(n)
         return out
     try:
-        out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, timeout=8,
+        out = subprocess.run(["tasklist", "/fo", "csv", "/nh"], capture_output=True, text=True, errors="replace", timeout=8,
                              creationflags=0x08000000).stdout
     except (OSError, subprocess.SubprocessError):
         return set()
@@ -12226,10 +12226,10 @@ def _arp_table():
     out = ""
     try:
         if sys.platform.startswith("win"):
-            out = subprocess.run(["arp", "-a"], capture_output=True, text=True, timeout=6,
+            out = subprocess.run(["arp", "-a"], capture_output=True, text=True, errors="replace", timeout=6,
                                  creationflags=0x08000000).stdout
         else:
-            out = subprocess.run(["ip", "neigh"], capture_output=True, text=True, timeout=6).stdout
+            out = subprocess.run(["ip", "neigh"], capture_output=True, text=True, errors="replace", timeout=6).stdout
             if not out.strip():
                 out = open("/proc/net/arp", encoding="utf-8", errors="replace").read()
     except (OSError, subprocess.SubprocessError):
@@ -13674,7 +13674,7 @@ def nvidia_smi():
         return []
     try:
         out = subprocess.run([exe, "--query-gpu=" + ",".join(NVSMI_FIELDS), "--format=csv,noheader,nounits"],
-                             capture_output=True, text=True, timeout=5, creationflags=sysinfo_NO_WINDOW).stdout
+                             capture_output=True, text=True, errors="replace", timeout=5, creationflags=sysinfo_NO_WINDOW).stdout
     except (OSError, subprocess.SubprocessError):
         return []
     gpus = []
@@ -18444,7 +18444,7 @@ def resolve(path):
         try:
             t = subprocess.run(["powershell", "-NoProfile", "-Command",
                                 f"(New-Object -ComObject WScript.Shell).CreateShortcut('{quoted}').TargetPath"],
-                               capture_output=True, text=True, timeout=10, creationflags=0x08000000).stdout.strip()
+                               capture_output=True, text=True, errors="replace", timeout=10, creationflags=0x08000000).stdout.strip()
             if t and os.path.exists(t):
                 path = t
         except (OSError, subprocess.SubprocessError):
