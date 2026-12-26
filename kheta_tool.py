@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.18.0"
+__version__ = "2.18.1"
 
 
 # ==============================================================================
@@ -3727,7 +3727,11 @@ class Job(QRunnable):
 
     def run(self):
         s = self.signals
-        s.alive.add(s); s.done.connect(s.over); s.failed.connect(s.over)      # connected last: it is told after everybody else
+        try:
+            s.alive.add(s); s.done.connect(s.over); s.failed.connect(s.over)  # connected last: it is told after everybody else
+        except RuntimeError:        # the program is closing: nobody waits for the answer any more
+            s.alive.discard(s)
+            return
         try:
             res = self.fn(*self.args, **self.kw)
         except Exception as e:  # noqa: BLE001 - surface every device error in the UI
@@ -5877,8 +5881,8 @@ class OneInstance(QObject):
             self.ask.touch()
         except OSError:
             return True
-        end = time.time() + 5
-        while time.time() < end:
+        end = time.monotonic() + 5
+        while time.monotonic() < end:
             if self.lock.tryLock(50):                                  # it was just closing
                 return True
             if not self.ask.exists():
@@ -7426,10 +7430,10 @@ if IS_WIN:
         """pycaw's AudioDevice without reading all ~50 properties each time (12 ms per device): the name is kept 60 s."""
         dev_id = imm.GetId()
         got = _headset_props.get(dev_id)
-        if got and time.time() - got[0] < 60:
+        if got and time.monotonic() - got[0] < 60:
             return AudioDevice(dev_id, AudioDeviceState(imm.GetState()), got[1], imm)
         dev = AudioUtilities.CreateDevice(imm)
-        _headset_props[dev_id] = (time.time(), {_headset_NAME: dev.FriendlyName})
+        _headset_props[dev_id] = (time.monotonic(), {_headset_NAME: dev.FriendlyName})
         return dev
 
 
@@ -9101,8 +9105,8 @@ def start(wait=20.0):
         si = subprocess.STARTUPINFO(); si.dwFlags |= subprocess.STARTF_USESHOWWINDOW; si.wShowWindow = 0
         _proc = subprocess.Popen([exe, "--server", "--server-port", str(PORT), "--noautoconnect"],
                                  cwd=os.path.dirname(exe), startupinfo=si, creationflags=0x08000000)
-    end = time.time() + wait
-    while time.time() < end:
+    end = time.monotonic() + wait
+    while time.monotonic() < end:
         if openrgb_running_():
             return True
         time.sleep(0.3)
@@ -9147,8 +9151,8 @@ def start_admin(wait=25.0, prompt=False):
 def _wait_admin(wait):
     global admin
     admin = True
-    end = time.time() + wait
-    while time.time() < end:
+    end = time.monotonic() + wait
+    while time.monotonic() < end:
         if openrgb_running_():
             return True
         time.sleep(0.4)
@@ -9171,8 +9175,8 @@ def openrgb_shut():
     reset(); stop()
     if IS_WIN:
         tasks_end(OPENRGB)
-    end = time.time() + 6
-    while openrgb_running_() and time.time() < end:
+    end = time.monotonic() + 6
+    while openrgb_running_() and time.monotonic() < end:
         time.sleep(0.4)
     if not last_running:
         admin = False
@@ -11396,7 +11400,7 @@ def _udp(timeout):
 
 
 def _collect(s, until, fn):
-    while time.time() < until:
+    while time.monotonic() < until:
         try:
             data, (ip, _port) = s.recvfrom(4096)
         except socket.timeout:
@@ -11418,7 +11422,7 @@ def _magichome(found, t):
             parts = data.decode(errors="replace").split(",")
             if len(parts) >= 3:
                 found.append(Strip("magichome", parts[0], f"Magic Home {parts[2]}", parts[2]))
-        _collect(s, time.time() + t, got)
+        _collect(s, time.monotonic() + t, got)
     finally:
         s.close()
 
@@ -11438,7 +11442,7 @@ def _govee(found, t):
         def got(data, ip):
             d = json.loads(data)["msg"]["data"]
             found.append(Strip("govee", d.get("ip", ip), f"Govee {d.get('sku', '')}".strip(), d.get("sku", "")))
-        _collect(rx, time.time() + t, got)
+        _collect(rx, time.monotonic() + t, got)
     finally:
         tx.close(); rx.close()
 
@@ -11455,7 +11459,7 @@ def _yeelight(found, t):
             if "yeelight" in h.get("location", ""):
                 found.append(Strip("yeelight", ip, h.get("name") or f"Yeelight {h.get('model', '')}".strip(),
                                    h.get("model", "")))
-        _collect(s, time.time() + t, got)
+        _collect(s, time.monotonic() + t, got)
     finally:
         s.close()
 
@@ -11472,9 +11476,9 @@ def discover_wifi(t=2.5):
     threads = [threading.Thread(target=f, args=(found, t), daemon=True) for f in WIFI_FINDERS]
     for th in threads:
         th.start()
-    end = time.time() + t + 7
+    end = time.monotonic() + t + 7
     for th in threads:
-        th.join(max(0, end - time.time()))
+        th.join(max(0, end - time.monotonic()))
     uniq = {}
     for s in list(found):
         uniq.setdefault(s.id, s)
@@ -11675,8 +11679,8 @@ def _udp_ask(ip, port, data, tries=3, t=0.7):
     try:
         for _i in range(tries):
             s.sendto(data, (ip, port))
-            until = time.time() + t
-            while time.time() < until:
+            until = time.monotonic() + t
+            while time.monotonic() < until:
                 try:
                     got, (who, _p) = s.recvfrom(4096)
                 except socket.timeout:
@@ -11713,7 +11717,7 @@ def _lifx(found, t):
     s, ips = _udp(0.5), set()
     try:
         s.sendto(_lifx_packet(2), ("255.255.255.255", 56700))
-        _collect(s, time.time() + t, lambda d, ip: ips.add(ip) if len(d) >= 36 and struct.unpack_from("<H", d, 32)[0] == 3
+        _collect(s, time.monotonic() + t, lambda d, ip: ips.add(ip) if len(d) >= 36 and struct.unpack_from("<H", d, 32)[0] == 3
                  else None)
     finally:
         s.close()
@@ -11730,7 +11734,7 @@ def _wiz(found, t):
     s, ips = _udp(0.5), set()
     try:
         s.sendto(b'{"method":"getPilot","params":{}}', ("255.255.255.255", 38899))
-        _collect(s, time.time() + t, lambda d, ip: ips.add(ip) if "mac" in json.loads(d).get("result", {}) else None)
+        _collect(s, time.monotonic() + t, lambda d, ip: ips.add(ip) if "mac" in json.loads(d).get("result", {}) else None)
     finally:
         s.close()
     for ip in ips:
@@ -11786,7 +11790,7 @@ def _kasa(found, t):
             m = _kasa_model(i)
             if m:
                 found.append(Strip("kasa", ip, i.get("alias") or f"Kasa {i.get('model', '')}".strip(), m))
-        _collect(s, time.time() + t, got)
+        _collect(s, time.monotonic() + t, got)
     finally:
         s.close()
 
@@ -11795,7 +11799,7 @@ def _twinkly(found, t):
     s, ips = _udp(0.5), {}
     try:
         s.sendto(b"\x01discover", ("255.255.255.255", 5555))
-        _collect(s, time.time() + t, lambda d, ip: ips.setdefault(ip, d[6:].split(b"\0")[0].decode(errors="replace"))
+        _collect(s, time.monotonic() + t, lambda d, ip: ips.setdefault(ip, d[6:].split(b"\0")[0].decode(errors="replace"))
                  if d[4:6] == b"OK" else None)
     finally:
         s.close()
@@ -11831,7 +11835,7 @@ def _mdns(found, t):
         for _again in range(2):
             for k in kinds:
                 s.sendto(_mdns_query(k.decode() + "._tcp.local"), ("224.0.0.251", 5353))
-            _collect(s, time.time() + t / 2, got)
+            _collect(s, time.monotonic() + t / 2, got)
     finally:
         s.close()
 
@@ -13571,7 +13575,7 @@ _swap_perf = None
 
 
 def _rate(key, value):
-    now = time.time()
+    now = time.monotonic()
     prev = _last_io.get(key)
     _last_io[key] = (now, value)
     if not prev or now <= prev[0]:
@@ -13657,13 +13661,13 @@ def nvidia():
     """[{...}] one entry per NVIDIA GPU (empty without an NVIDIA driver)."""
     if not _nvsmi_path():
         return []
-    if time.time() >= _nvml["retry"]:
+    if time.monotonic() >= _nvml["retry"]:
         try:
             if _nvml["lib"] is None:
                 _nvml["lib"] = _Nvml()
             return _nvml["lib"].read()
         except (OSError, AttributeError):       # old driver without these calls: nvidia-smi below, retry in 5 minutes
-            _nvml["lib"], _nvml["retry"] = None, time.time() + 300
+            _nvml["lib"], _nvml["retry"] = None, time.monotonic() + 300
     return nvidia_smi()
 
 
@@ -13962,8 +13966,8 @@ def lhm_start(wait=40.0):
             return False
         if _eq_runas(exe, "", wait=False) is None:
             return False
-    end = time.time() + wait
-    while time.time() < end:
+    end = time.monotonic() + wait
+    while time.monotonic() < end:
         if lhm_running():
             return True
         time.sleep(0.7)
@@ -15739,7 +15743,7 @@ class MonitorPage(Page):
             b.clicked.connect(lambda _c=False, n=i: self._tab(n)); tabs.addWidget(b); self.tabbtns.append(b)
         tabs.addStretch(1); self.outer.addLayout(tabs)
         line = QFrame(); line.setFixedHeight(1); line.setStyleSheet("background:#2a2a2c;"); self.outer.addWidget(line)
-        self.stack = QStackedWidget(); self.panes = []
+        self.stack = QStackedWidget(); self.panes = []; self._unbuilt = {}
         for _ in range(3):
             w = QWidget(); l = QVBoxLayout(w); l.setContentsMargins(0, 8, 0, 0); l.setSpacing(16)
             self.stack.addWidget(w); self.panes.append(l)
@@ -15770,6 +15774,7 @@ class MonitorPage(Page):
     def _tab(self, n):
         for i in range(self.stack.count()):       # only the tab in view decides how wide the page must be
             self.stack.widget(i).setSizePolicy(QSizePolicy.Preferred if i == n else QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self._fill(n)
         self.stack.setCurrentIndex(n)
         for i, b in enumerate(self.tabbtns):
             b.setChecked(i == n)
@@ -15777,7 +15782,7 @@ class MonitorPage(Page):
 
     def showEvent(self, e):
         super().showEvent(e)
-        if time.time() - self._loaded_at > 8:
+        if time.monotonic() - self._loaded_at > 8:
             QTimer.singleShot(120, lambda: self.isVisible() and self.refresh())    # the page appears first
 
     def refresh(self, then=None):
@@ -15809,7 +15814,7 @@ class MonitorPage(Page):
                 self.say(f"A monitorok beolvasása nem sikerült: {r}", True); return
             self.mons, self.ctrl, self.topo, self.sysopts, self.profiles, self.cur_profile = r
             self._snapshot()
-            self._loaded_at = time.time()
+            self._loaded_at = time.monotonic()
             self.sel = min(self.sel, max(0, len(self.mons) - 1))
             state = repr((r, self.sel))
             if state != self._built:             # nothing new since the page was built: leave it as it is
@@ -15935,15 +15940,21 @@ class MonitorPage(Page):
             t.stop(); t.deleteLater()
         self._timers = []
         m = self.cur()
+        self._unbuilt = {}
         if not m:
             self.info.setText("Nem találtam csatlakoztatott monitort."); return
         c = m["cur"]
         bits = [m["label"], f"{m['inch']:.1f} hüvelyk".replace(".", ",") if m.get("inch") else "", m.get("tech", ""),
                 f"{c.get('w', '?')}×{c.get('h', '?')}, {c.get('hz', '?')} Hz", str(m["year"]) if m.get("year") else ""]
         self.info.setText(" · ".join(x for x in bits if x))
-        self._tab_image(m); self._tab_mode(m); self._tab_multi(m)
-        for lay in self.panes:
-            lay.addStretch(1)
+        self._unbuilt = {0: self._tab_image, 1: self._tab_mode, 2: self._tab_multi}
+        self._fill(self.stack.currentIndex())
+
+    def _fill(self, n):
+        """Builds a tab when it is first looked at: all three at once made the window stall."""
+        build = self._unbuilt.pop(n, None)
+        if build and self.cur():
+            build(self.cur()); self.panes[n].addStretch(1)
 
     def _select(self, n):
         self.sel = n; self.rebuild()
@@ -17111,9 +17122,9 @@ class _Port:
         """Writes, then reads until an answer comes that ok() accepts (other reports, e.g. key presses, are skipped)."""
         self.drain()
         (self.feature if feature else self.write)(data, size)
-        until = time.time() + ms / 1000
+        until = time.monotonic() + ms / 1000
         while True:
-            left = int((until - time.time()) * 1000)
+            left = int((until - time.monotonic()) * 1000)
             r = self.read(max(1, left)) if left > 0 else b""
             if not r:
                 raise GearError(NO_ANSWER)
@@ -17369,8 +17380,8 @@ class Logitech(Gear):
         for p in ports:
             p.drain()
         ports[0].write(q)
-        until = time.time() + ms / 1000
-        while time.time() < until:
+        until = time.monotonic() + ms / 1000
+        while time.monotonic() < until:
             for p in ports:
                 r = p.read(15, 64)
                 if len(r) < 6 or r[1] != idx:
