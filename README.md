@@ -21,10 +21,12 @@
 <p align="center">
   <img src="docs/screenshots/01-monitor.png" width="49%" alt="Monitor: felbontás, Hz, fényerő, HDR">
   <img src="docs/screenshots/08-system.png" width="49%" alt="Rendszer: hőmérséklet, terhelés, fogyasztás">
-  <img src="docs/screenshots/09-speedtest.png" width="49%" alt="Speedtest: internetsebesség és hálózati adatok">
-  <img src="docs/screenshots/07-macros.png" width="49%" alt="Makrók: gyors ötletek">
+  <img src="docs/screenshots/11-controller.png" width="49%" alt="Kontroller: gombok, karok, rezgés, egér mód">
   <img src="docs/screenshots/10-combos.png" width="49%" alt="Szinkron: kész kombók">
+  <img src="docs/screenshots/07-macros.png" width="49%" alt="Makrók: gyors ötletek">
   <img src="docs/screenshots/02-keyboard.png" width="49%" alt="Billentyűzet: effektek élő előnézettel">
+  <img src="docs/screenshots/09-speedtest.png" width="49%" alt="Speedtest: internetsebesség és hálózati adatok">
+  <img src="docs/screenshots/04-headset.png" width="49%" alt="Fejhallgató: hang, mikrofon, equalizer">
 </p>
 <!-- screenshots:end -->
 
@@ -294,10 +296,12 @@ listába (azonosítók + a szükséges HID-csatorna). Hibát vagy új eszközt a
 <p align="center">
   <img src="docs/screenshots/01-monitor.png" width="49%" alt="Monitor: resolution, Hz, brightness, HDR">
   <img src="docs/screenshots/08-system.png" width="49%" alt="System: temperatures, load, power">
-  <img src="docs/screenshots/09-speedtest.png" width="49%" alt="Speedtest: internet speed and network details">
-  <img src="docs/screenshots/07-macros.png" width="49%" alt="Macros: quick ideas">
+  <img src="docs/screenshots/11-controller.png" width="49%" alt="Controller: buttons, sticks, vibration, mouse mode">
   <img src="docs/screenshots/10-combos.png" width="49%" alt="Sync: ready-made combos">
+  <img src="docs/screenshots/07-macros.png" width="49%" alt="Macros: quick ideas">
   <img src="docs/screenshots/02-keyboard.png" width="49%" alt="Keyboard: effects with a live preview">
+  <img src="docs/screenshots/09-speedtest.png" width="49%" alt="Speedtest: internet speed and network details">
+  <img src="docs/screenshots/04-headset.png" width="49%" alt="Headset: sound, microphone, equalizer">
 </p>
 <!-- screenshots:end -->
 

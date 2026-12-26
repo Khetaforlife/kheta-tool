@@ -36,7 +36,7 @@ while getattr(w, "_first_scan", False) and time.time() - t0 < 15:
 if hasattr(w, "speed"):
     w.speed.refresh_net = lambda: None                # no network lookups (they would show the public IP)
 pages = [("monitor", "monitor"), ("keyboard", "kb"), ("mouse", "ms"), ("headset", "hs"), ("rgb", "rgb"),
-         ("strips", "strips"), ("macros", "mc"), ("system", "sysp"), ("speedtest", "speed"), ("combos", "sy")]
+         ("strips", "strips"), ("macros", "mc"), ("system", "sysp"), ("speedtest", "speed"), ("combos", "sy"), ("controller", "pads")]
 n = 0
 for name, attr in pages:
     pg = getattr(w, attr, None)
@@ -52,6 +52,12 @@ for name, attr in pages:
         pg._show_finished({"ts": time.time(), "down": 503.0, "up": 202.0, "ping": 9.0, "ping_min": 8.0, "jitter": 1.2, "loss": 0.0,
                            "bloat": "A", "bloat_ms": 6.0, "loaded": 15.0, "dns": 11.0, "gw": 1.0, "bytes": 40e6, "kind": "Ethernet",
                            "adapter": "", "ssid": "", "server": "", "provider": "", "link": 1000}); wait(400)
+    if attr == "pads":                                     # an invented controller: the picture is the same on every computer
+        q = A.PadState(); q.id, q.name, q.type, q.vid, q.pid = 1, "DualSense Wireless Controller", 6, 0x054C, 0x0CE6
+        q.serial = q.guid = ""; q.wireless, q.battery, q.power, q.xinput, q.known = True, 80, 1, False, True
+        q.caps, q.labels, q.gyro, q.touch = {"rumble", "trigger_rumble", "rgb_led"}, ("cross", "circle", "square", "triangle"), True, True
+        q.down, q.axes = frozenset({"south", "up"}), (0.6, -0.4, 0.0, 0.0, 0.0, 0.7)
+        A.pad_engine.close(*list(A.pad_engine.needs)); A.pad_engine.pads = [q]; pg.refresh(); wait(900)
     if attr == "sy":                                       # the combos are further down
         sc = w.stack.currentWidget(); head = next(x for x in w.findChildren(QLabel) if x.text() == "Egy szín mindenen")
         sc.verticalScrollBar().setValue(head.mapTo(sc.widget(), head.rect().topLeft()).y() - 60); wait(400)
@@ -64,8 +70,10 @@ ALT = {"macros": ("Makrók: gyors ötletek", "Macros: quick ideas"), "combos": (
        "monitor": ("Monitor: felbontás, Hz, fényerő, HDR", "Monitor: resolution, Hz, brightness, HDR"),
        "system": ("Rendszer: hőmérséklet, terhelés, fogyasztás", "System: temperatures, load, power"),
        "speedtest": ("Speedtest: internetsebesség és hálózati adatok", "Speedtest: internet speed and network details"),
-       "rgb": ("RGB eszközök", "RGB devices")}
-SHOW = ["monitor", "system", "speedtest", "macros", "combos", "keyboard"]
+       "rgb": ("RGB eszközök", "RGB devices"),
+       "controller": ("Kontroller: gombok, karok, rezgés, egér mód", "Controller: buttons, sticks, vibration, mouse mode"),
+       "headset": ("Fejhallgató: hang, mikrofon, equalizer", "Headset: sound, microphone, equalizer")}
+SHOW = ["monitor", "system", "controller", "combos", "macros", "keyboard", "speedtest", "headset"]
 files = {f.split("-", 1)[1][:-4]: f for f in os.listdir(OUT) if f.endswith(".png")}
 rd = os.path.join(ROOT, "README.md"); txt = open(rd, encoding="utf-8", newline="").read()
 a, b = "<!-- screenshots:start -->", "<!-- screenshots:end -->"

@@ -24,6 +24,7 @@ for s in 48 128 256; do
 done
 install -m 0644 "$ROOT/README.md" "$ROOT/THIRD_PARTY_NOTICES.md" "$D/usr/share/doc/$PKG/"
 install -m 0644 "$ROOT/LICENSE" "$D/usr/share/doc/$PKG/copyright"
+install -m 0644 "$ROOT/installer/licenses/SDL3-and-GameControllerDB.txt" "$ROOT/installer/licenses/RetroArch-joypad-autoconfig.txt" "$D/usr/share/doc/$PKG/"
 find "$D" -type d -exec chmod 0755 {} +
 find "$D/usr/lib/kheta-tool" -type f -exec chmod 0644 {} +
 chmod 0755 "$D/usr/lib/kheta-tool/kheta_tool.py"

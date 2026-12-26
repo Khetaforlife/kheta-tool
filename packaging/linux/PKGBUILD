@@ -40,6 +40,7 @@ package() {
     install -Dm644 "packaging/linux/icons/kheta-tool-$s.png" "$pkgdir/usr/share/icons/hicolor/${s}x${s}/apps/kheta-tool.png"
   done
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -m644 installer/licenses/SDL3-and-GameControllerDB.txt installer/licenses/RetroArch-joypad-autoconfig.txt "$pkgdir/usr/share/licenses/$pkgname/"
   install -Dm644 README.md "$pkgdir/usr/share/doc/$pkgname/README.md"
   install -Dm644 THIRD_PARTY_NOTICES.md "$pkgdir/usr/share/doc/$pkgname/THIRD_PARTY_NOTICES.md"
 }
