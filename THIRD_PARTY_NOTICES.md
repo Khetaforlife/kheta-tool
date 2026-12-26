@@ -91,6 +91,7 @@ Kheta Tool's own sensor reader (`installer/KhetaSensors.cs`, MIT) uses LibreHard
 | Qt 6 / PySide6 | LGPL-3.0 |
 | SDL 3.4.22 (`SDL3.dll`, controllers; official build, unmodified) | zlib |
 | SDL_GameControllerDB (`gamecontrollerdb.txt`, the Windows and Linux lines) | zlib |
+| RetroArch joypad autoconfig (converted layouts and names in `gamecontrollerdb.txt`), (c) The RetroArch team | MIT |
 | hidapi (Python binding and C library) | BSD-3-Clause / GPL-3.0 / HIDAPI license (choice) |
 | pycaw | MIT |
 | comtypes | MIT |
