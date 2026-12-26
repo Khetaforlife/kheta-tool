@@ -2420,7 +2420,11 @@ def apply_effect(effect, brightness=LEVEL_MAX, speed=2, color_index=MULTICOLOR, 
         except OSError:
             pass
         try:
-            _keyboard_write(info, effect, brightness, speed, color_index, rgb)
+            try:
+                _keyboard_write(info, effect, brightness, speed, color_index, rgb)
+            except (KeyboardError, OSError):           # busy keyboards refuse a command now and then: one more try after a rest
+                time.sleep(max(0.5, KEYBOARD_GAP))
+                _keyboard_write(info, effect, brightness, speed, color_index, rgb)
         finally:
             _keyboard_free = time.monotonic() + KEYBOARD_GAP
         try:
@@ -4551,6 +4555,12 @@ class KeyboardPage(Page):
         self.run(apply_keyboard, c, ok="Billentyűzet beállítva.", coalesce="kb")
 
 
+def _alive(widget):
+    """False once Qt has deleted the widget behind the Python object."""
+    import shiboken6
+    return shiboken6.isValid(widget)
+
+
 def apply_keyboard(c, if_changed=False):
     rgb = _QC(c["rgb"])
     return apply_effect(c["effect"], c["brightness"], c["speed"], c["color_index"],
@@ -5550,6 +5560,8 @@ class MainWindow(QMainWindow):
             if not closed:              # started by hand as administrator, or somebody else's: it stays
                 return
             self._orgb_asleep, self._orgb_keep = True, False
+            if not _alive(self.rgb.conn):       # the window was rebuilt meanwhile (language, theme)
+                return
             self.rgb.controllers = []; self.rgb._update_state(); self.rgb_changed([])
             b = getattr(self.case, "admin_btn", None)     # made by the case scan
             if b is not None:
@@ -5571,6 +5583,8 @@ class MainWindow(QMainWindow):
             return start()
 
         def done(ok):
+            if not _alive(self.rgb.conn):
+                return
             self.rgb._update_state()
             if ok:
                 self._later(1500, lambda: self.rgb.refresh(quiet=True))
