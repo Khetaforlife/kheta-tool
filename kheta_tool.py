@@ -2404,21 +2404,22 @@ def _send(h, *payload):
 evision_PAGE = 0xFF1C
 evision_IDS = {(0x0C45, p) for p in (0x5004, 0x5104, 0x5204, 0x652F, 0x7672, 0x7698, 0x8513, 0x8520)} | \
               {(0x320F, p) for p in (0x5000, 0x502A, 0x505B, 0x5064, 0x5078, 0x5084)}
+# The second generation (V2) keeps three profiles: byte 0 of its memory is the number of the active one, the lighting of
+# profile n starts at n * 0x40 + 1. The first generation has the lighting itself at 0.
+evision_V2_IDS = {(0x320F, 0x5041), (0x320F, 0x5055), (0x320F, 0x50F6), (0x3299, 0x0012)}
+_evision_v2 = {}           # (vid, pid) -> bool, what the keyboard itself showed
 # index of EFFECTS (the names in the effect list) -> EVision mode byte
 EVISION_MODE = {0: 0x04, 1: 0x05, 2: 0x01, 3: 0x0B, 4: 0x12, 5: 0x02, 6: 0x03, 7: 0x0C, 8: 0x07, 9: 0x03, 10: 0x10,
                 11: 0x0D, 12: 0x0D, 13: 0x0E, 14: 0x0A, 15: 0x09, 16: 0x06, 17: 0x0F, 18: 0x08}
 
 
-def evision_packet(command, parameter=None, data=b"", offset=0):
+def evision_packet(command, offset=0, data=b"", size=None):
     buf = bytearray(64)
     buf[0], buf[3] = 0x04, command
     if command in (0x01, 0x02):
         buf[1] = command                      # begin / end packets are fixed, no checksum
         return bytes(buf)
-    if command == 0x06:
-        buf[4], buf[5] = len(data), parameter
-    else:
-        buf[4], buf[5], buf[6] = len(data), offset & 0xFF, offset >> 8
+    buf[4], buf[5], buf[6] = len(data) if size is None else size, offset & 0xFF, offset >> 8
     buf[8:8 + len(data)] = data
     total = sum(buf[3:]) & 0xFFFF
     buf[1], buf[2] = total & 0xFF, total >> 8
@@ -2428,7 +2429,40 @@ def evision_packet(command, parameter=None, data=b"", offset=0):
 def evision_send(h, packet):
     if h.write(packet) < 0:
         raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
-    h.read(64, 300)                            # the keyboard answers every packet; wait for it so they stay in step
+    for _ in range(8):                         # the keyboard answers every packet; wait for it so they stay in step
+        answer = bytes(h.read(64, 300) or b"")
+        if not answer or answer[0] == 0x04:    # other reports (key presses) may come in between
+            return answer
+    return b""
+
+
+def evision_read(h, offset, size):
+    """Bytes of the keyboard's settings memory; b"" when it does not answer this question."""
+    packet = evision_packet(0x05, offset, size=size)
+    a = evision_send(h, packet)
+    good = len(a) >= 8 + size and a[1:4] == packet[1:4] and a[5:7] == packet[5:7] and a[7] == 0 and a[4] == size
+    return a[8:8 + size] if good else b""
+
+
+def evision_write(h, offset, data):
+    a = evision_send(h, evision_packet(0x06, offset, data))
+    if len(a) < 8 or a[3] != 0x06 or a[5:7] != bytes([offset & 0xFF, offset >> 8]) or a[7]:
+        raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
+
+
+def evision_is_v2(h, ids):
+    """Which memory layout the keyboard has. Models known to be one or the other are not asked; the rest is only read.
+    The active-profile byte alone proves nothing (Kheta Tool before 2.19.3 wrote a mode there), the other profiles do."""
+    if ids in evision_V2_IDS or ids in evision_IDS:
+        return ids in evision_V2_IDS
+    if ids not in _evision_v2:
+        lighting = lambda b: len(b) == 5 and 1 <= b[0] <= 0x14 and b[1] <= 4 and b[2] <= 5 and b[3] <= 1 and b[4] in (0, 1, 255)
+        first = evision_read(h, 0, 1)
+        if not first:
+            return False                       # no answer: the way it always was, asked again next time
+        blocks = [lighting(evision_read(h, n * 0x40 + 1, 5)) for n in range(3)]
+        _evision_v2[ids] = (blocks[1] and blocks[2]) or (first[0] == 0 and blocks[0])      # 0 is no mode in the old layout
+    return _evision_v2[ids]
 
 
 def evision_apply(info, effect, brightness, speed, color_index, rgb):
@@ -2451,7 +2485,19 @@ def evision_apply(info, effect, brightness, speed, color_index, rgb):
     try:
         try:
             evision_send(h, evision_packet(0x01))
-            evision_send(h, evision_packet(0x06, 0, bytes([mode, level, max(0, 4 - speed), direction, random_flag, r, g, b])))
+            data = [mode, level, max(0, 4 - speed), direction, random_flag, r, g, b]
+            if evision_is_v2(h, (info["vendor_id"], info["product_id"])):
+                profile = evision_read(h, 0, 1)
+                if not profile:
+                    raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
+                profile = profile[0]
+                if profile > 2:
+                    profile = 0
+                    evision_write(h, 0, b"\0")
+                data[4] = 255 if random_flag else 0
+                evision_write(h, profile * 0x40 + 1, bytes(data + [0]))      # 0: colour offset
+            else:
+                evision_send(h, evision_packet(0x06, 0, bytes(data)))
         finally:
             evision_send(h, evision_packet(0x02))          # also after an error: the change is always closed
     finally:
@@ -2478,6 +2524,8 @@ def apply_effect(effect, brightness=LEVEL_MAX, speed=2, color_index=MULTICOLOR, 
     if not 0 <= effect < len(EFFECTS):
         raise KeyboardError(f"Ismeretlen effekt: {effect}")
     want = [info["vendor_id"], info["product_id"], effect, brightness, speed, color_index, list(rgb)]
+    if keyboard_DRIVER == "evision":
+        want.append(2)                         # records of versions before 2.19.3 do not count: V2 keyboards showed nothing
     record = _keyboard_record()
     with _keyboard_lock:
         if if_changed:
@@ -19157,6 +19205,9 @@ def scan(bindings=None, kinds=None):
                                                                               "gaming mouse", "usb gaming mouse")):
             dev.name = KNOWN_NAMES[(vid, pid)]
         dev.kind = "mouse" if (1, 2) in dev.usages else "keyboard" if (1, 6) in dev.usages else "other"
+        if dev.kind == "mouse" and (1, 6) in dev.usages and any(u[0] == evision_PAGE for u in dev.usages) \
+                and not re.search(r"mouse|mice|egér", dev.name, re.I):
+            dev.kind = "keyboard"              # EVision keyboards (Trust GXT 864) also show a mouse interface
         for drv_id, drv in DRIVERS.items():
             if (vid, pid) in drv["ids"]:
                 dev.driver = drv_id
