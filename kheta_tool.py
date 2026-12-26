@@ -405,7 +405,7 @@ EN_TEXT = {
     'Előre (Alt+Jobbra)': 'Forward (Alt+Right)',
     'Asztal (Win+D)': 'Desktop (Win+D)',
     'Képernyő-billentyűzet': 'On-screen keyboard',
-    'Kattints ide a menüpontok elrejtéséhez vagy visszahozásához': 'Click here to hide menu items or bring them back',
+    'Kattints jobb gombbal a menüpontok elrejtéséhez vagy visszahozásához': 'Right-click to hide menu items or bring them back',
     'Húzd odébb, vagy kattints jobb gombbal': 'Drag it, or right-click',
     'elrejtés': 'hide',
     'Látható menüpontok': 'Visible menu items',
@@ -6616,15 +6616,15 @@ class NavLine(QWidget):
 
 
 class NavMenu(QWidget):
-    """The menu. Its buttons and lines can be dragged up and down; a right click hides one, and a click on the empty space
-    (or the same right-click menu) brings it back. Kept in settings: "nav" = {"order": [...], "hidden": [...]}."""
+    """The menu. Its buttons and lines can be dragged up and down; a right click hides one, and a right click on the empty
+    space (or the same menu) brings it back. A left click only closes that menu. Kept in settings: "nav" = {"order": [...], "hidden": [...]}."""
 
     def __init__(self, win):
         super().__init__()
         self.win, self.items, self.default = win, {}, []
         self.lay = QVBoxLayout(self); self.lay.setContentsMargins(0, 0, 0, 0); self.lay.setSpacing(2); self.lay.addStretch(1)
         self._press, self._drag, self.tight = None, None, False
-        self.setToolTip("Kattints ide a menüpontok elrejtéséhez vagy visszahozásához")
+        self.setToolTip("Kattints jobb gombbal a menüpontok elrejtéséhez vagy visszahozásához")
 
     def add(self, key, w):
         self.items[key] = w; self.default.append(key); w.installEventFilter(self)
@@ -6715,7 +6715,7 @@ class NavMenu(QWidget):
         m.exec(pos); m.deleteLater()
 
     def mouseReleaseEvent(self, e):
-        if e.button() in (Qt.LeftButton, Qt.RightButton) and self.rect().contains(e.position().toPoint()):
+        if e.button() == Qt.RightButton and self.rect().contains(e.position().toPoint()):
             self.open_menu(e.globalPosition().toPoint())
 
     # ---- dragging
