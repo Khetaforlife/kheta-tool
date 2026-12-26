@@ -275,6 +275,10 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    "Ez a makró már szerepel a listában.": "This macro is already in the list.",
+    "A szűrőt nem minden monitor engedi beállítani.": "Not every monitor lets the filter be set.",
+    "A Windows ennél melegebb vagy sötétebb képet nem enged, a lehető legerősebb szűrő van beállítva.":
+        "Windows does not allow a warmer or darker picture; the strongest possible filter is set.",
     'Lámpa': 'Lamp',
     'A Kheta Tool a helyi hálózaton és Bluetooth-on keresi a szalagokat, nem kell hozzá fiók. WiFi-n ismeri: WLED, Philips Hue, LIFX, WiZ, TP-Link Kasa, Nanoleaf, Twinkly, Elgato, Shelly, Tasmota, Magic Home / Zengge, Govee (az appban kapcsold be a „LAN Control”-t), Yeelight („LAN vezérlés”). Bluetooth-on: ELK-BLEDOM / duoCo / Lotus Lantern, Triones / Happy Lighting, iLink, LEDnetWF, Govee, SP LED (SP6xxE), SP110E, BJ_LED, LEDDMX, iDeal LED, Playbulb, Hello Fairy. Bluetooth-nál a telefonos app ne legyen épp csatlakozva a lámpához.':
         'Kheta Tool looks for strips on the local network and over Bluetooth, no account is needed. Known over WiFi: WLED, Philips Hue, LIFX, WiZ, TP-Link Kasa, Nanoleaf, Twinkly, Elgato, Shelly, Tasmota, Magic Home / Zengge, Govee (turn on "LAN Control" in the app), Yeelight ("LAN control"). Over Bluetooth: ELK-BLEDOM / duoCo / Lotus Lantern, Triones / Happy Lighting, iLink, LEDnetWF, Govee, SP LED (SP6xxE), SP110E, BJ_LED, LEDDMX, iDeal LED, Playbulb, Hello Fairy. With Bluetooth the phone app must not be connected to the lamp at the same time.',
@@ -1429,7 +1433,7 @@ EN_FMT = [
     ('Nem találtam {}-os szalagot. Be van kapcsolva, és ugyanazon a hálózaton / közelben van? Ha a típusát nem ismeri a Kheta Tool, add hozzá kézzel.', 'I did not find a {} strip. Is it on, and on the same network / nearby? If Kheta Tool does not know its type, add it manually.'),
     ('Mellette még {} másik Bluetooth-eszköz van a közelben – azokat lent, a „Minden közeli eszköz” kártyán látod, és kézzel is hozzáadhatod.', 'There are also {} other Bluetooth devices nearby – you can see them below on the "Every nearby device" card and add them manually.'),
     ('„{}”: {} beállítás-fájl, ebből {} módosítható itt. Kattints egy értékre és írd át, aztán „Módosítások mentése”.', '"{}": {} config files, {} of them editable here. Click a value and rewrite it, then "Save changes".'),
-    ('Speedtest ({}): letöltés {} Mbit/s, feltöltés {} Mbit/s, ping {} ms, jitter {} ms, csomagvesztés {}% ({}, {})', 'Speedtest ({}): download {} Mbit/s, upload {} Mbit/s, ping {} ms, jitter {} ms, packet loss {}% ({}, {})'),
+    ('Speedtest ({}): letöltés {}, feltöltés {}, ping {} ms, jitter {} ms, csomagvesztés {}% ({}, {})', 'Speedtest ({}): download {}, upload {}, ping {} ms, jitter {} ms, packet loss {}% ({}, {})'),
     ('A(z) {} billentyűt már egy másik program használja – válassz másikat a Rendszer → Képernyő-kijelző részben.', 'The {} key is already used by another program – choose another in System → On-screen display.'),
     ('{} bit csatornánként. Ezt a videókártya vezérlője állítja (NVIDIA / AMD / Intel), a Windows csak kijelzi.', "{} bits per channel. The graphics card's controller (NVIDIA / AMD / Intel) sets this, Windows only displays it."),
     ("Mérés óta ({}): <b>{}</b> · <b>{}</b> <span style='color:#85858b'>· most óránként {}</span>", "Since measuring began ({}): <b>{}</b> · <b>{}</b> <span style='color:#85858b'>· now {} per hour</span>"),
@@ -6638,17 +6642,32 @@ if IS_WIN:
             return ()
 
 
-    def display_controls(dev):
-        """What the monitor itself lets us change: {name: (current, max)}; 'laptop' key when it is the built-in panel."""
+    _display_inputs = {}             # what a monitor lists never changes, but asking takes 1.5 s
+
+
+    def _display_inputs_of(dev, p):
+        d = display_DISPLAY_DEVICE(); d.cb = ctypes.sizeof(d)
+        key = (dev, d.DeviceID) if display_user32.EnumDisplayDevicesW(dev, 0, ctypes.byref(d), 0) else None
+        if key in _display_inputs:
+            return _display_inputs[key]
+        got = _display_input_list(p)
+        if key and got:                                     # no answer: asked again next time
+            _display_inputs[key] = got
+        return got
+
+
+    def display_controls(dev, only=None):
+        """What the monitor itself lets us change: {name: (current, max)}; 'laptop' key when it is the built-in panel.
+        `only` = names to ask for: every one takes 60 ms."""
         out = {}
         with _display_Phys(dev) as p:
             for k, code in display_VCP.items():
-                v = p.vcp(code)
+                v = p.vcp(code) if only is None or k in only else None
                 if v and v[1] > 0:
                     out[k] = v
             if "input" in out:
-                out["inputs"] = (_display_input_list(p),)
-        if "brightness" not in out:
+                out["inputs"] = (_display_inputs_of(dev, p),)
+        if "brightness" not in out and (only is None or "brightness" in only):
             v = _display_wmi_ps("(Get-CimInstance -Namespace root/wmi -ClassName WmiMonitorBrightness | Select -First 1)"
                         ".CurrentBrightness")
             if v.isdigit():
@@ -6676,19 +6695,38 @@ if IS_WIN:
         return tuple(max(0.0, min(255.0, c)) / 255.0 for c in (r, g, b))
 
 
+    def display_filter_min():
+        """(kelvin, dim %) the sliders may go down to: Windows refuses a picture that is darker than half in any colour,
+        unless its limit was lifted (GdiIcmGammaRange, f.lux offers that)."""
+        try:
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion\ICM") as k:
+                if int(winreg.QueryValueEx(k, "GdiIcmGammaRange")[0]) >= 256:
+                    return 1900, 30
+        except (OSError, ValueError, TypeError):
+            pass
+        return 3300, 50
+
+
     def display_set_color_filter(dev, kelvin=6500, gamma=1.0, dim=1.0):
-        """Warm the picture (kelvin 1900-6500), set gamma (0.5-2.5) and software dimming (0.3-1). 6500/1.0/1.0 = off."""
+        """Warm the picture (kelvin 1900-6500), set gamma (0.5-2.5) and software dimming (0.3-1). 6500/1.0/1.0 = off.
+        True = set, None = set as far as Windows allows, False = refused."""
         dc = display_gdi32.CreateDCW("DISPLAY", dev, None, None)
         if not dc:
             return False
         try:
-            rgb = _display_kelvin_rgb(kelvin)
-            ramp = (ctypes.c_ushort * 768)()
-            for c in range(3):
-                for i in range(256):
-                    v = ((i / 255.0) ** (1.0 / gamma)) * rgb[c] * dim
-                    ramp[c * 256 + i] = int(max(0.0, min(1.0, v)) * 65535)
-            return bool(display_gdi32.SetDeviceGammaRamp(dc, ctypes.byref(ramp)))
+            want = [c * dim for c in _display_kelvin_rgb(kelvin)]
+            for low in (0.0, 0.51, 0.7):                    # refused: the same tint, only as strong as Windows lets it be
+                weak = min(1.0, (1 - low) / max(1e-6, 1 - min(want)))
+                if low and weak == 1.0:
+                    continue
+                ramp = (ctypes.c_ushort * 768)()
+                for c in range(3):
+                    top = 1 - (1 - want[c]) * weak
+                    for i in range(256):
+                        ramp[c * 256 + i] = int(max(0.0, min(1.0, ((i / 255.0) ** (1.0 / gamma)) * top)) * 65535)
+                if display_gdi32.SetDeviceGammaRamp(dc, ctypes.byref(ramp)):
+                    return None if low else True
+            return False
         finally:
             display_gdi32.DeleteDC(dc)
 
@@ -6912,7 +6950,7 @@ else:
                   f"{dim:.2f}")[0]
 
 
-    def display_controls(dev):
+    def display_controls(dev, only=None):
         return {}
 
 
@@ -9583,7 +9621,7 @@ class RgbPage(Page):
                 raise RuntimeError("Az OpenRGB nem indult el.")
             return True
         self.win.run(job, done=lambda _: self._started(), ok="OpenRGB bekapcsolva.")
-        QTimer.singleShot(200, lambda: self.action.setText("Indítás…"))
+        QTimer.singleShot(200, self, lambda: self.action.setText("Indítás…"))
 
     def _started(self):
         if not self.auto.isChecked():
@@ -9820,7 +9858,7 @@ class _MacroAccessMixin:
                                     "utána a makrók és a képernyő-kijelző gyorsbillentyűje működik.")
             self.access_btn.hide()
         self.win.run(enable, done=done, ok="A makró-hozzáférés beállítva – jelentkezz ki és be.")
-        QTimer.singleShot(6000, lambda: self.access_btn.setEnabled(True))
+        QTimer.singleShot(6000, self, lambda: self.access_btn.setEnabled(True))
 
 
 class MacroPage(_MacroAccessMixin, Page):
@@ -9861,6 +9899,8 @@ class MacroPage(_MacroAccessMixin, Page):
         self.win.cfg["macros_on"] = v; settings_save(self.win.cfg); self.win.sync_macros()
 
     def _idea(self, label, trig, typ, val):
+        if any(m.get("trigger") == trig and m.get("action") == {"type": typ, "value": val} for m in self.win.cfg["macros"]):
+            self.win.status("Ez a makró már szerepel a listában."); return
         self.win.cfg["macros"].append({"name": label.split(" → ")[-1] if "→" in label else label, "enabled": True,
                                        "trigger": trig, "action": {"type": typ, "value": val}, "block": True})
         self._saved(f"„{label}” hozzáadva.")
@@ -9989,7 +10029,7 @@ class EqCard(QFrame):
             self.win.status("Az Equalizer APO nincs telepítve: futtasd újra a telepítőt.", error=True)
         else:
             self.win.run(eq_link, done=lambda _: (self._after(), self.write()), ok="EQ összekapcsolva.")
-        QTimer.singleShot(4000, lambda: self.action.setEnabled(True))
+        QTimer.singleShot(4000, self, lambda: self.action.setEnabled(True))
 
     def _after(self):
         self.action.setEnabled(True); self.update_state()
@@ -13465,7 +13505,28 @@ import zipfile
 import psutil
 
 
-psutil.cpu_percent(percpu=True)  # baseline: the first real reading is then already meaningful
+class CpuLoad:
+    """Load of every core in percent since the last call, whichever thread asks. psutil.cpu_percent() remembers its last
+    reading per thread, so a measurement that runs in a new thread every time always gets 0."""
+    def __init__(self):
+        self.last = self._read()
+
+    @staticmethod
+    def _read():
+        out = []
+        for t in psutil.cpu_times(percpu=True):
+            total = sum(t) - getattr(t, "guest", 0) - getattr(t, "guest_nice", 0)
+            out.append((total, total - t.idle - getattr(t, "iowait", 0)))
+        return out
+
+    def cores(self):
+        old, self.last = self.last, self._read()
+        if len(old) != len(self.last):
+            return [0.0] * len(self.last)
+        return [min(100.0, max(0.0, (b[1] - a[1]) * 100 / (b[0] - a[0]))) if b[0] > a[0] else 0.0 for a, b in zip(old, self.last)]
+
+
+_cpu_load = CpuLoad()  # baseline: the first real reading is then already meaningful
 
 sysinfo_NO_WINDOW = 0x08000000 if IS_WIN else 0  # subprocess creationflags (Windows only)
 
@@ -13857,7 +13918,7 @@ def _adapters():
 
 def live():
     """Current load, clocks, memory, storage and network (fast: call every 1-2 s on a worker thread)."""
-    cores = psutil.cpu_percent(percpu=True)
+    cores = _cpu_load.cores()
     freq = psutil.cpu_freq()
     vm, (sw_used, sw_total) = psutil.virtual_memory(), _swap()
     dio = psutil.disk_io_counters()
@@ -14190,6 +14251,14 @@ class Pin(QToolButton):
         p.end()
 
 
+def rail_ok(name, value):
+    """False for a supply rail that cannot be true: the PC would not run with +5V at 6 V. The sensor library does not know
+    how this motherboard divides that voltage, so no number is better than a wrong one."""
+    m = re.match(r"\+(12|5|3[.,]3)\s?V\b", name)
+    want = float(m.group(1).replace(",", ".")) if m else None
+    return want is None or abs(value - want) <= want * 0.12
+
+
 def _kv(grid, row, key, value="", pin=None):
     k = QLabel(key); k.setObjectName("hint"); v = QLabel(value); v.setTextInteractionFlags(Qt.TextSelectableByMouse)
     v.setWordWrap(True); v.setProperty("key", key)
@@ -14315,7 +14384,7 @@ class SystemPage(Page):
             QTimer.singleShot(2500, self._lhm_start)
         elif not win.cfg.get("sensors_off") and lhm_exe():
             # installed by the setup with its no-prompt task: detailed sensors start by themselves (until turned off)
-            QTimer.singleShot(2500, lambda: self._job(lhm_no_prompt, self._auto_sensors))
+            QTimer.singleShot(2500, self, lambda: self._job(lhm_no_prompt, self._auto_sensors))
         QTimer.singleShot(0, self._register_hotkey)
         if self.ov.get("enabled") or self.logcard.enabled():
             QTimer.singleShot(1200, self._start_overlay)   # starts the measuring (overlay and / or data log)
@@ -15087,7 +15156,8 @@ class SystemPage(Page):
             if g["fan"] is not None:
                 f_items.append({"id": "f:nv|" + g["name"], "name": "Ventilátor – videókártya", "tip": g["name"], "short": "GPU vent.",
                                 "text": fmt(g["fan"], "%"), "color": "#a1a1a6", "pct": g["fan"], "extra": ""})
-        volts = [s for s in sens if s["type"].lower().startswith("volt") and s["kind"] in ("cpu", "board") and s["value"]]
+        volts = [s for s in sens if s["type"].lower().startswith("volt") and s["kind"] in ("cpu", "board") and s["value"]
+                 and rail_ok(s["name"], s["value"])]
         for s in volts[:12]:
             f_more.append({"id": f"v:{s['hw']}|{s['name']}", "name": f"Feszültség – {s['name']}", "tip": f"{s['hw']} · {s['name']}", "short": s["name"],
                             "text": fmt(s["value"], "V", 3), "color": "#ededed", "pct": None, "extra": ""})
@@ -15585,10 +15655,11 @@ class SpeedPage(Page):
         r = self.result
         if not r:
             self.win.status("Még nincs eredmény: indíts egy mérést.", error=True); return
-        QApplication.clipboard().setText(
-            f"Speedtest ({time.strftime('%Y-%m-%d %H:%M', time.localtime(r['ts']))}): letöltés {r['down']:.1f} Mbit/s, "
-            f"feltöltés {r['up']:.1f} Mbit/s, ping {r['ping']:.0f} ms, jitter {r['jitter']:.1f} ms, "
-            f"csomagvesztés {r['loss']:.0f}% ({r.get('kind', '')}, {r.get('provider', '')})")
+        jitter = f"{r['jitter']:.1f}".replace(".", ",")
+        QApplication.clipboard().setText(tr(
+            f"Speedtest ({time.strftime('%Y-%m-%d %H:%M', time.localtime(r['ts']))}): letöltés {mbit_text(r['down'], self.unit)} {self.unit}, "
+            f"feltöltés {mbit_text(r['up'], self.unit)} {self.unit}, ping {r['ping']:.0f} ms, jitter {jitter} ms, "
+            f"csomagvesztés {r['loss']:.0f}% ({r.get('kind', '')}, {r.get('provider', '')})"))
         self.win.status("Az eredmény a vágólapra másolva.")
 
 
@@ -15712,10 +15783,11 @@ class MonitorPage(Page):
                          else "A Linux képernyő-beállításai egy helyen")
         self.pill.hide()
         self.cfg = win.cfg.setdefault("display", {})
-        self.bridge = _pages6_Bridge(); self.bridge.ret.connect(lambda cb, r: cb(r) if cb else None)
+        self.bridge = _pages6_Bridge(); self.bridge.ret.connect(self._ret)
         self.mons, self.sel, self.ctrl, self.topo, self.sysopts = [], 0, {}, "single", {}
         self.profiles, self.cur_profile = [], {}
         self._loaded_at, self._busy, self._undo, self._left = 0.0, False, None, 0
+        self._steps, self._filter_lock, self._filter_n = threading.Lock(), threading.Lock(), 0
         self._timers = []
         self._ov = None            # a program profile may force the night filter on / off while it runs
 
@@ -15757,6 +15829,10 @@ class MonitorPage(Page):
                           custom=self.reset_original)
 
     # ------------------------------------------------------------------ plumbing
+    def _ret(self, cb, r):          # a method, not a lambda: an answer that comes after the page was replaced is dropped
+        if cb:
+            cb(r)
+
     def run(self, fn, cb=None):
         self._built = None          # something is being changed: the next reading is shown in any case
 
@@ -15783,7 +15859,7 @@ class MonitorPage(Page):
     def showEvent(self, e):
         super().showEvent(e)
         if time.monotonic() - self._loaded_at > 8:
-            QTimer.singleShot(120, lambda: self.isVisible() and self.refresh())    # the page appears first
+            QTimer.singleShot(120, self, lambda: self.isVisible() and self.refresh())    # the page appears first
 
     def refresh(self, then=None):
         if self._busy:
@@ -15792,7 +15868,9 @@ class MonitorPage(Page):
 
         def read():
             ms = display_monitors()
-            ctrl = {m["dev"]: display_controls(m["dev"]) for m in ms}
+            from concurrent.futures import ThreadPoolExecutor
+            with ThreadPoolExecutor(max(1, len(ms))) as ex:       # each monitor answers slowly on its own cable
+                ctrl = dict(zip([m["dev"] for m in ms], ex.map(lambda m: display_controls(m["dev"]), ms)))
             sysopts = {}
             if "text" in display_FEATURES:
                 sysopts["text"] = display_text_scale()
@@ -16020,13 +16098,14 @@ class MonitorPage(Page):
         if "filter" in display_FEATURES:
             f = self.cfg.setdefault("filter", {"on": False, "kelvin": 4500, "gamma": 100, "dim": 100, "auto": False,
                                                "from": "21:00", "to": "07:00"})
+            low = display_filter_min() if IS_WIN else (1900, 30)
             c, l = card("Éjszakai szűrő és színhőmérséklet")
             l.addWidget(_hint("A Kheta saját szűrője minden monitoron: melegebb, kevésbé fárasztó színek este."
                               + (" A Windows saját éjszakai fénye külön működik, a kettő együtt is használható." if IS_WIN else "")))
             l.addWidget(_switch("Szűrő bekapcsolva", "Azonnal érvényesül.", f["on"], lambda on: self._filter("on", on)))
-            self._slider_row(l, "Színhőmérséklet", "Balra melegebb (narancsos), jobbra hidegebb (kékesebb).", 1900, 6500, f["kelvin"],
+            self._slider_row(l, "Színhőmérséklet", "Balra melegebb (narancsos), jobbra hidegebb (kékesebb).", low[0], 6500, f["kelvin"],
                              lambda v: f"{v} K" if v < 6500 else "Normál", lambda v: self._filter("kelvin", v))
-            self._slider_row(l, "Fényerő (szoftveres)", "A képet sötétebbé teszi akkor is, ha a monitor már a legkisebbre van állítva.", 30, 100,
+            self._slider_row(l, "Fényerő (szoftveres)", "A képet sötétebbé teszi akkor is, ha a monitor már a legkisebbre van állítva.", low[1], 100,
                              f["dim"], lambda v: f"{v}%", lambda v: self._filter("dim", v))
             self._slider_row(l, "Gamma", "A középtónusok világossága. 1,0 a normál.", 60, 220, f["gamma"],
                              lambda v: f"{v / 100:.2f}".replace(".", ","), lambda v: self._filter("gamma", v))
@@ -16091,9 +16170,9 @@ class MonitorPage(Page):
 
     def _filter(self, key, value):
         f = self.cfg.setdefault("filter", {}); f[key] = value; f["touched"] = True
-        settings_save(self.win.cfg); self.apply_filter()
+        settings_save(self.win.cfg); self.apply_filter(tell=True)
 
-    def apply_filter(self):
+    def apply_filter(self, tell=False):
         f, ov = self.cfg.get("filter"), self._ov
         if "filter" not in display_FEATURES or (ov is None and (not f or not (f.get("touched") or f.get("applied")))):
             return
@@ -16109,7 +16188,18 @@ class MonitorPage(Page):
         if not on and not f.get("applied"):
             return
         f["applied"] = bool(on)
-        self.run(lambda: [display_set_color_filter(x["dev"], k, g, d) for x in display_monitors()])
+
+        def told(res):
+            if isinstance(res, list) and False in res:
+                self.say("A szűrőt nem minden monitor engedi beállítani.", True)
+            elif isinstance(res, list) and None in res:
+                self.say("A Windows ennél melegebb vagy sötétebb képet nem enged, a lehető legerősebb szűrő van beállítva.")
+        self._filter_n = n = self._filter_n + 1
+
+        def work():
+            with self._filter_lock:              # a newer value came meanwhile: that one stays, not whichever ends last
+                return [display_set_color_filter(x["dev"], k, g, d) for x in display_monitors()] if n == self._filter_n else None
+        self.run(work, told if tell else None)
 
     # ---------------------------------------------------------------- all monitors at once, hotkeys, equalising
     def set_all_brightness(self, value=None, delta=None, key="brightness"):
@@ -16117,18 +16207,23 @@ class MonitorPage(Page):
         from each monitor's own level. Returns the last level set (percent) or None."""
         offs = self.cfg.get("offsets", {})
 
+        def one(m):
+            ctl = display_controls(m["dev"], (key,))
+            if key not in ctl:
+                return None
+            cur, mx = ctl[key]
+            new = round((value + (offs.get(m["dev"], 0) if key == "brightness" else 0)) * mx / 100) if value is not None else cur + round(delta * mx / 100)
+            new = max(0, min(mx, new))
+            display_set_control(m["dev"], key, new, "laptop" in ctl)
+            return round(new * 100 / max(1, mx))
+
         def work():
-            out = None
-            for m in display_monitors():
-                ctl = display_controls(m["dev"])
-                if key not in ctl:
-                    continue
-                cur, mx = ctl[key]
-                new = round((value + (offs.get(m["dev"], 0) if key == "brightness" else 0)) * mx / 100) if value is not None else cur + round(delta * mx / 100)
-                new = max(0, min(mx, new))
-                display_set_control(m["dev"], key, new, "laptop" in ctl)
-                out = round(new * 100 / max(1, mx))
-            return out
+            from concurrent.futures import ThreadPoolExecutor
+            with self._steps:                     # two quick presses: the second one steps from where the first one got
+                ms = display_monitors()
+                with ThreadPoolExecutor(max(1, len(ms))) as ex:
+                    got = [x for x in ex.map(one, ms) if x is not None]
+            return got[-1] if got else None
         return work
 
     def register_hotkeys(self):
@@ -16336,7 +16431,7 @@ class MonitorPage(Page):
             lab.resize(200, 200)
             g = scr.geometry() if scr else None
             lab.move(*((g.x() + 40, g.y() + 40) if g else (m["x"] + 40, m["y"] + 40))); lab.show(); self._labels.append(lab)
-        QTimer.singleShot(2500, lambda: [x.close() for x in self._labels])
+        QTimer.singleShot(2500, self, lambda: [x.close() for x in self._labels])
 
 
 # ==============================================================================
@@ -16449,7 +16544,7 @@ class ProfileManager(QObject):
             def mon():
                 offs = cfg.get("display", {}).get("offsets", {})
                 for m in display_monitors():
-                    ctl = display_controls(m["dev"])
+                    ctl = display_controls(m["dev"], ("brightness", "contrast"))
                     for key in ("brightness", "contrast"):
                         val = p.get(key)
                         if val is None or key not in ctl:
@@ -16486,7 +16581,7 @@ class ProfileManager(QObject):
         if base.get("mon"):
             def mon():
                 for dev, vals in base["mon"].items():
-                    ctl = display_controls(dev)
+                    ctl = display_controls(dev, vals)
                     for key, v in vals.items():
                         display_set_control(dev, key, v, "laptop" in ctl)
             mp.run(mon)
@@ -16717,7 +16812,7 @@ class WebCard(QFrame):
         self.win = win
         self.cfg = win.cfg.setdefault("webview", {})
         self.srv, self.data = None, []
-        self.asked, self._busy = -1e9, False
+        self.asked, self._busy, self.load = -1e9, False, CpuLoad()
         self.setObjectName("card")
         lay = QVBoxLayout(self); lay.setContentsMargins(20, 16, 20, 20); lay.setSpacing(8)
         t = QLabel("Távoli nézet (böngészőből)"); t.setObjectName("cardTitle"); lay.addWidget(t)
@@ -16743,7 +16838,8 @@ class WebCard(QFrame):
                 dt = (now - old[0]) if old else 0
                 r = [max(0, (x - y) / dt) if dt > 0.3 else 0 for x, y in zip(self._last[1:], old[1:])] if old else [0, 0, 0, 0]
                 vm = psutil.virtual_memory()
-                rows = [("Processzor", f"{psutil.cpu_percent():.0f}%"), ("Memória", f"{vm.percent:.0f}%  ({human_bytes(vm.total - vm.available)})"),
+                cores = self.load.cores()
+                rows = [("Processzor", f"{sum(cores) / max(1, len(cores)):.0f}%"), ("Memória", f"{vm.percent:.0f}%  ({human_bytes(vm.total - vm.available)})"),
                         ("Letöltés", human_rate(r[0])), ("Feltöltés", human_rate(r[1])),
                         ("Lemez olvasás / írás", f"{human_rate(r[2])} / {human_rate(r[3])}")]
                 g = (nvidia() or [{}])[0]

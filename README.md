@@ -81,6 +81,7 @@ hozzáadhatod**.
   összesen is mutatja a gép fogyasztását wattban, a konnektorból felvett teljesítményt (tápegység-hatásfokkal), a
   csúcsot, valamint a mérés óta elhasznált energiát kWh-ban és forintban (az áram ára beállítható). A processzort és a
   videókártyát a gép szenzorai mérik, a többi alkatrésznél a szokásos fogyasztás szerepel – ez „becsült” jelölést kap.
+- **Minden funkció végigpróbálva (2.18.1):** a Monitor oldal négyszer gyorsabban olvassa be a monitorokat, a fényerő-gyorsbillentyű a másodperc törtrésze alatt lép, és a fülek csak megnyitáskor épülnek fel. Az éjszakai szűrő erős fokozata is működik: a Windows által engedett legerősebb képet állítja be, és szól, ha elérted a határt. A távoli nézet a valódi processzorterhelést mutatja, a Speedtest a választott mértékegységben másol, és a lehetetlen feszültségértékek kimaradnak.
 - **Letisztult felület (2.16):** semleges sötét és világos téma egyetlen kék kiemeléssel, egységes vonalas ikonok, új egyszínű logó; sárga és piros csak figyelmeztetésnél jelenik meg. A menüben kis LED-pont mutatja, milyen színre van állítva a billentyűzet, az egér és a többi világító eszköz.
 - **Gyorsabb (2.16.1):** a program ablaka hamarabb jelenik meg, az oldalak akadás nélkül váltanak, és a háttérben kevesebb processzoridőt használ (az NVIDIA-kártyát külön program indítása nélkül olvassa).
 - **Egyetlen futó példány és kisebb terhelés (2.16.6):** ha a program már fut, a második indítás csak előrehozza az ablakát; az animált előnézetek nagyjából feleannyi processzoridőt használnak; keskeny ablakban a színválasztók egy sorban maradnak.
@@ -345,6 +346,7 @@ New in 2.1:
   in total, the power taken from the wall (with the power supply's efficiency), the peak, and the energy used since
   measuring started in kWh and in forints (electricity price can be set). CPU and video card are measured by the PC's
   own sensors; the other parts show their typical draw, marked "becsült" (estimated).
+- **Every function tried one by one (2.18.1):** the Monitor page reads the monitors four times faster, the brightness hotkey steps in a fraction of a second, and tabs are built only when opened. The strong end of the night filter works too: it sets the strongest picture Windows allows and tells you when you have reached the limit. The remote view shows the real processor load, the speed test copies its result in the chosen unit, and impossible voltage readings are left out.
 - **Calmer interface (2.16):** neutral dark and light themes with a single blue accent, one set of line icons, a new flat logo; yellow and red appear only as warnings. A small LED dot in the menu shows the colour your keyboard, mouse and other lit devices are set to.
 - **Faster (2.16.1):** the window appears sooner, pages switch without freezing, and less processor time is used in the background (NVIDIA cards are read without starting a separate program).
 - **One running copy and less load (2.16.6):** if the program is already running, a second start only brings its window forward; the animated previews use about half the processor time; colour palettes stay in one row in a narrow window.
