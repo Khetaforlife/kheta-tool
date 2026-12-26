@@ -15,7 +15,7 @@ if sys.platform != "win32" and not os.environ.get("DISPLAY"):
 sys.path.insert(0, ROOT)
 
 from PySide6.QtCore import QEventLoop, QTimer  # noqa: E402
-from PySide6.QtWidgets import QApplication  # noqa: E402
+from PySide6.QtWidgets import QApplication, QLabel  # noqa: E402
 
 import kheta_tool as A  # noqa: E402
 pages3 = A  # noqa: E402
@@ -53,7 +53,8 @@ for name, attr in pages:
                            "bloat": "A", "bloat_ms": 6.0, "loaded": 15.0, "dns": 11.0, "gw": 1.0, "bytes": 40e6, "kind": "Ethernet",
                            "adapter": "", "ssid": "", "server": "", "provider": "", "link": 1000}); wait(400)
     if attr == "sy":                                       # the combos are further down
-        sc = w.stack.currentWidget(); sc.verticalScrollBar().setValue(sc.verticalScrollBar().maximum()); wait(400)
+        sc = w.stack.currentWidget(); head = next(x for x in w.findChildren(QLabel) if x.text() == "Egy szín mindenen")
+        sc.verticalScrollBar().setValue(head.mapTo(sc.widget(), head.rect().topLeft()).y() - 60); wait(400)
     w.grab().save(os.path.join(OUT, f"{n:02d}-{name}.png")); print("ok", name)
 w.close()
 

@@ -195,7 +195,6 @@ settings_DEFAULTS = {
     "led_white_keyboard": 0, "led_white_mouse": 0,     # shade of white and pale colours, -5 (colder) .. 5 (warmer)
     "unified": {"effect": "steady", "color": "#7c5cff", "brightness": 100, "speed": 50},
     "combos": [],
-    "headset": {"light": "multi"},
     "audio": {"out": None, "in": None, "hard_mute": None},  # controlled audio devices (None = Windows default/auto)
     "bindings": {},  # devices added by hand: {"VID:PID": {"driver": id or None, "kind": "keyboard"/"mouse"}}
     "scanned_once": False,
@@ -315,6 +314,7 @@ EN_TEXT = {
     'A program megtanulta a kontroller gombjait': 'The program has learned the buttons of the controller',
     'még ismeretlen': 'not known yet',
     'Előző': 'Previous',
+    'A kép fénye a közös színt követi.': 'The light in the picture follows the common colour.',
     'Nem rezeg? A vevő akkor is látszik, ha a kontroller ki van kapcsolva: nyomd meg a Home gombot. A rezgés erejét a kontrolleren az M gomb és az iránygomb fel állítja feljebb, az M és a le lejjebb; a legalsó fokozat kikapcsolja.': 'No vibration? The receiver is shown even when the controller is off: press the Home button. On the controller, M and D-pad up make the vibration stronger, M and down weaker; the lowest level turns it off.',
     'Nem rezeg? Nézd meg, be van-e kapcsolva a kontroller, és nincs-e rajta vagy a gyári programjában kikapcsolva a rezgés.': 'No vibration? Check that the controller is on, and that vibration is not turned off on it or in its own software.',
     'Xbox-kompatibilis (XInput)': 'Xbox compatible (XInput)',
@@ -408,7 +408,6 @@ EN_TEXT = {
     'Mindet megjeleníti': 'Show all',
     'Eredeti sorrend': 'Original order',
     'A fejhallgató a képen a közös színt követi. A valódi fénye csak akkor vált át, ha a program vezérelni tudja: ezt a Fejhallgató oldal mutatja.': 'The headset in the picture follows the common colour. Its real light only changes if the program can control it: the Headset page shows that.',
-    'Színváltó (a Szinkron oldalon a közös szín)': 'Colour change (the common colour on the Sync page)',
     'Egy szín mindenen': 'One colour everywhere',
     'Egy szín, mozgó fénnyel': 'One colour, moving light',
     'Két szín együtt': 'Two colours together',
@@ -524,7 +523,6 @@ EN_TEXT = {
     'Türkiz billentyűzet, lüktető rózsaszín egér': 'Turquoise keyboard, pulsing pink mouse',
     'Parázsló vörös és narancs': 'Glowing red and orange',
     'Lassú kék hullámok': 'Slow blue waves',
-    'Zöld, mint a régi terminálok': 'Green like the old terminals',
     'Végigfutó szivárvány mindenen': 'A rainbow running across everything',
     'Visszafogott fehér': 'Restrained white',
     'Minden fény kikapcsolva': 'Every light off',
@@ -895,7 +893,7 @@ EN_TEXT = {
     'A program teljes elérési útját add meg (pl. C:\\Program Files\\…\\program.exe), vagy egy https:// linket.': 'Enter the full path of the program (e.g. C:\\\\Program Files\\\\…\\\\program.exe), or an https:// link.',
     'A router nem válaszol erre': 'The router does not answer this',
     'A routered válaszideje': "Your router's response time",
-    'A szkennelés alapján a fejhallgatód fénye nem vezérelhető (sem a Kheta Tool, sem az OpenRGB nem ismeri a vezérlését). A bal oldali kép színét kézzel állíthatod be, hogy hasonlítson a valódira.': "According to the scan, your headset's light cannot be controlled (neither Kheta Tool nor OpenRGB knows its control). You can set the colour of the picture on the left by hand so it resembles the real one.",
+    'A szkennelés alapján a fejhallgatód fénye nem vezérelhető (sem a Kheta Tool, sem az OpenRGB nem ismeri a vezérlését). A bal oldali kép a közös színt mutatja.': "According to the scan, your headset's light cannot be controlled (neither Kheta Tool nor OpenRGB knows its control). The picture on the left shows the common colour.",
     'A szín minden támogatott világítású eszközre kerül (billentyűzet, egér). A billentyűzet a Lélegzés effektnél a hozzá legközelebbi beépített színt használja.': 'The colour goes to every device with supported lighting (keyboard, mouse). With the Breathing effect the keyboard uses the nearest built-in colour.',
     'A színprofilt nem sikerült beállítani.': 'The colour profile could not be set.',
     'A szöveg mérete beállítva.': 'The text size was set.',
@@ -1154,7 +1152,6 @@ EN_TEXT = {
     'Fut (LibreHardwareMonitor)': 'Running (LibreHardwareMonitor)',
     'Futó folyamatok': 'Running processes',
     'Fájl megnyitása': 'Open file',
-    'Fény színe a képen': 'Light colour in the picture',
     'Fényerő': 'Brightness',
     'Fényerő (szoftveres)': 'Brightness (software)',
     'Fényerő minden monitoron': 'Brightness on every monitor',
@@ -1401,7 +1398,6 @@ EN_TEXT = {
     'Mutató sebessége': 'Pointer speed',
     'Másik felbontás…': 'Another resolution…',
     'Másolás (ugyanaz a kép)': 'Duplicate (the same picture)',
-    'Mátrix': 'Matrix',
     'Médiavezérlés': 'Media control',
     'Még nincs eredmény: indíts egy mérést.': 'No result yet: start a test.',
     'Még nincs kiválasztott érték': 'No value is selected yet',
@@ -1430,7 +1426,7 @@ EN_TEXT = {
     'Hideg fehér': 'Cold white',
     'Fehér': 'White',
     'Meleg fehér': 'Warm white',
-    'Ha a lámpa színre állítva elalszik, csak fehéren tud világítani: válassz fehéret.': 'If the lamp goes dark when set to a colour, it can only glow white: choose a white.',
+    'A fehér a lámpa erős fehér LED-jeit használja, a színek ennél halványabbak lehetnek.': 'White uses the strong white LEDs of the lamp, colours may be fainter.',
     'A lámpa nem elérhető Bluetooth-on. Zárd be a telefonos appot (egyszerre csak egy eszköz csatlakozhat hozzá), áramtalanítsd a lámpát 10 másodpercre, vidd közelebb a géphez, és próbáld újra.': 'The lamp cannot be reached over Bluetooth. Close the phone app (only one device can be connected at a time), unplug the lamp for 10 seconds, bring it closer to the PC and try again.',
     'Nem ismerem fel a vezérlését (szolgáltatások: ': 'I do not recognise its control (services: ',
     'Nem ismerem fel a vezérlését – válassz protokollt a „Hozzáadás ezzel” listában.': 'I do not recognise its control – choose a protocol in the "Add with" list.',
@@ -1688,7 +1684,6 @@ EN_TEXT = {
     'Állandó': 'Steady',
     'Állandó szín': 'Steady colour',
     'Állapot': 'Status',
-    'Állítsd arra a színre, amilyennel a fejhallgatód világít (csak a képhez)': 'Set it to the colour your headset glows (for the picture only)',
     'Álló': 'Portrait',
     'Álló, fordított': 'Portrait, flipped',
     'Áram ára': 'Electricity price',
@@ -1751,7 +1746,6 @@ EN_FMT = [
     ('{}: sebesség', '{}: speed'),
     ('{}: szín', '{}: colour'),
     ('{} · Lekérdezés', '{} · Polling rate'),
-    ('„{}” beállítva: a lámpa teljes fényerőt jelez. Ha a szín így is halvány, a lámpa színes LED-jei ennyit tudnak.', '"{}" set: the lamp reports full brightness. If the colour is still faint, this is all its colour LEDs can do.'),
     ('Már a router is lassan válaszol ({} ms): a gép és a router közötti szakasz lassít {}', 'Even the router responds slowly ({} ms): the stretch between the computer and the router slows things down {}'),
     ('Nem találtam {}-eszközt. {}', 'I did not find a {} device. {}'),
     ('{}  ·  Nem írható: {}', '{}  ·  Not writable: {}'),
@@ -2519,21 +2513,22 @@ def _send(h, *payload):
 evision_PAGE = 0xFF1C
 evision_IDS = {(0x0C45, p) for p in (0x5004, 0x5104, 0x5204, 0x652F, 0x7672, 0x7698, 0x8513, 0x8520)} | \
               {(0x320F, p) for p in (0x5000, 0x502A, 0x505B, 0x5064, 0x5078, 0x5084)}
+# The second generation (V2) keeps three profiles: byte 0 of its memory is the number of the active one, the lighting of
+# profile n starts at n * 0x40 + 1. The first generation has the lighting itself at 0.
+evision_V2_IDS = {(0x320F, 0x5041), (0x320F, 0x5055), (0x320F, 0x50F6), (0x3299, 0x0012)}
+_evision_v2 = {}           # (vid, pid) -> bool, what the keyboard itself showed
 # index of EFFECTS (the names in the effect list) -> EVision mode byte
 EVISION_MODE = {0: 0x04, 1: 0x05, 2: 0x01, 3: 0x0B, 4: 0x12, 5: 0x02, 6: 0x03, 7: 0x0C, 8: 0x07, 9: 0x03, 10: 0x10,
                 11: 0x0D, 12: 0x0D, 13: 0x0E, 14: 0x0A, 15: 0x09, 16: 0x06, 17: 0x0F, 18: 0x08}
 
 
-def evision_packet(command, parameter=None, data=b"", offset=0):
+def evision_packet(command, offset=0, data=b"", size=None):
     buf = bytearray(64)
     buf[0], buf[3] = 0x04, command
     if command in (0x01, 0x02):
         buf[1] = command                      # begin / end packets are fixed, no checksum
         return bytes(buf)
-    if command == 0x06:
-        buf[4], buf[5] = len(data), parameter
-    else:
-        buf[4], buf[5], buf[6] = len(data), offset & 0xFF, offset >> 8
+    buf[4], buf[5], buf[6] = len(data) if size is None else size, offset & 0xFF, offset >> 8
     buf[8:8 + len(data)] = data
     total = sum(buf[3:]) & 0xFFFF
     buf[1], buf[2] = total & 0xFF, total >> 8
@@ -2543,7 +2538,40 @@ def evision_packet(command, parameter=None, data=b"", offset=0):
 def evision_send(h, packet):
     if h.write(packet) < 0:
         raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
-    h.read(64, 300)                            # the keyboard answers every packet; wait for it so they stay in step
+    for _ in range(8):                         # the keyboard answers every packet; wait for it so they stay in step
+        answer = bytes(h.read(64, 300) or b"")
+        if not answer or answer[0] == 0x04:    # other reports (key presses) may come in between
+            return answer
+    return b""
+
+
+def evision_read(h, offset, size):
+    """Bytes of the keyboard's settings memory; b"" when it does not answer this question."""
+    packet = evision_packet(0x05, offset, size=size)
+    a = evision_send(h, packet)
+    good = len(a) >= 8 + size and a[1:4] == packet[1:4] and a[5:7] == packet[5:7] and a[7] == 0 and a[4] == size
+    return a[8:8 + size] if good else b""
+
+
+def evision_write(h, offset, data):
+    a = evision_send(h, evision_packet(0x06, offset, data))
+    if len(a) < 8 or a[3] != 0x06 or a[5:7] != bytes([offset & 0xFF, offset >> 8]) or a[7]:
+        raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
+
+
+def evision_is_v2(h, ids):
+    """Which memory layout the keyboard has. Models known to be one or the other are not asked; the rest is only read.
+    The active-profile byte alone proves nothing (Kheta Tool before 2.20.0 wrote a mode there), the other profiles do."""
+    if ids in evision_V2_IDS or ids in evision_IDS:
+        return ids in evision_V2_IDS
+    if ids not in _evision_v2:
+        lighting = lambda b: len(b) == 5 and 1 <= b[0] <= 0x14 and b[1] <= 4 and b[2] <= 5 and b[3] <= 1 and b[4] in (0, 1, 255)
+        first = evision_read(h, 0, 1)
+        if not first:
+            return False                       # no answer: the way it always was, asked again next time
+        blocks = [lighting(evision_read(h, n * 0x40 + 1, 5)) for n in range(3)]
+        _evision_v2[ids] = (blocks[1] and blocks[2]) or (first[0] == 0 and blocks[0])      # 0 is no mode in the old layout
+    return _evision_v2[ids]
 
 
 def evision_apply(info, effect, brightness, speed, color_index, rgb):
@@ -2566,7 +2594,19 @@ def evision_apply(info, effect, brightness, speed, color_index, rgb):
     try:
         try:
             evision_send(h, evision_packet(0x01))
-            evision_send(h, evision_packet(0x06, 0, bytes([mode, level, max(0, 4 - speed), direction, random_flag, r, g, b])))
+            data = [mode, level, max(0, 4 - speed), direction, random_flag, r, g, b]
+            if evision_is_v2(h, (info["vendor_id"], info["product_id"])):
+                profile = evision_read(h, 0, 1)
+                if not profile:
+                    raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
+                profile = profile[0]
+                if profile > 2:
+                    profile = 0
+                    evision_write(h, 0, b"\0")
+                data[4] = 255 if random_flag else 0
+                evision_write(h, profile * 0x40 + 1, bytes(data + [0]))      # 0: colour offset
+            else:
+                evision_send(h, evision_packet(0x06, 0, bytes(data)))
         finally:
             evision_send(h, evision_packet(0x02))          # also after an error: the change is always closed
     finally:
@@ -2593,6 +2633,8 @@ def apply_effect(effect, brightness=LEVEL_MAX, speed=2, color_index=MULTICOLOR, 
     if not 0 <= effect < len(EFFECTS):
         raise KeyboardError(f"Ismeretlen effekt: {effect}")
     want = [info["vendor_id"], info["product_id"], effect, brightness, speed, color_index, list(rgb)]
+    if keyboard_DRIVER == "evision":
+        want.append(2)                         # records of versions before 2.20.0 do not count: V2 keyboards showed nothing
     record = _keyboard_record()
     with _keyboard_lock:
         if if_changed:
@@ -2700,7 +2742,6 @@ combos_PRESETS = [
     {"name": "Kiber", "keyboard": _combos_k(STEADY, "#00e5ff"), "mouse": _m("breathing", "#ff00cc", speed=3)},
     {"name": "Tűz", "keyboard": _combos_k(STEADY, "#ff3c00"), "mouse": _m("breathing", "#ff7a00", speed=3)},
     {"name": "Óceán", "keyboard": _combos_k(2, "#0000ff", speed=1), "mouse": _m("breathing", "#0050ff", speed=1)},
-    {"name": "Mátrix", "keyboard": _combos_k(STEADY, "#00ff44"), "mouse": _m("static", "#00ff44")},
     {"name": "Szivárvány", "keyboard": _combos_k(4, "#ffffff", color_index=MULTICOLOR, speed=3), "mouse": _m("rainbow", speed=3)},
     {"name": "Hó", "keyboard": _combos_k(STEADY, "#ffffff", brightness=3), "mouse": _m("static", "#ffffff", brightness=5)},
     {"name": "Lopakodó", "keyboard": _combos_k(STEADY, "#000000", brightness=0), "mouse": _m("off")},
@@ -2763,7 +2804,7 @@ combos_PRESETS = [
 ]
 # The groups of the Sync page; in each one the colours follow each other from red to pink.
 COMBO_GROUPS = [
-    ("Egy szín mindenen", ["Éjszakai mód", "Mandarin", "Kávéház", "Olvasólámpa", "Arany", "Fókusz", "Mátrix", "Smaragd",
+    ("Egy szín mindenen", ["Éjszakai mód", "Mandarin", "Kávéház", "Olvasólámpa", "Arany", "Fókusz", "Smaragd",
                            "Mentazöld", "Lagúna", "Holdfény", "Királykék", "Neon lila", "Levendula", "Rózsakvarc", "Málna"]),
     ("Egy szín, mozgó fénnyel", ["Vörös riadó", "Vulkán", "Gyertyafény", "Szentjánosbogár", "Méreg", "Radar",
                                  "Villámlás", "Óceán", "Nyugalom", "Neonfény", "Csillagos ég"]),
@@ -2803,7 +2844,7 @@ COMBO_INFO = {
     "Húsvét": "Halványsárga és halványlila",
     "Őszi avar": "Rozsdanarancs és barnásvörös",
     "Neon lila": "Állandó lila fény", "Kiber": "Türkiz billentyűzet, lüktető rózsaszín egér", "Tűz": "Parázsló vörös és narancs",
-    "Óceán": "Lassú kék hullámok", "Mátrix": "Zöld, mint a régi terminálok", "Szivárvány": "Végigfutó szivárvány mindenen",
+    "Óceán": "Lassú kék hullámok", "Szivárvány": "Végigfutó szivárvány mindenen",
     "Hó": "Visszafogott fehér", "Lopakodó": "Minden fény kikapcsolva",
     "Vörös riadó": "Gyorsan lüktető vörös, akciójátékokhoz",
     "Játékterem": "Körbefutó színes fények", "Tornádó": "Gyors, örvénylő színek",
@@ -3648,17 +3689,16 @@ def paint_mouse(p, rect, cfg, t, detail=True):
 
 
 # --------------------------------------------------------------------------- headset
-def headset_light(color, t):
-    if color == "multi":
-        return hue(t * 0.08)
-    return _QC(color)
+def headset_light(light, s, t):
+    """Colour of one ear cup (s: place along the light, as on the mouse). light: a "mouse" lighting or a fixed colour."""
+    return mouse_zone_color(light, s, t) if isinstance(light, dict) else _QC(light)
 
 
-def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, detail=True):
+def paint_headset(p, rect, t, light, mic=0.0, spk=0.0, mic_muted=False, detail=True):
     """Headset with lit ear cups; mic and speaker levels animate the sound waves."""
     s = min(rect.width() / 1.15, rect.height() / 1.1)
     cx, cy = rect.center().x(), rect.center().y() + s * 0.05
-    lc = headset_light(light, t)
+    cups = [(side, headset_light(light, 0.5 + side * 0.25, t)) for side in (-1, 1)]
     band = QPainterPath()
     band.moveTo(cx - s * 0.36, cy + s * 0.02)
     band.cubicTo(cx - s * 0.40, cy - s * 0.52, cx + s * 0.40, cy - s * 0.52, cx + s * 0.36, cy + s * 0.02)
@@ -3667,7 +3707,7 @@ def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, 
     p.setPen(QPen(_QC("#3a3946"), s * 0.02, Qt.SolidLine, Qt.RoundCap)); p.drawPath(band)
     # speaker sound rings
     if detail and spk > 0.01:
-        for side in (-1, 1):
+        for side, lc in cups:
             for k in range(3):
                 ph = (t * 1.2 + k / 3) % 1.0
                 a = int(160 * (1 - ph) * min(1.0, spk ** 0.5 * 2))
@@ -3676,12 +3716,15 @@ def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, 
                 rr = s * (0.16 + ph * 0.18)
                 p.drawArc(QRectF(cx + side * s * 0.40 - rr, cy + s * 0.12 - rr, rr * 2, rr * 2),
                           (130 if side < 0 else -50) * 16, 100 * 16)
-    for side in (-1, 1):
+    for side, lc in cups:
+        lit = lc.red() + lc.green() + lc.blue() >= 10
+        lc = lc if lit else _QC("#2a2933")
         ex = cx + side * s * 0.36
         cup = QRectF(ex - s * 0.12, cy - s * 0.06, s * 0.24, s * 0.36)
         g = QRadialGradient(cup.center(), s * 0.30)
         a = QColor(lc); a.setAlpha(110); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
-        p.setPen(Qt.NoPen); p.setBrush(g); p.drawEllipse(cup.center(), s * 0.30, s * 0.32)
+        if lit:
+            p.setPen(Qt.NoPen); p.setBrush(g); p.drawEllipse(cup.center(), s * 0.30, s * 0.32)
         body = QLinearGradient(cup.topLeft(), cup.bottomRight())
         body.setColorAt(0, _QC("#2d2c36")); body.setColorAt(1, _QC("#121117"))
         p.setBrush(body); p.setPen(QPen(_QC("#3b3a47"), 1)); p.drawRoundedRect(cup, s * 0.1, s * 0.1)
@@ -3708,8 +3751,8 @@ def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, 
 
 
 # --------------------------------------------------------------------------- desk scene
-def paint_desk(p, rect, kcfg, mcfg, t, light="multi", detail=True):
-    """All three devices on a small desk."""
+def paint_desk(p, rect, kcfg, mcfg, t, detail=True):
+    """All three devices on a small desk; the headset glows like the mouse."""
     r = rect
     desk = QRectF(r.left(), r.top() + r.height() * 0.30, r.width(), r.height() * 0.70)
     g = QLinearGradient(desk.topLeft(), desk.bottomLeft())
@@ -3723,7 +3766,7 @@ def paint_desk(p, rect, kcfg, mcfg, t, light="multi", detail=True):
                    kcfg, t, detail)
     paint_mouse(p, QRectF(r.left() + r.width() * 0.68, desk.top() + desk.height() * 0.22, r.width() * 0.09,
                           desk.height() * 0.58), mcfg, t, detail)
-    paint_headset(p, QRectF(r.left() + r.width() * 0.79, r.top(), r.width() * 0.2, r.height() * 0.62), t, light,
+    paint_headset(p, QRectF(r.left() + r.width() * 0.79, r.top(), r.width() * 0.2, r.height() * 0.62), t, mcfg,
                   detail=detail)
 
 
@@ -3770,8 +3813,8 @@ class DeskView(Animated):
         super().__init__(); self.cfg_fn = cfg_fn; self.setMinimumHeight(200)
 
     def draw(self, p, r, t):
-        k, m, light = self.cfg_fn()
-        paint_desk(p, r.adjusted(4, 4, -4, -4), k, m, t, light)
+        k, m = self.cfg_fn()
+        paint_desk(p, r.adjusted(4, 4, -4, -4), k, m, t)
 
 
 # ==============================================================================
@@ -4416,12 +4459,12 @@ class ComboCard(QPushButton):
     """Clickable combo tile with a small animated desk (keyboard, mouse, headset) in the combo's lighting."""
     hovered = Signal(object)
 
-    def __init__(self, combo, light_fn, custom=False):
+    def __init__(self, combo, custom=False):
         super().__init__()
-        self.combo, self.custom, self.light_fn = combo, custom, light_fn
+        self.combo, self.custom = combo, custom
         self.t = 0.0; self._on = False
         k, m = combo["keyboard"], combo["mouse"]
-        self._still, self._drawn = (k["effect"] == STEADY or k["brightness"] <= 0) and m["mode"] in ("static", "off"), None
+        self._still, self._drawn = (k["effect"] == STEADY or k["brightness"] <= 0) and m["mode"] in ("static", "off"), False
         self.setFixedHeight(128); self.setMinimumWidth(170)
         self.setCursor(Qt.PointingHandCursor)
         self.setToolTip("Kattints az alkalmazáshoz · jobb klikk: törlés" if custom else COMBO_INFO.get(combo["name"], "Kattints az alkalmazáshoz"))
@@ -4438,12 +4481,10 @@ class ComboCard(QPushButton):
 
     def _tick(self, t):
         self._n = getattr(self, "_n", 0) + 1
-        if self._still:                         # nothing moves on it: drawn again only when the headset's light changes
-            light = self.light_fn()
-            if light != "multi":
-                if light != self._drawn:
-                    self._drawn = light; self.update()
-                return
+        if self._still:                         # nothing moves on it: drawn once
+            if not self._drawn:
+                self._drawn = True; self.update()
+            return
         win = self.window()
         # the tile under the mouse animates at 10 fps, the others at 4 fps, all at 2 fps while another program is in front
         if self._n % ((2 if self.underMouse() else 5) if win.isActiveWindow() else 10) == 0 and not win.isMinimized():
@@ -4465,7 +4506,7 @@ class ComboCard(QPushButton):
         p.save()
         clip = QPainterPath(); clip.addRoundedRect(r.adjusted(1, 1, -1, -1), 7, 7); p.setClipPath(clip)
         paint_desk(p, QRectF(r.left() + 8, r.top() + 6, r.width() - 16, r.height() - 38),
-                           self.combo["keyboard"], self.combo["mouse"], self.t, self.light_fn(), detail=False)
+                           self.combo["keyboard"], self.combo["mouse"], self.t, detail=False)
         p.restore()
         p.setPen(_QC("#ededed")); f = QFont(UI_FONT, 10); f.setWeight(QFont.DemiBold); p.setFont(f)
         p.drawText(QRectF(r.left() + 12, r.bottom() - 30, r.width() - 20, 24), Qt.AlignLeft | Qt.AlignVCenter,
@@ -5024,13 +5065,7 @@ class HeadsetPage(Page):
         pc, pl = card("Élő előnézet")
         self.pcard = pc
         pl.addWidget(self.view, 1)
-        lr = QHBoxLayout(); ll = QLabel("Fény színe a képen"); ll.setObjectName("hint"); lr.addWidget(ll); lr.addStretch(1)
-        self.light = Swatch(win.cfg["headset"]["light"], 26)
-        self.light.setToolTip("Állítsd arra a színre, amilyennel a fejhallgatód világít (csak a képhez)")
-        self.light.changed.connect(self._light_changed); lr.addWidget(self.light)
-        multi = Swatch("multi", 26, pickable=False); multi.setToolTip("Színváltó (a Szinkron oldalon a közös szín)")
-        multi.clicked.connect(lambda: (self.light.set_color("multi"), self._light_changed("multi"))); lr.addWidget(multi)
-        pl.addLayout(lr); pc.setMaximumWidth(300); pc.setMinimumWidth(1)
+        pl.addWidget(_hint("A kép fénye a közös színt követi.")); self._own = None; pc.setMaximumWidth(300); pc.setMinimumWidth(1)
         right = QVBoxLayout(); right.setSpacing(16); right.addWidget(c1); right.addWidget(c2)
         row = QHBoxLayout(); row.setSpacing(16); row.addWidget(pc); row.addLayout(right, 1)
         self.outer.addLayout(row); self.gear_slot = gear_slot(self.outer)
@@ -5058,16 +5093,12 @@ class HeadsetPage(Page):
         self.monitor = None
 
     def show_light(self, color):
-        """Real headset light changed: show the same colour on the picture."""
-        if color:
-            self.light.set_color(color); self._light_changed(color)
+        """The real light got a colour of its own: the picture shows that until the next common colour."""
+        self._own = None if not color or color.lower() == combo_look(self.win.cfg)[1].lower() else color
 
     def _view_state(self):
-        return {"light": self.light.color, "mic": self._mic_lvl, "spk": self._spk_lvl,
+        return {"light": self._own or self.win.cfg["mouse"], "mic": self._mic_lvl, "spk": self._spk_lvl,
                 "mic_muted": self.mic_mute.isChecked()}
-
-    def _light_changed(self, c):
-        self.win.cfg["headset"]["light"] = c; settings_save(self.win.cfg)
 
     def _meter(self):
         """The page keeps the microphone open itself, so the level shows even when no program uses it."""
@@ -5270,17 +5301,9 @@ class SyncPage(Page):
         self.outer.addWidget(self.desk_card); self.outer.addWidget(c1); self.outer.addWidget(c2); self.outer.addStretch(1)
         self.build_combos()
 
-    def _light(self, c=None):
-        """The headset's colour in the pictures: that of the combo, unless a fixed one was chosen on the Headset page."""
-        own = self.win.cfg["headset"]["light"]
-        if own != "multi":
-            return own
-        effect, color = combo_look(c or self.win.cfg)
-        return {"rainbow": "multi", "off": "#202028"}.get(effect, color)
-
     def _desk_cfg(self):
         c = self._hover or self.win.cfg
-        return c["keyboard"], c["mouse"], self._light(c)
+        return c["keyboard"], c["mouse"]
 
     def _hovered(self, combo):
         self._hover = combo
@@ -5296,7 +5319,7 @@ class SyncPage(Page):
 
     def _add_tiles(self, grid, combos, custom=False):
         for i, c in enumerate(combos):
-            t = ComboCard(c, lambda c=c: self._light(c), custom)
+            t = ComboCard(c, custom)
             t.hovered.connect(self._hovered)
             t.clicked.connect(lambda _=False, c=c: self.win.apply_combo(c))
             if custom:
@@ -6177,16 +6200,23 @@ def paint_pad(p, rect, pad, light=None):
 
 
 class PadView(Animated):
-    def __init__(self, pad_fn, light_fn):
-        super().__init__(); self.pad_fn, self.light_fn = pad_fn, light_fn; self.setMinimumSize(240, 220)
+    def __init__(self, pad_fn, light_fn, common_fn):
+        super().__init__(); self.pad_fn, self.light_fn, self.common_fn = pad_fn, light_fn, common_fn; self.setMinimumSize(240, 220)
         self.setAccessibleName("A kontroller képe")
 
     def static_key(self):
-        q = self.pad_fn()
-        return (q and (q.id, q.down, tuple(round(a, 2) for a in q.axes)), self.light_fn(), self.width(), self.height())
+        q, light, m = self.pad_fn(), self.light_fn(), self.common_fn()
+        if not light and m["mode"] not in ("static", "off"):
+            return None                         # the common light moves
+        return (q and (q.id, q.down, tuple(round(a, 2) for a in q.axes)), light, m["mode"], m["color"], m["brightness"],
+                self.width(), self.height())
 
     def draw(self, p, r, t):
-        paint_pad(p, r.adjusted(8, 8, -8, -8), self.pad_fn(), self.light_fn())
+        light = self.light_fn()                 # its own colour; without one the picture shows the common light
+        if not light:
+            c = mouse_zone_color(self.common_fn(), 0.5, t)
+            light = c if c.red() + c.green() + c.blue() >= 10 else None
+        paint_pad(p, r.adjusted(8, 8, -8, -8), self.pad_fn(), light)
 
 
 class StickView(Animated):
@@ -6244,7 +6274,7 @@ class ControllerPage(Page):
         self.key = f"page{id(self)}"
         self.pick = QVBoxLayout(); self.outer.addLayout(self.pick); self._chips = None
 
-        self.view = PadView(self.pad, self.light)
+        self.view = PadView(self.pad, self.light, lambda: self.win.cfg["mouse"])
         pc = preview_card(self.view)
         ic, self.il = card("Adatok")
         self.rows = {}
@@ -7447,6 +7477,7 @@ class MainWindow(QMainWindow):
         settings_save(self.cfg)
         self.kb.load(self.cfg["keyboard"]); self.ms.load(self.cfg["mouse"])
         k, m = self.cfg["keyboard"], self.cfg["mouse"]
+        self.hs.show_light(None)
         extra = apply_combo_everywhere(self, c)  # OpenRGB devices (headset, case, ...) and LED strips
         if not (self.supported("mouse") or self.supported("keyboard")):
             if extra:
@@ -11258,8 +11289,7 @@ class HeadsetLight(QWidget):
         f, l = card("Fejhallgató fénye")
         if last_running:
             l.addWidget(_hint("A szkennelés alapján a fejhallgatód fénye nem vezérelhető (sem a Kheta Tool, sem az "
-                              "OpenRGB nem ismeri a vezérlését). A bal oldali kép színét kézzel állíthatod be, hogy "
-                              "hasonlítson a valódira."))
+                              "OpenRGB nem ismeri a vezérlését). A bal oldali kép a közös színt mutatja."))
         else:
             l.addWidget(_hint("A fejhallgatók fényét az OpenRGB-n keresztül ismeri fel a Kheta Tool. Kapcsold be, és a "
                               "szkennelés eldönti, hogy a tiéd vezérelhető-e – ha igen, itt állíthatod a színét."))
@@ -14263,6 +14293,8 @@ class _BleLinks:
         if x:
             if x["timer"]:
                 x["timer"].cancel()
+            if x.get("hurry"):
+                x["hurry"].set()
             try:
                 await asyncio.wait_for(x["c"].disconnect(), 5)
             except Exception:  # noqa: BLE001 - it is gone anyway
@@ -14277,75 +14309,150 @@ class _BleLinks:
 
 _ble_links = _BleLinks()
 ILINK_NOTIFY = "0000a042-0000-1000-8000-00805f9b34fb"
+ILINK_READ = "0000a041-0000-1000-8000-00805f9b34fb"
 WHITES = {"white_cold": 1, "white": 3, "white_warm": 5}      # iLink: 1 = 6000 K ... 5 = 3000 K
 
 
 def _ilink_state(d):
-    """(on, brightness, (r, g, b)) from the lamp's status message, None for any other message."""
-    return (d[11] == 1, d[10], tuple(d[5:8])) if len(d) >= 12 and d[:5] == bytes((0x55, 0xAA, 0x09, 0x88, 0x15)) else None
+    """(on, brightness, (r, g, b), white LEDs lit) from the lamp's status message, None for any other message."""
+    return (d[11] == 1, d[10], tuple(d[5:8]), d[8] + d[9] > 0) \
+        if len(d) >= 12 and d[:5] == bytes((0x55, 0xAA, 0x09, 0x88, 0x15)) else None
+
+
+# The lamp fades to every new colour, and ANY command that reaches it meanwhile stops the fade where it is: the light stays
+# dark or faint. (Measured on a real lamp by github.com/DevilRange/ilink_light, frames confirmed by a capture of the phone
+# app in github.com/Itay01/ilink_light.) So nothing is sent during a fade. A colour also sets the brightness back to 100%,
+# so its brightness comes after the fade; white keeps the brightness, so there it comes first.
+ILINK_FADE = 1.4
+
+
+def _ilink_right(state, look):
+    """Does the lamp report what was asked for? look: packet of a colour (command 08 02) or a white tone (08 09)."""
+    on, _bri, rgb, white = state
+    if look[4] == 0x09:
+        return on and white
+    return on and not white and max(abs(a - b) for a, b in zip(rgb, look[5:8])) <= 60
 
 
 async def _ilink_set(address, on, look, bri):
-    """look: packet of the colour or white tone. Sends only what is needed: a repeated "on" or colour makes it blink.
-    Returns the brightness the lamp itself reports afterwards (0-255), None if it does not say."""
+    """Sends power and colour / white at once; the brightness of a colour and the check follow in the background
+    (_ilink_finish), so the other devices do not have to wait for the lamp. A newer call takes over at any time."""
     import asyncio
     x = await _ble_links.open(address, ILINK_NOTIFY)
-    c = x["c"]
-    ch = c.services.get_characteristic(ILINK_CHAR)
-    sure = ch is not None and "write-without-response" not in ch.properties and "write" in ch.properties
-
-    async def send(p, wait):
-        try:
-            await asyncio.wait_for(c.write_gatt_char(ILINK_CHAR, bytes(p), response=sure), 1.5)
-        except (TimeoutError, asyncio.TimeoutError):
-            pass                        # the command is carried out at once, some lamps only never confirm it
-        await asyncio.sleep(wait)
-
-    async def ask():
-        while not x["say"].empty():
-            x["say"].get_nowait()
-        await send(_ilink_packet(0x01, 0x08, 0x15, 0x06), 0)
-        state, end = None, time.monotonic() + 1
-        while state is None and time.monotonic() < end:
-            try:
-                state = _ilink_state(await asyncio.wait_for(x["say"].get(), 0.5))
-            except (TimeoutError, asyncio.TimeoutError):
-                pass
-        return state
+    if x.get("after"):                  # still busy with the previous colour: that one is out of date now
+        x["hurry"].set()
+        await asyncio.wait([x["after"]])
+    x["after"], x["hurry"] = None, asyncio.Event()
     try:
-        state = await ask()
         if not on:
-            await send(_ilink_packet(0x01, 0x08, 0x05, 0), 0.1)
-            x["look"] = None
-            return None
-        if not (state and state[0]):
-            await send(_ilink_packet(0x01, 0x08, 0x05, 1), 0.3)
-            x["look"] = None
+            await _ilink_write(x, _ilink_packet(0x01, 0x08, 0x05, 0))
+            x["look"] = x["level"] = None
+            x["lit"] = False
+            return
         level = max(1, round(bri * 2.55))
-        same = x["look"] == look
-        if not same:
-            await send(look, 0.1)       # the lamp forgets its brightness here, so that comes after it
-        if not (same and state and state[1] == level):
-            dim = _ilink_packet(0x01, 0x08, 0x01, level)
-            await send(dim, 0.1)
-            for _ in range(3):          # sent while it still fades to the colour it can be lost, and the colour stays dim
-                if state is None:       # a lamp that never answers: once more, without asking
-                    await asyncio.sleep(0.3)
-                    await send(dim, 0.1)
-                    break
-                now = await ask()
-                state = now or state
-                if now is None or abs(now[1] - level) <= 3:
-                    break
-                await asyncio.sleep(0.3)
-                await send(dim, 0.1)
-        x["look"] = look
-        return state[1] if state else None
+        only_level = look == x["look"] and level != x.get("level")
+        state = None if only_level and time.monotonic() < x.get("until", 0) else await _ilink_ask(x)
+        if state and not (state[0] and (x.get("odd") or _ilink_right(state, look))):
+            only_level = False          # changed with the remote control meanwhile
+        if (state and not state[0]) or (state is None and not (only_level and x.get("lit"))):
+            await _ilink_write(x, _ilink_packet(0x01, 0x08, 0x05, 1))
+            await asyncio.sleep(0.3)
+        x["lit"], x["level"] = True, level
+        if not only_level:
+            await _ilink_look(x, look, level)
+        x["after"] = asyncio.ensure_future(_ilink_finish(x, look, level))
     except Exception as e:  # noqa: BLE001 - the connection broke meanwhile: a fresh one next time
         await _ble_links.close(address)
         raise RuntimeError(BLE_AWAY) if _ble_away(e) else e
     finally:
         _ble_links.rest(address)
+
+
+async def _ilink_write(x, p):
+    import asyncio
+    c = x["c"]
+    ch = c.services.get_characteristic(ILINK_CHAR)
+    sure = ch is not None and "write-without-response" not in ch.properties and "write" in ch.properties
+    try:
+        await asyncio.wait_for(c.write_gatt_char(ILINK_CHAR, bytes(p), response=sure), 1.5)
+    except (TimeoutError, asyncio.TimeoutError):
+        pass                            # the command is carried out at once, some lamps only never confirm it
+
+
+async def _ilink_look(x, look, level):
+    if look[4] == 0x09:
+        await _ilink_write(x, _ilink_packet(0x01, 0x08, 0x01, level))
+    await _ilink_write(x, look)
+    x["look"], x["until"] = look, time.monotonic() + ILINK_FADE
+
+
+async def _ilink_ask(x):
+    """The lamp's state. It has to be read (a041), only a few models send it by themselves (a042)."""
+    import asyncio
+    if x.get("mute", 0) >= 2:           # this model does not tell
+        return None
+    c, say = x["c"], x["say"]
+    ch = c.services.get_characteristic(ILINK_READ)
+    while not say.empty():
+        say.get_nowait()
+    await _ilink_write(x, _ilink_packet(0x01, 0x08, 0x15, 0x06))
+    for _ in range(3):
+        state = None
+        if ch is not None:
+            try:
+                state = _ilink_state(bytes(await asyncio.wait_for(c.read_gatt_char(ILINK_READ), 1)))
+            except Exception:  # noqa: BLE001 - not readable on this model; a broken connection is an error of course
+                if not c.is_connected:
+                    raise
+        try:
+            state = state or _ilink_state(await asyncio.wait_for(say.get(), 0.2))
+        except (TimeoutError, asyncio.TimeoutError):
+            pass
+        if state:
+            x["mute"] = 0
+            return state
+        if x["hurry"].is_set():         # a newer command is waiting
+            return None
+    x["mute"] = x.get("mute", 0) + 1
+    return None
+
+
+async def _ilink_finish(x, look, level):
+    """After the fade: sets the brightness if it is not right yet, then checks the result and repeats the colour once."""
+    import asyncio
+
+    async def faded():
+        """Waits for the end of the fade. False: a newer command took over."""
+        try:
+            await asyncio.wait_for(x["hurry"].wait(), max(0.01, x.get("until", 0) - time.monotonic()))
+            return False
+        except (TimeoutError, asyncio.TimeoutError):
+            return True
+
+    try:
+        for last in (False, True):
+            if not await faded():
+                return
+            state = await _ilink_ask(x)
+            if x["hurry"].is_set():
+                return
+            if state is None or abs(state[1] - level) > 3:
+                await _ilink_write(x, _ilink_packet(0x01, 0x08, 0x01, level))
+                x["until"] = time.monotonic() + ILINK_FADE
+                if state is None or not await faded():
+                    return
+                state = await _ilink_ask(x)
+            if state is None or x["hurry"].is_set() or x.get("odd") or _ilink_right(state, look):
+                return
+            if last:
+                x["odd"] = True         # this model reports its colours in its own way: do not repeat them every time
+                return
+            if not state[0]:
+                await _ilink_write(x, _ilink_packet(0x01, 0x08, 0x05, 1))
+                await asyncio.sleep(0.3)
+            await _ilink_look(x, look, level)
+    except Exception:  # noqa: BLE001 - the connection broke: the next command opens a new one
+        pass
 
 
 def _ilink_send(address, *a):
@@ -14432,13 +14539,13 @@ def set_state(strip, color=(255, 255, 255), brightness=100, on=True, effect="sta
             pk.append([0x56, round(r * k), round(g * k), round(b * k), 0x00, 0xF0, 0xAA])
         _ble_write(a, BLE_CHARS[p], pk)
     elif p == "ble_ilink":
-        # white has its own LEDs; many of these lamps have no others and go dark when they get a colour
+        # white has its own, much stronger LEDs
         tone = WHITES.get(effect) or (3 if r == g == b and r else 0)
         top = max(r, g, b)
         if top:         # its colour LEDs are weak: the colour goes out at full strength, only the slider makes it darker
             r, g, b = (round(v * 255 / top) for v in (r, g, b))
         look = _ilink_packet(0x01, 0x08, 0x09, tone) if tone else _ilink_packet(0x03, 0x08, 0x02, r, g, b)
-        return _ilink_send(a, on, look, bri)
+        _ilink_send(a, on, look, bri)
     elif p in PROTOCOLS and p.startswith("ble_"):
         _ble_write(a, BLE_CHARS.get(p, SERIAL_CHAR), _ble_lamp_packets(strip, (r, g, b), bri, on))
     elif p in PROTOCOLS:
@@ -14577,7 +14684,7 @@ class StripCard(QFrame):
             self.effect.removeItem(1)
             for text, k in (("Hideg fehér", "white_cold"), ("Fehér", "white"), ("Meleg fehér", "white_warm")):
                 self.effect.addItem(text, k)
-            self.effect.setToolTip("Ha a lámpa színre állítva elalszik, csak fehéren tud világítani: válassz fehéret.")
+            self.effect.setToolTip("A fehér a lámpa erős fehér LED-jeit használja, a színek ennél halványabbak lehetnek.")
         self.effect.setCurrentIndex(max(0, self.effect.findData(x.get("effect", "static"))))
         if d.proto not in ("wled", "magichome", "ble_ilink"):
             self.effect.setEnabled(False); self.effect.setToolTip("Ennél a típusnál csak állandó szín állítható.")
@@ -14606,14 +14713,8 @@ class StripCard(QFrame):
         self.x.update(on=self.on.isChecked(), color=self.color.color, brightness=self.bri.value(),
                       effect=self.effect.currentData())
         settings_save(self.page.win.cfg)
-        x, name = dict(self.x), self.x["dev"]["name"]
-
-        def done(level):
-            full = (x["dev"]["proto"] == "ble_ilink" and x["on"] and x["effect"] == "static" and x["brightness"] == 100
-                    and (level or 0) >= 250)
-            self.page.win.status(f"„{name}” beállítva: a lámpa teljes fényerőt jelez. Ha a szín így is halvány, a lámpa "
-                                 "színes LED-jei ennyit tudnak." if full else f"„{name}” beállítva.")
-        self.page.win.run(apply_strip, self.x, coalesce=f"strip:{x['dev']['address']}", done=done)
+        name = self.x["dev"]["name"]
+        self.page.win.run(apply_strip, self.x, coalesce=f"strip:{self.x['dev']['address']}", ok=f"„{name}” beállítva.")
 
 
 class StripPage(Page):
@@ -14814,7 +14915,7 @@ class StripPage(Page):
         lst = self.win.cfg.setdefault("strips", [])
         lst[:] = [x for x in lst if x["dev"]["address"] != d.address]
         x = {"dev": d.to_dict(), "color": "#8b5cff", "brightness": 100, "on": True, "in_combos": True, "effect": "static"}
-        white = d.proto == "ble_ilink"           # every model can do white, not all of them colours
+        white = d.proto == "ble_ilink"           # its strongest light
         if white:
             x["effect"] = "white"
         lst.append(x); settings_save(self.win.cfg)
@@ -20317,6 +20418,9 @@ def scan(bindings=None, kinds=None):
                                                                               "gaming mouse", "usb gaming mouse")):
             dev.name = KNOWN_NAMES[(vid, pid)]
         dev.kind = "mouse" if (1, 2) in dev.usages else "keyboard" if (1, 6) in dev.usages else "other"
+        if dev.kind == "mouse" and (1, 6) in dev.usages and any(u[0] == evision_PAGE for u in dev.usages) \
+                and not re.search(r"mouse|mice|egér", dev.name, re.I):
+            dev.kind = "keyboard"              # EVision keyboards (Trust GXT 864) also show a mouse interface
         for drv_id, drv in DRIVERS.items():
             if (vid, pid) in drv["ids"]:
                 dev.driver = drv_id
