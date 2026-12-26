@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.19.0"
+__version__ = "2.19.1"
 
 
 # ==============================================================================
@@ -189,7 +189,9 @@ FILE = DIR / "settings.json"
 settings_DEFAULTS = {
     "keyboard": {"effect": 16, "brightness": 4, "speed": 2, "color_index": 7, "rgb": "#7c5cff"},
     "mouse": {"mode": "static", "speed": 2, "brightness": 7, "direction": 0, "color": "#7c5cff"},
-    "mouse_pure": 0,                      # colour correction of the mouse, 0-10
+    "mouse_pure": 0,                      # up to 2.19.0; a value set by hand is taken over into "led_pure_mouse"
+    "led_pure_keyboard": 4, "led_pure_mouse": 4,       # screen colour -> LED: how much the weaker parts are lowered, 0-10
+    "led_white_keyboard": 0, "led_white_mouse": 0,     # shade of white and pale colours, -5 (colder) .. 5 (warmer)
     "unified": {"effect": "steady", "color": "#7c5cff", "brightness": 100, "speed": 50},
     "combos": [],
     "headset": {"light": "multi"},
@@ -1128,7 +1130,9 @@ EN_TEXT = {
     '▲  Elrejtés': '▲  Hide',
     'Egyik közeli eszköz sem tűnik szalagnak. Kapcsold be a szalagot, vidd közelebb a géphez, és keress újra.': 'None of the nearby devices looks like a strip. Turn the strip on, move it closer to the PC and search again.',
     'Színtisztítás': 'Colour purity',
-    'Ha az egéren a narancs sárgának, a zöld türkiznek vagy a lila fehérnek látszik, húzd feljebb, amíg jó nem lesz. 0 = nincs javítás.': 'If orange looks yellow, green looks turquoise or violet looks white on the mouse, move it up until it is right. 0 = no correction.',
+    'Ha a narancs sárgásnak vagy a halvány szín fehérnek látszik az eszközön, húzd feljebb; ha túl vörös vagy túl erős, lejjebb.': 'If orange looks yellowish or a pale colour looks white on the device, move it up; if it is too red or too strong, move it down.',
+    'Fehér árnyalata': 'Shade of white',
+    'Ha a fehér kékes, húzd jobbra; ha sárgás, balra.': 'If white looks bluish, move it right; if yellowish, left.',
     'Feljebb': 'Move up',
     'Lejjebb': 'Move down',
     'Levétel a kijelzőről': 'Remove from the display',
@@ -2252,10 +2256,31 @@ MULTICOLOR = 7
 LEVEL_MAX = 4  # brightness / speed steps 0..4
 
 
+# The number of a screen colour is not its light: half the number is about a fifth of the light on a screen, but half the
+# light on an LED. Sent as it is, orange looks yellow and pale colours look white. The parts are therefore lowered to what
+# the screen shows (level 4 = exponent 2.2), measured from the strongest part, so the brightness does not change.
+PURE_MAX, WHITE_MAX = 10, 5
+led_fix = {"keyboard": {"pure": 4, "white": 0}, "mouse": {"pure": 4, "white": 0}}
+
+
+def led_rgb(rgb, kind):
+    """A screen colour (r, g, b) -> what the LEDs of the keyboard / mouse get to look the same."""
+    top = max(rgb)
+    if not top:
+        return 0, 0, 0
+    f = led_fix[kind]
+    out = [top * (v / top) ** (1 + 0.3 * f["pure"]) for v in rgb]
+    pale = min(out) / top * abs(f["white"]) / WHITE_MAX           # pure colours have no white in them and stay as they are
+    cut = (0.0, 0.18, 0.40) if f["white"] > 0 else (0.40, 0.12, 0.0)
+    return tuple(round(v * (1 - c * pale)) for v, c in zip(out, cut))
+
+
 def nearest_palette(hex_color):
     """Index of the built-in palette colour closest to an arbitrary colour (for effects without RGB)."""
     h = hex_color.lstrip("#")
     r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    top = max(r, g, b) or 1
+    r, g, b = (v * 255 / top for v in (r, g, b))      # a dark violet is still violet, not blue
 
     def dist(p):
         pr, pg, pb = (int(p[1:][i:i + 2], 16) for i in (0, 2, 4))
@@ -2864,21 +2889,9 @@ def _mode_packet(value, speed, brightness, direction):
             0xF - (brightness & 0xF), value & 0xF0, 0x00]
 
 
-# Some mice of this kind (seen on the white one) show the weak part of a mixed colour almost at full strength: orange looks
-# yellow, green turquoise, violet white. 0 = send the colour as it is, 1-10 = the weak parts are lowered more and more.
-PURE_MAX = 10
-mouse_pure = {"level": 0}
-
-
-def _channel(v):
-    """0-255 -> the 4 bits the mouse knows."""
-    p = mouse_pure["level"]
-    return round(15 * (v / 255) ** (1 + 0.3 * p)) if p else v >> 4
-
-
 def _color_packet(level, hex_color):
     h = hex_color.lstrip("#")
-    r, g, b = (0xF - _channel(int(h[i:i + 2], 16)) for i in (0, 2, 4))
+    r, g, b = (0xF - round(v / 17) for v in led_rgb([int(h[i:i + 2], 16) for i in (0, 2, 4)], "mouse"))   # 4 bits a part
     return [RID, 0x14, ((level * 2) << 4) | g, (r << 4) | b, 0, 0, 0, 0]
 
 
@@ -4420,6 +4433,37 @@ class PointerCard(WinCard):
 
 
 # --------------------------------------------------------------------------- keyboard
+class LedFix(QWidget):
+    """Two sliders that fit the light of a device to the colour on the screen; kept per device, not per colour."""
+    changed = Signal()
+
+    def __init__(self, win, kind):
+        super().__init__()
+        self.win, self.kind, self._loading = win, kind, False
+        l = QVBoxLayout(self); l.setContentsMargins(0, 0, 0, 0)
+        r, self.pure = labeled_slider("Színtisztítás", 0, PURE_MAX, 4); l.addLayout(r)
+        l.addWidget(_hint("Ha a narancs sárgásnak vagy a halvány szín fehérnek látszik az eszközön, húzd feljebb; ha túl vörös vagy túl erős, lejjebb."))
+        r, self.white = labeled_slider("Fehér árnyalata", -WHITE_MAX, WHITE_MAX, 0); l.addLayout(r)
+        l.addWidget(_hint("Ha a fehér kékes, húzd jobbra; ha sárgás, balra."))
+        for s in (self.pure, self.white):
+            s.valueChanged.connect(self._set)
+        self.load()
+
+    def load(self):
+        self._loading = True
+        for name, s in (("pure", self.pure), ("white", self.white)):
+            v = self.win.cfg.get(f"led_{name}_{self.kind}")
+            s.setValue(v if isinstance(v, int) else {"pure": 4, "white": 0}[name]); led_fix[self.kind][name] = s.value()
+        self._loading = False
+
+    def _set(self, *_):
+        if self._loading:
+            return
+        for name, s in (("pure", self.pure), ("white", self.white)):
+            led_fix[self.kind][name] = self.win.cfg[f"led_{name}_{self.kind}"] = s.value()
+        self.changed.emit()
+
+
 class KeyboardPage(Page):
     def __init__(self, win):
         super().__init__(win, "keyboard", "Billentyűzet", "Keresés…")
@@ -4445,8 +4489,11 @@ class KeyboardPage(Page):
         self.pal_box = QWidget(); self.pal_box.setLayout(pal)
         self.custom_row = QWidget(); cr = QHBoxLayout(self.custom_row); cr.setContentsMargins(0, 0, 0, 0)
         cr.addWidget(QLabel("Egyéni szín")); self.rgb = Swatch("#8b5cff", 38); cr.addWidget(self.rgb); cr.addStretch(1)
+        self.fix = LedFix(win, "keyboard")
+        self._fit = QTimer(self); self._fit.setSingleShot(True); self._fit.setInterval(300); self._fit.timeout.connect(self.apply)
+        self.fix.changed.connect(self._fit.start)
         self.color_hint = QLabel(); self.color_hint.setObjectName("hint")
-        l3.addWidget(self.pal_box); l3.addWidget(self.custom_row); l3.addWidget(self.color_hint)
+        l3.addWidget(self.pal_box); l3.addWidget(self.custom_row); l3.addWidget(self.color_hint); l3.addWidget(self.fix)
         l2.addStretch(1); l3.addStretch(1)          # the two titles stay on one line
 
         row = QHBoxLayout(); row.setSpacing(16); row.addWidget(c2, 1); row.addWidget(c3, 1)
@@ -4484,13 +4531,13 @@ class KeyboardPage(Page):
         self.effects.button(c["effect"]).setChecked(True)
         self.brightness.setValue(c["brightness"]); self.speed.setValue(c["speed"])
         self.palette.button(c["color_index"]).setChecked(True)
-        self.rgb.set_color(c["rgb"])
+        self.rgb.set_color(c["rgb"]); self.fix.load()
         self._sync()
 
     def _sync(self):
         e = self.effects.checkedId()
         steady = e == STEADY
-        self.custom_row.setVisible(steady)
+        self.custom_row.setVisible(steady); self.fix.setVisible(steady)
         self.pal_box.setVisible(not steady and e in PALETTE_EFFECTS)
         self.color_hint.setText("" if steady or e in PALETTE_EFFECTS else "Ez az effekt saját színeket használ.")
 
@@ -4506,7 +4553,8 @@ class KeyboardPage(Page):
 
 def apply_keyboard(c, if_changed=False):
     rgb = _QC(c["rgb"])
-    return apply_effect(c["effect"], c["brightness"], c["speed"], c["color_index"], (rgb.red(), rgb.green(), rgb.blue()), if_changed)
+    return apply_effect(c["effect"], c["brightness"], c["speed"], c["color_index"],
+                        led_rgb((rgb.red(), rgb.green(), rgb.blue()), "keyboard"), if_changed)
 
 
 def apply_mouse(c):
@@ -4541,10 +4589,7 @@ class MousePage(Page):
         lc.addLayout(crow)
         self.color_hint = QLabel(); self.color_hint.setObjectName("hint"); lc.addWidget(self.color_hint)
         self.color.changed.connect(lambda _: self._preview())
-        r, self.pure = labeled_slider("Színtisztítás", 0, PURE_MAX, 0); lc.addLayout(r)
-        ph = QLabel("Ha az egéren a narancs sárgának, a zöld türkiznek vagy a lila fehérnek látszik, húzd feljebb, amíg jó nem lesz. "
-                    "0 = nincs javítás.")
-        ph.setObjectName("hint"); ph.setWordWrap(True); lc.addWidget(ph)
+        self.fix = LedFix(win, "mouse"); self.fix.changed.connect(self._preview); lc.addWidget(self.fix)
 
         c2, l2 = card("DPI szintek")
         hint = QLabel("A kijelölt szint az aktív. A DPI gombbal az egéren ezek között lépkedsz.")
@@ -4572,7 +4617,6 @@ class MousePage(Page):
         for s in (self.speed, self.bri):
             s.valueChanged.connect(lambda *_: self._preview())
         self.dir.toggled.connect(lambda *_: self._preview())
-        self.pure.valueChanged.connect(self._set_pure)
 
         self.view = MouseView(lambda: {**self.config(), "mode": MODE_IDS[self.hints.current()]}); self.view.setFixedWidth(190)
         self.hints = ChipHints(self.modes, MODE_INFO, info, self.view, lambda n: hover_title(self.pcard, n))
@@ -4618,8 +4662,11 @@ class MousePage(Page):
             self.modes.button(MODE_IDS.index(c["mode"])).setChecked(True)
             self.speed.setValue(c["speed"]); self.bri.setValue(c["brightness"])
             self.dir.setChecked(bool(c["direction"])); self.color.set_color(c["color"])
-            v = self.win.cfg.get("mouse_pure", 0)
-            self.pure.setValue(v if isinstance(v, int) else 0); mouse_pure["level"] = self.pure.value()
+            v = self.win.cfg.get("mouse_pure")
+            if isinstance(v, int) and 0 < v <= PURE_MAX:
+                self.win.cfg["led_pure_mouse"] = v
+            self.win.cfg["mouse_pure"] = 0
+            self.fix.load()
             self._sync()
         finally:
             self._loading = False
@@ -4627,19 +4674,13 @@ class MousePage(Page):
     def _sync(self):
         m = MODES[self.modes.checkedId()]
         self.speed_w.setVisible(m[4]); self.bri_w.setVisible(m[5]); self.dir.setVisible(m[6])
-        self.color.setEnabled(m[3])
+        self.color.setEnabled(m[3]); self.fix.setVisible(m[3])
         self.color_hint.setText("Az egér minden fényzónája (alsó csík, görgő, logó) egyszerre kapja meg a színt." if m[3]
                                 else "Ez a mód saját színeket használ, a választott szín nem hat rá.")
 
     def _set_color(self, c):
         self.color.set_color(c)
         self._preview()
-
-    def _set_pure(self, v):
-        mouse_pure["level"] = v
-        if not self._loading:
-            self.win.cfg["mouse_pure"] = v              # belongs to the mouse, not to a colour or a combo
-            self._preview()
 
     def _preview(self):
         if not self._loading:
@@ -5319,8 +5360,8 @@ class MainWindow(QMainWindow):
                  (self.mc, "macro", "Makrók"),
                  (self.sysp, "system", "Rendszer"), (self.speed, "speed", "Speedtest"))
         resets = {self.monitor: None,
-                  self.kb: (("keyboard",), "A billentyűzet világítása (effekt, szín, fényerő, sebesség) az alapértékekre áll."),
-                  self.ms: (("mouse", "mouse_pure"), "Az egér világítása és beállításai az alapértékekre állnak."),
+                  self.kb: (("keyboard", "led_pure_keyboard", "led_white_keyboard"), "A billentyűzet világítása (effekt, szín, fényerő, sebesség) az alapértékekre áll."),
+                  self.ms: (("mouse", "led_pure_mouse", "led_white_mouse"), "Az egér világítása és beállításai az alapértékekre állnak."),
                   self.hs: (("headset", "audio", "eq"), "A fejhallgató világítása, a kiválasztott hangeszközök és az equalizer az alapértékekre állnak."),
                   self.sy: (("unified", "combos"), "A közös (szinkron) világítás és a mentett kombók törlődnek."),
                   self.dv: (("bindings", "chosen", "scanned_once", "vendor_apps"), "A kézzel hozzáadott eszközök, a választott eszközök és a gyártói programok hivatkozásai törlődnek."),
