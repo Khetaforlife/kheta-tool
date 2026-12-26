@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.20.0"
+__version__ = "2.20.1"
 
 
 # ==============================================================================
@@ -192,6 +192,7 @@ settings_DEFAULTS = {
     "mouse_pure": 0,                      # up to 2.19.0; a value set by hand is taken over into "led_pure_mouse"
     "led_pure_keyboard": 4, "led_pure_mouse": 4,       # screen colour -> LED: how much the weaker parts are lowered, 0-10
     "led_blue_keyboard": 4,               # the keyboard shows a weak blue too strongly (pink looked violet, emerald blue), 0-10
+    "mouse_spot": True,                   # ISY mouse: the DPI level whose light fits the colour is used
     "led_white_keyboard": 0, "led_white_mouse": 0,     # shade of white and pale colours, -5 (colder) .. 5 (warmer)
     "unified": {"effect": "steady", "color": "#7c5cff", "brightness": 100, "speed": 50},
     "combos": [],
@@ -294,6 +295,8 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'A DPI-jelző fénye illjen a színhez': 'The DPI light fits the colour',
+    'A csíkon lévő kis fény a DPI-szint színét mutatja, és nem kapcsolható ki. Bekapcsolva a program arra a szintre vált, amelyiknek a színe a legközelebb van a választotthoz. A kurzor sebessége nem változik.': 'The small light on the strip shows the colour of the DPI level and cannot be turned off. With this on, the program uses the level whose colour is nearest to the chosen one. The pointer speed does not change.',
     'Gombok': 'Buttons',
     'Melyik gomb mit csináljon egér módban': 'What each button does in mouse mode',
     'Kurzor sebessége': 'Pointer speed',
@@ -3226,6 +3229,38 @@ def apply_lighting(mode_id="static", speed=2, brightness=BRIGHTNESS_MAX, directi
             c.send(p)
 
 
+# --- the DPI light ------------------------------------------------------
+# A light on the strip shows the DPI level in a fixed colour; no command changes or turns it off. So the level whose light
+# fits the chosen colour is used, and the DPI values move along with it: the speed and the order of the DPI button stay.
+SPOT_HUES = ((60, 0), (240, 1), (262, 2), (300, 2), (120, 3), (0, 4), (180, 5))      # hue, level: 1 yellow, 2 blue, 3 violet,
+#                                               4 green, 5 red, 6 turquoise (seen on the IGM-4000); violet reaches up to pink
+mouse_spot = {"on": True}
+
+
+def spot_level(hex_color):
+    """The level (0-5) whose light is nearest to the colour; None for black."""
+    h = hex_color.lstrip("#"); r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4)); top, low = max(r, g, b), min(r, g, b)
+    if top < 10:
+        return None
+    if top - low < top * 0.08:
+        return 5                              # white: turquoise is the least conspicuous
+    d = top - low
+    hue = 60 * ((g - b) / d % 6 if top == r else (b - r) / d + 2 if top == g else (r - g) / d + 4)
+    return min(SPOT_HUES, key=lambda s: abs((hue - s[0] + 180) % 360 - 180))[1]
+
+
+def match_spot(hex_color):
+    """Writes to the mouse's memory only when another level is needed. True when it did (the lighting must be sent again)."""
+    d, want = mouse_find(), spot_level(hex_color)
+    if want is None or not d or (d["vendor_id"], d["product_id"]) != (mouse_VID, PID):
+        return False
+    values, active, enabled = read_dpi()
+    if active == want or active >= LEVELS or enabled != 0x3F or any(v not in DPI_VALUES for v in values):
+        return False
+    write_dpi([values[(i - want + active) % LEVELS] for i in range(LEVELS)], want)
+    return True
+
+
 # --- DPI ---------------------------------------------------------------
 def _decode_dpi(block):
     lo = [block[5] >> 4, block[5] & 15, block[6] >> 4, block[6] & 15, block[7] >> 4, block[7] & 15]
@@ -4465,7 +4500,7 @@ class ComboCard(QPushButton):
     def __init__(self, combo, custom=False):
         super().__init__()
         self.combo, self.custom = combo, custom
-        self.t = 0.0; self._on = False
+        self.t = 0.0; self._on = False; self.chosen = False
         k, m = combo["keyboard"], combo["mouse"]
         self._still, self._drawn = (k["effect"] == STEADY or k["brightness"] <= 0) and m["mode"] in ("static", "off"), False
         self.setFixedHeight(128); self.setMinimumWidth(170)
@@ -4493,6 +4528,10 @@ class ComboCard(QPushButton):
         if self._n % ((2 if self.underMouse() else 5) if win.isActiveWindow() else 10) == 0 and not win.isMinimized():
             self.t = t; self.update()
 
+    def set_chosen(self, on):
+        if on != self.chosen:
+            self.chosen = on; self.update()
+
     def enterEvent(self, e):
         super().enterEvent(e); self.hovered.emit(self.combo)
 
@@ -4514,6 +4553,8 @@ class ComboCard(QPushButton):
         p.setPen(_QC("#ededed")); f = QFont(UI_FONT, 10); f.setWeight(QFont.DemiBold); p.setFont(f)
         p.drawText(QRectF(r.left() + 12, r.bottom() - 30, r.width() - 20, 24), Qt.AlignLeft | Qt.AlignVCenter,
                    self.combo["name"])
+        if self.chosen:                         # the combo in use: a frame in the accent colour
+            p.setPen(QPen(_QC(ACCENT), 2)); p.setBrush(Qt.NoBrush); p.drawRoundedRect(r.adjusted(0.5, 0.5, -0.5, -0.5), 8, 8)
         if self.custom:
             p.setPen(_QC("#85858b")); f.setWeight(QFont.Normal); f.setPointSize(9); p.setFont(f)
             p.drawText(QRectF(r.right() - 60, r.bottom() - 30, 50, 24), Qt.AlignRight | Qt.AlignVCenter, "saját")
@@ -4883,6 +4924,11 @@ def apply_keyboard(c, if_changed=False):
 
 
 def apply_mouse(c):
+    if mouse_spot["on"] and c["mode"] in ("static", "breathing"):
+        try:
+            match_spot(c["color"])
+        except (MouseError, OSError, ValueError):
+            pass                              # the colour matters more than the small light
     apply_lighting(c["mode"], c["speed"], c["brightness"], c["direction"], c["color"])
 
 
@@ -4890,7 +4936,7 @@ def apply_mouse(c):
 class MousePage(Page):
     def __init__(self, win):
         super().__init__(win, "mouse", "Egér", "Keresés…")
-        self._loading = False
+        self._loading, self.dev = False, None
         c1, l1 = card("Világítási mód")
         grid, self.modes = chip_grid([m[1] for m in MODES], 4, 0, [MODE_IDS.index(m) for m in RETIRED_MODES])
         self.modes.setParent(self)
@@ -4915,6 +4961,9 @@ class MousePage(Page):
         self.color_hint = QLabel(); self.color_hint.setObjectName("hint"); lc.addWidget(self.color_hint)
         self.color.changed.connect(lambda _: self._preview())
         self.fix = LedFix(win, "mouse"); self.fix.changed.connect(self._preview); lc.addWidget(self.fix)
+        self.spot = QCheckBox("A DPI-jelző fénye illjen a színhez"); lc.addWidget(self.spot)
+        self.spot.setToolTip("A csíkon lévő kis fény a DPI-szint színét mutatja, és nem kapcsolható ki. Bekapcsolva a program arra a szintre vált, amelyiknek a színe a legközelebb van a választotthoz. A kurzor sebessége nem változik.")
+        self.spot.toggled.connect(self._spot)
 
         c2, l2 = card("DPI szintek")
         hint = QLabel("A kijelölt szint az aktív. A DPI gombbal az egéren ezek között lépkedsz.")
@@ -4992,6 +5041,7 @@ class MousePage(Page):
                 self.win.cfg["led_pure_mouse"] = v
             self.win.cfg["mouse_pure"] = 0
             self.fix.load()
+            mouse_spot["on"] = bool(self.win.cfg.get("mouse_spot", True)); self.spot.setChecked(mouse_spot["on"])
             self._sync()
         finally:
             self._loading = False
@@ -5000,12 +5050,18 @@ class MousePage(Page):
         m = MODES[self.modes.checkedId()]
         self.speed_w.setVisible(m[4]); self.bri_w.setVisible(m[5]); self.dir.setVisible(m[6])
         self.color.setEnabled(m[3]); self.fix.setVisible(m[3])
+        self.spot.setVisible(m[3] and bool(self.dev) and (self.dev.vid, self.dev.pid) == (mouse_VID, PID))
         self.color_hint.setText("Az egér minden fényzónája (alsó csík, görgő, logó) egyszerre kapja meg a színt." if m[3]
                                 else "Ez a mód saját színeket használ, a választott szín nem hat rá.")
 
     def _set_color(self, c):
         self.color.set_color(c)
         self._preview()
+
+    def _spot(self, on):
+        if not self._loading:
+            self.win.cfg["mouse_spot"] = mouse_spot["on"] = on
+            self._preview()
 
     def _preview(self):
         if not self._loading:
@@ -5019,23 +5075,24 @@ class MousePage(Page):
         c = self.config(); self.win.cfg["mouse"] = c; settings_save(self.win.cfg)
         self.run(apply_mouse, c, ok="Egér világítás beállítva.", coalesce="mouse")
 
+    def _show_dpi(self, res):
+        values, active, _mask = res
+        for cb, v in zip(self.level_dpi, values):
+            cb.setCurrentText(str(v))
+        self.active.button(active).setChecked(True)
+
     def read(self):
-        def show(res):
-            values, active, _mask = res
-            for cb, v in zip(self.level_dpi, values):
-                cb.setCurrentText(str(v))
-            self.active.button(active).setChecked(True)
-        self.run(read_dpi, ok="DPI beolvasva az egérből.", done=show)
+        self.run(read_dpi, ok="DPI beolvasva az egérből.", done=self._show_dpi)
 
     def save_dpi(self):
         values = [int(cb.currentText()) for cb in self.level_dpi]
         c = self.config()
 
         def job():
-            saved = write_dpi(values, self.active.checkedId())
+            write_dpi(values, self.active.checkedId())
             apply_mouse(c)  # reload clears RAM lighting -> send it again
-            return saved
-        self.run(job, ok="DPI elmentve az egérbe.")
+            return read_dpi()                 # the levels may have moved to fit the light
+        self.run(job, ok="DPI elmentve az egérbe.", done=self._show_dpi)
 
 
 # --------------------------------------------------------------------------- headset
@@ -5296,6 +5353,7 @@ class SyncPage(Page):
         sb.clicked.connect(self.save_combo)
         sr = QHBoxLayout(); sr.addWidget(sb); sr.addStretch(1); self.l2.addLayout(sr)
 
+        self._mark_t = QTimer(self); self._mark_t.setInterval(300); self._mark_t.timeout.connect(self.mark_chosen)
         self._hover = None
         self.desk = DeskView(self._desk_cfg); self.desk.setMinimumHeight(230)
         self.desk_card = preview_card(self.desk, "Élő előnézet · az asztalod")
@@ -5303,6 +5361,21 @@ class SyncPage(Page):
                              "ezt a Fejhallgató oldal mutatja."); self.desk_card.layout().addWidget(self.hs_note)
         self.outer.addWidget(self.desk_card); self.outer.addWidget(c1); self.outer.addWidget(c2); self.outer.addStretch(1)
         self.build_combos()
+
+    def mark_chosen(self):
+        """Frames the combo whose lighting is set now. Compared by content, so a colour changed by hand takes the frame away;
+        of two equal ones (an own copy of a ready-made one) the one that was clicked last has it."""
+        c = self.win.cfg
+        same = [t for t in self.findChildren(ComboCard) if not t.isHidden() and t.combo["keyboard"] == c["keyboard"] and t.combo["mouse"] == c["mouse"]]
+        now = next((t for t in same if t.combo["name"] == c.get("combo")), same[0] if same else None)
+        for t in self.findChildren(ComboCard):
+            t.set_chosen(t is now)
+
+    def showEvent(self, e):
+        super().showEvent(e); self.mark_chosen(); self._mark_t.start()
+
+    def hideEvent(self, e):
+        super().hideEvent(e); self._mark_t.stop()
 
     def _desk_cfg(self):
         c = self._hover or self.win.cfg
@@ -6829,7 +6902,7 @@ class MainWindow(QMainWindow):
                  (self.sysp, "system", "Rendszer"), (self.speed, "speed", "Speedtest"))
         resets = {self.monitor: None,
                   self.kb: (("keyboard", "led_pure_keyboard", "led_blue_keyboard", "led_white_keyboard"), "A billentyűzet világítása (effekt, szín, fényerő, sebesség) az alapértékekre áll."),
-                  self.ms: (("mouse", "led_pure_mouse", "led_white_mouse"), "Az egér világítása és beállításai az alapértékekre állnak."),
+                  self.ms: (("mouse", "mouse_spot", "led_pure_mouse", "led_white_mouse"), "Az egér világítása és beállításai az alapértékekre állnak."),
                   self.hs: (("headset", "audio", "eq"), "A fejhallgató világítása, a kiválasztott hangeszközök és az equalizer az alapértékekre állnak."),
                   self.sy: (("unified", "combos"), "A közös (szinkron) világítás és a mentett kombók törlődnek."),
                   self.dv: (("bindings", "chosen", "scanned_once", "vendor_apps"), "A kézzel hozzáadott eszközök, a választott eszközök és a gyártói programok hivatkozásai törlődnek."),
@@ -7507,6 +7580,7 @@ class MainWindow(QMainWindow):
 
     def apply_combo(self, c):
         self.cfg["keyboard"] = copy.deepcopy(c["keyboard"]); self.cfg["mouse"] = copy.deepcopy(c["mouse"])
+        self.cfg["combo"] = c["name"]; self.sy.mark_chosen()
         settings_save(self.cfg)
         self.kb.load(self.cfg["keyboard"]); self.ms.load(self.cfg["mouse"])
         k, m = self.cfg["keyboard"], self.cfg["mouse"]
