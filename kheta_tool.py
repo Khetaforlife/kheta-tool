@@ -385,10 +385,10 @@ EN_TEXT = {
     'Iránygomb le': 'D-pad down',
     'Iránygomb balra': 'D-pad left',
     'Iránygomb jobbra': 'D-pad right',
-    'Alsó gomb (A / ✕)': 'Bottom button (A / ✕)',
+    'Alsó gomb (A / ×)': 'Bottom button (A / ×)',
     'Jobb oldali gomb (B / ○)': 'Right button (B / ○)',
     'Bal oldali gomb (X / □)': 'Left button (X / □)',
-    'Felső gomb (Y / △)': 'Top button (Y / △)',
+    'Felső gomb (Y / ∆)': 'Top button (Y / ∆)',
     'Semmi': 'Nothing',
     'Bal kattintás': 'Left click',
     'Jobb kattintás': 'Right click',
@@ -407,7 +407,6 @@ EN_TEXT = {
     'Képernyő-billentyűzet': 'On-screen keyboard',
     'Kattints jobb gombbal a menüpontok elrejtéséhez vagy visszahozásához': 'Right-click to hide menu items or bring them back',
     'Húzd odébb, vagy kattints jobb gombbal': 'Drag it, or right-click',
-    'elrejtés': 'hide',
     'Látható menüpontok': 'Visible menu items',
     'Mindet megjeleníti': 'Show all',
     'Eredeti sorrend': 'Original order',
@@ -5631,7 +5630,7 @@ PAD_TYPES = ("Kontroller", "Kontroller", "Xbox 360", "Xbox One / Series", "PlayS
 PAD_LABELS = {1: "A", 2: "B", 3: "X", 4: "Y", 5: "cross", 6: "circle", 7: "square", 8: "triangle"}
 PAD_NAMES = {"lb": "LB / L1", "rb": "RB / R1", "back": "Select / Vissza", "start": "Start / Menü", "ls": "Bal kar gombja", "rs": "Jobb kar gombja",
              "up": "Iránygomb fel", "down": "Iránygomb le", "left": "Iránygomb balra", "right": "Iránygomb jobbra",
-             "south": "Alsó gomb (A / ✕)", "east": "Jobb oldali gomb (B / ○)", "west": "Bal oldali gomb (X / □)", "north": "Felső gomb (Y / △)"}
+             "south": "Alsó gomb (A / ×)", "east": "Jobb oldali gomb (B / ○)", "west": "Bal oldali gomb (X / □)", "north": "Felső gomb (Y / ∆)"}
 # what a button can do in mouse mode: name, keys, "hold" (mouse button) / "repeat" (goes on while it is held)
 PAD_ACTIONS = {"none": ("Semmi", None, ""), "lclick": ("Bal kattintás", 0, "hold"), "rclick": ("Jobb kattintás", 1, "hold"),
                "mclick": ("Középső kattintás", 2, "hold"), "enter": ("Enter", "enter", ""), "esc": ("Esc", "esc", ""),
@@ -5876,7 +5875,7 @@ class PadEngine(QObject):
             for line in dict(self.cfg.get("maps") or {}).values():        # layouts the user taught
                 sdl.SDL_AddGamepadMapping(line.encode("utf-8"))
             sdl.SDL_SetGamepadEventsEnabled(False); sdl.SDL_SetJoystickEventsEnabled(False)     # we ask; nobody reads the event queue
-            slow, last = 0.0, time.perf_counter()
+            slow, last = 0.0, time.perf_counter(); moved = last
             while self.needs and not self.again:
                 now = time.perf_counter()
                 sdl.SDL_UpdateJoysticks()
@@ -5909,7 +5908,7 @@ class PadEngine(QObject):
                     if h:
                         getattr(sdl, "SDL_" + job)(h, *args)
                 kinds = set(self.needs.values())
-                if "mouse" in kinds:
+                if "mouse" in kinds and self.watch is None:      # not while its buttons are being taught
                     t = mouse.toggle(pads, now)
                     if t:
                         self.pause = not self.pause; self.paused.emit(self.pause)
@@ -5918,10 +5917,13 @@ class PadEngine(QObject):
                 else:
                     mouse.step([], 0, now, self.cfg)
                 last = now
+                if any(p.down or max(map(abs, p.axes)) > 0.1 for p in pads):
+                    moved = now
                 self.wake.clear()
                 idle = (not pads or kinds == {"led"}) and self.watch is None
                 if self.needs and self.jobs.empty():
-                    self.wake.wait(0.5 if idle else 0.008 if "mouse" in kinds and not self.pause and not mouse.game else 0.016)
+                    fast = "mouse" in kinds and not self.pause and not mouse.game and now - moved < 1    # nobody touches it: asked less often
+                    self.wake.wait(0.5 if idle else 0.008 if fast else 0.016 if "page" in kinds or self.watch is not None else 0.025)
         finally:
             mouse.step([], 0, 0, self.cfg); mouse.close()
             for h, _p in handles.values():
@@ -6404,12 +6406,12 @@ class ControllerPage(Page):
     def teach_start(self):
         p = self.pad()
         if p:
-            self.sel, self.teacher = p.id, PadTeacher(); pad_engine.pause = True; pad_engine.watch = p.id; pad_engine.wake.set()
+            self.sel, self.teacher = p.id, PadTeacher(); pad_engine.watch = p.id; pad_engine.wake.set()
             self._teach_t.start(); self._teach_show()
 
     def teach_stop(self):
         if self.teacher:
-            self.teacher = None; self._teach_t.stop(); pad_engine.watch = None; pad_engine.pause = False; self._teach_show()
+            self.teacher = None; self._teach_t.stop(); pad_engine.watch = None; self._teach_show()
 
     def _teach_step(self, what):
         if self.teacher:
@@ -6616,14 +6618,14 @@ class NavLine(QWidget):
 
 
 class NavMenu(QWidget):
-    """The menu. Its buttons and lines can be dragged up and down; a right click hides one, and a right click on the empty
-    space (or the same menu) brings it back. A left click only closes that menu. Kept in settings: "nav" = {"order": [...], "hidden": [...]}."""
+    """The menu. Its buttons and lines can be dragged up and down. A right click on the empty space (or on a
+    line) opens the list where they can be hidden and brought back; the next click, left or right, closes it. Kept in settings: "nav" = {"order": [...], "hidden": [...]}."""
 
     def __init__(self, win):
         super().__init__()
         self.win, self.items, self.default = win, {}, []
         self.lay = QVBoxLayout(self); self.lay.setContentsMargins(0, 0, 0, 0); self.lay.setSpacing(2); self.lay.addStretch(1)
-        self._press, self._drag, self.tight = None, None, False
+        self._press, self._drag, self._right, self._shut = None, None, False, 0.0
         self.setToolTip("Kattints jobb gombbal a menüpontok elrejtéséhez vagy visszahozásához")
 
     def add(self, key, w):
@@ -6689,13 +6691,10 @@ class NavMenu(QWidget):
         self.order, self.hidden = list(self.default), set(); self.show_items(); self.save()
 
     # ---- menu
-    def build_menu(self, key=None):
+    def build_menu(self):
         m, keys = QMenu(self), self.win.page_keys
         shown = [k for k in self.order if k in keys and k not in self.hidden]
         name = {k: self.items[k]._label.strip() for k in keys}
-        if key in shown:
-            a = m.addAction(f"{tr(name[key])}: {tr('elrejtés')}", lambda: self.hide_item(key, True)); a.setEnabled(len(shown) > 1)
-            m.addSeparator()
         t = m.addAction("Látható menüpontok"); t.setEnabled(False)
         for k in self.order:
             if k in keys:
@@ -6707,16 +6706,28 @@ class NavMenu(QWidget):
         m.addAction("Eredeti sorrend", self.reset).setEnabled(self.order != self.default or bool(self.hidden))
         return m
 
-    def open_menu(self, pos, key=None):
-        m = self.build_menu(key)
+    def open_menu(self, pos):
+        m = self.build_menu()
         if LANG == "en":
             for a in m.actions():
                 a.setText(tr(a.text()))
+        m.aboutToHide.connect(lambda: setattr(self, "_shut", time.monotonic()))
         m.exec(pos); m.deleteLater()
 
+    def _free(self, e):
+        """Is the mouse on the menu's own free place (not on a menu item, not outside)?"""
+        p = e.position().toPoint(); w = self.childAt(p)
+        return self.rect().contains(p) and (w is None or isinstance(w, NavLine))
+
+    def mousePressEvent(self, e):
+        # the click that closed the list comes here too: it must not open it again
+        self._right = e.button() == Qt.RightButton and self._free(e) and time.monotonic() - self._shut > 0.2
+
     def mouseReleaseEvent(self, e):
-        if e.button() == Qt.RightButton and self.rect().contains(e.position().toPoint()):
-            self.open_menu(e.globalPosition().toPoint())
+        if e.button() == Qt.RightButton and self._right:
+            self._right = False
+            if self._free(e):
+                self.open_menu(e.globalPosition().toPoint())
 
     # ---- dragging
     def eventFilter(self, w, e):
@@ -6738,8 +6749,6 @@ class NavMenu(QWidget):
                 self._look(drag, False); self.show_items(); self.save()
                 return True                          # the end of a drag is not a click
             return isinstance(w, NavLine)
-        if t == QEvent.ContextMenu:
-            self.open_menu(e.globalPos(), next((k for k, x in self.items.items() if x is w), None)); return True
         return False
 
     def _look(self, w, on):
