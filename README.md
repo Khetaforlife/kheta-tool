@@ -22,7 +22,9 @@
   <img src="docs/screenshots/01-monitor.png" width="49%" alt="Monitor: felbontás, Hz, fényerő, HDR">
   <img src="docs/screenshots/08-system.png" width="49%" alt="Rendszer: hőmérséklet, terhelés, fogyasztás">
   <img src="docs/screenshots/09-speedtest.png" width="49%" alt="Speedtest: internetsebesség és hálózati adatok">
-  <img src="docs/screenshots/05-rgb.png" width="49%" alt="RGB eszközök">
+  <img src="docs/screenshots/07-macros.png" width="49%" alt="Makrók: gyors ötletek">
+  <img src="docs/screenshots/10-combos.png" width="49%" alt="Szinkron: kész kombók">
+  <img src="docs/screenshots/02-keyboard.png" width="49%" alt="Billentyűzet: effektek élő előnézettel">
 </p>
 <!-- screenshots:end -->
 
@@ -81,6 +83,7 @@ hozzáadhatod**.
   összesen is mutatja a gép fogyasztását wattban, a konnektorból felvett teljesítményt (tápegység-hatásfokkal), a
   csúcsot, valamint a mérés óta elhasznált energiát kWh-ban és forintban (az áram ára beállítható). A processzort és a
   videókártyát a gép szenzorai mérik, a többi alkatrésznél a szokásos fogyasztás szerepel – ez „becsült” jelölést kap.
+- **Élő sebességmérés, több ötlet és kombó (2.19.0):** a Speedtest az indítástól a végéig folyamatosan mutatja, mennyit mér, gyors vonalon is. A Makrók oldalon 36 gyors ötlet közül választhatsz (Linuxon 25), és annyi látszik, amennyi görgetés nélkül kitölti az ablakot. A Szinkron oldalon 32 kész kombó van: játékhoz, munkához, estére, évszakokhoz. A Billentyűzet és az Egér oldalon elég rávinni az egeret egy effektre: megmondja, mit csinál, és az előnézet meg is mutatja. Ctrl, Shift vagy Alt mellé tett makró Windowson már pontosan a beállított billentyűket küldi.
 - **Minden funkció végigpróbálva (2.18.1):** a Monitor oldal négyszer gyorsabban olvassa be a monitorokat, a fényerő-gyorsbillentyű a másodperc törtrésze alatt lép, és a fülek csak megnyitáskor épülnek fel. Az éjszakai szűrő erős fokozata is működik: a Windows által engedett legerősebb képet állítja be, és szól, ha elérted a határt. A távoli nézet a valódi processzorterhelést mutatja, a Speedtest a választott mértékegységben másol, és a lehetetlen feszültségértékek kimaradnak.
 - **Letisztult felület (2.16):** semleges sötét és világos téma egyetlen kék kiemeléssel, egységes vonalas ikonok, új egyszínű logó; sárga és piros csak figyelmeztetésnél jelenik meg. A menüben kis LED-pont mutatja, milyen színre van állítva a billentyűzet, az egér és a többi világító eszköz.
 - **Gyorsabb (2.16.1):** a program ablaka hamarabb jelenik meg, az oldalak akadás nélkül váltanak, és a háttérben kevesebb processzoridőt használ (az NVIDIA-kártyát külön program indítása nélkül olvassa).
@@ -288,7 +291,9 @@ listába (azonosítók + a szükséges HID-csatorna). Hibát vagy új eszközt a
   <img src="docs/screenshots/01-monitor.png" width="49%" alt="Monitor: resolution, Hz, brightness, HDR">
   <img src="docs/screenshots/08-system.png" width="49%" alt="System: temperatures, load, power">
   <img src="docs/screenshots/09-speedtest.png" width="49%" alt="Speedtest: internet speed and network details">
-  <img src="docs/screenshots/05-rgb.png" width="49%" alt="RGB devices">
+  <img src="docs/screenshots/07-macros.png" width="49%" alt="Macros: quick ideas">
+  <img src="docs/screenshots/10-combos.png" width="49%" alt="Sync: ready-made combos">
+  <img src="docs/screenshots/02-keyboard.png" width="49%" alt="Keyboard: effects with a live preview">
 </p>
 <!-- screenshots:end -->
 
@@ -346,6 +351,7 @@ New in 2.1:
   in total, the power taken from the wall (with the power supply's efficiency), the peak, and the energy used since
   measuring started in kWh and in forints (electricity price can be set). CPU and video card are measured by the PC's
   own sensors; the other parts show their typical draw, marked "becsült" (estimated).
+- **Live speed test, more ideas and combos (2.19.0):** the speed test shows what it measures from start to finish, on fast lines too. The Macros page offers 36 quick ideas (25 on Linux) and shows as many as fill the window without scrolling. The Sync page has 32 ready-made combos: for games, work, evenings and the seasons. On the Keyboard and Mouse pages just point at an effect: it tells what it does and the preview shows it. On Windows a macro triggered with Ctrl, Shift or Alt now sends exactly the keys you set.
 - **Every function tried one by one (2.18.1):** the Monitor page reads the monitors four times faster, the brightness hotkey steps in a fraction of a second, and tabs are built only when opened. The strong end of the night filter works too: it sets the strongest picture Windows allows and tells you when you have reached the limit. The remote view shows the real processor load, the speed test copies its result in the chosen unit, and impossible voltage readings are left out.
 - **Calmer interface (2.16):** neutral dark and light themes with a single blue accent, one set of line icons, a new flat logo; yellow and red appear only as warnings. A small LED dot in the menu shows the colour your keyboard, mouse and other lit devices are set to.
 - **Faster (2.16.1):** the window appears sooner, pages switch without freezing, and less processor time is used in the background (NVIDIA cards are read without starting a separate program).

@@ -36,7 +36,7 @@ while getattr(w, "_first_scan", False) and time.time() - t0 < 15:
 if hasattr(w, "speed"):
     w.speed.refresh_net = lambda: None                # no network lookups (they would show the public IP)
 pages = [("monitor", "monitor"), ("keyboard", "kb"), ("mouse", "ms"), ("headset", "hs"), ("rgb", "rgb"),
-         ("strips", "strips"), ("macros", "mc"), ("system", "sysp"), ("speedtest", "speed")]
+         ("strips", "strips"), ("macros", "mc"), ("system", "sysp"), ("speedtest", "speed"), ("combos", "sy")]
 n = 0
 for name, attr in pages:
     pg = getattr(w, attr, None)
@@ -44,15 +44,27 @@ for name, attr in pages:
         continue
     n += 1
     w.go_page(pg); wait(4500 if attr in ("sysp", "monitor") else 900)
+    if attr == "speed":                                    # an invented result: no real line or provider in the picture
+        for k, vals in (("down", (120, 310, 420, 470, 492, 500, 503)), ("up", (40, 130, 180, 196, 201, 200, 202))):
+            for i, v in enumerate(vals):
+                pg._show_sample(k, .1 * (i + 1), float(v))
+        pg.graph.show()
+        pg._show_finished({"ts": time.time(), "down": 503.0, "up": 202.0, "ping": 9.0, "ping_min": 8.0, "jitter": 1.2, "loss": 0.0,
+                           "bloat": "A", "bloat_ms": 6.0, "loaded": 15.0, "dns": 11.0, "gw": 1.0, "bytes": 40e6, "kind": "Ethernet",
+                           "adapter": "", "ssid": "", "server": "", "provider": "", "link": 1000}); wait(400)
+    if attr == "sy":                                       # the combos are further down
+        sc = w.stack.currentWidget(); sc.verticalScrollBar().setValue(sc.verticalScrollBar().maximum()); wait(400)
     w.grab().save(os.path.join(OUT, f"{n:02d}-{name}.png")); print("ok", name)
 w.close()
 
 # ---- keep the README grids (between the markers) in step with the images
-ALT = {"monitor": ("Monitor: felbontás, Hz, fényerő, HDR", "Monitor: resolution, Hz, brightness, HDR"),
+ALT = {"macros": ("Makrók: gyors ötletek", "Macros: quick ideas"), "combos": ("Szinkron: kész kombók", "Sync: ready-made combos"),
+       "keyboard": ("Billentyűzet: effektek élő előnézettel", "Keyboard: effects with a live preview"),
+       "monitor": ("Monitor: felbontás, Hz, fényerő, HDR", "Monitor: resolution, Hz, brightness, HDR"),
        "system": ("Rendszer: hőmérséklet, terhelés, fogyasztás", "System: temperatures, load, power"),
        "speedtest": ("Speedtest: internetsebesség és hálózati adatok", "Speedtest: internet speed and network details"),
-       "rgb": ("RGB eszközök", "RGB devices"), "keyboard": ("Billentyűzet", "Keyboard")}
-SHOW = ["monitor", "system", "speedtest", "rgb"]
+       "rgb": ("RGB eszközök", "RGB devices")}
+SHOW = ["monitor", "system", "speedtest", "macros", "combos", "keyboard"]
 files = {f.split("-", 1)[1][:-4]: f for f in os.listdir(OUT) if f.endswith(".png")}
 rd = os.path.join(ROOT, "README.md"); txt = open(rd, encoding="utf-8", newline="").read()
 a, b = "<!-- screenshots:start -->", "<!-- screenshots:end -->"

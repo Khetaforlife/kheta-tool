@@ -3734,7 +3734,7 @@ def _wrap_buttons(page, width):
         x = box.mapTo(page, QPoint(0, 0)).x()
         if box is not c and box.layout() is not None:
             x += box.layout().contentsMargins().left()
-        extra = 34 if isinstance(c, (QCheckBox, QRadioButton)) else 36
+        extra = 34 if isinstance(c, (QCheckBox, QRadioButton)) else 36 if c.icon().isNull() else 40 + c.iconSize().width()
         room = max(90, width - x - 18 - extra)
         want = full if fm.horizontalAdvance(full) <= room else _wrap_text(fm, full, room)
         if want != c.text():
@@ -4136,6 +4136,8 @@ class ComboCard(QPushButton):
         super().__init__()
         self.combo, self.custom, self.light_fn = combo, custom, light_fn
         self.t = 0.0; self._on = False
+        k, m = combo["keyboard"], combo["mouse"]
+        self._still, self._drawn = (k["effect"] == STEADY or k["brightness"] <= 0) and m["mode"] in ("static", "off"), None
         self.setFixedHeight(128); self.setMinimumWidth(170)
         self.setCursor(Qt.PointingHandCursor)
         self.setToolTip("Kattints az alkalmazáshoz · jobb klikk: törlés" if custom else COMBO_INFO.get(combo["name"], "Kattints az alkalmazáshoz"))
@@ -4152,9 +4154,16 @@ class ComboCard(QPushButton):
 
     def _tick(self, t):
         self._n = getattr(self, "_n", 0) + 1
+        if self._still:                         # nothing moves on it: drawn again only when the headset's light changes
+            light = self.light_fn()
+            if light != "multi":
+                if light != self._drawn:
+                    self._drawn = light; self.update()
+                return
         win = self.window()
         # the tile under the mouse animates at 10 fps, the others at 4 fps, all at 2 fps while another program is in front
-        if self._n % ((2 if self.underMouse() else 5) if win.isActiveWindow() else 10) == 0 and not win.isMinimized():
+        # (and a quarter of that where only the headset's slow colour change moves)
+        if self._n % (((2 if self.underMouse() else 5) if win.isActiveWindow() else 10) * (4 if self._still else 1)) == 0 and not win.isMinimized():
             self.t = t; self.update()
 
     def enterEvent(self, e):
@@ -15892,7 +15901,7 @@ class SpeedPage(Page):
 
     def _live_text(self):
         u, n = self.unit, self._now
-        self.live_lbl.setText(" · ".join([f"Ping: {n['ping']:.0f} ms"] * ("ping" in n)
+        self.live_lbl.setText(" · ".join(([f"Ping: {n['ping']:.0f} ms"] if "ping" in n else [])
                                          + [f"{tr(name)}: {mbit_text(n[k], u)} {u}" for k, name in (("down", "Letöltés"), ("up", "Feltöltés")) if k in n]))
 
     def _show_sample(self, kind, t, v):
