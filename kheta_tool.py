@@ -228,6 +228,23 @@ def _settings_read():
     return {}
 
 
+# Effects that did not work on the real devices (Prismo, Star Trek) -> what a saved setting gets in their place
+RETIRED_EFFECTS, RETIRED_MODES = {0: 4}, {"startrek": "flicker"}
+
+
+def _without_retired(x):
+    """Lighting saved anywhere in the settings (current one, own combos, program profiles) without the retired effects."""
+    if isinstance(x, dict):
+        if "color_index" in x and x.get("effect") in RETIRED_EFFECTS:
+            x["effect"] = RETIRED_EFFECTS[x["effect"]]
+        if isinstance(x.get("mode"), str) and "direction" in x:
+            x["mode"] = RETIRED_MODES.get(x["mode"], x["mode"])
+    for v in x.values() if isinstance(x, dict) else x if isinstance(x, list) else ():
+        if isinstance(v, (dict, list)):
+            _without_retired(v)
+    return x
+
+
 def settings_load():
     data = json.loads(json.dumps(settings_DEFAULTS))
     stored = _settings_read()
@@ -239,7 +256,7 @@ def settings_load():
     m = data["mouse"]
     if "colors" in m:  # older versions stored one colour per DPI level
         m.setdefault("color", (m.pop("colors") or [settings_DEFAULTS["mouse"]["color"]])[0])
-    return data
+    return _without_retired(data)
 
 
 _settings_lock = __import__("threading").RLock()
@@ -4165,12 +4182,18 @@ def labeled_slider(text, lo, hi, value, suffix="", label=96):
     return row, s
 
 
-def chip_grid(names, columns, checked):
+def chip_grid(names, columns, checked, skip=()):
+    """`skip`: choices that keep their number but are not offered."""
     grid = QGridLayout(); grid.setSpacing(8)
     group = QButtonGroup(); group.setExclusive(True)
     for i, name in enumerate(names):
         b = QPushButton(name); b.setObjectName("chip"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
-        group.addButton(b, i); grid.addWidget(b, i // columns, i % columns)
+        group.addButton(b, i)
+        if i not in skip:
+            grid.addWidget(b, grid.count() // columns, grid.count() % columns)
+    for i in skip:                              # the owner of the group keeps them alive, out of sight
+        group.button(i).hide()
+    group.skipped = [group.button(i) for i in skip]
     group.button(checked).setChecked(True)
     return grid, group
 
@@ -4612,7 +4635,7 @@ class KeyboardPage(Page):
     def __init__(self, win):
         super().__init__(win, "keyboard", "Billentyűzet", "Keresés…")
         c1, l1 = card("Effekt")
-        grid, self.effects = chip_grid(EFFECTS, 4, 0)
+        grid, self.effects = chip_grid(EFFECTS, 4, STEADY, RETIRED_EFFECTS)
         self.effects.setParent(self)
         self.effects.idToggled.connect(lambda *_: self._sync())
         l1.addLayout(grid)
@@ -4717,7 +4740,7 @@ class MousePage(Page):
         super().__init__(win, "mouse", "Egér", "Keresés…")
         self._loading = False
         c1, l1 = card("Világítási mód")
-        grid, self.modes = chip_grid([m[1] for m in MODES], 4, 0)
+        grid, self.modes = chip_grid([m[1] for m in MODES], 4, 0, [MODE_IDS.index(m) for m in RETIRED_MODES])
         self.modes.setParent(self)
         self.modes.idToggled.connect(lambda *_: self._sync())
         l1.addLayout(grid)
