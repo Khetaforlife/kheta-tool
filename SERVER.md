@@ -6,6 +6,16 @@
 
 A **Kheta Server** a Kheta Tool szerver-kiadása: terminálos, ablak nélküli program **Debianra és Archra** (Linux). Egyetlen fájl (`kheta_server.py`), csak a Python és a `psutil` kell hozzá.
 
+### Képek
+
+<p align="center">
+  <img src="docs/screenshots/server-fleet.png" width="98%" alt="Böngészős nézet: az összes gép egy oldalon">
+  <img src="docs/screenshots/server-terminal.png" width="54%" alt="Terminál: élő nézet">
+  <img src="docs/screenshots/server-status.png" width="44%" alt="Állapotoldal: elérhetőség-ellenőrzések">
+</p>
+
+A képeken kitalált gépek láthatók.
+
 ### Mit tud?
 
 - **Mérés:** processzor (magonként, load), memória + swap, lemezek (foglaltság, inode, I/O), hálózat (sebesség, kapcsolatok, hibák), hőmérsékletek és ventilátorok (Linuxon), NVIDIA videókártya, legnagyobb folyamatok, nyitott portok, belépett felhasználók.
@@ -60,6 +70,7 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 - Más hálózaton TLS-t is állíthatsz: `config set tls.cert /út/cert.pem`, `config set tls.key /út/key.pem` (önaláírt tanúsítványnál a másik oldalon `peers add ... --insecure`).
 - A beállításfájl a kulcsokat tartalmazza: Linuxon `/etc/kheta-server/config.json` (0640, `kheta-server` csoport). Ezért a `key`, `peers`, `watch` parancsokat `sudo`-val kell futtatni (vagy vedd fel magad a `kheta-server` csoportba Linuxon).
 - A Linux-szolgáltatás külön, jogosultság nélküli felhasználóval fut, megszorított systemd-beállításokkal.
+- Megújuló tanúsítvány (1.4.6): a megújított TLS-tanúsítványt a futó szerver egy percen belül átveszi, újraindítás nem kell. A kitiltás és a riasztások ideje nem függ a rendszerórától.
 - Hosszú üzem (1.4.1): a `server.log` 5 MB-nál forog (3 régi fájl marad); az ellenőrzés keménykorlátot kap még lassú névfeloldásnál is; ugyanarról a hibáról 10 percen belül legfeljebb 4 webhook-üzenet megy, a többi csak a naplóba; az `update` ellenőrző összeget kér (`--sha256` kézzel); a systemd-egység nulla jogosultsággal, memória- (300 MB) és szálkorláttal fut (`systemd-analyze security`: 3.3 OK).
 - Megerősítés (1.4): a tétlen kapcsolatot 15 mp után lezárja; egyszerre legfeljebb 64 kapcsolat és címenként 8; a más gépektől kapott szövegeket a weboldalak kikódolják; az `expose lan` csak TLS-sel megy; az `update` ellenőrző összeg (SHA-256) nélküli fájlt nem telepít; fordított proxy mögött a valódi kliens címét (`X-Forwarded-For`) tiltja, nem a proxyét; a `config set share_details false` elrejti az API-ból a felhasználóneveket, a belépett felhasználókat és a nyitott portokat.
 
@@ -75,6 +86,16 @@ A `watch` billentyűi: `←` / `→` vagy `Tab` gépváltás, `1`–`9` közvetl
 ## 🇬🇧 English
 
 **Kheta Server** is the server edition of Kheta Tool: a terminal, windowless program for **Debian and Arch** (Linux). One file (`kheta_server.py`); it needs only Python and `psutil`.
+
+### Pictures
+
+<p align="center">
+  <img src="docs/screenshots/server-fleet.png" width="98%" alt="Browser view: every machine on one page">
+  <img src="docs/screenshots/server-terminal.png" width="54%" alt="Terminal: live view">
+  <img src="docs/screenshots/server-status.png" width="44%" alt="Status page: availability checks">
+</p>
+
+The machines in the pictures are invented.
 
 ### Features
 
@@ -130,6 +151,7 @@ Keys in `watch`: `←` / `→` or `Tab` switch machine, `1`–`9` pick one, `s` 
 - On other networks you can also set up TLS: set `config set tls.cert /path/cert.pem` and `tls.key /path/key.pem` (for a self-signed certificate use `peers add ... --insecure` on the other side).
 - The config file holds the keys: `/etc/kheta-server/config.json` on Linux (0640, group `kheta-server`). So run `key`, `peers`, `watch` with `sudo` (or add yourself to the `kheta-server` group on Linux).
 - The Linux service runs as its own unprivileged user with hardened systemd settings.
+- Renewed certificate (1.4.6): the running server takes over a renewed TLS certificate within a minute, no restart needed. Lock-outs and alert delays do not depend on the system clock.
 - Long running (1.4.1): `server.log` rotates at 5 MB (3 old files kept); a check has a hard deadline even when name resolution hangs; at most 4 webhook messages about the same problem in 10 minutes (the rest go to the log only); `update` needs a checksum (`--sha256` by hand); the systemd unit runs with no capabilities and memory (300 MB) and task limits (`systemd-analyze security`: 3.3 OK).
 - Hardening (1.4): idle connections are closed after 15 s; at most 64 connections at once and 8 per address; every text from other machines is escaped in the web pages; `expose lan` works only with TLS; `update` refuses a file without a SHA-256 checksum; behind a reverse proxy the real client address (`X-Forwarded-For`) is locked out, not the proxy; `config set share_details false` hides user names, logged-in users and open ports from the API.
 

@@ -2535,7 +2535,7 @@ button{cursor:pointer;background:#8b5cff;border:0}main{display:grid;grid-templat
 .card{background:#15141d;border:1px solid #2a2739;border-radius:14px;padding:14px}.card h2{margin:0 0 2px;font-size:16px}
 .sub{color:#8e8aa6;font-size:12px;margin-bottom:10px}.row{display:flex;align-items:center;gap:8px;margin:5px 0}.row span:first-child{width:74px;color:#a9a5c0}
 .bar{flex:1;height:8px;border-radius:5px;background:#252336;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#8b5cff,#00d4ff)}
-.bar i.w{background:#ffd166}.bar i.b{background:#ff5c7a}.val{width:64px;text-align:right}.bad{color:#ff5c7a}.ok{color:#5cf0a0}
+.bar i.w{background:#ffd166}.bar i.b{background:#ff5c7a}.val{min-width:122px;text-align:right;white-space:nowrap}.bad{color:#ff5c7a}.ok{color:#5cf0a0}
 .alert{background:#2a1520;border:1px solid #5a2236;border-radius:8px;padding:5px 8px;margin:4px 0;font-size:12px}small{color:#8e8aa6}
 </style></head><body><header><h1><b>Kheta</b> Server</h1><input id="k" type="password" placeholder="API-kulcs" size="30"><button onclick="go()">Mutasd</button></header>
 <main id="m"></main><script>
@@ -2549,7 +2549,7 @@ function card(f){if(!f.ok)return `<div class="card"><h2>${esc(f.name)}</h2><div 
 if(!c)return `<div class="card"><h2>${esc(f.name)}</h2><div class="sub">mérés indul…</div></div>`;
 let h=`<div class="card"><h2>${esc(s.machine.name)}</h2><div class="sub">${esc(s.machine.os)} · üzemidő ${up(s.machine.uptime)}</div>`;
 for(const a of s.alerts)h+=`<div class="alert">⚠ ${esc(a.message)}</div>`;
-h+=bar('CPU',c.percent)+bar('Memória',m.percent,hb(m.used)+'/'+hb(m.total));
+h+=bar('CPU',c.percent)+bar('Memória',m.percent,hb(m.used)+' / '+hb(m.total));
 for(const d of s.disks.slice(0,4))h+=bar(esc(d.mount.length>9?'…'+d.mount.slice(-8):d.mount),d.percent);
 h+=`<div class="row"><span>Hálózat</span><span>↓ ${hb(s.network.rx_rate)}/s &nbsp; ↑ ${hb(s.network.tx_rate)}/s</span></div>`;
 if(c.load)h+=`<div class="row"><span>Load</span><span>${c.load.map(x=>x.toFixed(2)).join(' · ')}</span></div>`;
@@ -3079,6 +3079,8 @@ def cmd_key(cfg, a):
             return die(str(e))
         print(f"Új kulcs '{k['name']}':\n  " + paint(k["key"], BOLD, GREEN))
     elif a.action == "remove":
+        if a.name not in [k["name"] for k in cfg["keys"]]:
+            return die(f"Nincs ilyen kulcs: {a.name}")
         if len(cfg["keys"]) <= 1:
             return die("Az utolsó kulcsot nem lehet törölni (különben nem érné el senki).")
         n = len(cfg["keys"])
