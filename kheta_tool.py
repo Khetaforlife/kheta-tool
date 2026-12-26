@@ -295,6 +295,26 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    '○ Még be kell tanítani': '○ Has to be taught first',
+    'Gombok betanítása': 'Teach the buttons',
+    'Betanítás': 'Teach',
+    'Nincs ilyen, tovább': 'It has none, next',
+    'Eredeti kiosztás': 'Original layout',
+    'Bal ravasz (LT / L2)': 'Left trigger (LT / L2)',
+    'Jobb ravasz (RT / R2)': 'Right trigger (RT / R2)',
+    'Középső gomb (Xbox, PS, Home)': 'Middle button (Xbox, PS, Home)',
+    'Bal kar jobbra': 'Left stick to the right',
+    'Bal kar lefelé': 'Left stick down',
+    'Jobb kar jobbra': 'Right stick to the right',
+    'Jobb kar lefelé': 'Right stick down',
+    'Nyomd meg a kontrolleren, aztán engedd el:': 'Press it on the controller, then let go:',
+    'Ezt a kontrollert a program látja, de a gombjait még nem ismeri. Tanítsd meg neki: sorban megkér egy-egy gombra.': 'The program sees this controller but does not know its buttons yet. Teach it: it asks for the buttons one by one.',
+    'Ezt a kiosztást te tanítottad be.': 'You taught this layout.',
+    'Nem jó gomb világít a képen? Tanítsd meg a programnak, melyik hol van.': 'Does the wrong button light up in the picture? Teach the program which one is where.',
+    'Nem tanultam meg semmit: legalább két gomb kell.': 'Nothing was learned: at least two buttons are needed.',
+    'A program megtanulta a kontroller gombjait': 'The program has learned the buttons of the controller',
+    'még ismeretlen': 'not known yet',
+    'Előző': 'Previous',
     'Nem rezeg? A vevő akkor is látszik, ha a kontroller ki van kapcsolva: nyomd meg a Home gombot. A rezgés erejét a kontrolleren az M gomb és az iránygomb fel állítja feljebb, az M és a le lejjebb; a legalsó fokozat kikapcsolja.': 'No vibration? The receiver is shown even when the controller is off: press the Home button. On the controller, M and D-pad up make the vibration stronger, M and down weaker; the lowest level turns it off.',
     'Nem rezeg? Nézd meg, be van-e kapcsolva a kontroller, és nincs-e rajta vagy a gyári programjában kikapcsolva a rezgés.': 'No vibration? Check that the controller is on, and that vibration is not turned off on it or in its own software.',
     'Xbox-kompatibilis (XInput)': 'Xbox compatible (XInput)',
@@ -323,8 +343,8 @@ EN_TEXT = {
     '▼  Gombok beállítása': '▼  Set up the buttons',
     '▲  Gombok elrejtése': '▲  Hide the buttons',
     'Támogatott kontrollerek': 'Supported controllers',
-    'Xbox (360, One, Series, Elite), PlayStation (DualShock 3 és 4, DualSense, Edge), Nintendo (Switch és Switch 2 Pro, Joy-Con, GameCube, Wii), Steam Controller, Steam Deck, 8BitDo, Flydigi, GameSir, HORI, Logitech, NVIDIA Shield, Google Stadia, Amazon Luna, és több száz további USB-s és Bluetooth-os kontroller. A rezgés és a fény csak ott állítható, ahol maga a kontroller engedi.': 'Xbox (360, One, Series, Elite), PlayStation (DualShock 3 and 4, DualSense, Edge), Nintendo (Switch and Switch 2 Pro, Joy-Con, GameCube, Wii), Steam Controller, Steam Deck, 8BitDo, Flydigi, GameSir, HORI, Logitech, NVIDIA Shield, Google Stadia, Amazon Luna, and hundreds of other USB and Bluetooth controllers. Vibration and light can only be set where the controller itself allows it.',
-    'A kontroller fénye, a rezgés és az egér mód beállításai az alapértékekre állnak.': 'The light of the controller, the vibration and the mouse mode return to their defaults.',
+    'Xbox (360, One, Series, Elite), PlayStation (DualShock 3 és 4, DualSense, Edge), Nintendo (Switch és Switch 2 Pro, Joy-Con, GameCube, Wii), Steam Controller, Steam Deck, 8BitDo, Flydigi, GameSir, HORI, Logitech, NVIDIA Shield, Google Stadia, Amazon Luna, és több mint ezer további USB-s és Bluetooth-os kontroller. Amelyiket nem ismeri, azt meg lehet tanítani neki. A rezgés és a fény csak ott állítható, ahol maga a kontroller engedi.': 'Xbox (360, One, Series, Elite), PlayStation (DualShock 3 and 4, DualSense, Edge), Nintendo (Switch and Switch 2 Pro, Joy-Con, GameCube, Wii), Steam Controller, Steam Deck, 8BitDo, Flydigi, GameSir, HORI, Logitech, NVIDIA Shield, Google Stadia, Amazon Luna, and more than a thousand other USB and Bluetooth controllers. One that it does not know can be taught. Vibration and light can only be set where the controller itself allows it.',
+    'A kontroller fénye, a rezgés és az egér mód beállításai az alapértékekre állnak, a betanított kiosztások törlődnek.': 'The light of the controller, the vibration and the mouse mode return to their defaults, and taught layouts are deleted.',
     'Az SDL 3 könyvtár hiányzik. Telepítsd a libsdl3-0 (Debian, Ubuntu) vagy az sdl3 (Arch) csomagot.': 'The SDL 3 library is missing. Install the package libsdl3-0 (Debian, Ubuntu) or sdl3 (Arch).',
     'A kontrollerek kezeléséhez szükséges fájl (SDL3.dll) hiányzik. Telepítsd újra a Kheta Toolt.': 'The file needed for controllers (SDL3.dll) is missing. Install Kheta Tool again.',
     'A kontrollerek kezelése hibára futott. Indítsd újra a Kheta Toolt.': 'Handling the controllers failed. Start Kheta Tool again.',
@@ -5601,21 +5621,132 @@ PAD_MAP = {"south": "lclick", "east": "rclick", "west": "enter", "north": "osk",
 if not IS_WIN:
     PAD_ACTIONS.pop("osk"); PAD_MAP["north"] = "tab"
 PAD_DEFAULTS = {"color": "#7c5cff", "led": False, "in_combos": True, "mouse": False, "pause": True, "speed": 5, "strong": 70, "weak": 70,
-                "map": PAD_MAP}
+                "map": PAD_MAP, "maps": {}}
 
 
 PAD_MAKERS = {0x3537: "GameSir", 0x2DC8: "8BitDo", 0x046D: "Logitech", 0x0F0D: "HORI", 0x1532: "Razer", 0x0E6F: "PDP",
               0x20D6: "PowerA", 0x24C6: "PowerA", 0x045E: "Xbox"}
-PAD_MODELS = {(0x3537, 0x1040): "GameSir Nova Lite"}            # receivers that only say "XBOX 360 For Windows"
+from functools import lru_cache  # noqa: E402
+
+PAD_ADVICE = {(0x3537, 0x1040)}                      # has its own vibration setting: M + D-pad
+
+
+def _pad_db():
+    here = Path(getattr(sys, "_MEIPASS", None) or Path(__file__).resolve().parent)
+    return next((f for f in (here / "gamecontrollerdb.txt", here / "data" / "gamecontrollerdb.txt") if f.is_file()), None)
+
+
+@lru_cache(maxsize=None)
+def pad_model(vid, pid):
+    """The name of a controller that only says "XInput Controller", from our list."""
+    f = _pad_db()
+    if not f or not vid:
+        return ""
+    own = f"#N {vid:04x}{pid:04x} "; guid = f"{vid & 255:02x}{vid >> 8:02x}0000{pid & 255:02x}{pid >> 8:02x}0000"
+    for line in f.read_text("utf-8", "replace").splitlines():
+        if line.startswith(own):
+            return line[len(own):]
+        if line[8:24] == guid and line[:1] != "#":
+            return line.split(",", 2)[1]
+    return ""
+
+
+# teaching: what is asked for, in this order (SDL's name, our text, kind)
+PAD_TEACH = (("a", "south", "b"), ("b", "east", "b"), ("x", "west", "b"), ("y", "north", "b"),
+             ("dpup", "up", "b"), ("dpdown", "down", "b"), ("dpleft", "left", "b"), ("dpright", "right", "b"),
+             ("leftshoulder", "lb", "b"), ("rightshoulder", "rb", "b"), ("lefttrigger", "Bal ravasz (LT / L2)", "t"),
+             ("righttrigger", "Jobb ravasz (RT / R2)", "t"), ("back", "back", "b"), ("start", "start", "b"), ("guide", "Középső gomb (Xbox, PS, Home)", "b"),
+             ("leftstick", "ls", "b"), ("rightstick", "rs", "b"),
+             ("leftx", "Bal kar jobbra", "s"), ("lefty", "Bal kar lefelé", "s"), ("rightx", "Jobb kar jobbra", "s"), ("righty", "Jobb kar lefelé", "s"))
+
+
+class PadTeacher:
+    """Turns what the user presses into SDL's layout line. feed() gets the raw state again and again; True when a step is done."""
+
+    def __init__(self, steps=PAD_TEACH):
+        self.steps, self.i, self.got, self.rest = steps, 0, {}, None
+        self._new()
+
+    def _new(self):
+        self.b, self.h, self.lo, self.hi, self.quiet, self.calm = None, None, None, None, 0, 0
+
+    @property
+    def step(self):
+        return self.steps[self.i] if self.i < len(self.steps) else None
+
+    def skip(self):
+        self.i += 1; self._new(); self.rest = None
+
+    def back(self):
+        if self.i:
+            self.i -= 1; self.got.pop(self.steps[self.i][0], None); self._new(); self.rest = None
+
+    def feed(self, buttons, axes, hats):
+        if not self.step:
+            return False
+        if self.rest is None:                    # begins only with everything let go
+            if buttons or any(hats):
+                self.quiet = 0; return False
+            if self.quiet and max((abs(a - b) for a, b in zip(axes, self._last)), default=0) > 0.05:
+                self.quiet = 0
+            self.quiet += 1; self._last = axes
+            if self.quiet > 8:
+                self.rest = axes; self.lo, self.hi = list(axes), list(axes)
+            return False
+        name, _t, kind = self.step
+        if buttons and self.b is None:
+            self.b = min(buttons)
+        for n, v in enumerate(hats):
+            if v and self.h is None and v in (1, 2, 4, 8):
+                self.h = (n, v)
+        self.lo = [min(a, b) for a, b in zip(self.lo, axes)]; self.hi = [max(a, b) for a, b in zip(self.hi, axes)]
+        # the axis that went furthest from where it rests, and whether it is back again
+        ax = max(range(len(axes)), key=lambda i: max(self.hi[i] - self.rest[i], self.rest[i] - self.lo[i]), default=None)
+        moved = 0 if ax is None else max(self.hi[ax] - self.rest[ax], self.rest[ax] - self.lo[ax])
+        up = moved and self.hi[ax] - self.rest[ax] >= self.rest[ax] - self.lo[ax]
+        axis = moved > 0.55
+        still = max((abs(a - b) for a, b in zip(axes, self._last)), default=0) < 0.04; self._last = axes
+        held = buttons or any(hats) or axis and abs(axes[ax] - (self.hi[ax] if up else self.lo[ax])) < 0.4
+        self.calm = self.calm + 1 if still and not held else 0
+        if self.calm < 4:
+            return False                         # held, or still on its way back
+        if axis and kind == "t" and abs(self.rest[ax]) < 0.3 and self.lo[ax] < -0.6 and self.hi[ax] > 0.6:
+            up, full = True, True                # said 0 until it was first touched; it really rests at -1
+        else:
+            full = abs(self.rest[ax]) > 0.6 if axis else False
+        if kind == "s":
+            what = f"a{ax}" + ("" if up else "~") if axis else None
+        elif kind == "t" and axis:
+            what = (f"a{ax}" + ("" if up else "~")) if full else f"{'+' if up else '-'}a{ax}"
+        elif self.b is not None:
+            what = f"b{self.b}"
+        elif self.h:
+            what = f"h{self.h[0]}.{self.h[1]}"
+        elif axis:
+            what = f"{'+' if up else '-'}a{ax}"
+        else:
+            return False
+        if what is None or what in self.got.values():
+            self._new(); self.rest = None; return False      # a button at a stick step, or one that is already taken
+        self.got[name] = what; self.skip()
+        return True
+
+    def line(self, guid, name):
+        return f"{guid},{name.replace(',', ' ')}," + "".join(f"{k}:{v}," for k, v in self.got.items())
+
 
 
 class PadState:
     """What a controller shows right now; replaced as a whole by the thread, only read by the window."""
     __slots__ = ("id", "name", "type", "vid", "pid", "serial", "wireless", "battery", "power", "caps", "labels", "gyro", "touch",
-                 "xinput", "down", "axes")
+                 "xinput", "known", "guid", "down", "axes")
 
     def info(self):
-        return (self.id, self.name, self.wireless, self.battery, self.power)
+        return (self.id, self.known, self.name, self.wireless, self.battery, self.power)
+
+
+class PadGuid(ctypes.Structure):
+    _fields_ = [("data", ctypes.c_uint8 * 16)]
 
 
 def _pad_library():
@@ -5641,7 +5772,12 @@ def _pad_library():
                 ("GetGamepadAxis", ctypes.c_int16, (P, I)), ("GetGamepadButtonLabel", I, (P, I)), ("GetNumGamepadTouchpads", I, (P,)),
                 ("GamepadHasSensor", B, (P, I)), ("RumbleGamepad", B, (P, U16, U16, U32)), ("RumbleGamepadTriggers", B, (P, U16, U16, U32)),
                 ("SetGamepadLED", B, (P, U8, U8, U8)), ("SetGamepadPlayerIndex", B, (P, I)), ("SetJoystickEventsEnabled", None, (B,)),
-                ("SetGamepadEventsEnabled", None, (B,))):
+                ("SetGamepadEventsEnabled", None, (B,)), ("AddGamepadMapping", I, (S,)), ("SetGamepadMapping", B, (U32, S)),
+                ("UpdateJoysticks", None, ()), ("GetJoysticks", P, (P,)), ("OpenJoystick", P, (U32,)), ("CloseJoystick", None, (P,)),
+                ("JoystickConnected", B, (P,)), ("GetJoystickName", S, (P,)), ("GetJoystickVendor", U16, (P,)), ("GetJoystickProduct", U16, (P,)),
+                ("GetJoystickGUID", PadGuid, (P,)), ("GUIDToString", None, (PadGuid, P, I)), ("GetNumJoystickButtons", I, (P,)),
+                ("GetNumJoystickAxes", I, (P,)), ("GetNumJoystickHats", I, (P,)), ("GetJoystickButton", B, (P, I)),
+                ("GetJoystickAxis", ctypes.c_int16, (P, I)), ("GetJoystickHat", U8, (P, I)), ("GetJoystickConnectionState", I, (P,))):
             f = getattr(lib, "SDL_" + name); f.restype, f.argtypes = res, args
         return lib
     return None
@@ -5658,6 +5794,7 @@ class PadEngine(QObject):
         self.pads, self.needs, self.cfg = [], {}, PAD_DEFAULTS
         self.jobs, self.wake, self.lock = queue.SimpleQueue(), threading.Event(), threading.Lock()
         self.thread, self.missing, self.pause = None, False, False
+        self.watch, self.raw, self.again = None, None, False      # teaching: the controller asked for, its raw state; start over
 
     def need(self, key, on, what="page"):
         with self.lock:
@@ -5699,24 +5836,26 @@ class PadEngine(QObject):
             self.missing = True; self.changed.emit(); return
         # our keyboard and mouse are never asked anything by SDL (the Thor 303 stops typing when its name is read too often)
         for k, v in ((b"SDL_HIDAPI_IGNORE_DEVICES", b"0x331a/0x0000,0x30fa/0x0000"), (b"SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", b"1"),
-                     (b"SDL_NO_SIGNAL_HANDLERS", b"1"), (b"SDL_JOYSTICK_HIDAPI_STEAM", b"1"), (b"SDL_JOYSTICK_HIDAPI_PS3", b"1")):
+                     (b"SDL_NO_SIGNAL_HANDLERS", b"1"), (b"SDL_JOYSTICK_HIDAPI_STEAM", b"1"), (b"SDL_JOYSTICK_HIDAPI_WII", b"1"),
+                     (b"SDL_JOYSTICK_HIDAPI_PS3_SIXAXIS_DRIVER", b"1")):       # DualShock 3 with Sony's driver on Windows
             sdl.SDL_SetHint(k, v)
         if not sdl.SDL_InitSubSystem(0x2000):
             raise OSError((sdl.SDL_GetError() or b"SDL").decode("utf-8", "replace"))
-        handles, mouse = {}, PadMouse()
+        handles, others, mouse = {}, {}, PadMouse()
         try:
-            here = Path(getattr(sys, "_MEIPASS", None) or Path(__file__).resolve().parent)
-            db = next((f for f in (here / "gamecontrollerdb.txt", here / "data" / "gamecontrollerdb.txt") if f.is_file()), None)
+            self.again, db = False, _pad_db()
             if db:
                 sdl.SDL_AddGamepadMappingsFromFile(str(db).encode("utf-8"))
+            for line in dict(self.cfg.get("maps") or {}).values():        # layouts the user taught
+                sdl.SDL_AddGamepadMapping(line.encode("utf-8"))
             sdl.SDL_SetGamepadEventsEnabled(False); sdl.SDL_SetJoystickEventsEnabled(False)     # we ask; nobody reads the event queue
             slow, last = 0.0, time.perf_counter()
-            while self.needs:
+            while self.needs and not self.again:
                 now = time.perf_counter()
-                sdl.SDL_UpdateGamepads()
+                sdl.SDL_UpdateJoysticks()
                 if now >= slow:                  # who is there, batteries: twice a second is enough
                     slow = now + 0.5
-                    self._look(sdl, handles)
+                    self._look(sdl, handles); self._look_others(sdl, handles, others)
                     mouse.look(self.cfg.get("pause", True))
                 pads = []
                 for h, p in handles.values():
@@ -5728,12 +5867,17 @@ class PadEngine(QObject):
                     q.down = frozenset(n for i, n in enumerate(PAD_BUTTONS) if sdl.SDL_GetGamepadButton(h, i))
                     q.axes = tuple(max(-1.0, sdl.SDL_GetGamepadAxis(h, i) / 32767) for i in range(6))
                     pads.append(q)
+                pads += [p for _j, p in others.values()]
+                self._raw(sdl)
                 was = [p.info() for p in self.pads]
                 self.pads = pads
                 if was != [p.info() for p in pads]:
                     self.changed.emit()
                 while not self.jobs.empty():
                     pid, job, args = self.jobs.get()
+                    if job == "Teach":
+                        sdl.SDL_SetGamepadMapping(pid, args[0].encode("utf-8")); slow = 0.0
+                        continue
                     h = handles.get(pid, (None,))[0]
                     if h:
                         getattr(sdl, "SDL_" + job)(h, *args)
@@ -5748,14 +5892,62 @@ class PadEngine(QObject):
                     mouse.step([], 0, now, self.cfg)
                 last = now
                 self.wake.clear()
-                idle = not pads or kinds == {"led"}
+                idle = (not pads or kinds == {"led"}) and self.watch is None
                 if self.needs and self.jobs.empty():
                     self.wake.wait(0.5 if idle else 0.008 if "mouse" in kinds and not self.pause and not mouse.game else 0.016)
         finally:
             mouse.step([], 0, 0, self.cfg); mouse.close()
             for h, _p in handles.values():
                 sdl.SDL_CloseGamepad(h)
+            for j, _p in others.values():
+                sdl.SDL_CloseJoystick(j)
+            if self._rawj:
+                sdl.SDL_CloseJoystick(self._rawj[1]); self._rawj = None
             sdl.SDL_QuitSubSystem(0x2000)
+
+    _rawj = None
+
+    def _raw(self, sdl):
+        """While a controller is being taught: its buttons, axes and hats as the device numbers them."""
+        if self._rawj and self._rawj[0] != self.watch:
+            sdl.SDL_CloseJoystick(self._rawj[1]); self._rawj = None; self.raw = None
+        if self.watch is None:
+            return
+        if not self._rawj:
+            j = sdl.SDL_OpenJoystick(self.watch)
+            if not j:
+                self.raw = None; return
+            self._rawj = (self.watch, j)
+        j = self._rawj[1]
+        self.raw = None if not sdl.SDL_JoystickConnected(j) else (
+            frozenset(i for i in range(sdl.SDL_GetNumJoystickButtons(j)) if sdl.SDL_GetJoystickButton(j, i)),
+            tuple(max(-1.0, sdl.SDL_GetJoystickAxis(j, i) / 32767) for i in range(sdl.SDL_GetNumJoystickAxes(j))),
+            tuple(sdl.SDL_GetJoystickHat(j, i) for i in range(sdl.SDL_GetNumJoystickHats(j))))
+
+    @staticmethod
+    def _guid(sdl, j):
+        buf = ctypes.create_string_buffer(33); sdl.SDL_GUIDToString(sdl.SDL_GetJoystickGUID(j), buf, 33)
+        return buf.value.decode("ascii")
+
+    def _look_others(self, sdl, handles, others):
+        """Controllers without a known layout: shown too, and can be taught."""
+        n = ctypes.c_int(); ids = sdl.SDL_GetJoysticks(ctypes.byref(n))
+        now = [i for i in (ctypes.c_uint32 * n.value).from_address(ids) if i not in handles] if ids else []
+        if ids:
+            sdl.SDL_free(ids)
+        for i in [i for i in others if i not in now]:
+            sdl.SDL_CloseJoystick(others.pop(i)[0])
+        for i in now:
+            j = None if i in others else sdl.SDL_OpenJoystick(i)
+            if not j:
+                continue
+            p = PadState(); p.id, p.known, p.xinput, p.type = i, False, False, 0
+            p.vid, p.pid = sdl.SDL_GetJoystickVendor(j), sdl.SDL_GetJoystickProduct(j)
+            p.name = pad_model(p.vid, p.pid) or (sdl.SDL_GetJoystickName(j) or b"").decode("utf-8", "replace") or "Kontroller"
+            p.serial, p.guid, p.caps, p.labels, p.gyro, p.touch = "", self._guid(sdl, j), set(), ("", "", "", ""), False, False
+            p.battery, p.power, p.wireless = -1, 0, sdl.SDL_GetJoystickConnectionState(j) == 2
+            p.down, p.axes = frozenset(), (0.0,) * 6
+            others[i] = (j, p)
 
     def _look(self, sdl, handles):
         n = ctypes.c_int()
@@ -5775,8 +5967,11 @@ class PadEngine(QObject):
             p.name = (sdl.SDL_GetGamepadName(h) or b"").decode("utf-8", "replace") or "Kontroller"
             p.type, p.vid, p.pid = sdl.SDL_GetGamepadType(h), sdl.SDL_GetGamepadVendor(h), sdl.SDL_GetGamepadProduct(h)
             p.xinput = p.name.startswith("XInput")        # Windows' general Xbox driver: it hides the real name
-            if p.xinput and p.vid in PAD_MAKERS:
-                p.name = PAD_MODELS.get((p.vid, p.pid)) or f"{PAD_MAKERS[p.vid]} Controller"
+            if p.xinput:
+                p.name = pad_model(p.vid, p.pid) or (f"{PAD_MAKERS[p.vid]} Controller" if p.vid in PAD_MAKERS else p.name)
+            p.known = True; j = sdl.SDL_OpenJoystick(i); p.guid = self._guid(sdl, j) if j else ""
+            if j:
+                sdl.SDL_CloseJoystick(j)
             p.serial = (sdl.SDL_GetGamepadSerial(h) or b"").decode("ascii", "replace")
             p.caps = {c for c in ("rumble", "trigger_rumble", "rgb_led", "mono_led", "player_led")
                       if sdl.SDL_GetBooleanProperty(pr, b"SDL.joystick.cap." + c.encode(), False)}
@@ -6061,6 +6256,18 @@ class ControllerPage(Page):
         self.none = _hint(""); self.il.addWidget(self.none); self.il.addStretch(1)
         row = QHBoxLayout(); row.setSpacing(16); row.addWidget(pc, 3); row.addWidget(ic, 2); self.outer.addLayout(row)
 
+        self.teach_card, l = card("Gombok betanítása")
+        self.teach_note = _hint(""); l.addWidget(self.teach_note)
+        self.teach_text = QLabel(""); self.teach_text.setStyleSheet("font-size:20px; font-weight:600;"); self.teach_text.setWordWrap(True); l.addWidget(self.teach_text)
+        r = QHBoxLayout(); r.setSpacing(8)
+        self.teach_go = _btn("Betanítás", "primary", self.teach_start); self.teach_skip = _btn("Nincs ilyen, tovább", fn=lambda: self._teach_step("skip"))
+        self.teach_back = _btn("Előző", fn=lambda: self._teach_step("back")); self.teach_end = _btn("Mégse", fn=self.teach_stop)
+        self.teach_drop = _btn("Eredeti kiosztás", fn=self.teach_forget)
+        for b in (self.teach_go, self.teach_skip, self.teach_back, self.teach_end, self.teach_drop):
+            r.addWidget(b)
+        r.addStretch(1); l.addLayout(r)
+        self.teacher = None; self._teach_t = QTimer(self); self._teach_t.setInterval(16); self._teach_t.timeout.connect(self._teach_tick)
+
         self.sticks_card, l = card("Karok ellenőrzése")
         l.addWidget(_hint("Körözz a karokkal, aztán engedd el őket egy másodpercre. A program megméri, mennyire állnak vissza középre."))
         self.sticks = StickView(self.pad); l.addWidget(self.sticks)
@@ -6115,14 +6322,14 @@ class ControllerPage(Page):
         self.known, l = card("Támogatott kontrollerek")
         l.addWidget(_hint("Xbox (360, One, Series, Elite), PlayStation (DualShock 3 és 4, DualSense, Edge), Nintendo (Switch és Switch 2 Pro, Joy-Con, "
                           "GameCube, Wii), Steam Controller, Steam Deck, 8BitDo, Flydigi, GameSir, HORI, Logitech, NVIDIA Shield, Google Stadia, "
-                          "Amazon Luna, és több száz további USB-s és Bluetooth-os kontroller. "
+                          "Amazon Luna, és több mint ezer további USB-s és Bluetooth-os kontroller. Amelyiket nem ismeri, azt meg lehet tanítani neki. "
                           "A rezgés és a fény csak ott állítható, ahol maga a kontroller engedi."))
-        for w in (self.sticks_card, self.rumble_card, self.led_card, self.player_card, self.mouse_card, self.known):
+        for w in (self.sticks_card, self.rumble_card, self.led_card, self.player_card, self.mouse_card, self.teach_card, self.known):
             self.outer.addWidget(w)
         self.outer.addStretch(1)
         self._drift_t = QTimer(self); self._drift_t.setInterval(300); self._drift_t.timeout.connect(self._show_drift)
         pad_engine.changed.connect(self.refresh); pad_engine.paused.connect(self._paused); pad_engine.failed.connect(self._failed)
-        self.enable_reset(("controller",), "A kontroller fénye, a rezgés és az egér mód beállításai az alapértékekre állnak.")
+        self.enable_reset(("controller",), "A kontroller fénye, a rezgés és az egér mód beállításai az alapértékekre állnak, a betanított kiosztások törlődnek.")
         self.refresh(); self._needs()
 
     # ---- what is needed from the thread
@@ -6131,13 +6338,70 @@ class ControllerPage(Page):
         pad_engine.need(self.key + "l", self.cfg["led"], "led")
 
     def shutdown(self):
-        pad_engine.close(self.key, self.key + "m", self.key + "l")
+        self.teach_stop(); pad_engine.close(self.key, self.key + "m", self.key + "l")
 
     def showEvent(self, e):
         super().showEvent(e); pad_engine.need(self.key, True); self._drift_t.start()
 
     def hideEvent(self, e):
-        super().hideEvent(e); pad_engine.need(self.key, False); self._drift_t.stop()
+        super().hideEvent(e); self.teach_stop(); pad_engine.need(self.key, False); self._drift_t.stop()
+
+    # ---- teaching
+    def teach_start(self):
+        p = self.pad()
+        if p:
+            self.sel, self.teacher = p.id, PadTeacher(); pad_engine.pause = True; pad_engine.watch = p.id; pad_engine.wake.set()
+            self._teach_t.start(); self._teach_show()
+
+    def teach_stop(self):
+        if self.teacher:
+            self.teacher = None; self._teach_t.stop(); pad_engine.watch = None; pad_engine.pause = False; self._teach_show()
+
+    def _teach_step(self, what):
+        if self.teacher:
+            getattr(self.teacher, what)(); self._teach_next()
+
+    def _teach_tick(self):
+        p = self.pad()
+        if not p or p.id != pad_engine.watch:
+            self.teach_stop(); self.refresh(); return
+        raw = pad_engine.raw
+        if raw and self.teacher.feed(*raw):
+            self._teach_next()
+
+    def _teach_next(self):
+        t, p = self.teacher, self.pad()
+        if t.step or not p:
+            self._teach_show(); return
+        if len(t.got) < 2:
+            self.teach_stop(); self.win.status("Nem tanultam meg semmit: legalább két gomb kell.", error=True); return
+        line = t.line(p.guid, p.name)
+        self.cfg["maps"] = {**self.cfg.get("maps", {}), p.guid: line}; self.win.save_state()
+        pad_engine.do(p.id, "Teach", line); self.teach_stop(); self.refresh(); self.win.toast_text("A program megtanulta a kontroller gombjait")
+
+    def teach_forget(self):
+        p = self.pad()
+        if p:
+            self.cfg["maps"] = {k: v for k, v in self.cfg.get("maps", {}).items() if k != p.guid}; self.win.save_state()
+            pad_engine.again = True; pad_engine.wake.set()
+
+    def _teach_show(self):
+        p, t = self.pad(), self.teacher
+        self.teach_card.setVisible(bool(p))
+        if not p:
+            return
+        own = p.guid in self.cfg.get("maps", {})
+        self.teach_go.setVisible(not t); self.teach_drop.setVisible(not t and own); self.teach_text.setVisible(bool(t))
+        for b in (self.teach_skip, self.teach_back, self.teach_end):
+            b.setVisible(bool(t))
+        if t:
+            what = t.step[1]; self.teach_back.setEnabled(t.i > 0)
+            self.teach_note.setText(f"{t.i + 1} / {len(t.steps)} · " + tr("Nyomd meg a kontrolleren, aztán engedd el:"))
+            self.teach_text.setText(tr(PAD_NAMES.get(what, what)))
+        else:
+            self.teach_note.setText("Ezt a kontrollert a program látja, de a gombjait még nem ismeri. Tanítsd meg neki: sorban megkér egy-egy gombra." if not p.known
+                                    else "Ezt a kiosztást te tanítottad be." if own
+                                    else "Nem jó gomb világít a képen? Tanítsd meg a programnak, melyik hol van.")
 
     # ---- state
     def pad(self):
@@ -6158,7 +6422,10 @@ class ControllerPage(Page):
             self._chips = sig; _clear(self.pick)
             if sig:
                 ch = Chips([(f"{i + 1}. {n}", k) for i, (k, n) in enumerate(sig)], p.id); ch.chosen.connect(self._select); self.pick.addWidget(ch)
-        self.set_present(bool(p)); self.sub.setText(p.name if p else "Gombok, karok, rezgés, fény, és egér a kontrollerről")
+        self.set_present(bool(p))
+        if p and not p.known:
+            self.pill.setText("○ Még be kell tanítani"); self.pill.setStyleSheet("color:#e5b454;")
+        self.sub.setText(p.name if p else "Gombok, karok, rezgés, fény, és egér a kontrollerről")
         for a, b in self.rows.values():
             a.setVisible(bool(p)); b.setVisible(bool(p))
         self.none.setVisible(not p)
@@ -6167,12 +6434,12 @@ class ControllerPage(Page):
                           else "A kontrollerek kezeléséhez szükséges fájl (SDL3.dll) hiányzik. Telepítsd újra a Kheta Toolt." if pad_engine.missing
                           else "Csatlakoztass egy kontrollert USB-kábellel, a saját vevőjével vagy Bluetoothon. Magától megjelenik.")
         caps = p.caps if p else set()
-        for w, on in ((self.sticks_card, p), (self.rumble_card, "rumble" in caps), (self.led_card, "rgb_led" in caps),
+        for w, on in ((self.sticks_card, p and p.known), (self.rumble_card, "rumble" in caps), (self.led_card, "rgb_led" in caps),
                       (self.player_card, "player_led" in caps), (self.trig, "trigger_rumble" in caps)):
             w.setVisible(bool(on))
         if p:
             self.rumble_note.setText("Nem rezeg? A vevő akkor is látszik, ha a kontroller ki van kapcsolva: nyomd meg a Home gombot. A rezgés erejét a kontrolleren az M gomb és az iránygomb fel állítja feljebb, az M és a le lejjebb; a legalsó fokozat kikapcsolja."
-                                     if (p.vid, p.pid) in PAD_MODELS else "Nem rezeg? Nézd meg, be van-e kapcsolva a kontroller, és nincs-e rajta vagy a gyári programjában kikapcsolva a rezgés.")
+                                     if (p.vid, p.pid) in PAD_ADVICE else "Nem rezeg? Nézd meg, be van-e kapcsolva a kontroller, és nincs-e rajta vagy a gyári programjában kikapcsolva a rezgés.")
             can = [n for n, on in (("rezgés", "rumble" in caps), ("rezgő ravaszok", "trigger_rumble" in caps), ("színes fény", "rgb_led" in caps),
                                    ("játékos jelzőfény", "player_led" in caps), ("mozgásérzékelő", p.gyro), ("érintőfelület", p.touch)) if on]
             power = {2: "Nincs (kábelről megy)", 3: "töltődik", 4: "feltöltve"}.get(p.power, "")
@@ -6180,13 +6447,16 @@ class ControllerPage(Page):
             for k, v in (("Típus", tr("Xbox-kompatibilis (XInput)") if p.xinput and p.vid != 0x045E else tr(PAD_TYPES[p.type] if p.type < len(PAD_TYPES) else PAD_TYPES[0])),
                          ("Kapcsolat", "Vezeték nélküli" if p.wireless else "Kábel vagy USB-s vevő"),
                          ("Akkumulátor", " · ".join(x for x in (bat, tr(power)) if x) or "Nem árulja el"),
-                         ("Tudása", ", ".join(map(tr, can)) or "gombok és karok"), ("Azonosító", f"{p.vid:04X}:{p.pid:04X}")):
+                         ("Tudása", ", ".join(map(tr, can)) or ("gombok és karok" if p.known else "még ismeretlen")), ("Azonosító", f"{p.vid:04X}:{p.pid:04X}")):
                 self.rows[k][1].setText(v)
+        self._teach_show()
+        self.outer.removeWidget(self.teach_card)         # first when it is needed, near the end when everything works
+        self.outer.insertWidget(self.outer.indexOf(self.sticks_card) if p and not p.known else self.outer.indexOf(self.known), self.teach_card)
         if hasattr(self.win, "led_timer"):
             self.win._update_leds()
 
     def _select(self, i):
-        self.sel = i; self.sticks.reset(); self.refresh()
+        self.teach_stop(); self.sel = i; self.sticks.reset(); self.refresh()
 
     def _show_drift(self):
         for lab, d, side in zip(self.drift, self.sticks.drift, ("Bal kar", "Jobb kar")):

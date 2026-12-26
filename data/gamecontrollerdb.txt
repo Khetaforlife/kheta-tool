@@ -1634,3 +1634,533 @@ xinput,XInput Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,
 03000000120c0000101e000011010000,Zeroplus P4,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:a3,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:a4,rightx:a2,righty:a5,start:b9,x:b0,y:b3,platform:Linux,
 03000000120c0000182e000011010000,Zeroplus PS4 Controller,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:a3,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:a4,rightx:a2,righty:a5,start:b9,x:b0,y:b3,platform:Linux,
 03000000790000002201000011010000,ZhiXu GuliKit D,a:b0,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b2,y:b3,platform:Linux,
+# Layouts converted from RetroArch's joypad autoconfig (https://github.com/libretro/retroarch-joypad-autoconfig), MIT licence, (c) The RetroArch team.
+# Only controllers that the list above does not have.
+03000000ad1b00002af0000000000000,Arcade Pad (Mad Catz BrawlPad),a:b1,b:b5,back:b7,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b2,lefttrigger:a4,leftx:a0,lefty:a1~,rightshoulder:b4,righttrigger:a5,rightx:a2,righty:a3~,start:b6,x:b0,y:b3,platform:Windows,
+05000000ad1b00002af0000000000000,Arcade Pad (Mad Catz BrawlPad),a:b1,b:b5,back:b7,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b2,lefttrigger:a4,leftx:a0,lefty:a1~,rightshoulder:b4,righttrigger:a5,rightx:a2,righty:a3~,start:b6,x:b0,y:b3,platform:Windows,
+03000000ad1b000019f0000000000000,Arcade Pad (Mad Catz BrawlStick),a:b0,b:b1,back:b7,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:a4,leftx:a0,lefty:a1~,rightshoulder:b5,righttrigger:a5,rightx:a2,righty:a3~,start:b6,x:b2,y:b3,platform:Windows,
+05000000ad1b000019f0000000000000,Arcade Pad (Mad Catz BrawlStick),a:b0,b:b1,back:b7,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:a4,leftx:a0,lefty:a1~,rightshoulder:b5,righttrigger:a5,rightx:a2,righty:a3~,start:b6,x:b2,y:b3,platform:Windows,
+03000000ad1b000039f0000000000000,Arcade Stick (MadCatz FightStick TE),a:b0,b:b1,back:b7,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:a4,leftx:a0,lefty:a1~,rightshoulder:b5,righttrigger:a5,rightx:a2,righty:a3~,start:b6,x:b2,y:b3,platform:Windows,
+05000000ad1b000039f0000000000000,Arcade Stick (MadCatz FightStick TE),a:b0,b:b1,back:b7,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:a4,leftx:a0,lefty:a1~,rightshoulder:b5,righttrigger:a5,rightx:a2,righty:a3~,start:b6,x:b2,y:b3,platform:Windows,
+030000004f0000000b00000000000000,Generic USB NES Controller,a:b0,b:b1,back:b8,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,start:b9,platform:Windows,
+050000004f0000000b00000000000000,Generic USB NES Controller,a:b0,b:b1,back:b8,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,start:b9,platform:Windows,
+03000000790000000600000000000000,Defender Joystick Cobra R4,a:b2,b:b1,back:b9,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2~,righty:a3~,start:b8,x:b3,y:b0,platform:Windows,
+05000000790000000600000000000000,Defender Joystick Cobra R4,a:b2,b:b1,back:b9,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2~,righty:a3~,start:b8,x:b3,y:b0,platform:Windows,
+030000000d0f0000c801000000000000,HORI Fighting Commander OCTA Pro,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b13,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Windows,
+050000000d0f0000c801000000000000,HORI Fighting Commander OCTA Pro,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b13,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Windows,
+030000000d0f00006301000000000000,HORI Fighting Commander OCTA,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,start:b9,x:b0,y:b3,platform:Windows,
+050000000d0f00006301000000000000,HORI Fighting Commander OCTA,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,start:b9,x:b0,y:b3,platform:Windows,
+030000000d0f0000ab01000000000000,HORIPAD Steam,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,leftstick:b13,lefttrigger:b8,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:b9,rightx:a2,righty:a3,start:b11,x:b3,y:b4,platform:Windows,
+050000000d0f0000ab01000000000000,HORIPAD Steam,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,leftstick:b13,lefttrigger:b8,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:b9,rightx:a2,righty:a3,start:b11,x:b3,y:b4,platform:Windows,
+030000004f04000009b1000000000000,Thrustmaster T.Flight Hotas X (PS3),a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Windows,
+050000004f04000009b1000000000000,Thrustmaster T.Flight Hotas X (PS3),a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Windows,
+030000004f04000008b1000000000000,Thrustmaster T.Flight Hotas X (PC),a:b5,b:b6,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b1,leftstick:b3,lefttrigger:b9,leftx:a0,lefty:a1,rightshoulder:b0,rightstick:b2,righttrigger:b8,rightx:a3,righty:a2,start:b11,x:b4,y:b7,platform:Windows,
+050000004f04000008b1000000000000,Thrustmaster T.Flight Hotas X (PC),a:b5,b:b6,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b1,leftstick:b3,lefttrigger:b9,leftx:a0,lefty:a1,rightshoulder:b0,rightstick:b2,righttrigger:b8,rightx:a3,righty:a2,start:b11,x:b4,y:b7,platform:Windows,
+030000004f04000055b6000000000000,Thrustmaster FGT Rumble 3-in-1,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,rightshoulder:b5,rightstick:b11,righttrigger:b7,righty:a1,start:b9,x:b0,y:b3,platform:Windows,
+050000004f04000055b6000000000000,Thrustmaster FGT Rumble 3-in-1,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,rightshoulder:b5,rightstick:b11,righttrigger:b7,righty:a1,start:b9,x:b0,y:b3,platform:Windows,
+030000009b2800001400000000000000,WUSBmote_v1.3,a:b3,b:b4,back:b13,dpdown:b9,dpleft:b11,dpright:b10,dpup:b8,leftshoulder:b5,rightshoulder:b6,start:b0,x:b1,y:b2,platform:Windows,
+050000009b2800001400000000000000,WUSBmote_v1.3,a:b3,b:b4,back:b13,dpdown:b9,dpleft:b11,dpright:b10,dpup:b8,leftshoulder:b5,rightshoulder:b6,start:b0,x:b1,y:b2,platform:Windows,
+03000000c0160000e175000000000000,3H JAMMA to Dual USB Adapter,a:b1,b:b0,back:b4,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b8,leftstick:b10,lefttrigger:b5,rightshoulder:b9,rightstick:b11,righttrigger:b6,start:b7,x:b3,y:b2,platform:Linux,
+05000000c0160000e175000000000000,3H JAMMA to Dual USB Adapter,a:b1,b:b0,back:b4,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b8,leftstick:b10,lefttrigger:b5,rightshoulder:b9,rightstick:b11,righttrigger:b6,start:b7,x:b3,y:b2,platform:Linux,
+03000000c82d00002690000000000000,8BitDo NEOGEO 2.4g,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b3,y:b4,platform:Linux,
+05000000c82d00002690000000000000,8BitDo NEOGEO 2.4g,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b3,y:b4,platform:Linux,
+03000000c82d00002720000000000000,8BitDo Ultimate C Wired Controller for Xbox,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+05000000c82d00002720000000000000,8BitDo Ultimate C Wired Controller for Xbox,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+03000000c82d00000130000000000000,8BitDo SF30 2.4G,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+05000000c82d00000130000000000000,8BitDo SF30 2.4G,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+03000000c82d00000030000000000000,8BitDo SN30 2.4G,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+05000000c82d00000030000000000000,8BitDo SN30 2.4G,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+03000000801000000900000000000000,8BitDo F30 Arcade,a:b11,b:b12,back:b21,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b17,lefttrigger:b19,rightshoulder:b18,righttrigger:b20,start:b22,x:b14,y:b15,platform:Linux,
+05000000801000000900000000000000,8BitDo F30 Arcade,a:b11,b:b12,back:b21,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b17,lefttrigger:b19,rightshoulder:b18,righttrigger:b20,start:b22,x:b14,y:b15,platform:Linux,
+03000000c82d00001028000000000000,8BitDo F30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+05000000c82d00001028000000000000,8BitDo F30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+03000000c82d000011ab000000000000,8BitDo F30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+05000000c82d000011ab000000000000,8BitDo F30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+03000000c82d00002028000000000000,8BitDo N30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+05000000c82d00002028000000000000,8BitDo N30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+03000000c82d000012ab000000000000,8BitDo N30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+05000000c82d000012ab000000000000,8BitDo N30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+03000000c82d00004028000000000000,8BitDo SN30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+05000000c82d00004028000000000000,8BitDo SN30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+03000000c82d000020ab000000000000,8BitDo SN30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+05000000c82d000020ab000000000000,8BitDo SN30,a:b1,b:b0,back:b10,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b11,x:b4,y:b3,platform:Linux,
+03000000300f00000011000000000000,ACRUX QuanBa Arcade JoyStick 1008,a:b1,b:b0,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b5,lefttrigger:b7,leftx:a0,lefty:a1,rightshoulder:b4,righttrigger:b6,start:b9,x:b2,y:b3,platform:Linux,
+05000000300f00000011000000000000,ACRUX QuanBa Arcade JoyStick 1008,a:b1,b:b0,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b5,lefttrigger:b7,leftx:a0,lefty:a1,rightshoulder:b4,righttrigger:b6,start:b9,x:b2,y:b3,platform:Linux,
+03000000050b00004c1b000000000000,ASUS ROG Ally X Gamepad,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+05000000050b00004c1b000000000000,ASUS ROG Ally X Gamepad,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+030000006f0e00000263000000000000,Afterglow Controller (PS3),a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Linux,
+050000006f0e00000263000000000000,Afterglow Controller (PS3),a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Linux,
+03000000491900001a04000000000000,Amazon Game Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+05000000491900001a04000000000000,Amazon Game Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+03000000ad1b00002af0000000000000,Arcade Pad (Mad Catz BrawlPad),a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+05000000ad1b00002af0000000000000,Arcade Pad (Mad Catz BrawlPad),a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+03000000ad1b000019f0000000000000,Arcade Pad (Mad Catz BrawlStick),a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+05000000ad1b000019f0000000000000,Arcade Pad (Mad Catz BrawlStick),a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+03000000ad1b000039f0000000000000,Arcade Stick (MadCatz FightStick TE),a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+05000000ad1b000039f0000000000000,Arcade Stick (MadCatz FightStick TE),a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+03000000412300003680000000000000,DaemonBite Arcade Encoder,a:b0,b:b1,back:b6,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,leftstick:b8,lefttrigger:b11,rightshoulder:b5,righttrigger:b9,start:b7,x:b2,y:b3,platform:Linux,
+05000000412300003680000000000000,DaemonBite Arcade Encoder,a:b0,b:b1,back:b6,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,leftstick:b8,lefttrigger:b11,rightshoulder:b5,righttrigger:b9,start:b7,x:b2,y:b3,platform:Linux,
+03000000e30500009605000000000000,Austgame PS to USB convert cable,a:b2,b:b1,back:b9,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,leftstick:b10,lefttrigger:b4,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b11,righttrigger:b5,rightx:a2,righty:a3,start:b8,x:b3,y:b0,platform:Linux,
+05000000e30500009605000000000000,Austgame PS to USB convert cable,a:b2,b:b1,back:b9,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,leftstick:b10,lefttrigger:b4,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b11,righttrigger:b5,rightx:a2,righty:a3,start:b8,x:b3,y:b0,platform:Linux,
+03000000bc2000003d50000000000000,BETOP BETOP XF1 BFM DONGLE,a:b4,b:b3,back:b13,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b9,leftstick:b16,lefttrigger:b11,leftx:a0,lefty:a1,rightshoulder:b10,rightstick:b17,righttrigger:b12,rightx:a2,righty:a3,start:b14,x:b7,y:b6,platform:Linux,
+05000000bc2000003d50000000000000,BETOP BETOP XF1 BFM DONGLE,a:b4,b:b3,back:b13,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b9,leftstick:b16,lefttrigger:b11,leftx:a0,lefty:a1,rightshoulder:b10,rightstick:b17,righttrigger:b12,rightx:a2,righty:a3,start:b14,x:b7,y:b6,platform:Linux,
+0300000011040000c600000000000000,Buffalo Classic USB Gamepad,a:b1,b:b0,back:b6,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,rightshoulder:b5,start:b7,x:b3,y:b2,platform:Linux,
+0500000011040000c600000000000000,Buffalo Classic USB Gamepad,a:b1,b:b0,back:b6,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,rightshoulder:b5,start:b7,x:b3,y:b2,platform:Linux,
+03000000d0160000040d000000000000,4-Play P1 GC,a:b1,b:b2,dpdown:b12,dpleft:b13,dpright:b14,dpup:b11,leftshoulder:+a2,leftx:a0,lefty:a1,rightshoulder:+a5,righttrigger:b5,rightx:a3,righty:a4,start:b6,x:b3,y:b4,platform:Linux,
+05000000d0160000040d000000000000,4-Play P1 GC,a:b1,b:b2,dpdown:b12,dpleft:b13,dpright:b14,dpup:b11,leftshoulder:+a2,leftx:a0,lefty:a1,rightshoulder:+a5,righttrigger:b5,rightx:a3,righty:a4,start:b6,x:b3,y:b4,platform:Linux,
+03000000d0160000050d000000000000,4-Play P2 GC,a:b1,b:b2,dpdown:b12,dpleft:b13,dpright:b14,dpup:b11,leftshoulder:+a2,leftx:a0,lefty:a1,rightshoulder:+a5,righttrigger:b5,rightx:a3,righty:a4,start:b6,x:b3,y:b4,platform:Linux,
+05000000d0160000050d000000000000,4-Play P2 GC,a:b1,b:b2,dpdown:b12,dpleft:b13,dpright:b14,dpup:b11,leftshoulder:+a2,leftx:a0,lefty:a1,rightshoulder:+a5,righttrigger:b5,rightx:a3,righty:a4,start:b6,x:b3,y:b4,platform:Linux,
+03000000d0160000060d000000000000,4-Play P3 GC,a:b1,b:b2,dpdown:b12,dpleft:b13,dpright:b14,dpup:b11,leftshoulder:+a2,leftx:a0,lefty:a1,rightshoulder:+a5,righttrigger:b5,rightx:a3,righty:a4,start:b6,x:b3,y:b4,platform:Linux,
+05000000d0160000060d000000000000,4-Play P3 GC,a:b1,b:b2,dpdown:b12,dpleft:b13,dpright:b14,dpup:b11,leftshoulder:+a2,leftx:a0,lefty:a1,rightshoulder:+a5,righttrigger:b5,rightx:a3,righty:a4,start:b6,x:b3,y:b4,platform:Linux,
+03000000d0160000070d000000000000,4-Play P4 GC,a:b1,b:b2,dpdown:b12,dpleft:b13,dpright:b14,dpup:b11,leftshoulder:+a2,leftx:a0,lefty:a1,rightshoulder:+a5,righttrigger:b5,rightx:a3,righty:a4,start:b6,x:b3,y:b4,platform:Linux,
+05000000d0160000070d000000000000,4-Play P4 GC,a:b1,b:b2,dpdown:b12,dpleft:b13,dpright:b14,dpup:b11,leftshoulder:+a2,leftx:a0,lefty:a1,rightshoulder:+a5,righttrigger:b5,rightx:a3,righty:a4,start:b6,x:b3,y:b4,platform:Linux,
+03000000d0160000600a000000000000,BLISS-BOX 4PLAY PORT,a:b5,b:b7,back:b8,dpdown:b15,dpleft:b16,dpright:b17,dpup:b14,leftshoulder:b10,leftstick:b18,lefttrigger:b12,leftx:a0,lefty:a1,rightshoulder:b11,rightstick:b19,righttrigger:b13,rightx:a3,righty:a4,start:b9,x:b4,y:b6,platform:Linux,
+05000000d0160000600a000000000000,BLISS-BOX 4PLAY PORT,a:b5,b:b7,back:b8,dpdown:b15,dpleft:b16,dpright:b17,dpup:b14,leftshoulder:b10,leftstick:b18,lefttrigger:b12,leftx:a0,lefty:a1,rightshoulder:b11,rightstick:b19,righttrigger:b13,rightx:a3,righty:a4,start:b9,x:b4,y:b6,platform:Linux,
+030000005a1c00002400000000000000,Capcom Home Arcade Controller 1,a:b3,b:b4,back:b7,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b2,rightshoulder:b5,start:b6,x:b0,y:b1,platform:Linux,
+050000005a1c00002400000000000000,Capcom Home Arcade Controller 1,a:b3,b:b4,back:b7,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b2,rightshoulder:b5,start:b6,x:b0,y:b1,platform:Linux,
+030000005b1c00002500000000000000,Capcom Home Arcade Controller 2,a:b3,b:b4,back:b7,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b2,rightshoulder:b5,start:b6,x:b0,y:b1,platform:Linux,
+050000005b1c00002500000000000000,Capcom Home Arcade Controller 2,a:b3,b:b4,back:b7,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b2,rightshoulder:b5,start:b6,x:b0,y:b1,platform:Linux,
+03000000632500004705000000000000,ShanWan USB WirelessGamepad,a:b2,b:b1,back:b8,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,start:b9,x:b3,y:b0,platform:Linux,
+05000000632500004705000000000000,ShanWan USB WirelessGamepad,a:b2,b:b1,back:b8,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,start:b9,x:b3,y:b0,platform:Linux,
+030000006e0500001020000000000000,ELECOM JC-U4113S DirectInput Mode,a:b2,b:b3,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b8,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b9,righttrigger:b7,rightx:a3,righty:a2,start:b11,x:b0,y:b1,platform:Linux,
+050000006e0500001020000000000000,ELECOM JC-U4113S DirectInput Mode,a:b2,b:b3,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b8,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b9,righttrigger:b7,rightx:a3,righty:a2,start:b11,x:b0,y:b1,platform:Linux,
+030000006e0500001320000000000000,ELECOM JC-U4113S XInput Mode,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+050000006e0500001320000000000000,ELECOM JC-U4113S XInput Mode,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+03000000d70700004000000000000000,Flydigi Vader 2 Pro,a:b1,b:b2,back:b9,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b15,leftshoulder:b5,leftstick:b11,lefttrigger:b7,leftx:a0,lefty:a1,rightshoulder:b6,rightstick:b12,righttrigger:b8,rightx:a2,righty:a3,start:b10,x:b3,y:b4,platform:Linux,
+05000000d70700004000000000000000,Flydigi Vader 2 Pro,a:b1,b:b2,back:b9,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b15,leftshoulder:b5,leftstick:b11,lefttrigger:b7,leftx:a0,lefty:a1,rightshoulder:b6,rightstick:b12,righttrigger:b8,rightx:a2,righty:a3,start:b10,x:b3,y:b4,platform:Linux,
+03000000373500004010000000000000,GameSir Nova Lite,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:+a2,leftstick:b9,lefttrigger:b4,leftx:a0,lefty:a1,rightshoulder:+a5,rightstick:b10,righttrigger:b5,rightx:a3,righty:a4,x:b2,y:b3,platform:Linux,
+05000000373500004010000000000000,GameSir Nova Lite,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:+a2,leftstick:b9,lefttrigger:b4,leftx:a0,lefty:a1,rightshoulder:+a5,rightstick:b10,righttrigger:b5,rightx:a3,righty:a4,x:b2,y:b3,platform:Linux,
+03000000373500009b10000000000000,GameSir G7 Pro (XInput),a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+05000000373500009b10000000000000,GameSir G7 Pro (XInput),a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+03000000373500002210000000000000,GameSir G7 Pro,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,leftstick:b13,lefttrigger:a5,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:a4,rightx:a2,righty:a3,start:b11,x:b3,y:b4,platform:Linux,
+05000000373500002210000000000000,GameSir G7 Pro,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,leftstick:b13,lefttrigger:a5,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:a4,rightx:a2,righty:a3,start:b11,x:b3,y:b4,platform:Linux,
+03000000ac0500001c06000000000000,Gamesir-T4,a:b1,b:b0,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,leftstick:b13,lefttrigger:a5,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:a4,rightx:a2,righty:a3,start:b11,x:b4,y:b3,platform:Linux,
+05000000ac0500001c06000000000000,Gamesir-T4,a:b1,b:b0,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,leftstick:b13,lefttrigger:a5,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:a4,rightx:a2,righty:a3,start:b11,x:b4,y:b3,platform:Linux,
+030000004c0e00000311000000000000,Gamester Reflex Arcade Stick,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b5,lefttrigger:a2,rightshoulder:b2,righttrigger:a5,start:b7,x:b3,y:b4,platform:Linux,
+050000004c0e00000311000000000000,Gamester Reflex Arcade Stick,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b5,lefttrigger:a2,rightshoulder:b2,righttrigger:a5,start:b7,x:b3,y:b4,platform:Linux,
+03000000b62500000100000000000000,Gametel Bluetooth controller,a:b7,b:b4,back:b10,dpdown:b3,dpleft:b1,dpright:b2,dpup:b0,leftshoulder:b8,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b9,righttrigger:a5,rightx:a3,righty:a4,start:b11,x:b5,y:b6,platform:Linux,
+05000000b62500000100000000000000,Gametel Bluetooth controller,a:b7,b:b4,back:b10,dpdown:b3,dpleft:b1,dpright:b2,dpup:b0,leftshoulder:b8,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b9,righttrigger:a5,rightx:a3,righty:a4,start:b11,x:b5,y:b6,platform:Linux,
+03000000c82d00000f20000000000000,Generic X-Box pad,a:b1,b:b0,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b3,y:b2,platform:Linux,
+05000000c82d00000f20000000000000,Generic X-Box pad,a:b1,b:b0,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b3,y:b2,platform:Linux,
+030000000d0f0000dc00000000000000,Hori Fighting Commander for Nintendo Switch - mode 1,a:b1,b:b0,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b3,y:b2,platform:Linux,
+050000000d0f0000dc00000000000000,Hori Fighting Commander for Nintendo Switch - mode 1,a:b1,b:b0,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b3,y:b2,platform:Linux,
+03000000341a00000302000000000000,Hori Fighting Commander for Nintendo Switch - mode 2,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Linux,
+05000000341a00000302000000000000,Hori Fighting Commander for Nintendo Switch - mode 2,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Linux,
+030000000d0f00000d00000000000000,Hori Fighting Stick EX2,a:b1,b:b0,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,lefttrigger:b4,rightshoulder:b7,righttrigger:b5,start:b9,x:b3,y:b2,platform:Linux,
+050000000d0f00000d00000000000000,Hori Fighting Stick EX2,a:b1,b:b0,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,lefttrigger:b4,rightshoulder:b7,righttrigger:b5,start:b9,x:b3,y:b2,platform:Linux,
+03000000355300000100000000000000,Handheld Daemon Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+05000000355300000100000000000000,Handheld Daemon Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+03000000ad1b000000f9000000000000,Harmonix Xbox 360 Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+05000000ad1b000000f9000000000000,Harmonix Xbox 360 Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+03000000242e00002304000000000000,Hyperkin DuchesS,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+05000000242e00002304000000000000,Hyperkin DuchesS,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+030000006d04000042c2000000000000,Logitech Chillstream Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+050000006d04000042c2000000000000,Logitech Chillstream Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+030000006d0400009ac2000000000000,Logitech Driving Force GT,a:b0,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b20,leftshoulder:b5,leftstick:b11,lefttrigger:b7,leftx:a0,rightshoulder:b4,rightstick:b10,righttrigger:b6,righty:a2~,start:b9,x:b1,y:b3,platform:Linux,
+050000006d0400009ac2000000000000,Logitech Driving Force GT,a:b0,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b20,leftshoulder:b5,leftstick:b11,lefttrigger:b7,leftx:a0,rightshoulder:b4,rightstick:b10,righttrigger:b6,righty:a2~,start:b9,x:b1,y:b3,platform:Linux,
+03000000380700002644000000000000,MAD CATZ Ltd. Mad Catz Game Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b7,lefttrigger:b10,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b9,righttrigger:b11,rightx:a3,righty:a2,start:b8,x:b2,y:b3,platform:Linux,
+05000000380700002644000000000000,MAD CATZ Ltd. Mad Catz Game Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b7,lefttrigger:b10,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b9,righttrigger:b11,rightx:a3,righty:a2,start:b8,x:b2,y:b3,platform:Linux,
+03000000242f0000f500000000000000,MAYFLASH N64 USB Adapter MF103,a:b2,b:b1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:b6,rightshoulder:b5,start:b9,platform:Linux,
+05000000242f0000f500000000000000,MAYFLASH N64 USB Adapter MF103,a:b2,b:b1,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:b6,rightshoulder:b5,start:b9,platform:Linux,
+030000000b0400003065000000000000,MOSIC USB 2A8K GamePad,a:b2,b:b3,back:b6,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,rightshoulder:b5,start:b7,x:b0,y:b1,platform:Linux,
+050000000b0400003065000000000000,MOSIC USB 2A8K GamePad,a:b2,b:b3,back:b6,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,rightshoulder:b5,start:b7,x:b0,y:b1,platform:Linux,
+03000000380700008134000000000000,Mad Catz FightStick TE2+ PS3,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,rightshoulder:b5,rightstick:b11,righttrigger:b7,start:b9,x:b0,y:b3,platform:Linux,
+05000000380700008134000000000000,Mad Catz FightStick TE2+ PS3,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,rightshoulder:b5,rightstick:b11,righttrigger:b7,start:b9,x:b0,y:b3,platform:Linux,
+03000000380700008184000000000000,Mad Catz FightStick TE2+ PS4,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,rightshoulder:b5,rightstick:b11,righttrigger:b7,start:b9,x:b0,y:b3,platform:Linux,
+05000000380700008184000000000000,Mad Catz FightStick TE2+ PS4,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,rightshoulder:b5,rightstick:b11,righttrigger:b7,start:b9,x:b0,y:b3,platform:Linux,
+030000008a2400006682000000000000,Magicsee R1 one-handed controller,a:b3,b:b1,back:b7,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,start:b6,x:b4,y:b0,platform:Linux,
+050000008a2400006682000000000000,Magicsee R1 one-handed controller,a:b3,b:b1,back:b7,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,start:b6,x:b4,y:b0,platform:Linux,
+03000000790000002418000000000000,Mayflash Ltd Mayflash MD USB Adapter,a:b1,b:b2,back:b7,dpdown:b14,dpleft:b15,dpright:b13,dpup:b12,leftshoulder:b3,rightshoulder:b6,start:b9,x:b0,y:b4,platform:Linux,
+05000000790000002418000000000000,Mayflash Ltd Mayflash MD USB Adapter,a:b1,b:b2,back:b7,dpdown:b14,dpleft:b15,dpright:b13,dpup:b12,leftshoulder:b3,rightshoulder:b6,start:b9,x:b0,y:b4,platform:Linux,
+03000000242f00003700000000000000,MAYFLASH Arcade Fightstick F101 (DInput),a:b2,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,lefttrigger:b6,rightshoulder:b5,righttrigger:b7,start:b9,x:b3,y:b0,platform:Linux,
+05000000242f00003700000000000000,MAYFLASH Arcade Fightstick F101 (DInput),a:b2,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,lefttrigger:b6,rightshoulder:b5,righttrigger:b7,start:b9,x:b3,y:b0,platform:Linux,
+03000000242f00006e00000000000000,MAYFLASH Arcade Fightstick F101 (XInput),a:b4,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,lefttrigger:b8,rightshoulder:b7,righttrigger:b9,start:b11,x:b3,y:b0,platform:Linux,
+05000000242f00006e00000000000000,MAYFLASH Arcade Fightstick F101 (XInput),a:b4,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b6,lefttrigger:b8,rightshoulder:b7,righttrigger:b9,start:b11,x:b3,y:b0,platform:Linux,
+03000000b50700001302000000000000,Mega World USB 2-Axis 8-Button Gamepad,a:b0,b:b2,back:b5,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,rightshoulder:b6,start:b7,x:b1,y:b3,platform:Linux,
+05000000b50700001302000000000000,Mega World USB 2-Axis 8-Button Gamepad,a:b0,b:b2,back:b5,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,rightshoulder:b6,start:b7,x:b1,y:b3,platform:Linux,
+03000000b50700001403000000000000,Mega World USB Game Controllers,a:b2,b:b3,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b5,leftx:a0,lefty:a1,rightshoulder:b6,rightstick:b11,righttrigger:b7,rightx:a3,righty:a2,start:b9,x:b0,y:b1,platform:Linux,
+05000000b50700001403000000000000,Mega World USB Game Controllers,a:b2,b:b3,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b5,leftx:a0,lefty:a1,rightshoulder:b6,rightstick:b11,righttrigger:b7,rightx:a3,righty:a2,start:b9,x:b0,y:b1,platform:Linux,
+0300000005000000ac05000000000000,MOCUTE-032_B43-0F1E,a:b13,b:b12,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b19,lefttrigger:b16,rightshoulder:b17,righttrigger:b20,start:b21,x:b15,y:b14,platform:Linux,
+0500000005000000ac05000000000000,MOCUTE-032_B43-0F1E,a:b13,b:b12,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b19,lefttrigger:b16,rightshoulder:b17,righttrigger:b20,start:b21,x:b15,y:b14,platform:Linux,
+030000007e0500000603000000000000,Nintendo Wii Remote,a:b4,b:b5,back:b10,dpdown:b1,dpleft:b0,dpright:b3,dpup:b2,guide:b8,start:b9,x:b7,y:b6,platform:Linux,
+050000007e0500000603000000000000,Nintendo Wii Remote,a:b4,b:b5,back:b10,dpdown:b1,dpleft:b0,dpright:b3,dpup:b2,guide:b8,start:b9,x:b7,y:b6,platform:Linux,
+030000006f0e0000a602000000000000,PDP Wired Controller for Xbox One - Camo Series,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+050000006f0e0000a602000000000000,PDP Wired Controller for Xbox One - Camo Series,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+030000006f0e0000a402000000000000,PDP Wired Controller for Xbox One - Stealth Series,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+050000006f0e0000a402000000000000,PDP Wired Controller for Xbox One - Stealth Series,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+030000008305000031b0000000000000,USB4-Axis12-Button with POV,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Linux,
+050000008305000031b0000000000000,USB4-Axis12-Button with POV,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Linux,
+030000008f0e00004100000000000000,playsega controller,a:b1,b:b2,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b3,lefttrigger:b6,rightshoulder:b5,righttrigger:b7,start:b8,x:b0,y:b4,platform:Linux,
+050000008f0e00004100000000000000,playsega controller,a:b1,b:b2,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b3,lefttrigger:b6,rightshoulder:b5,righttrigger:b7,start:b8,x:b0,y:b4,platform:Linux,
+03000000d62000000b40000000000000,PowerA FUSION Pro 4 Wired Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+05000000d62000000b40000000000000,PowerA FUSION Pro 4 Wired Controller,a:b0,b:b1,back:b6,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b7,x:b2,y:b3,platform:Linux,
+03000000d62000001520000000000000,PowerA Enhanced Wired Controller for Xbox Series X|S - Blue ,a:b0,b:b1,back:b7,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b6,x:b2,y:b3,platform:Linux,
+05000000d62000001520000000000000,PowerA Enhanced Wired Controller for Xbox Series X|S - Blue ,a:b0,b:b1,back:b7,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b8,leftshoulder:b4,leftstick:b9,lefttrigger:a2,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b10,righttrigger:a5,rightx:a3,righty:a4,start:b6,x:b2,y:b3,platform:Linux,
+03000000321500000710000000000000,Razer Razer Raiju Tournament Edition Wired,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a5,start:b9,x:b0,y:b3,platform:Linux,
+05000000321500000710000000000000,Razer Razer Raiju Tournament Edition Wired,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a5,start:b9,x:b0,y:b3,platform:Linux,
+03000000ba1200000001000000000000,Guitar Hero Wireless Controller for PS3,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,start:b9,x:b0,y:b3,platform:Linux,
+05000000ba1200000001000000000000,Guitar Hero Wireless Controller for PS3,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,start:b9,x:b0,y:b3,platform:Linux,
+03000000ba1200002001000000000000,Guitar Hero Wireless Drum Controller for PS3,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,start:b9,x:b0,y:b3,platform:Linux,
+05000000ba1200002001000000000000,Guitar Hero Wireless Drum Controller for PS3,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,start:b9,x:b0,y:b3,platform:Linux,
+03000000c82d00003038000000000000,RB8-64,a:b1,b:b0,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,lefttrigger:b10,leftx:a0,lefty:a1,rightshoulder:b7,start:b11,platform:Linux,
+05000000c82d00003038000000000000,RB8-64,a:b1,b:b0,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,lefttrigger:b10,leftx:a0,lefty:a1,rightshoulder:b7,start:b11,platform:Linux,
+03000000c82d00000290000000000000,RB8-64,a:b1,b:b0,dpdown:h0.4,dpleft:+a5,dpright:+a4,dpup:h0.1,leftshoulder:b6,lefttrigger:b10,leftx:a0,lefty:a1,rightshoulder:b7,start:b11,platform:Linux,
+05000000c82d00000290000000000000,RB8-64,a:b1,b:b0,dpdown:h0.4,dpleft:+a5,dpright:+a4,dpup:h0.1,leftshoulder:b6,lefttrigger:b10,leftx:a0,lefty:a1,rightshoulder:b7,start:b11,platform:Linux,
+03000000d804000064f0000000000000,retroUSB NES RetroPort v2,a:b1,b:b0,back:b2,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,start:b3,platform:Linux,
+05000000d804000064f0000000000000,retroUSB NES RetroPort v2,a:b1,b:b0,back:b2,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,start:b3,platform:Linux,
+03000000a30600000dff000000000000,Saitek PLC Saitek P2600 Rumble Force Pad,a:b1,b:b2,back:b9,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,righttrigger:b7,rightx:a3,righty:a2,start:b8,x:b0,y:b3,platform:Linux,
+05000000a30600000dff000000000000,Saitek PLC Saitek P2600 Rumble Force Pad,a:b1,b:b2,back:b9,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,righttrigger:b7,rightx:a3,righty:a2,start:b8,x:b0,y:b3,platform:Linux,
+03000000a30600005c07000000000000,Saitek Saitek X52 Flight Control System,a:b1,b:b0,back:b30,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b18,lefttrigger:b7,leftx:a0,lefty:a1,rightshoulder:b16,righttrigger:b5,rightx:a5,righty:a2,start:b6,x:b2,y:b3,platform:Linux,
+05000000a30600005c07000000000000,Saitek Saitek X52 Flight Control System,a:b1,b:b0,back:b30,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b18,lefttrigger:b7,leftx:a0,lefty:a1,rightshoulder:b16,righttrigger:b5,rightx:a5,righty:a2,start:b6,x:b2,y:b3,platform:Linux,
+03000000c01100004450000000000000,Sanmos JY-P62U Series ONLINE GRIP,a:b0,b:b1,back:b12,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b15,leftshoulder:b6,leftstick:b10,lefttrigger:b7,leftx:a0,lefty:a1,rightshoulder:b8,rightstick:b11,righttrigger:b9,rightx:a2,righty:a3,start:b14,x:b3,y:b4,platform:Linux,
+05000000c01100004450000000000000,Sanmos JY-P62U Series ONLINE GRIP,a:b0,b:b1,back:b12,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b15,leftshoulder:b6,leftstick:b10,lefttrigger:b7,leftx:a0,lefty:a1,rightshoulder:b8,rightstick:b11,righttrigger:b9,rightx:a2,righty:a3,start:b14,x:b3,y:b4,platform:Linux,
+03000000878000002a0a000000000000,Wireless Controller,a:b0,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b10,leftshoulder:b4,leftstick:b11,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:b7,rightx:a3,righty:a4,start:b9,x:b3,y:b2,platform:Linux,
+05000000878000002a0a000000000000,Wireless Controller,a:b0,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b10,leftshoulder:b4,leftstick:b11,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b12,righttrigger:b7,rightx:a3,righty:a4,start:b9,x:b3,y:b2,platform:Linux,
+03000000ad1b000028f0000000000000,Street Fighter IV FightPad,a:b0,b:b1,back:b6,leftshoulder:b4,lefttrigger:b5,start:b7,x:b2,y:b3,platform:Linux,
+05000000ad1b000028f0000000000000,Street Fighter IV FightPad,a:b0,b:b1,back:b6,leftshoulder:b4,lefttrigger:b5,start:b7,x:b2,y:b3,platform:Linux,
+030000000912000000d5000000000000,Densha de Go! Plug & Play (DC Two Handle mode),a:b0,b:b1,dpdown:b11,dpleft:b12,dpright:b13,dpup:b10,leftshoulder:b2,lefttrigger:b8,rightshoulder:b14,start:b9,x:b16,y:b15,platform:Linux,
+050000000912000000d5000000000000,Densha de Go! Plug & Play (DC Two Handle mode),a:b0,b:b1,dpdown:b11,dpleft:b12,dpright:b13,dpup:b10,leftshoulder:b2,lefttrigger:b8,rightshoulder:b14,start:b9,x:b16,y:b15,platform:Linux,
+030000004f04000001d0000000000000,Thrustmaster T Mini,a:b0,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b5,leftx:a0,lefty:a1,rightshoulder:b6,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b1,y:b3,platform:Linux,
+050000004f04000001d0000000000000,Thrustmaster T Mini,a:b0,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftstick:b10,lefttrigger:b5,leftx:a0,lefty:a1,rightshoulder:b6,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b1,y:b3,platform:Linux,
+030000004f04000002b1000000000000,THRUSTMASTER Top Gun Fox 2 Pro,a:b1,b:b0,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftx:a0,lefty:a1,rightshoulder:b5,rightx:a2,x:b6,y:b3,platform:Linux,
+050000004f04000002b1000000000000,THRUSTMASTER Top Gun Fox 2 Pro,a:b1,b:b0,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,leftx:a0,lefty:a1,rightshoulder:b5,rightx:a2,x:b6,y:b3,platform:Linux,
+03000000571d00002100000000000000,NES to USB Adapter,a:b1,b:b0,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,start:b3,platform:Linux,
+05000000571d00002100000000000000,NES to USB Adapter,a:b1,b:b0,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,start:b3,platform:Linux,
+03000000d8140000cefa000000000000,MC Cthulhu,a:b1,b:b2,back:b8,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,lefttrigger:b6,rightshoulder:b5,righttrigger:b7,start:b9,x:b0,y:b3,platform:Linux,
+05000000d8140000cefa000000000000,MC Cthulhu,a:b1,b:b2,back:b8,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,lefttrigger:b6,rightshoulder:b5,righttrigger:b7,start:b9,x:b0,y:b3,platform:Linux,
+03000000bd12000001c0000000000000,USB Joystick,a:b2,b:b1,back:b8,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a3,righty:a2,start:b9,x:b3,y:b0,platform:Linux,
+05000000bd12000001c0000000000000,USB Joystick,a:b2,b:b1,back:b8,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a3,righty:a2,start:b9,x:b3,y:b0,platform:Linux,
+03000000bd12000001e0000000000000,USB Vibration Joystick,a:b2,b:b1,back:b8,dpdown:b14,dpleft:b15,dpright:b13,dpup:b12,leftshoulder:b6,leftstick:b10,lefttrigger:b4,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b11,righttrigger:b5,rightx:a3,righty:a2,start:b9,x:b3,y:b0,platform:Linux,
+05000000bd12000001e0000000000000,USB Vibration Joystick,a:b2,b:b1,back:b8,dpdown:b14,dpleft:b15,dpright:b13,dpup:b12,leftshoulder:b6,leftstick:b10,lefttrigger:b4,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b11,righttrigger:b5,rightx:a3,righty:a2,start:b9,x:b3,y:b0,platform:Linux,
+0300000055aa00000101000000000000,Xarcade-to-Gamepad Device,a:b3,b:b4,back:b8,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b2,lefttrigger:b6,rightshoulder:b5,righttrigger:b7,start:b9,x:b0,y:b1,platform:Linux,
+0500000055aa00000101000000000000,Xarcade-to-Gamepad Device,a:b3,b:b4,back:b8,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b2,lefttrigger:b6,rightshoulder:b5,righttrigger:b7,start:b9,x:b0,y:b1,platform:Linux,
+03000000b404000081c6000000000000,Xtreme Morpheus,a:b2,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,righttrigger:b7,rightx:a3,righty:a2,start:b9,x:b3,y:b0,platform:Linux,
+05000000b404000081c6000000000000,Xtreme Morpheus,a:b2,b:b1,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b4,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,righttrigger:b7,rightx:a3,righty:a2,start:b9,x:b3,y:b0,platform:Linux,
+0300000081170000960a000000000000,raphnet.net (S)NES Atari USB,a:b1,b:b4,back:b5,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b3,rightshoulder:b2,start:b9,x:b0,y:b8,platform:Linux,
+0500000081170000960a000000000000,raphnet.net (S)NES Atari USB,a:b1,b:b4,back:b5,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b3,rightshoulder:b2,start:b9,x:b0,y:b8,platform:Linux,
+03000000c4100000c082000000000000,kadevice.com KADE - Kick Ass Dynamic Encoder,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Linux,
+05000000c4100000c082000000000000,kadevice.com KADE - Kick Ass Dynamic Encoder,a:b1,b:b2,back:b8,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,guide:b12,leftshoulder:b4,leftstick:b10,lefttrigger:b6,leftx:a0,lefty:a1,rightshoulder:b5,rightstick:b11,righttrigger:b7,rightx:a2,righty:a3,start:b9,x:b0,y:b3,platform:Linux,
+030000009b2800002f00000000000000,raphnet-tech Dual SNES to USB v2.1,a:b1,b:b4,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b3,x:b0,y:b5,platform:Linux,
+050000009b2800002f00000000000000,raphnet-tech Dual SNES to USB v2.1,a:b1,b:b4,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b3,x:b0,y:b5,platform:Linux,
+030000009b2800002600000000000000,raphnet-tech SNES to USB v2.0,a:b1,b:b4,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b3,x:b0,y:b5,platform:Linux,
+050000009b2800002600000000000000,raphnet-tech SNES to USB v2.0,a:b1,b:b4,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b3,x:b0,y:b5,platform:Linux,
+030000009b2800002e00000000000000,raphnet-tech SNES to USB v2.1,a:b1,b:b4,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b3,x:b0,y:b5,platform:Linux,
+050000009b2800002e00000000000000,raphnet-tech SNES to USB v2.1,a:b1,b:b4,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,rightshoulder:b7,start:b3,x:b0,y:b5,platform:Linux,
+030000009b2800000500000000000000,raphnet.net Sega Saturn to USB Adapter 2.0,a:b2,b:b5,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,lefttrigger:b3,rightshoulder:b7,righttrigger:b4,start:b9,x:b1,y:b0,platform:Linux,
+050000009b2800000500000000000000,raphnet.net Sega Saturn to USB Adapter 2.0,a:b2,b:b5,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,leftshoulder:b6,lefttrigger:b3,rightshoulder:b7,righttrigger:b4,start:b9,x:b1,y:b0,platform:Linux,
+030000009b2800000400000000000000,raphnet Gamecube/Nintendo64 to USB adapter,a:b4,b:b5,back:b8,dpdown:b10,dpleft:b12,dpright:b11,dpup:b9,leftshoulder:b6,lefttrigger:a4,leftx:a0,lefty:a1,rightshoulder:b7,righttrigger:a5,rightx:a2,righty:a3,start:b1,x:b2,y:b3,platform:Linux,
+050000009b2800000400000000000000,raphnet Gamecube/Nintendo64 to USB adapter,a:b4,b:b5,back:b8,dpdown:b10,dpleft:b12,dpright:b11,dpup:b9,leftshoulder:b6,lefttrigger:a4,leftx:a0,lefty:a1,rightshoulder:b7,righttrigger:a5,rightx:a2,righty:a3,start:b1,x:b2,y:b3,platform:Linux,
+03000000c0160000990a000000000000,retronicdesign.com Sega Joypad Adapter v3.0,a:b1,b:b2,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,start:b3,x:b0,platform:Linux,
+05000000c0160000990a000000000000,retronicdesign.com Sega Joypad Adapter v3.0,a:b1,b:b2,dpdown:+a1,dpleft:-a0,dpright:+a0,dpup:-a1,start:b3,x:b0,platform:Linux,
+03000000151a00006222000000000000,SmartJoy Dual PLUS Adapter,a:b2,b:b1,back:b9,dpdown:b14,dpleft:b15,dpright:b13,dpup:b12,leftshoulder:b6,leftstick:b10,lefttrigger:b4,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b11,righttrigger:b5,rightx:a2,righty:a3,start:b8,x:b3,y:b0,platform:Linux,
+05000000151a00006222000000000000,SmartJoy Dual PLUS Adapter,a:b2,b:b1,back:b9,dpdown:b14,dpleft:b15,dpright:b13,dpup:b12,leftshoulder:b6,leftstick:b10,lefttrigger:b4,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b11,righttrigger:b5,rightx:a2,righty:a3,start:b8,x:b3,y:b0,platform:Linux,
+03000000ac0500003d03000000000000,xiaoji GameSir G3s 1.02,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,leftstick:b13,lefttrigger:b8,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:b9,rightx:a2,righty:a3,start:b11,x:b3,y:b4,platform:Linux,
+05000000ac0500003d03000000000000,xiaoji GameSir G3s 1.02,a:b0,b:b1,back:b10,dpdown:h0.4,dpleft:h0.8,dpright:h0.2,dpup:h0.1,leftshoulder:b6,leftstick:b13,lefttrigger:b8,leftx:a0,lefty:a1,rightshoulder:b7,rightstick:b14,righttrigger:b9,rightx:a2,righty:a3,start:b11,x:b3,y:b4,platform:Linux,
+# Names by vendor and product id, from SDL 3 (controller_list.h, zlib) and the same RetroArch files; read by Kheta Tool, not by SDL.
+#N 000011fb Streaming mobile touch virtual controls
+#N 000505ac MOCUTE-032_B43-0F1E
+#N 004f000b Generic USB NES Controller
+#N 02af2000 Telecomando TimBox
+#N 03ebff02 Wooting Two
+#N 03f00495 HP HyperX Clutch Gladiate
+#N 044fb102 THRUSTMASTER Top Gun Fox 2 Pro
+#N 044fb108 Thrustmaster T.Flight Hotas X (PC)
+#N 044fb109 Thrustmaster T.Flight Hotas X (PS3)
+#N 044fd012 ThrustMaster eSwap PRO Controller Xbox
+#N 045e028f Xbox 360 Controller
+#N 045e02a0 Microsoft Xbox 360 Big Button IR
+#N 045e02a9 Xbox 360 Wireless Controller
+#N 045e0b21 Xbox Adaptive Controller
+#N 046d0291 logitech xinput
+#N 046d0301 logitech xinput
+#N 046d0401 logitech xinput
+#N 046db330 Logitech Keyboard K480
+#N 046dc24f Logitech G29
+#N 046dc260 Logitech G29
+#N 046dc261 logitech xinput
+#N 046dc29a Logitech Driving Force GT
+#N 046dc29b Logitech G27 Racing Wheel
+#N 046dc52b Logitech Unifying K400
+#N 046dcaa3 logitech xinput
+#N 04835750 Moto Gamepad
+#N 04d8f064 retroUSB NES RetroPort v2
+#N 04d9138c HOLTEK Twin Shock
+#N 054c0d8d Sony TV Remote Control
+#N 056e2004 Elecom JC-U3613M
+#N 057e0306 Nintendo Wii Remote
+#N 057e2068 Nintendo Switch 2 Joy-Con
+#N 05ac061c Gamesir-T4
+#N 06a3075c Saitek Saitek X52 Flight Control System
+#N 07382237 Mad Catz V.1 Stick
+#N 07384740 Mad Catz Beat Pad
+#N 07384a01 Mad Catz FightStick TE 2
+#N 0738cb03 Saitek P3200 Rumble Pad
+#N 0738f738 Super SFIV FightStick TE S
+#N 07d70040 Flydigi Vader 2 Pro
+#N 09557217 NVIDIA SHIELD 2019 Remote
+#N 09570005 Onn Remote Control
+#N 0b051b4c ASUS ROG Ally X built-in controller
+#N 0c120ef8 Homemade fightstick based on brook pcb
+#N 0e4c1103 Gamester Reflex Arcade Stick
+#N 0e6f0105 HSM3 Xbox360 dancepad
+#N 0e6f0125 PDP INJUSTICE FightStick
+#N 0e6f0127 PDP INJUSTICE FightPad
+#N 0e6f0133 PDP Battlefield 4 Controller
+#N 0e6f013a PDP Xbox One Controller
+#N 0e6f013b PDP Xbox One Face-Off Controller
+#N 0e6f0143 PDP MK X Fight Stick
+#N 0e6f0145 PDP MK X Fight Pad
+#N 0e6f0147 PDP Xbox 360 Marvel Controller
+#N 0e6f015b PDP Fallout 4 Vault Boy Controller
+#N 0e6f015c PDP Xbox One @Play Controller
+#N 0e6f015d PDP Mirror's Edge Controller
+#N 0e6f015f PDP Metallic Controller
+#N 0e6f0160 PDP NFL Face-Off Controller
+#N 0e6f0161 PDP Xbox One Camo
+#N 0e6f0162 PDP Xbox One Controller
+#N 0e6f0163 PDP Deliverer of Truth
+#N 0e6f0165 PDP Titanfall 2 Controller
+#N 0e6f0166 PDP Mass Effect: Andromeda Controller
+#N 0e6f0167 PDP Halo Wars 2 Face-Off Controller
+#N 0e6f0186 PDP Afterglow Wireless Switch Controller
+#N 0e6f018c PDP REALMz Wireless Controller
+#N 0e6f0205 PDP Victrix Pro Fight Stick
+#N 0e6f0206 PDP Mortal Kombat Controller
+#N 0e6f0209 Victrix Pro FS PS4/PS5
+#N 0e6f020a Victrix Pro FS PS4/PS5
+#N 0e6f021f PDP Xbox 360 Rock Candy
+#N 0e6f0246 PDP Xbox One Rock Candy
+#N 0e6f0261 PDP Xbox One Camo
+#N 0e6f0262 PDP Xbox One Controller
+#N 0e6f02a0 PDP Xbox One Midnight Blue
+#N 0e6f02a1 PDP Xbox One Verdant Green
+#N 0e6f02a2 PDP Xbox One Crimson Red
+#N 0e6f02a3 PDP Xbox One Arctic White
+#N 0e6f02a4 PDP Xbox One Phantom Black
+#N 0e6f02a5 PDP Xbox One Ghost White
+#N 0e6f02a6 PDP Xbox One Revenant Blue
+#N 0e6f02a9 PDP Xbox One Midnight Blue
+#N 0e6f02aa PDP Xbox One Verdant Green
+#N 0e6f02ab PDP Xbox One Crimson Red
+#N 0e6f02ac PDP Xbox One Ember Orange
+#N 0e6f02ad PDP Xbox One Phantom Black
+#N 0e6f02ae PDP Xbox One Ghost White
+#N 0e6f02af PDP Xbox One Revenant Blue
+#N 0e6f02b0 PDP Xbox One Raven Black
+#N 0e6f02b1 PDP Xbox One Arctic White
+#N 0e6f02b3 PDP Xbox One Afterglow
+#N 0e6f02b5 PDP Xbox One GAMEware Controller
+#N 0e6f02b6 PDP One-Handed Joystick Adaptive Controller
+#N 0e6f02bd PDP Xbox One Royal Purple
+#N 0e6f02be PDP Xbox One Raven Black
+#N 0e6f02bf PDP Xbox One Midnight Blue
+#N 0e6f02c0 PDP Xbox One Phantom Black
+#N 0e6f02c1 PDP Xbox One Ghost White
+#N 0e6f02c2 PDP Xbox One Revenant Blue
+#N 0e6f02c3 PDP Xbox One Verdant Green
+#N 0e6f02c4 PDP Xbox One Ember Orange
+#N 0e6f02c5 PDP Xbox One Royal Purple
+#N 0e6f02c6 PDP Xbox One Crimson Red
+#N 0e6f02c7 PDP Xbox One Arctic White
+#N 0e6f02c9 PDP Xbox One Phantasm Red
+#N 0e6f02ca PDP Xbox One Specter Violet
+#N 0e6f02cb PDP Xbox One Specter Violet
+#N 0e6f02cd PDP Xbox One Blu-merang
+#N 0e6f02ce PDP Xbox One Cranblast
+#N 0e6f02cf PDP Xbox One Aqualime
+#N 0e6f02d5 PDP Xbox One Red Camo
+#N 0e6f02d6 Victrix Gambit Tournament Controller
+#N 0e6f02d9 PDP Xbox Series X Midnight Blue
+#N 0e6f0313 PDP Xbox 360 Afterglow
+#N 0e6f0314 PDP Xbox 360 Afterglow
+#N 0e6f0338 PDP Xbox 360 Afterglow
+#N 0e6f0346 PDP Xbox One RC Gamepad
+#N 0e6f0446 PDP Xbox One RC Gamepad
+#N 0e6f0501 PDP Xbox 360 Controller
+#N 0e6ff900 PDP Afterglow AX.1
+#N 0f0d0063 Hori Real Arcade Pro Hayabusa
+#N 0f0d0078 Hori Real Arcade Pro V Kai Xbox One
+#N 0f0d00c5 HORI Fighting Commander
+#N 0f0d00db HORI Slime Controller
+#N 0f0d00ed Hori Fighting Stick mini 4 kai
+#N 0f0d00f0 HORI Taiko Controller For Switch
+#N 0f0d011c Hori Fighting Stick α
+#N 0f0d011e Hori Fighting Stick α
+#N 0f0d0163 HORI Fighting Commander OCTA
+#N 0f0d0184 Hori Fighting Stick α
+#N 0f0d01b0 Hori Taiko Controller DX
+#N 0f0d01b1 Hori Taiko Controller DX
+#N 0f0d01bb Controller (HORI Fighting Commander PC)
+#N 0f0d01c8 HORI Fighting Commander OCTA Pro
+#N 1038b360 SteelSeries Nimbus/Stratus XL
+#N 10f57009 Turtle Beach Recon Controller
+#N 11ff0511 PXN V900
+#N 1209d500 Densha de Go! Plug & Play (DC Two Handle mode)
+#N 12ab0002 QuasiCON 2P
+#N 12ab0004 Honey Bee Xbox360 dancepad
+#N 12ab0303 Mortal Kombat Klassic FightStick
+#N 12ba0100 PS3 Guitar Hero Guitar
+#N 12ba0120 PS3 Guitar Hero Drums
+#N 12ba0140 PS3 DJ Hero Turntable
+#N 12ba0200 PS3 Rock Band Guitar
+#N 12ba0210 PS3 Rock Band Drums
+#N 12ba0218 PS3 Midi Pro Adapter
+#N 12ba074b PS3 / Wii U Guitar Hero Live Guitar
+#N 12ba2330 PS3 Rock Band Keyboard
+#N 12ba2338 PS3 Midi Pro Adapter
+#N 12ba2430 PS3 Mustang Guitar
+#N 12ba2438 PS3 Midi Pro Adapter
+#N 12ba2530 PS3 Squire Guitar
+#N 12ba2538 PS3 Midi Pro Adapter
+#N 13456005 ps2 maybe break out later
+#N 143002a0 RedOctane Controller Adapter
+#N 14304748 RedOctane Guitar Hero X-plorer
+#N 1430f801 RedOctane Controller
+#N 146b0601 BigBen Interactive XBOX 360 Controller
+#N 146b0603 Nacon PS4 Compact Controller
+#N 146b0604 NACON Daija Arcade Stick
+#N 146b0605 NACON PS4 controller in Xbox mode
+#N 146b0d06 NACON Asymmetric Controller Wireless Dongle -
+#N 146b0d09 NACON Daija Fight Stick
+#N 146b1103 NACON Asymmetric Controller -
+#N 15320037 Razer Sabertooth
+#N 15320a00 Razer Atrox Arcade Stick
+#N 15320a15 Razer Wolverine Tournament Edition
+#N 1532100c Razer Wolverine V2 Pro
+#N 15321012 Razer Kitsune
+#N 15321024 Razer Raiju V3 Pro
+#N 15321026 Razer Raiju V3 Pro
+#N 15e43f00 Power A Mini Pro Elite
+#N 15e43f0a Xbox Airflo wired controller
+#N 16c075e1 3H JAMMA to Dual USB Adapter
+#N 18d12c42 Google Nexus Remote
+#N 19460402 iPega PG-9028
+#N 1949041a Amazon Luna Controller
+#N 1bad0002 Harmonix Rock Band Guitar
+#N 1bad0003 Harmonix Rock Band Drumkit
+#N 1bad0004 Wii RB1 Guitar
+#N 1bad0005 Wii RB1 Drums
+#N 1bad3010 Wii RB2 Guitar
+#N 1bad3110 Wii RB2 Drums
+#N 1bad3138 Wii RB3 Midi Pro Adapter
+#N 1bad3330 Wii RB3 Keyboard
+#N 1bad3338 Wii RB3 Midi Pro Adapter
+#N 1bad3430 Wii RB3 Mustang Guitar
+#N 1bad3438 Wii RB3 Midi Pro Adapter
+#N 1bad3530 Wii RB3 Squire Guitar
+#N 1bad3538 Wii RB3 Midi Pro Adapter
+#N 1badf018 Mad Catz Street Fighter IV SE Fighting Stick
+#N 1badf019 Mad Catz Brawlstick for Xbox 360
+#N 1badf021 Mad Cats Ghost Recon FS GamePad
+#N 1badf025 Mad Catz Call Of Duty
+#N 1badf027 Mad Catz FPS Pro
+#N 1badf02a Arcade Pad (Mad Catz BrawlPad)
+#N 1badf036 Mad Catz MicroCon GamePad Pro
+#N 1badf039 Mad Catz MvC2 TE
+#N 1badf03a Mad Catz SFxT Fightstick Pro
+#N 1badf03d Street Fighter IV Arcade Stick TE
+#N 1badf03f Mad Catz FightStick SoulCaliber
+#N 1badf042 Mad Catz FightStick TES+
+#N 1badf080 Mad Catz FightStick TE2
+#N 1badf504 Hori Real Arcade Pro. EX
+#N 1badf505 Hori Fighting Stick EX2B
+#N 1badf506 Hori Real Arcade Pro.EX Premium VLX
+#N 1badf902 Mad Catz Gamepad2
+#N 1badf903 Tron Xbox 360 controller
+#N 1badf906 MortalKombat FightStick
+#N 1badfa01 MadCatz GamePad
+#N 20200111 8BitDo Pro 3 Wireless Dinput/Android Mode (Android 13)
+#N 20200112 Ayn Odin (Xbox Mode)
+#N 20220111 Retroid Pocket 2 Plus
+#N 20220112 Retroid Pocket 3
+#N 20223001 Retroid Pocket 5
+#N 20223002 Retroid Pocket 5 (Xbox)
+#N 20bc503d BETOP BETOP XF1 BFM DONGLE
+#N 20d62001 PowerA Xbox Series X Controller
+#N 20d62003 PowerA Xbox Series X Controller
+#N 20d62004 PowerA Xbox Series X Controller
+#N 20d62006 PowerA Xbox Series X Controller
+#N 20d62009 PowerA Xbox Series X Controller
+#N 20d6200a PowerA Xbox Series X Controller
+#N 20d6200c PowerA Xbox Series X Controller
+#N 20d6200d PowerA Xbox Series X Controller
+#N 20d6200e PowerA Xbox Series X Controller
+#N 20d62011 PowerA Xbox Series X Controller
+#N 20d62012 PowerA Xbox Series X Controller
+#N 20d62015 PowerA Xbox Series X Controller
+#N 20d62016 PowerA Xbox Series X Controller
+#N 20d62017 PowerA Xbox Series X Controller
+#N 20d62018 PowerA Xbox Series X Controller
+#N 20d62019 PowerA Xbox Series X Controller
+#N 20d6201a PowerA Xbox Series X Controller
+#N 20d6400b PowerA FUSION Pro 4 Wired Controller
+#N 20d6890b PowerA MOGA XP-Ultra Controller
+#N 20d6a715 Power A Fusion Wireless Arcade Stick
+#N 20d6a716 PowerA Nintendo Switch Fusion Pro Controller
+#N 20d6a718 PowerA Nintendo Switch Nano Wired Controller
+#N 23418036 DaemonBite Arcade Encoder
+#N 24c65000 Razer Atrox Arcade Stick
+#N 24c65303 Xbox Airflo wired controller
+#N 24c6530a Xbox 360 Pro EX Controller
+#N 24c65397 FUS1ON Tournament Controller
+#N 24c6542a Xbox ONE spectra
+#N 24c65500 Hori XBOX 360 EX 2 with Turbo
+#N 24c65501 Hori Real Arcade Pro VX-SA
+#N 24c65502 Hori Fighting Stick VX Alt
+#N 24c65503 Hori Fighting Edge
+#N 24c65506 Hori SOULCALIBUR V Stick
+#N 24c65508 Hori PAD A
+#N 24c6550d Hori GEM Xbox controller
+#N 24c6550e Hori Real Arcade Pro V Kai 360
+#N 24c65510 Hori Fighting Commander ONE
+#N 24c6551a PowerA FUSION Pro Controller
+#N 24c6561a PowerA FUSION Controller
+#N 24c6591a PowerA FUSION Pro Controller
+#N 24c6592a BDA XB1 Spectra Pro
+#N 24c65b00 ThrustMaster Ferrari Italia 458 Racing Wheel
+#N 24c65b03 Thrustmaster Ferrari 458 Racing Wheel
+#N 24c6791a PowerA Fusion Fight Pad
+#N 24c6fafa Aplay Controller
+#N 24c6fafb Aplay Controller
+#N 24c6fafc Afterglow Gamepad 1
+#N 25630547 ShanWan USB WirelessGamepad
+#N 271732b2 Xiaomi Remote
+#N 271732b9 Xiaomi Mi Box S Remote Control
+#N 289b0004 raphnet Gamecube/Nintendo64 to USB adapter
+#N 289b0014 WUSBmote_v1.3
+#N 28de0476 Steam Controller
+#N 28de1101 Valve Legacy Steam Controller
+#N 28de1302 Valve Steam Triton Controller
+#N 28de1303 Valve Steam Triton Controller
+#N 28de1304 Valve Steam Proteus Dongle
+#N 28de1305 Valve Steam Nereid Dongle
+#N 2c222003 Qanba Drone
+#N 2c222303 Qanba Obsidian Arcade Joystick
+#N 2c222503 Qanba Dragon Arcade Joystick
+#N 2dc82002 8BitDo Ultimate Wired Controller for Xbox
+#N 2dc8200b 8BitDo Ultimate MG
+#N 2dc8200f Generic X-Box pad
+#N 2dc8201e 8BitDo Pro 2 Wired Controller for Xbox
+#N 2dc82027 8BitDo Ultimate C Wired Controller for Xbox
+#N 2e240423 Hyperkin DuchesS
+#N 2e240652 Hyperkin Duke
+#N 2e24072e Hyperkin Xenon
+#N 2e241618 Hyperkin Duke
+#N 2f2400b7 EasySMX SM-9110
+#N 33dd0001 ZUIKI MasCon for Nintendo Switch Black
+#N 33dd0003 ZUIKI MasCon for Nintendo Switch Red
+#N 33dd0018 ZUIKI Evotop Switch Wireless
+#N 35370108 GAMESIR GameSir-G8
+#N 3537103e Gamesir Xbox Controller
+#N 35371040 GameSir Nova Lite
+#N 35371093 Gamesir-T3 Lite
+#N 3537109c GameSir G7 Pro
+#N 35371108 GameSir-G8+
+#N 358a0304 Backbone One PlayStation Edition Gen 2
+#N 37d72401 Flydigi Vader 5 Pro
+#N 53350001 Handheld Daemon Controller
+#N 80870a2a ipega PG-9087 BT
+#N 82823201 MoJo Retro Adapter Mod
+#N aa550101 Xarcade-to-Gamepad Device
+#N b4126666 Magicx Mini 28
+#N d2090450 Ultimarc J-PAC
