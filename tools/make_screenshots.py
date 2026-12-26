@@ -59,6 +59,8 @@ for name, attr in pages:
         q.down, q.axes = frozenset({"south", "up"}), (0.6, -0.4, 0.0, 0.0, 0.0, 0.7)
         A.pad_engine.close(*list(A.pad_engine.needs)); A.pad_engine.pads = [q]; pg.refresh(); wait(900)
     if attr == "sy":                                       # the combos are further down
+        c = next(x for x in A.combos_PRESETS if x["name"] == "Lagúna")      # one is in use: its frame shows (settings only)
+        w.cfg["keyboard"], w.cfg["mouse"], w.cfg["combo"] = dict(c["keyboard"]), dict(c["mouse"]), c["name"]; pg.mark_chosen()
         sc = w.stack.currentWidget(); head = next(x for x in w.findChildren(QLabel) if x.text() == "Egy szín mindenen")
         sc.verticalScrollBar().setValue(head.mapTo(sc.widget(), head.rect().topLeft()).y() - 60); wait(400)
     w.grab().save(os.path.join(OUT, f"{n:02d}-{name}.png")); print("ok", name)
