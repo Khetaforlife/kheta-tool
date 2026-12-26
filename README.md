@@ -66,7 +66,8 @@ hozzáadhatod**.
   az effektjét közvetlenül a Fejhallgató oldalon állíthatod (az élő kép is követi).
 - **LED-szalagok WiFi-n és Bluetooth-on (2.2):** a telefonos appos szalagokat és lámpákat a Kheta Tool megkeresi és
   rácsatlakozik, fiók nélkül: WLED, Magic Home / Zengge, Govee (LAN), Yeelight, ELK-BLEDOM / duoCo / Lotus Lantern,
-  Triones / Happy Lighting, iLink. Ha a keresés nem találja, IP- vagy Bluetooth-címmel kézzel is hozzáadható.
+  Triones / Happy Lighting, iLink. A 2.18 óta Philips Hue, LIFX, WiZ, TP-Link Kasa, Nanoleaf, Twinkly, Elgato, Shelly,
+  Tasmota, LEDnetWF, Govee (Bluetooth), SP LED / BanlanX, SP110E, BJ_LED, LEDDMX, iDeal LED, Playbulb és Hello Fairy is. Ha a keresés nem találja, IP- vagy Bluetooth-címmel kézzel is hozzáadható.
 - **Gépház RGB (2.2):** felismeri az alaplapot és a fényrendszerét (ASUS Aura, MSI Mystic Light, Gigabyte RGB Fusion,
   ASRock Polychrome), a telepített / futó gyári RGB-programokat és drivereket (Armoury Crate, MSI Center, iCUE, NZXT
   CAM, SignalRGB…) és a PawnIO drivert; a ventilátorok, szalagok, memória és videókártya fénye az OpenRGB-n át
@@ -142,6 +143,24 @@ További funkciók:
 | Genesis Thor 303 (fekete és fehér) | 331A:5019, 331A:500D | Genesis Thor 303 protokoll |
 | ISY IGM-4000 (Instant chip) | 30FA:1040 | Instant chipes egér protokoll |
 
+### Bővített támogatású eszközök (2.18)
+
+Ezeknél az eszköz **saját beállításai** jelennek meg az Egér, a Billentyűzet, a Fejhallgató vagy a LED-szalagok oldalon.
+Modellenként eltér, hogy ezekből mi állítható; a program csak azt mutatja, amit az eszköz tud.
+
+| Eszközök | Mit lehet |
+|---|---|
+| Razer egerek (109 USB-azonosító: Viper, DeathAdder, Basilisk, Naga, Cobra, Orochi…) | akkumulátor, DPI, lekérdezési gyakoriság |
+| Logitech egerek, billentyűzetek és vevők (HID++) | akkumulátor, DPI, lekérdezési gyakoriság |
+| SteelSeries egerek (28 család: Rival, Sensei, Aerox, Prime, Kana, Kinzu) | DPI, lekérdezési gyakoriság, szín, akkumulátor |
+| QMK / VIA billentyűzetek (Keychron, GMMK, NuPhy és mások, ha a VIA be van kapcsolva bennük) | fényerő, effekt, sebesség, szín |
+| Fejhallgatók: SteelSeries Arctis, Logitech G, Corsair Void / HS70 / Virtuoso, HyperX Cloud, ROCCAT Elo, Sony INZONE, Jabra, Lenovo, MCHOSE | akkumulátor, saját hang visszahallgatása, kikapcsolás tétlenül, fény |
+| Logitech Litra Glow / Beam lámpák | be / ki, fényerő, színhőmérséklet |
+
+**Mennyire van kipróbálva?** Ezeket az eszközöket a nyilvános leírásaik alapján építettem be, és szimulált eszközökkel ellenőriztem;
+valódi példányon még nem próbáltam őket. A program csak pontosan felismert modellnek küld bármit, és csak akkor, ha megnyomsz valamit.
+Ha nálad valami nem jól működik, írd meg az [Issues](https://github.com/Khetaforlife/kheta-tool/issues) oldalon.
+
 Ezen felül az **RGB eszközök** oldalon minden olyan eszköz világítása állítható, amelyet az
 [OpenRGB támogat](https://openrgb.org/devices.html).
 
@@ -166,7 +185,7 @@ ez automatikusan be van kapcsolva, máshol a Fejhallgató oldalon kapcsolható.
 - A makrók csak addig működnek, amíg a Kheta Tool fut (a tálcán is); egyes játékok csalásvédelme tilthatja őket.
 - Felhős (csak internetes) vezérlésű szalagokat (pl. Tuya / Smart Life alapúak helyi kulcs nélkül); a Bluetooth-os
   szalagoknál a Szivárvány effekt helyett állandó szín állítható.
-- Windows 10/11 és Linux (Debian- és Arch-család) – más rendszeren nem fut; a felület magyar nyelvű.
+- Windows 10/11 és Linux (Debian- és Arch-család) – más rendszeren nem fut; a felület magyar vagy angol.
 
 ### Telepítés
 
@@ -312,7 +331,8 @@ New in 2.1:
   effect are set right on the Headset page (the live picture follows).
 - **WiFi and Bluetooth LED strips (2.2):** strips and lamps normally driven by a phone app are found and connected
   without any account: WLED, Magic Home / Zengge, Govee (LAN), Yeelight, ELK-BLEDOM / duoCo / Lotus Lantern,
-  Triones / Happy Lighting, iLink. If the search misses one, add it by IP or Bluetooth address.
+  Triones / Happy Lighting, iLink. Since 2.18 also Philips Hue, LIFX, WiZ, TP-Link Kasa, Nanoleaf, Twinkly, Elgato, Shelly,
+  Tasmota, LEDnetWF, Govee (Bluetooth), SP LED / BanlanX, SP110E, BJ_LED, LEDDMX, iDeal LED, Playbulb and Hello Fairy. If the search misses one, add it by IP or Bluetooth address.
 - **PC case RGB (2.2):** detects the motherboard and its lighting system (ASUS Aura, MSI Mystic Light, Gigabyte RGB
   Fusion, ASRock Polychrome), installed / running vendor RGB programs and drivers (Armoury Crate, MSI Center, iCUE,
   NZXT CAM, SignalRGB…) and the PawnIO driver; fans, strips, RAM and GPU lighting through OpenRGB (motherboard / RAM:
@@ -386,7 +406,25 @@ Also:
 | Genesis Thor 303 (black and white) | 331A:5019, 331A:500D | Genesis Thor 303 protocol |
 | ISY IGM-4000 (Instant chip) | 30FA:1040 | Instant-chip mouse protocol |
 
-On top of that, the **RGB eszközök** (RGB devices) page controls every device
+### Devices with extended support (2.18)
+
+The device's **own settings** appear on the Mouse, Keyboard, Headset or LED strips page. What can be set differs by model;
+the program shows only what the device can do.
+
+| Devices | What you can do |
+|---|---|
+| Razer mice (109 USB IDs: Viper, DeathAdder, Basilisk, Naga, Cobra, Orochi…) | battery, DPI, polling rate |
+| Logitech mice, keyboards and receivers (HID++) | battery, DPI, polling rate |
+| SteelSeries mice (28 families: Rival, Sensei, Aerox, Prime, Kana, Kinzu) | DPI, polling rate, colour, battery |
+| QMK / VIA keyboards (Keychron, GMMK, NuPhy and others with VIA enabled) | brightness, effect, speed, colour |
+| Headsets: SteelSeries Arctis, Logitech G, Corsair Void / HS70 / Virtuoso, HyperX Cloud, ROCCAT Elo, Sony INZONE, Jabra, Lenovo, MCHOSE | battery, sidetone, turning off when idle, light |
+| Logitech Litra Glow / Beam lamps | on / off, brightness, colour temperature |
+
+**How well is this tested?** These devices were added from their public descriptions and checked with simulated devices;
+they have not been tried on real ones yet. The program sends something only to an exactly recognised model, and only when you press something.
+If something does not work for you, please report it on the [Issues](https://github.com/Khetaforlife/kheta-tool/issues) page.
+
+On top of that, the **RGB devices** page controls every device
 [supported by OpenRGB](https://openrgb.org/devices.html).
 
 Every other keyboard, mouse and audio device gets **basic support**. If your device is a rebranded version of a
@@ -410,7 +448,7 @@ be toggled on the Headset page for others.
 - Macros work while Kheta Tool is running (also in the tray); some games' anti-cheat may forbid macros.
 - Cloud-only strips (e.g. Tuya / Smart Life without a local key); Bluetooth strips get a steady colour instead of
   the Rainbow effect.
-- Windows 10/11 and Linux (Debian and Arch families) only; the UI is in Hungarian.
+- Windows 10/11 and Linux (Debian and Arch families) only; the UI is in Hungarian or English.
 
 ### Installation
 
@@ -521,6 +559,9 @@ MIT – lásd / see [`LICENSE`](LICENSE).
 
 ## Köszönet és jogi megjegyzés / Credits and legal
 
+- A 2.18 új eszközeinek protokollját nyilvános projektek leírásából ismerem; a kód saját, tőlük kód nem került át. A teljes lista a
+  THIRD_PARTY_NOTICES.md fájlban. / The protocols of the devices added in 2.18 are known from public projects; the code is our own,
+  none of theirs was copied. Full list in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - Az Instant chipes egér protokollja az open-isy4500-customizer projekt leírásán alapul (MIT, Copyright (c) 2026
   Buho Corps Systems). / The Instant-chip mouse protocol is based on the documentation of open-isy4500-customizer
   (MIT, Copyright (c) 2026 Buho Corps Systems). See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).

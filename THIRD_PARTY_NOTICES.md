@@ -29,6 +29,38 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Protocol references (2.18)
+
+These projects document how the devices talk. Kheta Tool's code for them is its own: only facts (command bytes, product
+numbers) were taken, no code. Nothing of these projects is included in the program.
+
+| Project | License | Source | Used for |
+|---|---|---|---|
+| OpenRazer | GPL-2.0 | https://github.com/openrazer/openrazer | Razer mice |
+| Solaar | GPL-2.0 | https://github.com/pwr-Solaar/Solaar | Logitech HID++ |
+| libratbag | MIT | https://github.com/libratbag/libratbag | Logitech and SteelSeries mice |
+| rivalcfg | WTFPL | https://github.com/flozz/rivalcfg | SteelSeries mice |
+| HeadsetControl | GPL-3.0 | https://github.com/Sapd/HeadsetControl | headsets |
+| VIA app | GPL-3.0 | https://github.com/the-via/app | QMK / VIA keyboards |
+| litra-rs | MIT | https://github.com/timrogers/litra-rs | Logitech Litra lamps |
+| LIFX public protocol | see project | https://github.com/LIFX/public-protocol | LIFX |
+| pywizlight | MIT | https://github.com/sbidy/pywizlight | WiZ |
+| python-kasa | GPL-3.0 | https://github.com/python-kasa/python-kasa | TP-Link Kasa |
+| aionanoleaf | LGPL-3.0 | https://github.com/milanmeu/aionanoleaf | Nanoleaf |
+| xled | MIT | https://github.com/scrool/xled | Twinkly |
+| python-elgato | see project | https://github.com/frenck/python-elgato | Elgato |
+| lednetwf_ble, zengge_lednetwf | MIT / see project | https://github.com/8none1/lednetwf_ble | LEDnetWF |
+| govee_ble_lights | MIT | https://github.com/Beshelmek/govee_ble_lights | Govee Bluetooth |
+| Govee-Reverse-Engineering | see project | https://github.com/egold555/Govee-Reverse-Engineering | Govee Bluetooth |
+| UniLED | MIT | https://github.com/monty68/uniled | SP LED / BanlanX |
+| SP110E | MIT | https://github.com/roslovets/SP110E | SP110E |
+| bj_led | MIT | https://github.com/8none1/bj_led | BJ_LED |
+| LEDDMX-00 | see project | https://github.com/user154lt/LEDDMX-00 | LEDDMX |
+| idealLED | MIT | https://github.com/8none1/idealLED | iDeal LED |
+| Playbulb | MIT | https://github.com/Phhere/Playbulb | Playbulb |
+| hello_fairy_ble | see project | https://github.com/nzrutman/hello_fairy_ble | Hello Fairy |
+| ble-led-protocols | MIT | https://github.com/Rocciadura/ble-led-protocols | Bluetooth strips |
+
 ## Separate programs
 
 Equalizer APO's official, unmodified installer is included in the Kheta Tool installer (optional EQ step) under
