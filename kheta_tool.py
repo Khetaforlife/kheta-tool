@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.19.2"
+__version__ = "2.20.0"
 
 
 # ==============================================================================
@@ -295,6 +295,97 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Gombok, karok, rezgés, fény, és egér a kontrollerről': 'Buttons, sticks, vibration, light, and the mouse from the controller',
+    'Adatok': 'Details',
+    'Kapcsolat': 'Connection',
+    'Tudása': 'Features',
+    'A kontroller képe': 'Picture of the controller',
+    'Karok ellenőrzése': 'Stick check',
+    'Körözz a karokkal, aztán engedd el őket egy másodpercre. A program megméri, mennyire állnak vissza középre.': 'Move the sticks in circles, then let go of them for a second. The program measures how well they return to the middle.',
+    'Rezgés': 'Vibration',
+    'Erős motor': 'Strong motor',
+    'Gyenge motor': 'Weak motor',
+    'Kipróbálás': 'Try it',
+    'Ravaszok kipróbálása': 'Try the triggers',
+    '■  Leállítás': '■  Stop',
+    'Fény': 'Light',
+    'Gyári fény': 'Factory light',
+    'Játékos jelzőfénye': 'Player light',
+    'Egér és billentyűzet a kontrollerről': 'Mouse and keyboard from the controller',
+    'Egér mód': 'Mouse mode',
+    'A bal kar az egeret mozgatja, a jobb kar görget. A bal ravasz lassít, a jobb gyorsít. Szünet és folytatás: tartsd nyomva egy másodpercig a Select és a Start gombot': 'The left stick moves the pointer, the right one scrolls. The left trigger slows down, the right one speeds up. Pause and continue: hold Select and Start for a second',
+    'Az egér mód szünetel': 'Mouse mode is paused',
+    'Szünet teljes képernyős programnál': 'Pause for full-screen programs',
+    'Játék és film közben a kontroller a programé marad': 'During games and films the controller belongs to the program',
+    '▼  Gombok beállítása': '▼  Set up the buttons',
+    '▲  Gombok elrejtése': '▲  Hide the buttons',
+    'Támogatott kontrollerek': 'Supported controllers',
+    'Xbox (360, One, Series, Elite), PlayStation (DualShock 3 és 4, DualSense, Edge), Nintendo (Switch és Switch 2 Pro, Joy-Con, GameCube, Wii), Steam Controller, Steam Deck, 8BitDo, Flydigi, GameSir, HORI, Logitech, NVIDIA Shield, Google Stadia, Amazon Luna, és több száz további USB-s és Bluetooth-os kontroller. A rezgés és a fény csak ott állítható, ahol maga a kontroller engedi.': 'Xbox (360, One, Series, Elite), PlayStation (DualShock 3 and 4, DualSense, Edge), Nintendo (Switch and Switch 2 Pro, Joy-Con, GameCube, Wii), Steam Controller, Steam Deck, 8BitDo, Flydigi, GameSir, HORI, Logitech, NVIDIA Shield, Google Stadia, Amazon Luna, and hundreds of other USB and Bluetooth controllers. Vibration and light can only be set where the controller itself allows it.',
+    'A kontroller fénye, a rezgés és az egér mód beállításai az alapértékekre állnak.': 'The light of the controller, the vibration and the mouse mode return to their defaults.',
+    'Az SDL 3 könyvtár hiányzik. Telepítsd a libsdl3-0 (Debian, Ubuntu) vagy az sdl3 (Arch) csomagot.': 'The SDL 3 library is missing. Install the package libsdl3-0 (Debian, Ubuntu) or sdl3 (Arch).',
+    'A kontrollerek kezeléséhez szükséges fájl (SDL3.dll) hiányzik. Telepítsd újra a Kheta Toolt.': 'The file needed for controllers (SDL3.dll) is missing. Install Kheta Tool again.',
+    'A kontrollerek kezelése hibára futott. Indítsd újra a Kheta Toolt.': 'Handling the controllers failed. Start Kheta Tool again.',
+    'Csatlakoztass egy kontrollert USB-kábellel, a saját vevőjével vagy Bluetoothon. Magától megjelenik.': 'Connect a controller with a USB cable, its own receiver or Bluetooth. It appears by itself.',
+    'rezgés': 'vibration',
+    'rezgő ravaszok': 'vibrating triggers',
+    'színes fény': 'colour light',
+    'játékos jelzőfény': 'player light',
+    'mozgásérzékelő': 'motion sensor',
+    'érintőfelület': 'touchpad',
+    'gombok és karok': 'buttons and sticks',
+    'Nincs (kábelről megy)': 'None (runs from the cable)',
+    'töltődik': 'charging',
+    'feltöltve': 'charged',
+    'Nem árulja el': 'Not reported',
+    'Vezeték nélküli': 'Wireless',
+    'Kábel vagy USB-s vevő': 'Cable or USB receiver',
+    'Bal kar': 'Left stick',
+    'Jobb kar': 'Right stick',
+    'engedd el egy másodpercre': 'let go for a second',
+    'rendben': 'fine',
+    'kicsit eltér, a játékok holtjátéka elnyeli': 'slightly off, the dead zone of games hides it',
+    'elmászik (drift), játékban állíts nagyobb holtjátékot': 'it drifts, set a larger dead zone in games',
+    'Egér mód: szünet': 'Mouse mode: paused',
+    'Egér mód: folytatás': 'Mouse mode: on again',
+    'Joy-Con (bal)': 'Joy-Con (left)',
+    'Joy-Con (jobb)': 'Joy-Con (right)',
+    'Joy-Con pár': 'Joy-Con pair',
+    'Select / Vissza': 'Select / Back',
+    'Start / Menü': 'Start / Menu',
+    'Bal kar gombja': 'Left stick button',
+    'Jobb kar gombja': 'Right stick button',
+    'Iránygomb fel': 'D-pad up',
+    'Iránygomb le': 'D-pad down',
+    'Iránygomb balra': 'D-pad left',
+    'Iránygomb jobbra': 'D-pad right',
+    'Alsó gomb (A / ✕)': 'Bottom button (A / ✕)',
+    'Jobb oldali gomb (B / ○)': 'Right button (B / ○)',
+    'Bal oldali gomb (X / □)': 'Left button (X / □)',
+    'Felső gomb (Y / △)': 'Top button (Y / △)',
+    'Semmi': 'Nothing',
+    'Bal kattintás': 'Left click',
+    'Jobb kattintás': 'Right click',
+    'Középső kattintás': 'Middle click',
+    'Szóköz': 'Space',
+    'Törlés (Backspace)': 'Backspace',
+    'Nyíl fel': 'Arrow up',
+    'Nyíl le': 'Arrow down',
+    'Nyíl balra': 'Arrow left',
+    'Nyíl jobbra': 'Arrow right',
+    'Windows gomb': 'Windows key',
+    'Ablakváltás (Alt+Tab)': 'Switch window (Alt+Tab)',
+    'Vissza (Alt+Balra)': 'Back (Alt+Left)',
+    'Előre (Alt+Jobbra)': 'Forward (Alt+Right)',
+    'Asztal (Win+D)': 'Desktop (Win+D)',
+    'Képernyő-billentyűzet': 'On-screen keyboard',
+    'Kattints ide a menüpontok elrejtéséhez vagy visszahozásához': 'Click here to hide menu items or bring them back',
+    'Húzd odébb, vagy kattints jobb gombbal': 'Drag it, or right-click',
+    'elrejtés': 'hide',
+    'Látható menüpontok': 'Visible menu items',
+    'Mindet megjeleníti': 'Show all',
+    'Eredeti sorrend': 'Original order',
+    'A fejhallgató a képen a közös színt követi. A valódi fénye csak akkor vált át, ha a program vezérelni tudja: ezt a Fejhallgató oldal mutatja.': 'The headset in the picture follows the common colour. Its real light only changes if the program can control it: the Headset page shows that.',
+    'Színváltó (a Szinkron oldalon a közös szín)': 'Colour change (the common colour on the Sync page)',
     'Egy szín mindenen': 'One colour everywhere',
     'Egy szín, mozgó fénnyel': 'One colour, moving light',
     'Két szín együtt': 'Two colours together',
@@ -1184,7 +1275,7 @@ EN_TEXT = {
     'Képernyő-kijelző (játék közben)': 'On-screen display (while gaming)',
     'Képernyő-kijelző bekapcsolva': 'On-screen display on',
     'Képátló': 'Screen size',
-    'Kész színösszeállítások: kattintásra a billentyűzet, az egér, a fejhallgató, a gépház és a LED-szalagok is átváltanak (amelyiknél be van jelölve: „A kombók és a Szinkron is állítsák”). A jelenlegi beállítást elmentheted saját kombóként.': 'Ready-made colour schemes: with one click the keyboard, mouse, headset, case and LED strips all switch (those that have "Combos and Sync also control it" ticked). You can save the current setup as your own combo.',
+    'Kész színösszeállítások: kattintásra a billentyűzet, az egér, a kontroller, a fejhallgató, a gépház és a LED-szalagok is átváltanak (amelyiknél be van jelölve: „A kombók és a Szinkron is állítsák”). A jelenlegi beállítást elmentheted saját kombóként.': 'Ready-made colour schemes: with one click the keyboard, mouse, controller, headset, case and LED strips all switch (those that have "Combos and Sync also control it" ticked). You can save the current setup as your own combo.',
     'A mérés kész': 'Test finished',
     'erős jel': 'strong signal',
     'közepes jel': 'medium signal',
@@ -2790,6 +2881,14 @@ def nav_icon(kind, color="#a1a1a6", size=40, active=None):
     elif kind == "mouse":
         p.drawRoundedRect(QRectF(6.5 * s, 3 * s, 11 * s, 18 * s), 5.5 * s, 5.5 * s)
         p.drawLine(QPointF(12 * s, 6.5 * s), QPointF(12 * s, 10 * s))
+    elif kind == "controller":
+        path = QPainterPath(); path.moveTo(7.5 * s, 7 * s); path.lineTo(16.5 * s, 7 * s)
+        path.cubicTo(20 * s, 7 * s, 21.5 * s, 12 * s, 21.5 * s, 15.5 * s); path.cubicTo(21.5 * s, 19 * s, 18.5 * s, 19 * s, 17 * s, 16.5 * s)
+        path.lineTo(16 * s, 15 * s); path.lineTo(8 * s, 15 * s); path.lineTo(7 * s, 16.5 * s)
+        path.cubicTo(5.5 * s, 19 * s, 2.5 * s, 19 * s, 2.5 * s, 15.5 * s); path.cubicTo(2.5 * s, 12 * s, 4 * s, 7 * s, 7.5 * s, 7 * s)
+        p.drawPath(path)
+        p.drawLine(QPointF(8.5 * s, 9.5 * s), QPointF(8.5 * s, 12.5 * s)); p.drawLine(QPointF(7 * s, 11 * s), QPointF(10 * s, 11 * s))
+        p.drawPoint(QPointF(15 * s, 11.8 * s)); p.drawPoint(QPointF(16.8 * s, 10 * s))
     elif kind == "headset":
         path = QPainterPath(); path.moveTo(4 * s, 15 * s); path.cubicTo(4 * s, 3 * s, 20 * s, 3 * s, 20 * s, 15 * s)
         p.drawPath(path)
@@ -4906,7 +5005,7 @@ class HeadsetPage(Page):
         self.light = Swatch(win.cfg["headset"]["light"], 26)
         self.light.setToolTip("Állítsd arra a színre, amilyennel a fejhallgatód világít (csak a képhez)")
         self.light.changed.connect(self._light_changed); lr.addWidget(self.light)
-        multi = Swatch("multi", 26, pickable=False); multi.setToolTip("Színváltó")
+        multi = Swatch("multi", 26, pickable=False); multi.setToolTip("Színváltó (a Szinkron oldalon a közös szín)")
         multi.clicked.connect(lambda: (self.light.set_color("multi"), self._light_changed("multi"))); lr.addWidget(multi)
         pl.addLayout(lr); pc.setMaximumWidth(300); pc.setMinimumWidth(1)
         right = QVBoxLayout(); right.setSpacing(16); right.addWidget(c1); right.addWidget(c2)
@@ -5128,7 +5227,7 @@ class SyncPage(Page):
         br = QHBoxLayout(); br.addStretch(1); br.addWidget(b); l1.addLayout(br)
 
         c2, self.l2 = card("Kombók")
-        h = QLabel("Kész színösszeállítások: kattintásra a billentyűzet, az egér, a fejhallgató, a gépház és a "
+        h = QLabel("Kész színösszeállítások: kattintásra a billentyűzet, az egér, a kontroller, a fejhallgató, a gépház és a "
                    "LED-szalagok is átváltanak (amelyiknél be van jelölve: „A kombók és a Szinkron is állítsák”). "
                    "A jelenlegi beállítást elmentheted saját kombóként.")
         h.setObjectName("hint"); h.setWordWrap(True); self.l2.addWidget(h)
@@ -5143,15 +5242,22 @@ class SyncPage(Page):
         self._hover = None
         self.desk = DeskView(self._desk_cfg); self.desk.setMinimumHeight(230)
         self.desk_card = preview_card(self.desk, "Élő előnézet · az asztalod")
+        self.hs_note = _hint("A fejhallgató a képen a közös színt követi. A valódi fénye csak akkor vált át, ha a program vezérelni tudja: "
+                             "ezt a Fejhallgató oldal mutatja."); self.desk_card.layout().addWidget(self.hs_note)
         self.outer.addWidget(self.desk_card); self.outer.addWidget(c1); self.outer.addWidget(c2); self.outer.addStretch(1)
         self.build_combos()
 
-    def _light(self):
-        return self.win.cfg["headset"]["light"]
+    def _light(self, c=None):
+        """The headset's colour in the pictures: that of the combo, unless a fixed one was chosen on the Headset page."""
+        own = self.win.cfg["headset"]["light"]
+        if own != "multi":
+            return own
+        effect, color = combo_look(c or self.win.cfg)
+        return {"rainbow": "multi", "off": "#202028"}.get(effect, color)
 
     def _desk_cfg(self):
         c = self._hover or self.win.cfg
-        return c["keyboard"], c["mouse"], self._light()
+        return c["keyboard"], c["mouse"], self._light(c)
 
     def _hovered(self, combo):
         self._hover = combo
@@ -5167,7 +5273,7 @@ class SyncPage(Page):
 
     def _add_tiles(self, grid, combos, custom=False):
         for i, c in enumerate(combos):
-            t = ComboCard(c, self._light, custom)
+            t = ComboCard(c, lambda c=c: self._light(c), custom)
             t.hovered.connect(self._hovered)
             t.clicked.connect(lambda _=False, c=c: self.win.apply_combo(c))
             if custom:
@@ -5455,9 +5561,690 @@ class DevicesPage(Page):
         self.win.status(f"{key} kézi hozzárendelése törölve."); self.win.rescan(manual=True)
 
 
+# ==============================================================================
+# controllers (SDL 3)
+# ==============================================================================
+# The controllers are read through SDL 3 (zlib licence), the library Steam and most games use: it has own drivers for the
+# Xbox, PlayStation, Nintendo, Steam, 8BitDo, Flydigi, GameSir and other families, and Kheta Tool adds the button layouts
+# of the SDL_GameControllerDB collection. SDL lives on one thread of its own, which exists only while something needs it.
+import ctypes
+import math
+import queue
+import sys
+import threading
+
+PAD_BUTTONS = ("south", "east", "west", "north", "back", "guide", "start", "ls", "rs", "lb", "rb", "up", "down", "left", "right",
+               "misc", "rp1", "lp1", "rp2", "lp2", "touch")
+PAD_TYPES = ("Kontroller", "Kontroller", "Xbox 360", "Xbox One / Series", "PlayStation 3", "PlayStation 4 (DualShock 4)",
+             "PlayStation 5 (DualSense)", "Nintendo Switch Pro", "Joy-Con (bal)", "Joy-Con (jobb)", "Joy-Con pár", "GameCube",
+             "Steam Controller")
+PAD_LABELS = {1: "A", 2: "B", 3: "X", 4: "Y", 5: "cross", 6: "circle", 7: "square", 8: "triangle"}
+PAD_NAMES = {"lb": "LB / L1", "rb": "RB / R1", "back": "Select / Vissza", "start": "Start / Menü", "ls": "Bal kar gombja", "rs": "Jobb kar gombja",
+             "up": "Iránygomb fel", "down": "Iránygomb le", "left": "Iránygomb balra", "right": "Iránygomb jobbra",
+             "south": "Alsó gomb (A / ✕)", "east": "Jobb oldali gomb (B / ○)", "west": "Bal oldali gomb (X / □)", "north": "Felső gomb (Y / △)"}
+# what a button can do in mouse mode: name, keys, "hold" (mouse button) / "repeat" (goes on while it is held)
+PAD_ACTIONS = {"none": ("Semmi", None, ""), "lclick": ("Bal kattintás", 0, "hold"), "rclick": ("Jobb kattintás", 1, "hold"),
+               "mclick": ("Középső kattintás", 2, "hold"), "enter": ("Enter", "enter", ""), "esc": ("Esc", "esc", ""),
+               "space": ("Szóköz", "space", ""), "tab": ("Tab", "tab", ""), "backspace": ("Törlés (Backspace)", "backspace", "repeat"),
+               "up": ("Nyíl fel", "up", "repeat"), "down": ("Nyíl le", "down", "repeat"), "left": ("Nyíl balra", "left", "repeat"),
+               "right": ("Nyíl jobbra", "right", "repeat"), "win": ("Windows gomb", "win", ""), "alttab": ("Ablakváltás (Alt+Tab)", "alt+tab", ""),
+               "back": ("Vissza (Alt+Balra)", "alt+left", ""), "fwd": ("Előre (Alt+Jobbra)", "alt+right", ""),
+               "desktop": ("Asztal (Win+D)", "win+d", ""), "osk": ("Képernyő-billentyűzet", "win+ctrl+o", ""),
+               "play": ("Lejátszás / szünet", "media:playpause", ""), "next": ("Következő szám", "media:next", ""),
+               "prev": ("Előző szám", "media:prev", ""), "volup": ("Hangerő fel", "media:volup", "repeat"),
+               "voldown": ("Hangerő le", "media:voldown", "repeat"), "mute": ("Némítás", "media:mute", "")}
+PAD_MAP = {"south": "lclick", "east": "rclick", "west": "enter", "north": "osk", "lb": "back", "rb": "fwd", "back": "win", "start": "play",
+           "ls": "mclick", "rs": "esc", "up": "up", "down": "down", "left": "left", "right": "right"}
+if not IS_WIN:
+    PAD_ACTIONS.pop("osk"); PAD_MAP["north"] = "tab"
+PAD_DEFAULTS = {"color": "#7c5cff", "led": False, "in_combos": True, "mouse": False, "pause": True, "speed": 5, "strong": 70, "weak": 70,
+                "map": PAD_MAP}
+
+
+class PadState:
+    """What a controller shows right now; replaced as a whole by the thread, only read by the window."""
+    __slots__ = ("id", "name", "type", "vid", "pid", "serial", "wireless", "battery", "power", "caps", "labels", "gyro", "touch",
+                 "down", "axes")
+
+    def info(self):
+        return (self.id, self.name, self.wireless, self.battery, self.power)
+
+
+def _pad_library():
+    """SDL 3: beside the program on Windows, from the distribution on Linux. None when it is not there."""
+    if IS_WIN:
+        here = Path(getattr(sys, "_MEIPASS", None) or Path(__file__).resolve().parent)
+        names = [str(f) for f in (here / "SDL3.dll", here / "installer" / "vendor" / "sdl" / "SDL3.dll") if f.is_file()]
+    else:
+        names = ["libSDL3.so.0"]
+    for n in names:
+        try:
+            lib = ctypes.CDLL(n)
+        except OSError:
+            continue
+        P, I, U8, U16, U32, S, B = ctypes.c_void_p, ctypes.c_int, ctypes.c_uint8, ctypes.c_uint16, ctypes.c_uint32, ctypes.c_char_p, ctypes.c_bool
+        for name, res, args in (
+                ("SetHint", B, (S, S)), ("InitSubSystem", B, (U32,)), ("QuitSubSystem", None, (U32,)), ("free", None, (P,)), ("GetError", S, ()),
+                ("AddGamepadMappingsFromFile", I, (S,)), ("UpdateGamepads", None, ()), ("GetGamepads", P, (P,)), ("OpenGamepad", P, (U32,)),
+                ("CloseGamepad", None, (P,)), ("GamepadConnected", B, (P,)), ("GetGamepadName", S, (P,)), ("GetGamepadType", I, (P,)),
+                ("GetGamepadVendor", U16, (P,)), ("GetGamepadProduct", U16, (P,)), ("GetGamepadSerial", S, (P,)),
+                ("GetGamepadConnectionState", I, (P,)), ("GetGamepadPowerInfo", I, (P, P)), ("GetGamepadProperties", U32, (P,)),
+                ("GetBooleanProperty", B, (U32, S, B)), ("GetGamepadButton", B, (P, I)), ("GamepadHasButton", B, (P, I)),
+                ("GetGamepadAxis", ctypes.c_int16, (P, I)), ("GetGamepadButtonLabel", I, (P, I)), ("GetNumGamepadTouchpads", I, (P,)),
+                ("GamepadHasSensor", B, (P, I)), ("RumbleGamepad", B, (P, U16, U16, U32)), ("RumbleGamepadTriggers", B, (P, U16, U16, U32)),
+                ("SetGamepadLED", B, (P, U8, U8, U8)), ("SetGamepadPlayerIndex", B, (P, I)), ("SetJoystickEventsEnabled", None, (B,)),
+                ("SetGamepadEventsEnabled", None, (B,))):
+            f = getattr(lib, "SDL_" + name); f.restype, f.argtypes = res, args
+        return lib
+    return None
+
+
+class PadEngine(QObject):
+    """The thread that talks to the controllers. need(key, on) starts and stops it; do(...) queues a job for a controller."""
+    changed = Signal()          # a controller came or went, or its battery level is another one
+    paused = Signal(bool)       # mouse mode was paused / continued with Select + Start
+    failed = Signal(str)
+
+    def __init__(self):
+        super().__init__()
+        self.pads, self.needs, self.cfg = [], {}, PAD_DEFAULTS
+        self.jobs, self.wake, self.lock = queue.SimpleQueue(), threading.Event(), threading.Lock()
+        self.thread, self.missing, self.pause = None, False, False
+
+    def need(self, key, on, what="page"):
+        with self.lock:
+            if on:
+                self.needs[key] = what
+            else:
+                self.needs.pop(key, None)
+            if self.needs and self.thread is None and not self.missing:
+                self.thread = threading.Thread(target=self._run, name="controllers", daemon=True); self.thread.start()
+        self.wake.set()
+
+    def close(self, *keys):
+        """Drops these needs; waits for the thread when it was the last one (a reload or the end of the program)."""
+        for k in keys:
+            self.need(k, False)
+        t = self.thread
+        if t is not None and not self.needs:
+            t.join(2)
+
+    def do(self, pad, job, *args):
+        self.jobs.put((pad, job, args)); self.wake.set()
+
+    # ---- the thread
+    def _run(self):
+        while True:
+            try:
+                self._loop()
+            except Exception as e:  # noqa: BLE001 - a faulty controller must not end the program
+                self.missing = "error"; self.failed.emit(f"Kontroller: {e}"); self.changed.emit()
+            with self.lock:                      # asked for again while it was closing: goes on
+                if not self.needs or self.missing:
+                    self.thread = None; break
+        if self.pads:
+            self.pads = []; self.changed.emit()
+
+    def _loop(self):
+        sdl = _pad_library()
+        if sdl is None:
+            self.missing = True; self.changed.emit(); return
+        # our keyboard and mouse are never asked anything by SDL (the Thor 303 stops typing when its name is read too often)
+        for k, v in ((b"SDL_HIDAPI_IGNORE_DEVICES", b"0x331a/0x0000,0x30fa/0x0000"), (b"SDL_JOYSTICK_ALLOW_BACKGROUND_EVENTS", b"1"),
+                     (b"SDL_NO_SIGNAL_HANDLERS", b"1"), (b"SDL_JOYSTICK_HIDAPI_STEAM", b"1"), (b"SDL_JOYSTICK_HIDAPI_PS3", b"1")):
+            sdl.SDL_SetHint(k, v)
+        if not sdl.SDL_InitSubSystem(0x2000):
+            raise OSError((sdl.SDL_GetError() or b"SDL").decode("utf-8", "replace"))
+        handles, mouse = {}, PadMouse()
+        try:
+            here = Path(getattr(sys, "_MEIPASS", None) or Path(__file__).resolve().parent)
+            db = next((f for f in (here / "gamecontrollerdb.txt", here / "data" / "gamecontrollerdb.txt") if f.is_file()), None)
+            if db:
+                sdl.SDL_AddGamepadMappingsFromFile(str(db).encode("utf-8"))
+            sdl.SDL_SetGamepadEventsEnabled(False); sdl.SDL_SetJoystickEventsEnabled(False)     # we ask; nobody reads the event queue
+            slow, last = 0.0, time.perf_counter()
+            while self.needs:
+                now = time.perf_counter()
+                sdl.SDL_UpdateGamepads()
+                if now >= slow:                  # who is there, batteries: twice a second is enough
+                    slow = now + 0.5
+                    self._look(sdl, handles)
+                    mouse.look(self.cfg.get("pause", True))
+                pads = []
+                for h, p in handles.values():
+                    if not sdl.SDL_GamepadConnected(h):          # just pulled out: its last values must not move anything
+                        slow = 0.0; continue
+                    q = PadState()
+                    for a in PadState.__slots__[:-2]:
+                        setattr(q, a, getattr(p, a))
+                    q.down = frozenset(n for i, n in enumerate(PAD_BUTTONS) if sdl.SDL_GetGamepadButton(h, i))
+                    q.axes = tuple(max(-1.0, sdl.SDL_GetGamepadAxis(h, i) / 32767) for i in range(6))
+                    pads.append(q)
+                was = [p.info() for p in self.pads]
+                self.pads = pads
+                if was != [p.info() for p in pads]:
+                    self.changed.emit()
+                while not self.jobs.empty():
+                    pid, job, args = self.jobs.get()
+                    h = handles.get(pid, (None,))[0]
+                    if h:
+                        getattr(sdl, "SDL_" + job)(h, *args)
+                kinds = set(self.needs.values())
+                if "mouse" in kinds:
+                    t = mouse.toggle(pads, now)
+                    if t:
+                        self.pause = not self.pause; self.paused.emit(self.pause)
+                        sdl.SDL_RumbleGamepad(handles[t][0], 0x6000, 0x6000, 120)
+                    mouse.step([] if self.pause or mouse.game else pads, min(now - last, 0.05), now, self.cfg)
+                else:
+                    mouse.step([], 0, now, self.cfg)
+                last = now
+                self.wake.clear()
+                idle = not pads or kinds == {"led"}
+                if self.needs and self.jobs.empty():
+                    self.wake.wait(0.5 if idle else 0.008 if "mouse" in kinds and not self.pause and not mouse.game else 0.016)
+        finally:
+            mouse.step([], 0, 0, self.cfg); mouse.close()
+            for h, _p in handles.values():
+                sdl.SDL_CloseGamepad(h)
+            sdl.SDL_QuitSubSystem(0x2000)
+
+    def _look(self, sdl, handles):
+        n = ctypes.c_int()
+        ids = sdl.SDL_GetGamepads(ctypes.byref(n))
+        now = list((ctypes.c_uint32 * n.value).from_address(ids)) if ids else []
+        if ids:
+            sdl.SDL_free(ids)
+        for i in [i for i, (h, _p) in handles.items() if i not in now or not sdl.SDL_GamepadConnected(h)]:
+            sdl.SDL_CloseGamepad(handles.pop(i)[0])
+        for i in now:
+            if i in handles:
+                continue
+            h = sdl.SDL_OpenGamepad(i)
+            if not h:
+                continue                         # still starting up: asked again in half a second
+            p = PadState(); p.id = i; pr = sdl.SDL_GetGamepadProperties(h)
+            p.name = (sdl.SDL_GetGamepadName(h) or b"").decode("utf-8", "replace") or "Kontroller"
+            p.type, p.vid, p.pid = sdl.SDL_GetGamepadType(h), sdl.SDL_GetGamepadVendor(h), sdl.SDL_GetGamepadProduct(h)
+            p.serial = (sdl.SDL_GetGamepadSerial(h) or b"").decode("ascii", "replace")
+            p.caps = {c for c in ("rumble", "trigger_rumble", "rgb_led", "mono_led", "player_led")
+                      if sdl.SDL_GetBooleanProperty(pr, b"SDL.joystick.cap." + c.encode(), False)}
+            p.labels = tuple(PAD_LABELS.get(sdl.SDL_GetGamepadButtonLabel(h, b), "") for b in range(4))
+            p.gyro, p.touch = sdl.SDL_GamepadHasSensor(h, 2), sdl.SDL_GetNumGamepadTouchpads(h) > 0
+            handles[i] = (h, p)
+            if self.cfg.get("led") and p.caps & {"rgb_led", "mono_led"}:
+                sdl.SDL_SetGamepadLED(h, *hex_rgb(self.cfg["color"]))
+        for h, p in handles.values():
+            pct = ctypes.c_int(-1); p.power = sdl.SDL_GetGamepadPowerInfo(h, ctypes.byref(pct)); p.battery = pct.value
+            p.wireless = sdl.SDL_GetGamepadConnectionState(h) == 2
+
+
+def pad_curve(x, y, dead=0.14):
+    """Stick -> speed (-1..1 per axis): nothing in the dead zone, fine near the middle, fast at the edge."""
+    d = math.hypot(x, y)
+    if d <= dead:
+        return 0.0, 0.0
+    k = min(1.0, (d - dead) / (1 - dead)) ** 2 / d
+    return x * k, y * k
+
+
+class PadMouse:
+    """Mouse mode: left stick = pointer, right stick = wheel, buttons = clicks and keys."""
+
+    def __init__(self):
+        self.held, self.rest, self.game, self.both, self._ui = {}, [0.0, 0.0, 0.0, 0.0], False, None, None
+
+    def look(self, pause):
+        """Is a full-screen game or film in front? Then the controller belongs to it."""
+        self.game = False
+        if pause and IS_WIN:
+            st = ctypes.c_int()
+            if ctypes.windll.shell32.SHQueryUserNotificationState(ctypes.byref(st)) == 0:
+                self.game = st.value in (2, 3)
+
+    def toggle(self, pads, now):
+        """Select + Start held for a second: the controller's id, once."""
+        p = next((p for p in pads if {"back", "start"} <= p.down), None)
+        if p is None:
+            self.both = None; return 0
+        if self.both is None:
+            self.both = now
+        if self.both and now - self.both >= 1:
+            self.both = 0; return p.id
+        return 0
+
+    def step(self, pads, dt, now, cfg):
+        down = {}
+        for p in pads:
+            if {"back", "start"} <= p.down:
+                continue                         # the pause command, not two buttons
+            for b in p.down:
+                a = cfg["map"].get(b, "none")
+                if a in PAD_ACTIONS and a != "none":
+                    down[a] = True
+        for a in [a for a in self.held if a not in down]:
+            self.held.pop(a)
+            if PAD_ACTIONS[a][2] == "hold":
+                self._button(PAD_ACTIONS[a][1], False)
+        for a in down:
+            _n, what, how = PAD_ACTIONS[a]
+            if a not in self.held:
+                self.held[a] = now + 0.4
+                self._button(what, True) if how == "hold" else self._keys(what)
+            elif how == "repeat" and now >= self.held[a]:
+                self.held[a] = now + 0.07; self._keys(what)
+        r = self.rest
+        for p in pads:
+            x, y = pad_curve(p.axes[0], p.axes[1]); sx, sy = pad_curve(p.axes[2], p.axes[3])
+            v = 260 * cfg.get("speed", 5) * dt * (1 - 0.75 * p.axes[4]) * (1 + 1.2 * p.axes[5])
+            r[0] += x * v; r[1] += y * v; r[2] += sx * 2600 * dt; r[3] -= sy * 2600 * dt
+        if not pads:
+            r[:] = [0.0] * 4; return
+        dx, dy = int(r[0]), int(r[1])
+        if dx or dy:
+            r[0] -= dx; r[1] -= dy; self._move(dx, dy)
+        for i, horizontal in ((2, True), (3, False)):
+            if abs(r[i]) >= 40:
+                n = int(r[i]); r[i] -= n; self._wheel(n, horizontal)
+
+    # ---- output
+    def _keys(self, what):
+        if what.startswith("media:"):
+            macros_press_combo([macros_MEDIA[what[6:]]])
+        else:
+            macros_press_combo(macros_parse_combo(what))
+
+    @staticmethod
+    def _send(flags, dx=0, dy=0, data=0):
+        i = macros_INPUT(type=0); i.u.mi = macros_MOUSEINPUT(dx, dy, data & 0xFFFFFFFF, flags, 0, 0); macros_send([i])
+
+    def _uinput(self):
+        if self._ui is None:
+            e = macros_ec
+            self._ui = macros_evdev.UInput({e.EV_KEY: [e.BTN_LEFT, e.BTN_RIGHT, e.BTN_MIDDLE],
+                                            e.EV_REL: [e.REL_X, e.REL_Y, e.REL_WHEEL, e.REL_HWHEEL]}, name="Kheta Tool virtual mouse")
+        return self._ui
+
+    def _rel(self, *pairs):
+        ui = self._uinput()
+        for code, v in pairs:
+            ui.write(macros_ec.EV_REL, code, v)
+        ui.syn()
+
+    def _button(self, n, on):
+        if IS_WIN:
+            self._send(((0x2, 0x4), (0x8, 0x10), (0x20, 0x40))[n][0 if on else 1])
+        else:
+            ui = self._uinput(); ui.write(macros_ec.EV_KEY, (macros_ec.BTN_LEFT, macros_ec.BTN_RIGHT, macros_ec.BTN_MIDDLE)[n], int(on)); ui.syn()
+
+    def _move(self, dx, dy):
+        self._send(0x1, dx, dy) if IS_WIN else self._rel((macros_ec.REL_X, dx), (macros_ec.REL_Y, dy))
+
+    def _wheel(self, n, horizontal):
+        if IS_WIN:
+            self._send(0x1000 if horizontal else 0x800, data=n)
+        else:
+            self._hw = getattr(self, "_hw", [0, 0]); k = int(horizontal); self._hw[k] += n
+            if abs(self._hw[k]) >= 120:
+                s = int(self._hw[k] / 120); self._hw[k] -= s * 120
+                self._rel((macros_ec.REL_HWHEEL if horizontal else macros_ec.REL_WHEEL, s))
+
+    def close(self):
+        if self._ui is not None:
+            self._ui.close(); self._ui = None
+
+
+pad_engine = PadEngine()
+
+
+# --------------------------------------------------------------------------- picture
+def paint_pad(p, rect, pad, light=None):
+    """A controller from the front; what is pressed on the real one is lit. `pad` None: a dim one."""
+    s = min(rect.width() / 320, rect.height() / 212)
+    p.save(); p.translate(rect.center().x() - 160 * s, rect.center().y() - 106 * s); p.scale(s, s)
+    down, ax = (pad.down, pad.axes) if pad else (frozenset(), (0.0,) * 6)
+    acc, line, cap = _QC(ACCENT), _QC("#3b3a47"), _QC("#1d1c24")
+    ps = bool(pad) and pad.type in (4, 5, 6)
+    if light:
+        for w, a in ((16, 30), (9, 60)):
+            c = QColor(light); c.setAlpha(a); p.setPen(QPen(c, w, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(126, 40), QPointF(194, 40))
+    for x, key, t in ((58, "lb", ax[4]), (206, "rb", ax[5])):          # triggers (filled as far as they are pulled) and shoulder buttons
+        r = QRectF(x, 4, 56, 18)
+        p.setPen(QPen(line, 1.2)); p.setBrush(cap); p.drawRoundedRect(r, 7, 7)
+        if t > 0.01:
+            p.setPen(Qt.NoPen); p.setBrush(acc); p.drawRoundedRect(QRectF(x, 4, max(8.0, 56 * t), 18), 7, 7)
+        p.setPen(QPen(line, 1.2)); p.setBrush(acc if key in down else cap); p.drawRoundedRect(QRectF(x - 6, 25, 68, 12), 6, 6)
+    b = QPainterPath(); b.moveTo(82, 34); b.cubicTo(110, 28, 210, 28, 238, 34)
+    b.cubicTo(284, 40, 300, 118, 306, 164); b.cubicTo(310, 204, 278, 214, 258, 186); b.cubicTo(244, 164, 232, 152, 212, 152)
+    b.lineTo(108, 152); b.cubicTo(88, 152, 76, 164, 62, 186); b.cubicTo(42, 214, 10, 204, 14, 164); b.cubicTo(20, 118, 36, 40, 82, 34); b.closeSubpath()
+    g = QLinearGradient(0, 30, 0, 200); g.setColorAt(0, _QC("#2b2a33")); g.setColorAt(1, _QC("#17161c"))
+    p.setPen(QPen(line, 1.4)); p.setBrush(g); p.drawPath(b)
+    if light:
+        p.setPen(QPen(QColor(light), 4, Qt.SolidLine, Qt.RoundCap)); p.drawLine(QPointF(128, 41), QPointF(192, 41))
+
+    def dot(x, y, r, key, text=""):
+        on = key in down
+        p.setPen(QPen(acc if on else line, 1.4)); p.setBrush(acc if on else cap); p.drawEllipse(QPointF(x, y), r, r)
+        if text:
+            c = _QC("#141415") if on else _QC("#a1a1a6"); p.setPen(QPen(c, 1.6)); p.setBrush(Qt.NoBrush)
+            if text == "cross":
+                p.drawLine(QPointF(x - 4, y - 4), QPointF(x + 4, y + 4)); p.drawLine(QPointF(x - 4, y + 4), QPointF(x + 4, y - 4))
+            elif text == "circle":
+                p.drawEllipse(QPointF(x, y), 4.4, 4.4)
+            elif text == "square":
+                p.drawRect(QRectF(x - 4, y - 4, 8, 8))
+            elif text == "triangle":
+                p.drawPolygon(QPolygonF([QPointF(x, y - 5), QPointF(x + 5, y + 3.6), QPointF(x - 5, y + 3.6)]))
+            else:
+                p.drawText(QRectF(x - r, y - r, 2 * r, 2 * r), Qt.AlignCenter, text)
+    f = QFont(p.font()); f.setPixelSize(12); f.setWeight(QFont.DemiBold); p.setFont(f)
+    labels = pad.labels if pad and any(pad.labels) else ("A", "B", "X", "Y")
+    for (x, y), key, text in zip(((242, 101), (261, 82), (223, 82), (242, 63)), ("south", "east", "west", "north"), labels):
+        dot(x, y, 9.5, key, text)
+    if ps and pad.touch:
+        p.setPen(QPen(line, 1.2)); p.setBrush(acc if "touch" in down else cap); p.drawRoundedRect(QRectF(126, 50, 68, 40), 6, 6)
+        sx = (112, 208)
+    else:
+        sx = (134, 186)
+    for x, key in zip(sx, ("back", "start")):
+        p.setPen(QPen(line, 1.2)); p.setBrush(acc if key in down else cap); p.drawRoundedRect(QRectF(x - 7, 66, 14, 8), 4, 4)
+    dot(160, 104 if ps else 58, 8, "guide")
+    if pad and "misc" in down:
+        dot(160, 82, 4, "misc")
+    stick, cross = ((112, 124), (78, 82)) if ps else ((78, 82), (112, 124))
+    cx, cy = cross                                                   # directional pad
+    for key, r in (("up", QRectF(cx - 6, cy - 19, 12, 15)), ("down", QRectF(cx - 6, cy + 4, 12, 15)),
+                   ("left", QRectF(cx - 19, cy - 6, 15, 12)), ("right", QRectF(cx + 4, cy - 6, 15, 12))):
+        p.setPen(QPen(line, 1.2)); p.setBrush(acc if key in down else cap); p.drawRoundedRect(r, 3, 3)
+    for (x, y), i, key in ((stick, 0, "ls"), ((208, 124), 2, "rs")):
+        p.setPen(QPen(line, 1.2)); p.setBrush(_QC("#121117")); p.drawEllipse(QPointF(x, y), 20, 20)
+        on = key in down
+        moved = math.hypot(ax[i], ax[i + 1]) > 0.14
+        p.setPen(QPen(acc if moved or on else line, 1.8)); p.setBrush(acc if on else _QC("#2d2c36"))
+        p.drawEllipse(QPointF(x + ax[i] * 8, y + ax[i + 1] * 8), 13, 13)
+    for x, key in ((40, "lp1"), (52, "lp2"), (280, "rp1"), (268, "rp2")):         # paddles on the back: shown while they are held
+        if key in down:
+            p.setPen(Qt.NoPen); p.setBrush(acc); p.drawRoundedRect(QRectF(x - 3, 150, 6, 26), 3, 3)
+    p.restore()
+
+
+class PadView(Animated):
+    def __init__(self, pad_fn, light_fn):
+        super().__init__(); self.pad_fn, self.light_fn = pad_fn, light_fn; self.setMinimumSize(240, 220)
+        self.setAccessibleName("A kontroller képe")
+
+    def static_key(self):
+        q = self.pad_fn()
+        return (q and (q.id, q.down, tuple(round(a, 2) for a in q.axes)), self.light_fn(), self.width(), self.height())
+
+    def draw(self, p, r, t):
+        paint_pad(p, r.adjusted(8, 8, -8, -8), self.pad_fn(), self.light_fn())
+
+
+class StickView(Animated):
+    """The two sticks from above: where they are, the way they went, and how far they rest from the middle."""
+
+    def __init__(self, pad_fn):
+        super().__init__(); self.pad_fn = pad_fn; self.setMinimumSize(240, 170); self.reset()
+
+    def reset(self):
+        self.trail, self.still, self.drift, self._id = ([], []), [None, None], [None, None], None
+
+    def _tick(self, t):
+        q = self.pad_fn()
+        if (q.id if q else None) != self._id:
+            self.reset(); self._id = q.id if q else None
+        if q:
+            for i in (0, 1):
+                xy = q.axes[2 * i], q.axes[2 * i + 1]
+                if not self.trail[i] or math.dist(self.trail[i][-1], xy) > 0.01:
+                    self.trail[i].append(xy); del self.trail[i][:-160]
+                s = self.still[i]                       # let go and still for a second: that is its resting place
+                if s is None or math.dist(s[0], xy) > 0.02:
+                    self.still[i] = (xy, t)
+                elif t - s[1] > 1 and math.hypot(*xy) < 0.35:
+                    self.drift[i] = math.hypot(*xy)
+        super()._tick(t)
+
+    def static_key(self):
+        return (self._id, tuple(len(x) and (len(x), x[-1]) for x in self.trail), tuple(self.drift), self.width(), self.height())
+
+    def draw(self, p, r, t):
+        d = min(r.width() / 2 - 24, r.height() - 16)
+        q = self.pad_fn()
+        for i in (0, 1):
+            c = QPointF(r.left() + r.width() * (0.25 + 0.5 * i), r.center().y()); k = d / 2
+            p.setPen(QPen(_QC("#3f3f43"), 1.2)); p.setBrush(_QC("#121118")); p.drawEllipse(c, k, k)
+            p.setPen(QPen(_QC("#29292b"), 1)); p.drawLine(QPointF(c.x() - k, c.y()), QPointF(c.x() + k, c.y())); p.drawLine(QPointF(c.x(), c.y() - k), QPointF(c.x(), c.y() + k))
+            tr_ = self.trail[i]
+            if len(tr_) > 1:
+                a = _QC(ACCENT); a.setAlpha(110); p.setPen(QPen(a, 1.6)); p.setBrush(Qt.NoBrush)
+                p.drawPolyline(QPolygonF([QPointF(c.x() + x * k, c.y() + y * k) for x, y in tr_]))
+            if q:
+                p.setPen(Qt.NoPen); p.setBrush(_QC(ACCENT)); p.drawEllipse(QPointF(c.x() + q.axes[2 * i] * k, c.y() + q.axes[2 * i + 1] * k), 5, 5)
+
+
+# --------------------------------------------------------------------------- page
+class ControllerPage(Page):
+    def __init__(self, win):
+        super().__init__(win, "controller", "Kontroller", "Gombok, karok, rezgés, fény, és egér a kontrollerről")
+        c = win.cfg.setdefault("controller", {})
+        for k, v in PAD_DEFAULTS.items():
+            c.setdefault(k, dict(v) if isinstance(v, dict) else v)
+        self.cfg, self.sel = c, None
+        pad_engine.cfg = c
+        self.key = f"page{id(self)}"
+        self.pick = QVBoxLayout(); self.outer.addLayout(self.pick); self._chips = None
+
+        self.view = PadView(self.pad, self.light)
+        pc = preview_card(self.view)
+        ic, self.il = card("Adatok")
+        self.rows = {}
+        g = QGridLayout(); g.setHorizontalSpacing(16); g.setVerticalSpacing(8)
+        for i, name in enumerate(("Típus", "Kapcsolat", "Akkumulátor", "Tudása", "Azonosító")):
+            a = QLabel(name); a.setObjectName("hint"); b = QLabel(""); b.setWordWrap(True); b.setTextInteractionFlags(Qt.TextSelectableByMouse)
+            g.addWidget(a, i, 0, Qt.AlignTop); g.addWidget(b, i, 1); self.rows[name] = (a, b)
+        g.setColumnStretch(1, 1); self.il.addLayout(g)
+        self.none = _hint(""); self.il.addWidget(self.none); self.il.addStretch(1)
+        row = QHBoxLayout(); row.setSpacing(16); row.addWidget(pc, 3); row.addWidget(ic, 2); self.outer.addLayout(row)
+
+        self.sticks_card, l = card("Karok ellenőrzése")
+        l.addWidget(_hint("Körözz a karokkal, aztán engedd el őket egy másodpercre. A program megméri, mennyire állnak vissza középre."))
+        self.sticks = StickView(self.pad); l.addWidget(self.sticks)
+        r = QHBoxLayout(); r.setObjectName("fixed"); self.drift = [QLabel(""), QLabel("")]
+        for d in self.drift:
+            d.setAlignment(Qt.AlignCenter); d.setWordWrap(True); r.addWidget(d, 1)
+        l.addLayout(r)
+
+        self.rumble_card, l = card("Rezgés")
+        r, self.strong = labeled_slider("Erős motor", 0, 100, c["strong"], "%"); l.addLayout(r)
+        r, self.weak = labeled_slider("Gyenge motor", 0, 100, c["weak"], "%"); l.addLayout(r)
+        self.strong.valueChanged.connect(lambda v: self._set("strong", v)); self.weak.valueChanged.connect(lambda v: self._set("weak", v))
+        r = QHBoxLayout(); r.setSpacing(8); r.addWidget(_btn("Kipróbálás", "primary", self.rumble))
+        self.trig = _btn("Ravaszok kipróbálása", fn=lambda: self._do("RumbleGamepadTriggers", 0xC000, 0xC000, 700)); r.addWidget(self.trig)
+        r.addWidget(_btn("■  Leállítás", fn=self.rumble_stop)); r.addStretch(1); l.addLayout(r)
+
+        self.led_card, l = card("Fény")
+        r = QHBoxLayout(); r.setSpacing(12); self.swatch = Swatch(c["color"], 44); r.addWidget(self.swatch); r.addLayout(palette_row(28, self.set_light))
+        r.addStretch(1); l.addLayout(r); self.swatch.changed.connect(self.set_light)
+        r = QHBoxLayout(); self.combos = QCheckBox("A kombók és a Szinkron is állítsák"); self.combos.setChecked(c["in_combos"])
+        self.combos.toggled.connect(lambda on: self._set("in_combos", on)); r.addWidget(self.combos); r.addStretch(1)
+        r.addWidget(_btn("Gyári fény", fn=self.light_off)); l.addLayout(r)
+        self.player_card, l = card("Játékos jelzőfénye")
+        r = QHBoxLayout(); r.setObjectName("fixed"); r.setSpacing(8)
+        for i in range(4):
+            r.addWidget(_btn(str(i + 1), fn=lambda i=i: self._do("SetGamepadPlayerIndex", i)))
+        r.addStretch(1); l.addLayout(r)
+
+        self.mouse_card, l = card("Egér és billentyűzet a kontrollerről")
+        self.mouse = _switch("Egér mód", "A bal kar az egeret mozgatja, a jobb kar görget. A bal ravasz lassít, a jobb gyorsít. "
+                             "Szünet és folytatás: tartsd nyomva egy másodpercig a Select és a Start gombot", c["mouse"], self._mouse)
+        l.addWidget(self.mouse)
+        self.paused = _hint("Az egér mód szünetel"); self.paused.setStyleSheet("color:#e5b454;"); self.paused.hide(); l.addWidget(self.paused)
+        if IS_WIN:
+            l.addWidget(_switch("Szünet teljes képernyős programnál", "Játék és film közben a kontroller a programé marad.", c["pause"],
+                                lambda on: self._set("pause", on)))
+        r, self.speed = labeled_slider("Sebesség", 1, 10, c["speed"]); l.addLayout(r)
+        self.speed.valueChanged.connect(lambda v: self._set("speed", v))
+        self.map_btn = _btn("▼  Gombok beállítása", fn=self._fold); l.addWidget(self.map_btn, 0, Qt.AlignLeft)
+        self.map_box = QWidget(); g = QGridLayout(self.map_box); g.setContentsMargins(0, 0, 0, 0); g.setSpacing(12); self.map_box.hide()
+        for i, b in enumerate(PAD_MAP):
+            w = QWidget(); v = QVBoxLayout(w); v.setContentsMargins(0, 0, 0, 0); v.setSpacing(4)
+            v.addWidget(_hint(PAD_NAMES[b])); cb = QComboBox()
+            for a, (n, _k, _h) in PAD_ACTIONS.items():
+                cb.addItem(n, a)
+            cb.setCurrentIndex(max(0, cb.findData(c["map"].get(b, "none"))))
+            cb.activated.connect(lambda _i, b=b, cb=cb: self._map(b, cb.currentData())); v.addWidget(cb)
+            g.addWidget(w, i // 3, i % 3)
+        l.addWidget(self.map_box)
+
+        self.known, l = card("Támogatott kontrollerek")
+        l.addWidget(_hint("Xbox (360, One, Series, Elite), PlayStation (DualShock 3 és 4, DualSense, Edge), Nintendo (Switch és Switch 2 Pro, Joy-Con, "
+                          "GameCube, Wii), Steam Controller, Steam Deck, 8BitDo, Flydigi, GameSir, HORI, Logitech, NVIDIA Shield, Google Stadia, "
+                          "Amazon Luna, és több száz további USB-s és Bluetooth-os kontroller. "
+                          "A rezgés és a fény csak ott állítható, ahol maga a kontroller engedi."))
+        for w in (self.sticks_card, self.rumble_card, self.led_card, self.player_card, self.mouse_card, self.known):
+            self.outer.addWidget(w)
+        self.outer.addStretch(1)
+        self._drift_t = QTimer(self); self._drift_t.setInterval(300); self._drift_t.timeout.connect(self._show_drift)
+        pad_engine.changed.connect(self.refresh); pad_engine.paused.connect(self._paused); pad_engine.failed.connect(self._failed)
+        self.enable_reset(("controller",), "A kontroller fénye, a rezgés és az egér mód beállításai az alapértékekre állnak.")
+        self.refresh(); self._needs()
+
+    # ---- what is needed from the thread
+    def _needs(self):
+        pad_engine.need(self.key + "m", self.cfg["mouse"], "mouse")
+        pad_engine.need(self.key + "l", self.cfg["led"], "led")
+
+    def shutdown(self):
+        pad_engine.close(self.key, self.key + "m", self.key + "l")
+
+    def showEvent(self, e):
+        super().showEvent(e); pad_engine.need(self.key, True); self._drift_t.start()
+
+    def hideEvent(self, e):
+        super().hideEvent(e); pad_engine.need(self.key, False); self._drift_t.stop()
+
+    # ---- state
+    def pad(self):
+        ps = pad_engine.pads
+        return next((p for p in ps if p.id == self.sel), ps[0] if ps else None)
+
+    def light(self):
+        p = self.pad()
+        return self.cfg["color"] if p and self.cfg["led"] and p.caps & {"rgb_led", "mono_led"} else None
+
+    def has_light(self):
+        return any("rgb_led" in p.caps for p in pad_engine.pads)
+
+    def refresh(self):
+        ps, p = pad_engine.pads, self.pad()
+        sig = [(x.id, x.name) for x in ps] if len(ps) > 1 else []
+        if sig != self._chips:
+            self._chips = sig; _clear(self.pick)
+            if sig:
+                ch = Chips([(f"{i + 1}. {n}", k) for i, (k, n) in enumerate(sig)], p.id); ch.chosen.connect(self._select); self.pick.addWidget(ch)
+        self.set_present(bool(p)); self.sub.setText(p.name if p else "Gombok, karok, rezgés, fény, és egér a kontrollerről")
+        for a, b in self.rows.values():
+            a.setVisible(bool(p)); b.setVisible(bool(p))
+        self.none.setVisible(not p)
+        self.none.setText("A kontrollerek kezelése hibára futott. Indítsd újra a Kheta Toolt." if pad_engine.missing == "error"
+                          else "Az SDL 3 könyvtár hiányzik. Telepítsd a libsdl3-0 (Debian, Ubuntu) vagy az sdl3 (Arch) csomagot." if pad_engine.missing and not IS_WIN
+                          else "A kontrollerek kezeléséhez szükséges fájl (SDL3.dll) hiányzik. Telepítsd újra a Kheta Toolt." if pad_engine.missing
+                          else "Csatlakoztass egy kontrollert USB-kábellel, a saját vevőjével vagy Bluetoothon. Magától megjelenik.")
+        caps = p.caps if p else set()
+        for w, on in ((self.sticks_card, p), (self.rumble_card, "rumble" in caps), (self.led_card, "rgb_led" in caps),
+                      (self.player_card, "player_led" in caps), (self.trig, "trigger_rumble" in caps)):
+            w.setVisible(bool(on))
+        if p:
+            can = [n for n, on in (("rezgés", "rumble" in caps), ("rezgő ravaszok", "trigger_rumble" in caps), ("színes fény", "rgb_led" in caps),
+                                   ("játékos jelzőfény", "player_led" in caps), ("mozgásérzékelő", p.gyro), ("érintőfelület", p.touch)) if on]
+            power = {2: "Nincs (kábelről megy)", 3: "töltődik", 4: "feltöltve"}.get(p.power, "")
+            bat = f"{p.battery}%" if p.battery >= 0 and p.power != 2 else ""
+            for k, v in (("Típus", tr(PAD_TYPES[p.type] if p.type < len(PAD_TYPES) else PAD_TYPES[0])),
+                         ("Kapcsolat", "Vezeték nélküli" if p.wireless else "Kábel vagy USB-s vevő"),
+                         ("Akkumulátor", " · ".join(x for x in (bat, tr(power)) if x) or "Nem árulja el"),
+                         ("Tudása", ", ".join(map(tr, can)) or "gombok és karok"), ("Azonosító", f"{p.vid:04X}:{p.pid:04X}")):
+                self.rows[k][1].setText(v)
+        if hasattr(self.win, "led_timer"):
+            self.win._update_leds()
+
+    def _select(self, i):
+        self.sel = i; self.sticks.reset(); self.refresh()
+
+    def _show_drift(self):
+        for lab, d, side in zip(self.drift, self.sticks.drift, ("Bal kar", "Jobb kar")):
+            if d is None:
+                text, col = "engedd el egy másodpercre", "#85858b"
+            elif d < 0.06:
+                text, col = "rendben", "#4cc38a"
+            elif d < 0.14:
+                text, col = "kicsit eltér, a játékok holtjátéka elnyeli", "#e5b454"
+            else:
+                text, col = "elmászik (drift), játékban állíts nagyobb holtjátékot", "#f2777a"
+            new = f"{tr(side)}: " + (f"{round(d * 100)}% · " if d is not None else "") + tr(text)
+            if lab.text() != new:
+                lab.setText(new); lab.setStyleSheet(f"color:{col};")
+
+    # ---- actions
+    def _set(self, k, v):
+        self.cfg[k] = v; self.win._later_save()
+
+    def _do(self, job, *args):
+        p = self.pad()
+        if p:
+            pad_engine.do(p.id, job, *args)
+
+    def rumble(self):
+        self._do("RumbleGamepad", self.strong.value() * 655, self.weak.value() * 655, 700)
+
+    def rumble_stop(self):
+        self._do("RumbleGamepad", 0, 0, 0)
+        if self.pad() and "trigger_rumble" in self.pad().caps:
+            self._do("RumbleGamepadTriggers", 0, 0, 0)
+
+    def set_light(self, color):
+        self.swatch.set_color(color); self.cfg["color"], self.cfg["led"] = color, True; self.win._later_save(); self._needs()
+        for p in pad_engine.pads:
+            if p.caps & {"rgb_led", "mono_led"}:
+                pad_engine.do(p.id, "SetGamepadLED", *hex_rgb(color))
+        self.win._update_leds()
+
+    def light_off(self):
+        """The colour is no longer set by us; the controller shows its own again."""
+        self.cfg["led"] = False; self.win._later_save(); self._needs()
+        for p in pad_engine.pads:
+            if "rgb_led" in p.caps:
+                pad_engine.do(p.id, "SetGamepadLED", 0, 0, 64)
+        self.win._update_leds()
+
+    def combo(self, effect, color):
+        """A combo or the common colour was chosen. True when a controller took part."""
+        if not self.cfg["in_combos"] or not self.has_light():
+            return False
+        self.set_light("#000000" if effect == "off" else color)
+        return True
+
+    def _mouse(self, on):
+        pad_engine.pause = False; self.paused.hide(); self._set("mouse", on); self._needs()
+
+    def _paused(self, on):
+        self.paused.setVisible(on); self.win.toast_text("Egér mód: szünet" if on else "Egér mód: folytatás")
+
+    def _failed(self, msg):
+        self.win.status(msg, error=True)
+
+    def _map(self, b, a):
+        self.cfg["map"] = {**self.cfg["map"], b: a}; self.win._later_save()
+
+    def _fold(self):
+        on = self.map_box.isHidden(); self.map_box.setVisible(on)
+        glyph_text(self.map_btn, "▲  Gombok elrejtése" if on else "▼  Gombok beállítása")
+
+
 # --------------------------------------------------------------------------- window
 from PySide6.QtCore import QLocale
-from PySide6.QtWidgets import QSizePolicy, QSpacerItem
+from PySide6.QtWidgets import QSizePolicy
 
 
 class NavButton(QPushButton):
@@ -5476,6 +6263,161 @@ class NavButton(QPushButton):
             p.setPen(QPen(_QC("#55555a"), 1))
             paint_color(p, QRectF(self.width() - (11 if small else 20), 4 if small else self.height() / 2 - 4, 8, 8), self.led)
             p.end()
+
+
+class NavLine(QWidget):
+    """Thin line between two groups of the menu; it can be dragged like a menu button."""
+
+    def __init__(self):
+        super().__init__(); self.setFixedHeight(13); self.setCursor(Qt.PointingHandCursor)
+
+    def paintEvent(self, _):
+        p = QPainter(self); p.fillRect(0, self.height() // 2, self.width(), 1, _QC("#4c9ffe" if self.property("drag") else "#2a2a2c")); p.end()
+
+
+class NavMenu(QWidget):
+    """The menu. Its buttons and lines can be dragged up and down; a right click hides one, and a click on the empty space
+    (or the same right-click menu) brings it back. Kept in settings: "nav" = {"order": [...], "hidden": [...]}."""
+
+    def __init__(self, win):
+        super().__init__()
+        self.win, self.items, self.default = win, {}, []
+        self.lay = QVBoxLayout(self); self.lay.setContentsMargins(0, 0, 0, 0); self.lay.setSpacing(2); self.lay.addStretch(1)
+        self._press, self._drag, self.tight = None, None, False
+        self.setToolTip("Kattints ide a menüpontok elrejtéséhez vagy visszahozásához")
+
+    def add(self, key, w):
+        self.items[key] = w; self.default.append(key); w.installEventFilter(self)
+        if isinstance(w, NavLine):
+            w.setToolTip("Húzd odébb, vagy kattints jobb gombbal")
+        self.lay.insertWidget(self.lay.count() - 1, w)
+
+    def load(self):
+        n = self.win.cfg.get("nav") or {}
+        order = [k for k in dict.fromkeys(n.get("order") or self.default) if k in self.items]
+        for i, k in enumerate(self.default):        # a page that is new in this version comes after the one before it
+            if k not in order:
+                order.insert(order.index(self.default[i - 1]) + 1 if i else 0, k)
+        self.order, self.hidden = order, {k for k in n.get("hidden") or () if k in self.items and k in self.win.page_keys}
+        if len(self.hidden) >= len(self.win.page_keys):
+            self.hidden = set()
+        self.show_items()
+
+    def show_items(self):
+        """Puts the items in order. A line at the edge, or right after another one, is not shown."""
+        line = None; seen = False
+        for i, k in enumerate(self.order):
+            w = self.items[k]
+            if self.lay.indexOf(w) != i:
+                self.lay.removeWidget(w); self.lay.insertWidget(i, w)
+            if isinstance(w, NavLine):
+                w.hide()
+                if seen:
+                    line = w
+            else:
+                w.setVisible(k not in self.hidden)
+                if k not in self.hidden:
+                    if line is not None:
+                        line.show(); line = None
+                    seen = True
+                    continue
+
+    def set_tight(self, on):
+        for w in self.items.values():
+            if isinstance(w, NavLine):
+                w.setFixedHeight(5 if on else 13)
+
+    def save(self):
+        n = {"order": self.order, "hidden": sorted(self.hidden)}
+        if self.order == self.default and not self.hidden:
+            self.win.cfg.pop("nav", None)
+        else:
+            self.win.cfg["nav"] = n
+        settings_save(self.win.cfg)
+
+    def hide_item(self, k, on):
+        (self.hidden.add if on else self.hidden.discard)(k)
+        self.show_items(); self.save()
+        if on and self.win.page_keys[self.win.stack.currentIndex()] == k:
+            i = self.win.page_keys.index(next(x for x in self.order if x in self.win.page_keys and x not in self.hidden))
+            self.win.nav.button(i).setChecked(True); self.win._go(i)
+
+    def show_all(self):
+        self.hidden = set(); self.show_items(); self.save()
+
+    def reset(self):
+        self.order, self.hidden = list(self.default), set(); self.show_items(); self.save()
+
+    # ---- menu
+    def build_menu(self, key=None):
+        m, keys = QMenu(self), self.win.page_keys
+        shown = [k for k in self.order if k in keys and k not in self.hidden]
+        name = {k: self.items[k]._label.strip() for k in keys}
+        if key in shown:
+            a = m.addAction(f"{tr(name[key])}: {tr('elrejtés')}", lambda: self.hide_item(key, True)); a.setEnabled(len(shown) > 1)
+            m.addSeparator()
+        t = m.addAction("Látható menüpontok"); t.setEnabled(False)
+        for k in self.order:
+            if k in keys:
+                a = m.addAction(name[k]); a.setCheckable(True); a.setChecked(k not in self.hidden)
+                a.setEnabled(k in self.hidden or len(shown) > 1)
+                a.triggered.connect(lambda on, k=k: self.hide_item(k, not on))
+        m.addSeparator()
+        m.addAction("Mindet megjeleníti", self.show_all).setEnabled(bool(self.hidden))
+        m.addAction("Eredeti sorrend", self.reset).setEnabled(self.order != self.default or bool(self.hidden))
+        return m
+
+    def open_menu(self, pos, key=None):
+        m = self.build_menu(key)
+        if LANG == "en":
+            for a in m.actions():
+                a.setText(tr(a.text()))
+        m.exec(pos); m.deleteLater()
+
+    def mouseReleaseEvent(self, e):
+        if e.button() in (Qt.LeftButton, Qt.RightButton) and self.rect().contains(e.position().toPoint()):
+            self.open_menu(e.globalPosition().toPoint())
+
+    # ---- dragging
+    def eventFilter(self, w, e):
+        t = e.type()
+        if t == QEvent.MouseButtonPress and e.button() == Qt.LeftButton:
+            self._press = e.globalPosition().toPoint()
+            return isinstance(w, NavLine)            # a line does not pass the click on to the empty space
+        if t == QEvent.MouseMove and self._press is not None and e.buttons() & Qt.LeftButton:
+            g = e.globalPosition().toPoint()
+            if self._drag is None:
+                if abs(g.y() - self._press.y()) < max(8, QApplication.startDragDistance()):
+                    return False
+                self._drag = w; self._look(w, True)
+            self._move(self.mapFromGlobal(g).y())
+            return True
+        if t == QEvent.MouseButtonRelease and e.button() == Qt.LeftButton:
+            drag, self._press, self._drag = self._drag, None, None
+            if drag is not None:
+                self._look(drag, False); self.show_items(); self.save()
+                return True                          # the end of a drag is not a click
+            return isinstance(w, NavLine)
+        if t == QEvent.ContextMenu:
+            self.open_menu(e.globalPos(), next((k for k, x in self.items.items() if x is w), None)); return True
+        return False
+
+    def _look(self, w, on):
+        w.setProperty("drag", on)
+        if isinstance(w, QPushButton):
+            w.setDown(False); w.style().unpolish(w); w.style().polish(w)
+        w.setCursor(Qt.ClosedHandCursor if on else Qt.PointingHandCursor); w.update()
+
+    def _move(self, y):
+        k = next(k for k, x in self.items.items() if x is self._drag)
+        rest = [x for x in self.order if x != k]
+        before = [x for x in rest if not self.items[x].isHidden() and self.items[x].geometry().center().y() < y]
+        i = rest.index(before[-1]) + 1 if before else 0
+        new = rest[:i] + [k] + rest[i:]
+        if new != self.order:
+            self.order = new
+            self.lay.removeWidget(self._drag); self.lay.insertWidget(i, self._drag); self.lay.activate()
+        self.win.nav_area.ensureVisible(0, y, 0, 30)
 
 
 class MainWindow(QMainWindow):
@@ -5513,6 +6455,7 @@ class MainWindow(QMainWindow):
         self.dv = DevicesPage(self)
         self.rgb, self.mc = RgbPage(self), MacroPage(self)
         self.strips = StripPage(self)
+        self.pads = ControllerPage(self)
         self.sysp = SystemPage(self)
         self.speed = SpeedPage(self)
         self.prof = ProfilePage(self)
@@ -5529,6 +6472,7 @@ class MainWindow(QMainWindow):
         self.nav = QButtonGroup(self)
         self.nav_btns = []
         pages = ((self.monitor, "monitor", "Monitor"), (self.kb, "keyboard", "Billentyűzet"), (self.ms, "mouse", "Egér"),
+                 (self.pads, "controller", "Kontroller"),
                  (self.hs, "headset", "Fejhallgató"), (self.sy, "sync", "Szinkron"), (self.prof, "profiles", "Programprofilok"),      # peripherals + the combos
                  (self.dv, "scan", "Eszközök"),                                               # devices, alone
                  (self.rgb, "rgb", "RGB eszközök"), (self.strips, "strip", "LED-szalagok"),   # other lights
@@ -5550,8 +6494,7 @@ class MainWindow(QMainWindow):
             if rv:
                 pg.enable_reset(*rv)
         # the menu scrolls when the window is too low for it; its buttons are never squeezed (that cut the labels)
-        box = QWidget(); nl = QVBoxLayout(box); nl.setContentsMargins(0, 0, 0, 0); nl.setSpacing(2)
-        self._nav_gaps, self._nav_box = [], box
+        self.menu = box = NavMenu(self)
         self.page_index = {}
         self.page_keys = [icon for _p, icon, _n in pages]
         for i, (page, icon, name) in enumerate(pages):
@@ -5563,18 +6506,12 @@ class MainWindow(QMainWindow):
             b = NavButton(f"  {name}"); b.setObjectName("nav"); b.setCheckable(True); b.setCursor(Qt.PointingHandCursor)
             b.setIcon(nav_icon(icon, active="#ededed")); b.setIconSize(QSize(18, 18))
             b._label = f"  {name}"; b.setToolTip(name)
-            self.nav.addButton(b, i); nl.addWidget(b); self.nav_btns.append(b)
-            if i in (0, 5, 6, 8, 9):                # lines: after the peripherals, after Devices, after the lights, after Macros
-                line = QFrame(); line.setFixedHeight(1); line.setStyleSheet("background:#2a2a2c;")
-                for w_ in (None, line, None):
-                    if w_ is None:
-                        gap = QSpacerItem(0, 6, QSizePolicy.Minimum, QSizePolicy.Fixed)
-                        nl.addItem(gap); self._nav_gaps.append(gap)
-                    else:
-                        nl.addWidget(w_)
+            self.nav.addButton(b, i); self.menu.add(icon, b); self.nav_btns.append(b)
+            if icon in ("monitor", "profiles", "scan", "strip", "macro"):      # a line after each group
+                self.menu.add("-" + icon, NavLine())
+        self.menu.load()
         self.nav.idClicked.connect(self._go)
         self.nav.button(0).setChecked(True); self._put(0)
-        nl.addStretch(1)
         self.nav_area = QScrollArea(); self.nav_area.setFrameShape(QFrame.NoFrame); self.nav_area.setWidgetResizable(True)
         self.nav_area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
         self.nav_area.setStyleSheet("QScrollArea, QScrollArea > QWidget > QWidget { background: transparent; }")
@@ -5657,6 +6594,7 @@ class MainWindow(QMainWindow):
         led = {self.kb: kc if self.supported("keyboard") else rgb_color(self.rgb_ctrl_for(self.pick.get("keyboard"))),
                self.ms: mc if self.supported("mouse") else rgb_color(self.rgb_ctrl_for(self.pick.get("mouse"))),
                self.hs: rgb_color(next((c for c in self.rgb_shown if c.type == "headset"), None)),
+               self.pads: self.pads.light(),
                self.rgb: next((x for x in map(rgb_color, self.rgb_shown) if x), None),
                self.strips: next((x.get("color") for x in self.cfg.get("strips", []) if x.get("on", True)), None)}
         for page, color in led.items():
@@ -5834,6 +6772,12 @@ class MainWindow(QMainWindow):
     def _quit(self):
         self._really_quit = True; self.close()
 
+    def _later_save(self):
+        """Writes the settings a moment after the last change (a slider sends many)."""
+        if not hasattr(self, "_save_t"):
+            self._save_t = QTimer(self); self._save_t.setSingleShot(True); self._save_t.setInterval(600); self._save_t.timeout.connect(self.save_state)
+        self._save_t.start()
+
     def _later(self, ms, fn):
         """Single-shot timer owned by this window: it disappears with the window (so a replaced window never fires)."""
         t = QTimer(self); t.setSingleShot(True); t.timeout.connect(fn); t.timeout.connect(t.deleteLater); t.start(ms)
@@ -5848,7 +6792,7 @@ class MainWindow(QMainWindow):
         geo, cur, shown = self.geometry(), self.stack.currentIndex(), self.isVisible()
         app.setQuitOnLastWindowClosed(False)
         self._really_quit = True
-        macros_engine.stop(); stop()
+        self.pads.shutdown(); macros_engine.stop(); stop()
         for web in self.findChildren(WebCard):
             web.stop()
         if getattr(self, "sysp", None) is not None:
@@ -5874,7 +6818,7 @@ class MainWindow(QMainWindow):
                 self.tray.showMessage("Kheta Tool", "A makrók, a képernyő-kijelző vagy az adatnapló miatt a tálcán fut tovább. "
                                                     "Kilépés: jobb klikk az ikonon.")
             return
-        macros_engine.stop(); stop()
+        self.pads.shutdown(); macros_engine.stop(); stop()
         if getattr(self, "sysp", None) is not None:
             self.sysp.shutdown()
         QApplication.quit()
@@ -5984,19 +6928,16 @@ class MainWindow(QMainWindow):
     def resizeEvent(self, e):
         super().resizeEvent(e)
         self._compact(e.size().width() < self.COMPACT_W)
-        self._tight_menu(e.size().height() < 960)
+        self._tight_menu(e.size().height() < 1000)
 
     def _tight_menu(self, on):
         """Low window: smaller buttons and gaps, so the whole menu still fits without scrolling where possible."""
-        if getattr(self, "_is_tight", False) == on or not hasattr(self, "_nav_gaps"):
+        if getattr(self, "_is_tight", False) == on or not hasattr(self, "menu"):
             return
         self._is_tight = on
         for b in self.nav_btns:
             b.setStyleSheet("padding-top: 6px; padding-bottom: 6px;" if on else "")
-        for gap in self._nav_gaps:
-            gap.changeSize(0, 2 if on else 6, QSizePolicy.Minimum, QSizePolicy.Fixed)
-        self._nav_box.layout().setSpacing(2)
-        self._nav_box.layout().invalidate()
+        self.menu.set_tight(on)
 
     def _trim_now(self):
         if self.isVisible() and not self.isMinimized():
@@ -13309,9 +14250,10 @@ def apply_combo_everywhere(win, c):
         if not str(x.get("effect")).startswith("white"):      # a lamp set to white may have no colours at all
             x["effect"] = "rainbow" if effect == "rainbow" else "static"
         win.run(apply_strip, x, coalesce=f"strip:{x['dev']['address']}")
+    pad = win.pads.combo(effect, color)
     settings_save(win.cfg)
     win.strips.render()
-    return len(o) + len(s)
+    return len(o) + len(s) + pad
 
 
 def apply_strip(x):
@@ -15415,6 +16357,8 @@ class SystemPage(Page):
         self.lhm_btn.setText("Indítás… (Windows-jóváhagyás)")
 
         def done(ok):
+            if not _alive(self.lhm_btn):         # the window was rebuilt meanwhile (language, theme)
+                return
             self._update_lhm_state(ok)
             if ok:
                 if not self.lhm_auto.isChecked():
