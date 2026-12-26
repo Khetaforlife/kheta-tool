@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.18.1"
+__version__ = "2.19.0"
 
 
 # ==============================================================================
@@ -275,6 +275,163 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Az egész billentyűzet együtt, lassan vált színről színre': 'The whole keyboard slowly changes colour together',
+    'A fény lassan felerősödik, majd elhalványul': 'The light slowly brightens, then fades',
+    'Színes hullám halad balról jobbra': 'A coloured wave moves from left to right',
+    'Színes gyűrűk nyílnak szét középről a szélek felé': 'Coloured rings open from the centre to the edges',
+    'A szivárvány összes színe végigvonul a billentyűzeten': 'All the colours of the rainbow move across the keyboard',
+    'Színes hullám halad jobbról balra': 'A coloured wave moves from right to left',
+    'A színek a billentyűzet közepe körül forognak, az óramutató járása szerint': 'The colours turn clockwise around the centre of the keyboard',
+    'Hullám halad felülről lefelé': 'A wave moves from top to bottom',
+    'Csak a lenyomott billentyű villan fel, mindig más színnel': 'Only the pressed key flashes, each time in another colour',
+    'A színek a billentyűzet közepe körül forognak, az óramutatóval ellentétesen': 'The colours turn anticlockwise around the centre of the keyboard',
+    'Egy fénycsík kígyózik végig a sorokon': 'A strip of light winds along the rows',
+    'Hullám halad átlósan, a bal felső saroktól': 'A wave moves diagonally from the top left corner',
+    'A színek középről örvényként tekerednek kifelé': 'The colours swirl outwards from the centre',
+    'Az egész billentyűzet neoncsőként lüktet': 'The whole keyboard pulses like a neon tube',
+    'Véletlenszerű billentyűk csillannak fel, mint a csillagok': 'Random keys twinkle like stars',
+    'Csak a lenyomott billentyű villan fel, a választott színnel': 'Only the pressed key flashes, in the chosen colour',
+    'Minden billentyű folyamatosan a választott színnel világít': 'Every key stays lit in the chosen colour',
+    'Fénycseppek hullanak felülről lefelé': 'Drops of light fall from top to bottom',
+    'Hullám halad átlósan, a jobb felső saroktól': 'A wave moves diagonally from the top right corner',
+    'Folyamatosan a választott színnel világít': 'Stays lit in the chosen colour',
+    'A választott szín lassan felerősödik, majd elhalványul': 'The chosen colour slowly brightens, then fades',
+    'Lassan felerősödik és elhalványul, minden alkalommal más színnel': 'Slowly brightens and fades, each time in another colour',
+    'A szivárvány színei végigfutnak az egér fénycsíkján': "The colours of the rainbow run along the mouse's light strip",
+    'Az egész egér együtt, lassan vált színről színre': 'The whole mouse slowly changes colour together',
+    'A fénycsík fokozatosan megtelik színnel, majd kiürül': 'The light strip gradually fills with colour, then empties',
+    'Egy fénypont körbefut a csíkon': 'A point of light runs around the strip',
+    'Gyors ütemben villanó, váltakozó színek': 'Changing colours flashing at a fast pace',
+    'Szabálytalanul pislákol, mint a gyertyaláng': 'Flickers irregularly, like a candle flame',
+    'Világosabb és sötétebb hullámok futnak végig a csíkon': 'Lighter and darker waves run along the strip',
+    'Piros és kék fény váltakozik, mint egy szirénán': 'Red and blue light alternate, like a siren',
+    'Az egér világítása nem ég': 'The mouse light is off',
+    'Minden eszköz folyamatosan a választott színnel világít': 'Every device stays lit in the chosen colour',
+    'Minden eszközön lassan felerősödik, majd elhalványul a fény': 'The light slowly brightens and fades on every device',
+    'A szivárvány színei futnak végig minden eszközön': 'The colours of the rainbow run across every device',
+    'Minden eszköz fénye kialszik': 'The lights of every device go out',
+    'Vörös riadó': 'Red alert',
+    'Villámkéz': 'Quick hands',
+    'Játékterem': 'Arcade',
+    'Fókusz': 'Focus',
+    'Olvasólámpa': 'Reading lamp',
+    'Éjszakai mód': 'Night mode',
+    'Nyugalom': 'Calm',
+    'Naplemente': 'Sunset',
+    'Erdő': 'Forest',
+    'Északi fény': 'Northern lights',
+    'Nyári eső': 'Summer rain',
+    'Csillagos ég': 'Starry sky',
+    'Galaxis': 'Galaxy',
+    'Holdfény': 'Moonlight',
+    'Neonfény': 'Neon light',
+    'Rózsakvarc': 'Rose quartz',
+    'Arany': 'Gold',
+    'Jég': 'Ice',
+    'Tavasz': 'Spring',
+    'Karácsony': 'Christmas',
+    'Szilveszter': "New Year's Eve",
+    'Állandó lila fény': 'Steady purple light',
+    'Türkiz billentyűzet, lüktető rózsaszín egér': 'Turquoise keyboard, pulsing pink mouse',
+    'Parázsló vörös és narancs': 'Glowing red and orange',
+    'Lassú kék hullámok': 'Slow blue waves',
+    'Zöld, mint a régi terminálok': 'Green like the old terminals',
+    'Végigfutó szivárvány mindenen': 'A rainbow running across everything',
+    'Visszafogott fehér': 'Restrained white',
+    'Minden fény kikapcsolva': 'Every light off',
+    'Gyorsan lüktető vörös, akciójátékokhoz': 'Fast pulsing red, for action games',
+    'Csak a lenyomott billentyű villan fel, gépeléshez és játékhoz': 'Only the pressed key flashes, for typing and games',
+    'Körbefutó színes fények': 'Coloured lights running around',
+    'Gyors, örvénylő színek': 'Fast swirling colours',
+    'Halvány, meleg fehér, munkához és tanuláshoz': 'Dim warm white, for work and study',
+    'Meleg fény, esti olvasáshoz': 'Warm light, for reading in the evening',
+    'Alig látható vörös, sötétben nem vakít': 'Barely visible red, does not dazzle in the dark',
+    'Nagyon lassan lélegző kék': 'Very slowly breathing blue',
+    'Narancs és rózsaszín': 'Orange and pink',
+    'Mély- és világoszöld': 'Deep and light green',
+    'Zöld hullámok, lila lüktetés': 'Green waves, purple pulse',
+    'Türkiz cseppek hullanak a billentyűkön': 'Turquoise drops falling over the keys',
+    'Fehéren felcsillanó billentyűk': 'Keys twinkling in white',
+    'Mélylila, lassan lüktető rózsaszín egérrel': 'Deep purple with a slowly pulsing pink mouse',
+    'Tompa, hideg kékesfehér': 'Soft, cold bluish white',
+    'Lüktető magenta': 'Pulsing magenta',
+    'Rózsaszín és türkiz': 'Pink and turquoise',
+    'Lágy rózsaszín': 'Soft pink',
+    'Állandó aranysárga': 'Steady gold',
+    'Jégkék és azúr': 'Ice blue and azure',
+    'Virágrózsaszín és friss zöld': 'Blossom pink and fresh green',
+    'Tökszínű billentyűzet, lüktető lila egér': 'Pumpkin-coloured keyboard, pulsing purple mouse',
+    'Piros és zöld': 'Red and green',
+    'Szétnyíló színek, pislákoló egér, mint a tűzijáték': 'Opening colours and a flickering mouse, like fireworks',
+    'Kattints az alkalmazáshoz · jobb klikk: törlés': 'Click to apply · right-click: delete',
+    'Kattintásra a listába kerül. Csak azok látszanak, amelyeknek a gombja még szabad.': 'A click adds it to the list. Only those whose button is still free are shown.',
+    'Windows gomb letiltása (játék)': 'Windows key disabled (gaming)',
+    'Super gomb letiltása (játék)': 'Super key disabled (gaming)',
+    'Ctrl + előre → Hangosítás': 'Ctrl + forward → Volume up',
+    'Ctrl + hátra → Halkítás': 'Ctrl + back → Volume down',
+    'Ctrl + középső → Némítás': 'Ctrl + middle → Mute',
+    'Caps Lock letiltása': 'Caps Lock disabled',
+    'Shift + előre → Következő szám': 'Shift + forward → Next track',
+    'Shift + hátra → Előző szám': 'Shift + back → Previous track',
+    'Pause → Lejátszás/szünet': 'Pause → Play/pause',
+    'Scroll Lock → Némítás': 'Scroll Lock → Mute',
+    'Insert letiltása': 'Insert disabled',
+    'F1 letiltása (súgó)': 'F1 disabled (help)',
+    'Menü gomb letiltása': 'Menu key disabled',
+    'Num Lock letiltása': 'Num Lock disabled',
+    'Oldalgomb (előre) → Enter': 'Side button (forward) → Enter',
+    'Oldalgomb (hátra) → Visszavonás': 'Side button (back) → Undo',
+    'Oldalgomb (előre) → Mentés': 'Side button (forward) → Save',
+    'Középső gomb → Új lap': 'Middle button → New tab',
+    'Shift + középső → Bezárt lap vissza': 'Shift + middle → Reopen closed tab',
+    'Menü gomb → Lejátszás/szünet': 'Menu key → Play/pause',
+    'Insert → Képernyőkivágás': 'Insert → Screen snip',
+    'Pause → Asztal megjelenítése': 'Pause → Show desktop',
+    'Scroll Lock → Feladatkezelő': 'Scroll Lock → Task Manager',
+    'Középső gomb → Vágólap-előzmények': 'Middle button → Clipboard history',
+    'Pause → Játékfelvétel': 'Pause → Game recording',
+    'Menü gomb → Emoji': 'Menu key → Emoji',
+    'Oldalgomb (hátra) → Feladatnézet': 'Side button (back) → Task view',
+    'Ctrl + Shift + F9 → Jegyzettömb': 'Ctrl + Shift + F9 → Notepad',
+    'Ctrl + Shift + F10 → Számológép': 'Ctrl + Shift + F10 → Calculator',
+    'Ctrl + Shift + F12 → Letöltések': 'Ctrl + Shift + F12 → Downloads',
+    'Ctrl + Shift + F8 → Képernyőbillentyűzet': 'Ctrl + Shift + F8 → On-screen keyboard',
+    'A kijelölt szöveget vagy fájlt a vágólapra teszi (Ctrl+C)': 'Puts the selected text or file on the clipboard (Ctrl+C)',
+    'Beilleszti a vágólap tartalmát (Ctrl+V)': 'Pastes the clipboard (Ctrl+V)',
+    'Elindítja vagy megállítja a zenét, videót': 'Starts or pauses the music or video',
+    'Játék közben nem ugrik ki az asztalra': 'Does not jump to the desktop during a game',
+    'Ctrl és az első oldalgomb: hangerő fel': 'Ctrl and the front side button: volume up',
+    'Ctrl és a hátsó oldalgomb: hangerő le': 'Ctrl and the rear side button: volume down',
+    'Ctrl és a középső egérgomb: hang ki és be': 'Ctrl and the middle button: sound off and on',
+    'Véletlen megnyomáskor nem vált NAGYBETŰRE': 'No accidental CAPITALS',
+    'Shift és az első oldalgomb: következő zeneszám': 'Shift and the front side button: next track',
+    'Shift és a hátsó oldalgomb: előző zeneszám': 'Shift and the rear side button: previous track',
+    'A ritkán használt Pause gomb a zenét vezérli': 'The rarely used Pause key controls the music',
+    'A Scroll Lock ki- és bekapcsolja a hangot': 'Scroll Lock turns the sound off and on',
+    'Véletlen megnyomáskor nem ír felül szöveget': 'No text overwritten by accident',
+    'Az Esc melletti F1 nem nyit súgót játék vagy munka közben': 'F1 next to Esc opens no help during games or work',
+    'A jobb Ctrl melletti gomb nem nyit helyi menüt': 'The key next to the right Ctrl opens no context menu',
+    'Véletlen megnyomáskor nem vált át a számbillentyűzet': 'The number pad does not switch over by accident',
+    'Jóváhagyás az egérről': 'Confirm from the mouse',
+    'Visszavonja az utolsó műveletet (Ctrl+Z)': 'Undoes the last step (Ctrl+Z)',
+    'Elmenti a megnyitott fájlt (Ctrl+S)': 'Saves the open file (Ctrl+S)',
+    'Új lapot nyit a böngészőben (Ctrl+T)': 'Opens a new tab in the browser (Ctrl+T)',
+    'Újra megnyitja az utoljára bezárt böngészőlapot': 'Reopens the last closed browser tab',
+    'Az Esc közelebb kerül a kezedhez': 'Brings Esc closer to your hand',
+    'Beírja a szöveget a játék csevegőjébe': 'Types the text into the game chat',
+    'A jobb Ctrl melletti gomb a zenét vezérli': 'The key next to the right Ctrl controls the music',
+    'Megnyitja a YouTube-ot a böngészőben': 'Opens YouTube in the browser',
+    'Kijelölöd a képernyő egy részét, és a vágólapra kerül': 'Select a part of the screen and it lands on the clipboard',
+    'Minden ablakot a tálcára tesz, újra megnyomva visszahozza': 'Minimises every window; press again to bring them back',
+    'Megnyitja a Feladatkezelőt, ha lefagyott valami': 'Opens Task Manager when something hangs',
+    'Korábban másolt szövegek közül választhatsz': 'Choose from what you copied earlier',
+    'Elindítja és leállítja a Windows Játéksáv felvételét': 'Starts and stops recording with the Windows Game Bar',
+    'Megnyitja az emojiválasztót': 'Opens the emoji picker',
+    'Az összes nyitott ablak egyszerre': 'All open windows at once',
+    'Üres jegyzet egy mozdulattal': 'An empty note in one move',
+    'Megnyitja a számológépet': 'Opens the calculator',
+    'Megnyitja a Letöltések mappát': 'Opens the Downloads folder',
+    'Gépelés egérrel, ha rossz egy billentyű': 'Type with the mouse when a key is broken',
     "Ez a makró már szerepel a listában.": "This macro is already in the list.",
     "A szűrőt nem minden monitor engedi beállítani.": "Not every monitor lets the filter be set.",
     "A Windows ennél melegebb vagy sötétebb képet nem enged, a lehető legerősebb szűrő van beállítva.":
@@ -1492,7 +1649,6 @@ EN_FMT = [
     ('30 Mbit/s kell · nálad {}', '30 Mbit/s needed · you have {}'),
     ('8 Mbit/s kell · nálad {}', '8 Mbit/s needed · you have {}'),
     ('Világítás · {} (OpenRGB)', 'Lighting · {} (OpenRGB)'),
-    ('Ping mérése… {}/{} minta', 'Measuring ping… {}/{} samples'),
     ('A mérés nem sikerült: {}', 'The test failed: {}'),
     ('Nem sikerült menteni: {}', 'Could not save: {}'),
     ('Érvénytelen DPI kód: {}', 'Invalid DPI code: {}'),
@@ -2068,6 +2224,27 @@ EFFECTS = [
     "Egyszínű reakció", "Állandó szín", "Esőcseppek", "Hullám 5",
 ]
 STEADY = 16
+EFFECT_INFO = [
+    "Az egész billentyűzet együtt, lassan vált színről színre",
+    "A fény lassan felerősödik, majd elhalványul",
+    "Színes hullám halad balról jobbra",
+    "Színes gyűrűk nyílnak szét középről a szélek felé",
+    "A szivárvány összes színe végigvonul a billentyűzeten",
+    "Színes hullám halad jobbról balra",
+    "A színek a billentyűzet közepe körül forognak, az óramutató járása szerint",
+    "Hullám halad felülről lefelé",
+    "Csak a lenyomott billentyű villan fel, mindig más színnel",
+    "A színek a billentyűzet közepe körül forognak, az óramutatóval ellentétesen",
+    "Egy fénycsík kígyózik végig a sorokon",
+    "Hullám halad átlósan, a bal felső saroktól",
+    "A színek középről örvényként tekerednek kifelé",
+    "Az egész billentyűzet neoncsőként lüktet",
+    "Véletlenszerű billentyűk csillannak fel, mint a csillagok",
+    "Csak a lenyomott billentyű villan fel, a választott színnel",
+    "Minden billentyű folyamatosan a választott színnel világít",
+    "Fénycseppek hullanak felülről lefelé",
+    "Hullám halad átlósan, a jobb felső saroktól",
+]
 # Effects where the official software passes the palette colour (others always get 7 = multicolour).
 PALETTE_EFFECTS = {1, 2, 7, 10, 11, 12, 13, 14, 15, 16, 17}
 PALETTE = ["#ff0000", "#00ff00", "#0000ff", "#ffff00", "#ff00ff", "#00ffff", "#ffffff"]
@@ -2275,6 +2452,12 @@ UNIFIED = {
 }
 
 
+UNIFIED_INFO = {"steady": "Minden eszköz folyamatosan a választott színnel világít",
+                "breathing": "Minden eszközön lassan felerősödik, majd elhalványul a fény",
+                "rainbow": "A szivárvány színei futnak végig minden eszközön",
+                "off": "Minden eszköz fénye kialszik"}
+
+
 def unified(effect, color, brightness_pct=100, speed_pct=50):
     """Build keyboard + mouse configs from one colour/effect. brightness/speed are 0-100 %."""
     _, kb_effect, mouse_mode = UNIFIED[effect]
@@ -2305,7 +2488,52 @@ combos_PRESETS = [
     {"name": "Szivárvány", "keyboard": _combos_k(4, "#ffffff", color_index=MULTICOLOR, speed=3), "mouse": _m("rainbow", speed=3)},
     {"name": "Hó", "keyboard": _combos_k(STEADY, "#ffffff", brightness=3), "mouse": _m("static", "#ffffff", brightness=5)},
     {"name": "Lopakodó", "keyboard": _combos_k(STEADY, "#000000", brightness=0), "mouse": _m("off")},
+    # games
+    {"name": "Vörös riadó", "keyboard": _combos_k(1, "#ff0000", speed=4), "mouse": _m("breathing", "#ff0000", speed=4)},
+    {"name": "Villámkéz", "keyboard": _combos_k(15, "#00ffff", speed=3), "mouse": _m("static", "#00ffff")},
+    {"name": "Játékterem", "keyboard": _combos_k(10, color_index=MULTICOLOR, speed=3), "mouse": _m("loop", speed=3)},
+    {"name": "Tornádó", "keyboard": _combos_k(12, color_index=MULTICOLOR, speed=3), "mouse": _m("spectrum", speed=4)},
+    # work, evening
+    {"name": "Fókusz", "keyboard": _combos_k(STEADY, "#ffe0b8", brightness=2), "mouse": _m("static", "#ffe0b8", brightness=3)},
+    {"name": "Olvasólámpa", "keyboard": _combos_k(STEADY, "#ffa347"), "mouse": _m("static", "#ffa347")},
+    {"name": "Éjszakai mód", "keyboard": _combos_k(STEADY, "#ff2000", brightness=1), "mouse": _m("static", "#ff2000", brightness=1)},
+    {"name": "Nyugalom", "keyboard": _combos_k(1, "#0000ff", speed=0, brightness=2), "mouse": _m("breathing", "#0000ff", speed=0)},
+    # nature
+    {"name": "Naplemente", "keyboard": _combos_k(STEADY, "#ff5a1e"), "mouse": _m("static", "#ff2d78")},
+    {"name": "Erdő", "keyboard": _combos_k(STEADY, "#12a838"), "mouse": _m("static", "#8fd400")},
+    {"name": "Északi fény", "keyboard": _combos_k(7, "#00ff00", speed=1), "mouse": _m("breathing", "#7a3cff", speed=1)},
+    {"name": "Nyári eső", "keyboard": _combos_k(17, "#00ffff", speed=2), "mouse": _m("breathing", "#00b4ff", speed=2)},
+    # night sky
+    {"name": "Csillagos ég", "keyboard": _combos_k(14, "#ffffff", speed=1), "mouse": _m("breathing", "#ffffff", speed=1)},
+    {"name": "Galaxis", "keyboard": _combos_k(STEADY, "#4a14d2"), "mouse": _m("breathing", "#ff3ccf", speed=1)},
+    {"name": "Holdfény", "keyboard": _combos_k(STEADY, "#8fb8ff", brightness=2), "mouse": _m("static", "#8fb8ff", brightness=3)},
+    {"name": "Neonfény", "keyboard": _combos_k(13, "#ff00ff", speed=2), "mouse": _m("breathing", "#ff00ff", speed=2)},
+    # two colours
+    {"name": "Vaporwave", "keyboard": _combos_k(STEADY, "#ff4fd8"), "mouse": _m("static", "#00e5ff")},
+    {"name": "Rózsakvarc", "keyboard": _combos_k(STEADY, "#ff6f9f"), "mouse": _m("static", "#ff6f9f")},
+    {"name": "Arany", "keyboard": _combos_k(STEADY, "#ffb000"), "mouse": _m("static", "#ffb000")},
+    {"name": "Jég", "keyboard": _combos_k(STEADY, "#a0ecff"), "mouse": _m("static", "#00a8ff")},
+    # seasons
+    {"name": "Tavasz", "keyboard": _combos_k(STEADY, "#ff8ccf"), "mouse": _m("static", "#6fe04a")},
+    {"name": "Halloween", "keyboard": _combos_k(STEADY, "#ff6a00"), "mouse": _m("breathing", "#8b00ff", speed=2)},
+    {"name": "Karácsony", "keyboard": _combos_k(STEADY, "#ff0000"), "mouse": _m("static", "#00c832")},
+    {"name": "Szilveszter", "keyboard": _combos_k(3, color_index=MULTICOLOR, speed=3), "mouse": _m("flicker", speed=3)},
 ]
+COMBO_INFO = {
+    "Neon lila": "Állandó lila fény", "Kiber": "Türkiz billentyűzet, lüktető rózsaszín egér", "Tűz": "Parázsló vörös és narancs",
+    "Óceán": "Lassú kék hullámok", "Mátrix": "Zöld, mint a régi terminálok", "Szivárvány": "Végigfutó szivárvány mindenen",
+    "Hó": "Visszafogott fehér", "Lopakodó": "Minden fény kikapcsolva",
+    "Vörös riadó": "Gyorsan lüktető vörös, akciójátékokhoz", "Villámkéz": "Csak a lenyomott billentyű villan fel, gépeléshez és játékhoz",
+    "Játékterem": "Körbefutó színes fények", "Tornádó": "Gyors, örvénylő színek",
+    "Fókusz": "Halvány, meleg fehér, munkához és tanuláshoz", "Olvasólámpa": "Meleg fény, esti olvasáshoz",
+    "Éjszakai mód": "Alig látható vörös, sötétben nem vakít", "Nyugalom": "Nagyon lassan lélegző kék",
+    "Naplemente": "Narancs és rózsaszín", "Erdő": "Mély- és világoszöld", "Északi fény": "Zöld hullámok, lila lüktetés",
+    "Nyári eső": "Türkiz cseppek hullanak a billentyűkön", "Csillagos ég": "Fehéren felcsillanó billentyűk",
+    "Galaxis": "Mélylila, lassan lüktető rózsaszín egérrel", "Holdfény": "Tompa, hideg kékesfehér", "Neonfény": "Lüktető magenta",
+    "Vaporwave": "Rózsaszín és türkiz", "Rózsakvarc": "Lágy rózsaszín", "Arany": "Állandó aranysárga", "Jég": "Jégkék és azúr",
+    "Tavasz": "Virágrózsaszín és friss zöld", "Halloween": "Tökszínű billentyűzet, lüktető lila egér",
+    "Karácsony": "Piros és zöld", "Szilveszter": "Szétnyíló színek, pislákoló egér, mint a tűzijáték",
+}
 
 
 def preview_colors(combo):
@@ -2538,6 +2766,20 @@ MODES = [
     ("off", "Kikapcsolva", 0x0A, False, False, False, False),
 ]
 MODE_IDS = [m[0] for m in MODES]
+MODE_INFO = [
+    "Folyamatosan a választott színnel világít",
+    "A választott szín lassan felerősödik, majd elhalványul",
+    "Lassan felerősödik és elhalványul, minden alkalommal más színnel",
+    "A szivárvány színei végigfutnak az egér fénycsíkján",
+    "Az egész egér együtt, lassan vált színről színre",
+    "A fénycsík fokozatosan megtelik színnel, majd kiürül",
+    "Egy fénypont körbefut a csíkon",
+    "Gyors ütemben villanó, váltakozó színek",
+    "Szabálytalanul pislákol, mint a gyertyaláng",
+    "Világosabb és sötétebb hullámok futnak végig a csíkon",
+    "Piros és kék fény váltakozik, mint egy szirénán",
+    "Az egér világítása nem ég",
+]
 
 
 class MouseError(RuntimeError):
@@ -3780,6 +4022,33 @@ def chip_grid(names, columns, checked):
     return grid, group
 
 
+class ChipHints(QObject):
+    """Tells what each choice of a chip_grid does: as a tooltip, and by showing it in the preview while the mouse is on it.
+    `label` explains the choice in use."""
+
+    def __init__(self, group, infos, label=None, view=None, on_hover=None):
+        super().__init__(group)
+        self.group, self.infos, self.label, self.view, self.on_hover, self.hover = group, infos, label, view, on_hover, None
+        for b in group.buttons():
+            b.setToolTip(infos[group.id(b)]); b.installEventFilter(self)
+        if label is not None:
+            group.idToggled.connect(lambda i, on: on and self.label.setText(self.infos[i]))
+            label.setText(infos[group.checkedId()])
+
+    def current(self):
+        return self.group.checkedId() if self.hover is None else self.hover
+
+    def eventFilter(self, obj, ev):
+        t = ev.type()
+        if t is QEvent.Enter or t is QEvent.Leave:
+            self.hover = self.group.id(obj) if t is QEvent.Enter else None
+            if self.on_hover:
+                self.on_hover(self.group.button(self.hover).text().replace("\n", " ") if self.hover is not None else None)
+            if self.view is not None:
+                self.view.update()
+        return False
+
+
 def paint_color(p, rect, color):
     if color == "multi":
         g = QConicalGradient(rect.center(), 0)
@@ -3869,7 +4138,7 @@ class ComboCard(QPushButton):
         self.t = 0.0; self._on = False
         self.setFixedHeight(128); self.setMinimumWidth(170)
         self.setCursor(Qt.PointingHandCursor)
-        self.setToolTip("Kattints az alkalmazáshoz" + (" · jobb klikk: törlés" if custom else ""))
+        self.setToolTip("Kattints az alkalmazáshoz · jobb klikk: törlés" if custom else COMBO_INFO.get(combo["name"], "Kattints az alkalmazáshoz"))
 
     def showEvent(self, e):
         super().showEvent(e)
@@ -3924,6 +4193,18 @@ def set_card_title(c, text):
     t = c.findChild(QLabel, "cardTitle")
     if t:
         t.setText(text)
+
+
+def hover_title(c, name):
+    """The preview's title names the effect under the mouse; its own title comes back afterwards."""
+    t = c.findChild(QLabel, "cardTitle")
+    if not t:
+        return
+    if getattr(c, "_own_title", None) is None:
+        c._own_title = t.text()
+    t.setText(name or c._own_title)
+    if not name:
+        c._own_title = None
 
 
 def audio_short(name):
@@ -4138,6 +4419,7 @@ class KeyboardPage(Page):
         self.effects.setParent(self)
         self.effects.idToggled.connect(lambda *_: self._sync())
         l1.addLayout(grid)
+        info = _hint(""); l1.addWidget(info)
 
         c2, l2 = card("Beállítások")
         r, self.brightness = labeled_slider("Fényerő", 0, LEVEL_MAX, 4); l2.addLayout(r)
@@ -4159,7 +4441,8 @@ class KeyboardPage(Page):
         l2.addStretch(1); l3.addStretch(1)          # the two titles stay on one line
 
         row = QHBoxLayout(); row.setSpacing(16); row.addWidget(c2, 1); row.addWidget(c3, 1)
-        self.view = KeyboardView(self.config); self.view.setMinimumHeight(200)
+        self.view = KeyboardView(lambda: {**self.config(), "effect": self.hints.current()}); self.view.setMinimumHeight(200)
+        self.hints = ChipHints(self.effects, EFFECT_INFO, info, self.view, lambda n: hover_title(self.pcard, n))
         btns = QHBoxLayout(); btns.addStretch(1)
         b = QPushButton("Alkalmazás"); b.setObjectName("primary"); b.setCursor(Qt.PointingHandCursor)
         b.clicked.connect(self.apply); btns.addWidget(b)
@@ -4231,6 +4514,7 @@ class MousePage(Page):
         self.modes.setParent(self)
         self.modes.idToggled.connect(lambda *_: self._sync())
         l1.addLayout(grid)
+        info = _hint(""); l1.addWidget(info)
         r, self.speed = labeled_slider("Sebesség", 0, SPEED_MAX, 2); self.speed_w = QWidget(); self.speed_w.setLayout(r)
         r, self.bri = labeled_slider("Fényerő", 0, BRIGHTNESS_MAX, 7); self.bri_w = QWidget(); self.bri_w.setLayout(r)
         self.dir = QCheckBox("Fordított irány")
@@ -4281,7 +4565,8 @@ class MousePage(Page):
         self.dir.toggled.connect(lambda *_: self._preview())
         self.pure.valueChanged.connect(self._set_pure)
 
-        self.view = MouseView(self.config); self.view.setFixedWidth(190)
+        self.view = MouseView(lambda: {**self.config(), "mode": MODE_IDS[self.hints.current()]}); self.view.setFixedWidth(190)
+        self.hints = ChipHints(self.modes, MODE_INFO, info, self.view, lambda n: hover_title(self.pcard, n))
         top = QHBoxLayout(); top.setSpacing(16)
         self.pcard = preview_card(self.view, "Élő előnézet")
         top.addWidget(self.pcard); top.addWidget(c1, 1)
@@ -4621,6 +4906,7 @@ class SyncPage(Page):
         l1.addLayout(top)
         grid, self.effect = chip_grid([UNIFIED[k][0] for k in keys], 4, keys.index(u["effect"]))
         self.effect.setParent(self)
+        ChipHints(self.effect, [UNIFIED_INFO[k] for k in keys])
         self._keys = keys
         l1.addLayout(grid)
         r, self.bri = labeled_slider("Fényerő", 0, 100, u["brightness"], "%"); l1.addLayout(r)
@@ -8262,11 +8548,26 @@ if IS_WIN:
         macros_user32.SendInput(len(inputs), arr, ctypes.sizeof(macros_INPUT))
 
 
+    def _macros_lift(keep=()):
+        """The Ctrl / Shift / Alt / Win keys held for the trigger that do not belong to the keys to be sent."""
+        return [v for v in (0xA2, 0xA3, 0xA0, 0xA1, 0xA4, 0xA5, 0x5B, 0x5C)
+                if macros_user32.GetAsyncKeyState(v) & 0x8000 and macros_MOD_VKS[v] not in keep]
+
+
     def macros_press_combo(vks):
-        macros_send([_macros_key_input(v) for v in vks] + [_macros_key_input(v, up=True) for v in reversed(vks)])
+        """Presses the keys together. Other modifiers that are held (Ctrl + side button) are let go meanwhile; the unused
+        key 0xE8 keeps Alt and Win from opening a menu when they are released."""
+        lift = _macros_lift({macros_MOD_VKS.get(v) for v in vks})
+        mask = [_macros_key_input(0xE8), _macros_key_input(0xE8, up=True)] if lift else []
+        macros_send(mask + [_macros_key_input(v, up=True) for v in lift]
+                    + [_macros_key_input(v) for v in vks] + [_macros_key_input(v, up=True) for v in reversed(vks)]
+                    + [_macros_key_input(v) for v in lift] + mask)
 
 
     def macros_type_text(text):
+        lift = _macros_lift()
+        if lift:                                 # a held Ctrl would turn the letters into shortcuts
+            macros_send([_macros_key_input(0xE8), _macros_key_input(0xE8, up=True)] + [_macros_key_input(v, up=True) for v in lift])
         for ch in text:
             if ch == "\n":
                 macros_press_combo([0x0D])
@@ -9837,6 +10138,66 @@ class MacroDialog(QDialog):
         super().done(result)
 
 
+def trigger_key(t):
+    return f"{t['dev']}:{t['code']}:{'+'.join(sorted(t.get('mods', [])))}" if t else ""
+
+
+def macro_ideas():
+    """[(caption, trigger, action type, value, explanation)]. The first ones are seen in small windows too. Triggers with
+    Ctrl / Shift use actions that work while those are held."""
+    def ms(code, *mods):
+        return {"dev": "mouse", "code": code, "mods": sorted(mods)}
+
+    def key(vk, linux, *mods):
+        return {"dev": "key", "code": vk if IS_WIN else linux, "mods": sorted(mods)}
+    fwd, back, mid, sup = "Oldalgomb (előre)", "Oldalgomb (hátra)", "Középső gomb", "Windows" if IS_WIN else "Super"
+    caps, scroll, pause, ins, menu = key(0x14, 58), key(0x91, 70), key(0x13, 119), key(0x2D, 110), key(0x5D, 127)
+    out = [
+        (fwd + " → Másolás", ms("x2"), "keys", "ctrl+c", "A kijelölt szöveget vagy fájlt a vágólapra teszi (Ctrl+C)"),
+        (back + " → Beillesztés", ms("x1"), "keys", "ctrl+v", "Beilleszti a vágólap tartalmát (Ctrl+V)"),
+        (mid + " → Lejátszás/szünet", ms("middle"), "media", "playpause", "Elindítja vagy megállítja a zenét, videót"),
+        (sup + " gomb letiltása (játék)", key(0x5B, 125), "disable", None, "Játék közben nem ugrik ki az asztalra"),
+        ("Ctrl + előre → Hangosítás", ms("x2", "ctrl"), "media", "volup", "Ctrl és az első oldalgomb: hangerő fel"),
+        ("Ctrl + hátra → Halkítás", ms("x1", "ctrl"), "media", "voldown", "Ctrl és a hátsó oldalgomb: hangerő le"),
+        ("Ctrl + középső → Némítás", ms("middle", "ctrl"), "media", "mute", "Ctrl és a középső egérgomb: hang ki és be"),
+        ("Caps Lock letiltása", caps, "disable", None, "Véletlen megnyomáskor nem vált NAGYBETŰRE"),
+        ("Shift + előre → Következő szám", ms("x2", "shift"), "media", "next", "Shift és az első oldalgomb: következő zeneszám"),
+        ("Shift + hátra → Előző szám", ms("x1", "shift"), "media", "prev", "Shift és a hátsó oldalgomb: előző zeneszám"),
+        ("Pause → Lejátszás/szünet", pause, "media", "playpause", "A ritkán használt Pause gomb a zenét vezérli"),
+        ("Scroll Lock → Némítás", scroll, "media", "mute", "A Scroll Lock ki- és bekapcsolja a hangot"),
+        ("Insert letiltása", ins, "disable", None, "Véletlen megnyomáskor nem ír felül szöveget"),
+        ("F1 letiltása (súgó)", key(0x70, 59), "disable", None, "Az Esc melletti F1 nem nyit súgót játék vagy munka közben"),
+        ("Menü gomb letiltása", menu, "disable", None, "A jobb Ctrl melletti gomb nem nyit helyi menüt"),
+        ("Num Lock letiltása", key(0x90, 69), "disable", None, "Véletlen megnyomáskor nem vált át a számbillentyűzet"),
+        (fwd + " → Enter", ms("x2"), "keys", "enter", "Jóváhagyás az egérről"),
+        (back + " → Visszavonás", ms("x1"), "keys", "ctrl+z", "Visszavonja az utolsó műveletet (Ctrl+Z)"),
+        (fwd + " → Mentés", ms("x2"), "keys", "ctrl+s", "Elmenti a megnyitott fájlt (Ctrl+S)"),
+        (mid + " → Új lap", ms("middle"), "keys", "ctrl+t", "Új lapot nyit a böngészőben (Ctrl+T)"),
+        ("Shift + középső → Bezárt lap vissza", ms("middle", "shift"), "keys", "ctrl+shift+t", "Újra megnyitja az utoljára bezárt böngészőlapot"),
+        ("Caps Lock → Esc", caps, "keys", "esc", "Az Esc közelebb kerül a kezedhez"),
+        ("Scroll Lock → „gg wp”", scroll, "text", "gg wp", "Beírja a szöveget a játék csevegőjébe"),
+        ("Menü gomb → Lejátszás/szünet", menu, "media", "playpause", "A jobb Ctrl melletti gomb a zenét vezérli"),
+        ("Ctrl + Shift + F11 → YouTube", key(0x7A, 87, "ctrl", "shift"), "run", "https://www.youtube.com", "Megnyitja a YouTube-ot a böngészőben"),
+    ]
+    if IS_WIN:
+        out[16:16] = [
+            ("Insert → Képernyőkivágás", ins, "keys", "win+shift+s", "Kijelölöd a képernyő egy részét, és a vágólapra kerül"),
+            ("Pause → Asztal megjelenítése", pause, "keys", "win+d", "Minden ablakot a tálcára tesz, újra megnyomva visszahozza"),
+            ("Scroll Lock → Feladatkezelő", scroll, "keys", "ctrl+shift+esc", "Megnyitja a Feladatkezelőt, ha lefagyott valami"),
+            (mid + " → Vágólap-előzmények", ms("middle"), "keys", "win+v", "Korábban másolt szövegek közül választhatsz"),
+        ]
+        out += [
+            ("Pause → Játékfelvétel", pause, "keys", "win+alt+r", "Elindítja és leállítja a Windows Játéksáv felvételét"),
+            ("Menü gomb → Emoji", menu, "keys", "win+.", "Megnyitja az emojiválasztót"),
+            (back + " → Feladatnézet", ms("x1"), "keys", "win+tab", "Az összes nyitott ablak egyszerre"),
+            ("Ctrl + Shift + F9 → Jegyzettömb", key(0x78, 67, "ctrl", "shift"), "run", "notepad.exe", "Üres jegyzet egy mozdulattal"),
+            ("Ctrl + Shift + F10 → Számológép", key(0x79, 68, "ctrl", "shift"), "run", "calc.exe", "Megnyitja a számológépet"),
+            ("Ctrl + Shift + F12 → Letöltések", key(0x7B, 88, "ctrl", "shift"), "run", "shell:Downloads", "Megnyitja a Letöltések mappát"),
+            ("Ctrl + Shift + F8 → Képernyőbillentyűzet", key(0x77, 66, "ctrl", "shift"), "run", "osk.exe", "Gépelés egérrel, ha rossz egy billentyű"),
+        ]
+    return out
+
+
 class _MacroAccessMixin:
     """Linux only: the macros need access to the input devices (opt-in udev rule)."""
 
@@ -9881,19 +10242,60 @@ class MacroPage(_MacroAccessMixin, Page):
                           "Módosítóval (Ctrl/Shift/Alt) együtt külön makró adható. Ha a makrók be vannak kapcsolva, az "
                           "ablak bezárásakor a Kheta Tool a tálcán (az óra mellett) fut tovább."))
         self.outer.addWidget(c)
-        q, ql = card("Gyors ötletek")
-        qr = QGridLayout(); qr.setSpacing(8)
-        ideas = [("Oldalgomb (előre) → Másolás", {"dev": "mouse", "code": "x2", "mods": []}, "keys", "ctrl+c"),
-                 ("Oldalgomb (hátra) → Beillesztés", {"dev": "mouse", "code": "x1", "mods": []}, "keys", "ctrl+v"),
-                 ("Középső gomb → Lejátszás/szünet", {"dev": "mouse", "code": "middle", "mods": []}, "media", "playpause"),
-                 (("Windows" if IS_WIN else "Super") + " gomb letiltása (játék)",
-                  {"dev": "key", "code": 0x5B if IS_WIN else 125, "mods": []}, "disable", None)]
-        for i, (label, trig, typ, val) in enumerate(ideas):
-            b = _btn(label, "chip")
-            b.clicked.connect(lambda _=False, a=(label, trig, typ, val): self._idea(*a)); qr.addWidget(b, i // 2, i % 2)
-        ql.addLayout(qr)
+        q, ql = card("Gyors ötletek"); self.ideas_card = q
+        self.ideas_note = _hint("Kattintásra a listába kerül. Csak azok látszanak, amelyeknek a gombja még szabad."); ql.addWidget(self.ideas_note)
+        self.ideas_box = QWidget(); self.ideas_grid = QGridLayout(self.ideas_box); self.ideas_grid.setObjectName("fixed")
+        self.ideas_grid.setContentsMargins(0, 0, 0, 0); self.ideas_grid.setSpacing(8); ql.addWidget(self.ideas_box)
+        self.ideas = []
+        for label, trig, typ, val, info in macro_ideas():
+            b = _btn(label, "chip"); b.setToolTip(info); b.setMinimumWidth(1); b.setProperty("trigger", trigger_key(trig))
+            b.clicked.connect(lambda _=False, a=(label, trig, typ, val): self._idea(*a)); b.setParent(self.ideas_box); b.hide()
+            self.ideas.append(b)
+        self._ideas_at = None
+        self._fit = QTimer(self); self._fit.setSingleShot(True); self._fit.setInterval(60); self._fit.timeout.connect(self.fit_ideas)
         self.outer.addWidget(q); self.outer.addStretch(1)
         self.render()
+
+    def event(self, ev):
+        if ev.type() in (QEvent.LayoutRequest, QEvent.Resize, QEvent.Show) and hasattr(self, "_fit"):
+            self._fit.start()
+        return super().event(ev)
+
+    def fit_ideas(self):
+        """As many ideas as fill the window without scrolling (at least four rows)."""
+        sc = self.parentWidget()
+        while sc is not None and not isinstance(sc, QScrollArea):
+            sc = sc.parentWidget()
+        if sc is None or not self.isVisible():
+            return
+        vw, vh = sc.viewport().width(), sc.viewport().height()
+        taken = {trigger_key(m.get("trigger")) for m in self.win.cfg["macros"]}
+        free = [b for b in self.ideas if b.property("trigger") not in taken]
+        fm = self.ideas[0].fontMetrics()
+        need = max(fm.horizontalAdvance(b.text().replace("\n", " ")) for b in self.ideas) + 28
+        room = vw - 2 * (12 if vw < NARROW else 32) - 2 * (13 if vw < NARROW else 21)
+        cols = max(1, min(4, (room + 8) // (need + 8)))
+        high = self.ideas[0].minimumSizeHint().height()
+        top = self.ideas_box.mapTo(self, QPoint(0, 0)).y()
+        avail = vh - top - 18 - 20 - 2                            # the card's and the page's lower margin
+        rows = max(4, (avail + 8) // (high + 8))
+        n = min(len(free), rows * cols)
+        used = -(-n // cols) if n else 1
+        tall = max(high, min(60, (avail + 8) // used - 8))        # the last bit of room goes to the buttons
+        state = (cols, tall, [id(b) for b in free[:n]])
+        if state == self._ideas_at:
+            return
+        self._ideas_at = state
+        for b in self.ideas:
+            self.ideas_grid.removeWidget(b)
+        for c in range(4):
+            self.ideas_grid.setColumnStretch(c, int(c < cols))
+        for i, b in enumerate(free[:n]):
+            b.setFixedHeight(tall); self.ideas_grid.addWidget(b, i // cols, i % cols); b.show()
+        for b in self.ideas:
+            if b not in free[:n]:
+                b.hide()
+        self.ideas_card.setVisible(bool(n))
 
     def _on(self, v):
         self.win.cfg["macros_on"] = v; settings_save(self.win.cfg); self.win.sync_macros()
@@ -10768,7 +11170,7 @@ def nettest_ping(count=20, stop=lambda: False, progress=None):
         except (OSError, http.client.HTTPException):
             lost += 1; c = None
         if progress:
-            progress(i + 1, count)
+            progress(i + 1, count, samples[-1] if c is not None else None)
         time.sleep(0.5)
     if not samples:
         raise OSError("Nincs internetkapcsolat (a mérőszerver nem érhető el).")
@@ -10795,9 +11197,9 @@ class _Meter:
         if self.t0 is not None:
             self.points.append((time.perf_counter() - self.t0, self.total))
 
-    def mbit(self, window=1.0):
-        """Mbit/s over the last `window` seconds."""
-        pts = self.points[-60:]
+    def mbit(self, window=1.0, at=None):
+        """Mbit/s over the `window` seconds before point `at` (the last one by default)."""
+        pts = self.points[-60:] if at is None else self.points[max(0, at - 59):at + 1]
         if len(pts) < 2:
             return 0.0
         t1, b1 = pts[-1]
@@ -10845,14 +11247,25 @@ def _run(worker, seconds, stop, on_sample, meter, loaded_ping=None):
             worker(done, meter)
         finally:
             over.set()
+    seen, shown = 0, 0.0
+
+    def report():
+        """Every step of the speed since the last look: a fast line moves the whole file in a few tenths of a second."""
+        nonlocal seen, shown
+        n = len(meter.points)
+        for i in range(max(1, seen), n):
+            t = meter.points[i][0]
+            if t - shown >= (0.02 if t < 0.6 else 0.1):
+                shown = t; on_sample(t, meter.mbit(1.0, i))
+        seen = n
     threading.Thread(target=work, daemon=True).start()
     t0 = time.perf_counter()
     try:
-        while time.perf_counter() - t0 < seconds and not over.wait(0.2):
+        while time.perf_counter() - t0 < seconds and not over.wait(0.05):
             if stop():
                 raise Cancelled()
-            if on_sample and meter.points:
-                on_sample(meter.points[-1][0], meter.mbit(1.0))
+            if on_sample:
+                report()
             if meter.refused >= 2 and meter.total == 0:
                 raise OSError("A mérőszerver most túl sok kérést kapott tőled (429) – próbáld újra pár perc múlva.")
     finally:
@@ -10860,7 +11273,7 @@ def _run(worker, seconds, stop, on_sample, meter, loaded_ping=None):
     if stop():
         raise Cancelled()
     if on_sample and meter.points:
-        on_sample(meter.points[-1][0], meter.final())
+        report(); on_sample(meter.points[-1][0], meter.final())
     return loaded
 
 
@@ -15245,7 +15658,7 @@ class Graph(QWidget):
         w, h = self.width(), self.height()
         left, top, bottom = 44, 8, 18
         pts = [pt for _c, data in self.series.values() for pt in data]
-        ymax = max([y for _x, y in pts] + [1.0]); xmax = max([x for x, _y in pts] + [1.0])
+        ymax = max([y for _x, y in pts] + [1.0]); xmax = max([x for x, _y in pts] + [0.1])
         for sc in SCALES + (20000,):
             if ymax <= sc:
                 ymax = sc; break
@@ -15298,6 +15711,9 @@ class SpeedPage(Page):
         self.bridge.phase.connect(self._phase); self.bridge.sample.connect(self._sample)
         self.bridge.done.connect(self._finished); self.bridge.failed.connect(self._failed); self.bridge.info.connect(self._got_info)
         self._stop, self._thread, self.result, self.live = threading.Event(), None, None, {"down": [], "up": []}
+        # what the test reports is shown in order, one value after the other: on a fast line all of it arrives at once
+        self._queue, self._now = [], {}
+        self._pump = QTimer(self); self._pump.setInterval(60); self._pump.timeout.connect(self._next)
         self.net = {}
 
         # ---- the test
@@ -15397,7 +15813,14 @@ class SpeedPage(Page):
 
     def _unit_changed(self, _i):
         self.unit = self.unit_cb.currentData(); self._save_cfg()
-        self.ring.small = self.unit; self.ring.update()
+        running = self._pump.isActive() or bool(self._thread and self._thread.is_alive())
+        if running:                               # the graph has one unit: what is on it so far is converted
+            k = 1 / 8 if self.unit == "MB/s" else 8
+            self.live = {n: [(t, v * k) for t, v in pts] for n, pts in self.live.items()}
+        elif self.result:
+            d = self.result["down"]; self.ring.set(pct_of(d), mbit_text(d, self.unit), f"letöltés · {self.unit}", DOWN); self._live_text()
+        else:
+            self.ring.small = self.unit; self.ring.update()
         if self.result:
             self._show_result(self.result, False)
         self._fill_history()
@@ -15408,8 +15831,9 @@ class SpeedPage(Page):
             self._stop.set(); self.start_btn.setEnabled(False); self.phase_lbl.setText("Megállítás…")
             return
         self._stop.clear(); self.live = {"down": [], "up": []}; self.graph.set_series({}); self.graph.show()
+        self._queue.clear(); self._now = {}; self.live_lbl.setText("")
         glyph_text(self.start_btn, "■  Megállítás")
-        self.ring.set(0, "—", self.unit, DOWN)
+        self.ring.set(0, "…", "ping", GREEN)
         self._thread = threading.Thread(target=self._work, args=LENGTHS[self.len_cb.currentData()], daemon=True)
         self._thread.start()
 
@@ -15422,9 +15846,11 @@ class SpeedPage(Page):
             else:
                 loc = local_info(); inet = internet_info()
                 b.info.emit({"local": loc, "inet": inet})
-            gw = gateway_ping(loc.get("gateway")); dns = dns_time()
+            side = {}                             # the router and the DNS server are asked while the first ping is on its way
+            asks = threading.Thread(target=lambda: side.update(gw=gateway_ping(loc.get("gateway")), dns=dns_time()), daemon=True); asks.start()
             b.phase.emit("Ping mérése…")
-            pg = nettest_ping(ping_n, stop, lambda i, n: b.sample.emit("ping", float(i), float(n)))
+            pg = nettest_ping(ping_n, stop, lambda i, n, ms: ms is not None and b.sample.emit("ping", float(i), ms))
+            asks.join(5)
             b.phase.emit("Letöltés mérése…")
             dl, dbytes, dload = nettest_download(6, stop, lambda t, v: b.sample.emit("down", t, v), size=down_max)
             b.phase.emit("Feltöltés mérése…")
@@ -15433,7 +15859,7 @@ class SpeedPage(Page):
             b.done.emit({"ts": time.time(), "down": dl, "up": ul, "ping": pg["avg"], "ping_min": pg["min"],
                          "jitter": pg["jitter"], "loss": pg["loss"], "bloat": grade, "bloat_ms": extra,
                          "loaded": (sum(dload + uload) / len(dload + uload)) if (dload + uload) else None,
-                         "dns": dns, "gw": gw, "bytes": dbytes + ubytes, "kind": loc.get("kind", ""),
+                         "dns": side.get("dns"), "gw": side.get("gw"), "bytes": dbytes + ubytes, "kind": loc.get("kind", ""),
                          "adapter": loc.get("adapter", ""), "ssid": loc.get("wifi", {}).get("ssid", ""),
                          "server": inet.get("server", ""), "provider": inet.get("provider", ""),
                          "link": loc.get("speed", 0)})
@@ -15445,30 +15871,56 @@ class SpeedPage(Page):
             b.failed.emit(f"A mérés nem sikerült: {e}")
 
     def _phase(self, text):
-        self.phase_lbl.setText(text)
+        self._put_event(lambda: self.phase_lbl.setText(text), False)
 
     def _sample(self, kind, t, v):
+        self._put_event(lambda: self._show_sample(kind, t, v))
+
+    def _put_event(self, fn, takes_time=True):
+        self._queue.append((fn, takes_time))
+        if not self._pump.isActive():
+            self._next(); self._pump.start()
+
+    def _next(self):
+        """The next value (more at once when many are waiting, so the display never lags behind a long test)."""
+        n = 1 + len(self._queue) // 20
+        while self._queue and n:
+            fn, takes_time = self._queue.pop(0)
+            fn(); n -= takes_time
+        if not self._queue and not (self._thread and self._thread.is_alive()):
+            self._pump.stop()
+
+    def _live_text(self):
+        u, n = self.unit, self._now
+        self.live_lbl.setText(" · ".join([f"Ping: {n['ping']:.0f} ms"] * ("ping" in n)
+                                         + [f"{tr(name)}: {mbit_text(n[k], u)} {u}" for k, name in (("down", "Letöltés"), ("up", "Feltöltés")) if k in n]))
+
+    def _show_sample(self, kind, t, v):
+        self._now[kind] = v; self._live_text()
         if kind == "ping":
-            self.live_lbl.setText(f"Ping mérése… {int(t)}/{int(v)} minta"); return
+            self.ring.set(min(100.0, v), f"{v:.0f}", "ping · ms", GREEN if v < 30 else YELLOW if v < 80 else RED); return
         self.live[kind].append((t, v if self.unit == "Mbit/s" else v / 8))
         color = DOWN if kind == "down" else UP
         self.ring.set(pct_of(v), mbit_text(v, self.unit), self.unit, color)
         self.graph.unit = f"másodperc · {self.unit}"
         self.graph.set_series({"Letöltés": (DOWN, self.live["down"]), "Feltöltés": (UP, self.live["up"])})
-        self.live_lbl.setText(("Letöltés" if kind == "down" else "Feltöltés") + f": {mbit_text(v, self.unit)} {self.unit}")
 
     def _failed(self, msg):
+        self._queue.clear(); self._pump.stop()
         self.start_btn.setEnabled(True); glyph_text(self.start_btn, "▶  Mérés indítása")
         self.ring.set(0, "—", self.unit, "#3f3f43")
         self.phase_lbl.setText(msg or "A mérést megállítottad.")
         self.live_lbl.setText("Újra elindíthatod." if not msg else msg)
 
     def _finished(self, r):
+        self._put_event(lambda: self._show_finished(r))
+
+    def _show_finished(self, r):
         self.start_btn.setEnabled(True); glyph_text(self.start_btn, "▶  Új mérés")
         self.result = r
         self.ring.set(pct_of(r["down"]), mbit_text(r["down"], self.unit), f"letöltés · {self.unit}", DOWN)
         self.phase_lbl.setText("A mérés kész")
-        self.live_lbl.setText("")
+        self._now = {"ping": r["ping"], "down": r["down"], "up": r["up"]}; self._live_text()
         hist = self.cfg.setdefault("history", [])
         hist.append({k: r[k] for k in ("ts", "down", "up", "ping", "jitter", "loss", "kind", "server")})
         del hist[:-MAX_HISTORY]
