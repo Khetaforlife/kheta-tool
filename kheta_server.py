@@ -15,6 +15,7 @@ import ssl
 import subprocess
 import sys
 import time
+import types
 
 
 # ==============================================================================
@@ -1054,7 +1055,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import psutil
 
-__version__ = "1.4.5"
+__version__ = "1.4.6"
 PRODUCT = "Kheta Server"
 API = "/api/v1"
 DEFAULT_PORT = 8765
@@ -1254,8 +1255,9 @@ def check_key(cfg, given):
         return None
     found = None
     for k in cfg.data["keys"]:
-        if hmac.compare_digest(k["key"].encode(), given.encode()):
-            found = k["name"]
+        key = k.get("key") if isinstance(k, dict) else None         # a half-written entry must not lock everybody out
+        if isinstance(key, str) and key and hmac.compare_digest(key.encode(), given.encode()):
+            found = k.get("name") or "?"
     return found
 
 
@@ -1271,10 +1273,10 @@ class Throttle:
         if ip in ("127.0.0.1", "::1"):
             return False                      # the machine's own administrator is never locked out
         with self.mx:
-            return self.until.get(ip, 0) > time.time()
+            return self.until.get(ip, float("-inf")) > time.monotonic()      # not the wall clock: that may be set
 
     def failed(self, ip):
-        now = time.time()
+        now = time.monotonic()
         with self.mx:
             q = [t for t in self.fails.get(ip, []) if now - t < self.window] + [now]
             self.fails[ip] = q
@@ -1317,7 +1319,7 @@ class Sampler(threading.Thread):
         self.mx = threading.Lock()
         self.slow = {}                              # name -> (time, value) for the expensive probes
         self.prev_net = self.prev_disk = None
-        self.speed = {"state": "idle", "last": None, "started": 0}
+        self.speed, self.speed_done = {"state": "idle", "last": None, "started": 0}, float("-inf")
         self.alerts = AlertEngine(cfg, self)
         self.checker = CheckRunner(cfg)
         psutil.cpu_percent(None, percpu=True)
@@ -1377,7 +1379,9 @@ class Sampler(threading.Thread):
     def collect(self):
         now = time.time()
         boot = self.cached("boot", 300, psutil.boot_time)
-        vm, sw = psutil.virtual_memory(), psutil.swap_memory()
+        vm = psutil.virtual_memory()
+        sw = self.cached("swap", 30, psutil.swap_memory) if IS_WIN else psutil.swap_memory()      # 40 ms on Windows
+        sw = sw or types.SimpleNamespace(total=0, used=0, percent=0.0)
         cores = psutil.cpu_count() or 1
         try:
             load = list(os.getloadavg())
@@ -1445,8 +1449,7 @@ class Sampler(threading.Thread):
         with self.mx:
             if self.speed["state"] == "running":
                 return False
-            last = (self.speed.get("last") or {}).get("time", 0)
-            if time.time() - last < 60:
+            if time.monotonic() - self.speed_done < 60:
                 return False              # at most one test a minute: protects the line, the router and the test server
             self.speed = {"state": "running", "last": self.speed.get("last"), "started": time.time(), "step": "ping"}
         threading.Thread(target=self._speedtest, daemon=True, name="speedtest").start()
@@ -1470,7 +1473,7 @@ class Sampler(threading.Thread):
         except Exception as e:  # noqa: BLE001
             res.update(state="error", error=str(e))
         with self.mx:
-            self.speed = {"state": "idle", "last": res, "started": 0}
+            self.speed, self.speed_done = {"state": "idle", "last": res, "started": 0}, time.monotonic()
 
 
 def _real_nics(names):
@@ -1489,9 +1492,10 @@ def _cpu_model_any():
     if IS_WIN:
         return platform.processor()
     try:
-        for ln in open("/proc/cpuinfo", encoding="utf-8", errors="replace"):
-            if ln.lower().startswith("model name"):
-                return ln.split(":", 1)[1].strip()
+        with open("/proc/cpuinfo", encoding="utf-8", errors="replace") as f:
+            for ln in f:
+                if ln.lower().startswith("model name"):
+                    return ln.split(":", 1)[1].strip()
     except OSError:
         pass
     return platform.processor()
@@ -1507,9 +1511,10 @@ def _os_text():
         return f"Windows {'11' if build >= 22000 and rel == '10' else rel} (build {build or platform.version()})"
     try:
         d = {}
-        for ln in open("/etc/os-release", encoding="utf-8"):
-            if "=" in ln:
-                k, v = ln.rstrip().split("=", 1); d[k] = v.strip('"')
+        with open("/etc/os-release", encoding="utf-8") as f:
+            for ln in f:
+                if "=" in ln:
+                    k, v = ln.rstrip().split("=", 1); d[k] = v.strip('"')
         return d.get("PRETTY_NAME") or d.get("NAME") or platform.system()
     except OSError:
         return platform.system()
@@ -1625,9 +1630,51 @@ def _cpu_freq_now():
     return f.current if f else None
 
 
-def _top_processes(n, share=True):
+_win_prev = {"t": 0.0, "used": {}}
+
+
+def _win_processes():
+    """[(pid, name, percent of one core since the last call, working set)] from one system call (Windows, 64 bit).
+    psutil asks for every process on its own; for those of other users each question costs 2-3 ms."""
+    import ctypes
+    import struct
+    if ctypes.sizeof(ctypes.c_void_p) != 8:
+        raise OSError("64 bit only")
+    query, size, need = ctypes.windll.ntdll.NtQuerySystemInformation, 1 << 19, ctypes.c_ulong()
+    for _ in range(6):
+        buf = ctypes.create_string_buffer(size)
+        status = query(5, buf, size, ctypes.byref(need)) & 0xFFFFFFFF          # SystemProcessInformation
+        if status != 0xC0000004:                  # too small: processes came meanwhile
+            break
+        size = need.value + (1 << 16)
+    if status:
+        raise OSError(f"NtQuerySystemInformation {status:#x}")
+    now, raw, base = time.monotonic(), buf.raw, ctypes.addressof(buf)
+    dt, old, used, rows, at = now - _win_prev["t"], _win_prev["used"], {}, [], 0
+    while True:
+        step, = struct.unpack_from("<I", raw, at)
+        born, user, kernel, length, _max, text = struct.unpack_from("<qqqHH4xQ", raw, at + 32)
+        pid, = struct.unpack_from("<Q", raw, at + 80)
+        rss, = struct.unpack_from("<Q", raw, at + 144)
+        if pid:                                   # 0 is the "System Idle Process": not a program
+            i, key = text - base, (pid, born)
+            used[key] = user + kernel
+            name = raw[i:i + length].decode("utf-16-le", "replace") if length and 0 <= i < len(raw) else "?"
+            rows.append((pid, name, max(0, used[key] - old[key]) / 1e5 / dt if key in old and dt > 0 else 0.0, rss))
+        if not step:
+            break
+        at += step
+    _win_prev.update(t=now, used=used)
+    return rows
+
+
+def _process_rows(ncpu):
+    if IS_WIN:
+        try:
+            return [{"pid": pid, "name": name, "cpu": cpu / ncpu, "rss": rss, "user": "", "_p": None} for pid, name, cpu, rss in _win_processes()]
+        except (OSError, AttributeError, ValueError):       # another build of Windows: the slow way
+            pass
     rows = []
-    ncpu = psutil.cpu_count() or 1
     for p in psutil.process_iter(["pid", "name", "cpu_percent", "memory_info"]):
         try:
             i = p.info
@@ -1637,12 +1684,17 @@ def _top_processes(n, share=True):
                          "rss": i["memory_info"].rss if i["memory_info"] else 0, "user": "", "_p": p})
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             continue
+    return rows
+
+
+def _top_processes(n, share=True):
+    rows = _process_rows(psutil.cpu_count() or 1)
     top_cpu, top_mem = heapq.nlargest(n, rows, key=lambda r: r["cpu"]), heapq.nlargest(n, rows, key=lambda r: r["rss"])
     for r in {r["pid"]: r for r in top_cpu + top_mem}.values():          # the owner is looked up for the shown ones only
         p = r.pop("_p")
         if share:
             try:
-                r["user"] = p.username()
+                r["user"] = (p or psutil.Process(r["pid"])).username()
             except (psutil.Error, OSError, KeyError):
                 pass
     return {"cpu": top_cpu, "mem": top_mem, "count": len(rows)}
@@ -1787,7 +1839,7 @@ def _check_every(c):
 
 def run_check(c):
     """One probe. Never reads a page body, never sends the API key or anything else of this machine."""
-    t0 = time.time()
+    t0 = time.monotonic()
     timeout = _check_timeout(c)
     out = {"ok": False, "ms": None, "status": None, "error": ""}
     try:
@@ -1811,7 +1863,7 @@ def run_check(c):
                 out["error"] = f"HTTP {out['status']}"
     except Exception as e:  # noqa: BLE001
         out["error"] = str(getattr(e, "reason", e))[:80] or e.__class__.__name__
-    out["ms"] = round((time.time() - t0) * 1000)
+    out["ms"] = round((time.monotonic() - t0) * 1000)
     return out
 
 
@@ -1974,15 +2026,15 @@ class AlertEngine:
             with self.mx:
                 self.active.clear(); self.since.clear()
             return
-        now, items = time.time(), {}
+        now, tick, items = time.time(), time.monotonic(), {}
         for it in self.checks(s):                 # two drives of the same model share a name: the higher value counts
             if it[0] not in items or it[2] > items[it[0]][2]:
                 items[it[0]] = it
         for key, label, value, limit, unit in items.values():
             if value >= limit:
-                t0 = self.since.setdefault(key, now)
+                t0 = self.since.setdefault(key, tick)
                 instant = key.startswith(("svc:", "failed", "docker", "chk:"))
-                if (instant or now - t0 >= a["for_seconds"]) and key not in self.active:
+                if (instant or tick - t0 >= a["for_seconds"]) and key not in self.active:
                     self._raise(key, label, value, limit, unit, now)
                 elif key in self.active:
                     with self.mx:                 # the text follows (e.g. another failed unit joined the list)
@@ -1991,8 +2043,9 @@ class AlertEngine:
                 self.since.pop(key, None)
                 if key in self.active:
                     self._clear(key, now)
-        for key in list(self.active):
-            if key not in items:
+        for key in set(self.active) | set(self.since):
+            if key not in items:                  # the drive / sensor is gone: when it returns, its time starts again
+                self.since.pop(key, None)
                 self._clear(key, now)
 
     @staticmethod
@@ -2123,7 +2176,7 @@ class Fleet:
 
     def all(self, max_age=3.0):
         self.cfg.fresh()
-        now = time.time()
+        now = time.monotonic()
         with self.mx:
             hit = self.cache.get("fleet")
             if hit and now - hit[0] < max_age:
@@ -2169,20 +2222,26 @@ class LimitedServer(ThreadingHTTPServer):
         if full:
             self.shutdown_request(request)
             return
-        super().process_request(request, client_address)
+        try:
+            super().process_request(request, client_address)
+        except BaseException:                     # no new thread could be started: the place is free again
+            self._leave(ip)
+            raise
 
     def process_request_thread(self, request, client_address):
         try:
             super().process_request_thread(request, client_address)
         finally:
-            ip = client_address[0]
-            with self._cm:
-                self._all -= 1
-                n = self._ips.get(ip, 1) - 1
-                if n > 0:
-                    self._ips[ip] = n
-                else:
-                    self._ips.pop(ip, None)
+            self._leave(client_address[0])
+
+    def _leave(self, ip):
+        with self._cm:
+            self._all -= 1
+            n = self._ips.get(ip, 1) - 1
+            if n > 0:
+                self._ips[ip] = n
+            else:
+                self._ips.pop(ip, None)
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -2324,7 +2383,7 @@ class App:
         self.sampler = Sampler(cfg)
         self.fleet = Fleet(cfg, self.sampler)
         self.throttle = Throttle()
-        self.httpd = None
+        self.httpd = self.tls = None
 
     def serve(self):
         c, told = self.cfg, False
@@ -2344,19 +2403,46 @@ class App:
         if t.get("cert") and t.get("key"):
             ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
             ctx.load_cert_chain(t["cert"], t["key"])
+            self.tls = (ctx, t["cert"], t["key"], self._cert_time(t["cert"], t["key"]))
             self.httpd.socket = ctx.wrap_socket(self.httpd.socket, server_side=True, do_handshake_on_connect=False)
         self.sampler.start()
         self.sampler.checker.start()
         threading.Thread(target=self.background, daemon=True, name="background").start()
         self.httpd.serve_forever(poll_interval=0.5)
 
+    @staticmethod
+    def _cert_time(*files):
+        try:
+            return tuple(os.path.getmtime(f) for f in files)
+        except OSError:
+            return None
+
+    def renew_cert(self):
+        """A renewed certificate (Let's Encrypt: every 60-90 days) is used for new connections without a restart."""
+        if not self.tls:
+            return
+        ctx, cert, key, old = self.tls
+        now = self._cert_time(cert, key)
+        if now is None or now == old:
+            return
+        try:                                      # tried on its own first: a half-written pair must not spoil the one in use
+            ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER).load_cert_chain(cert, key)
+            ctx.load_cert_chain(cert, key)
+        except (OSError, ValueError) as e:        # the two files are being replaced: next time
+            log(f"tanúsítvány hiba, a régi marad: {e}")
+            return
+        self.tls = (ctx, cert, key, now)
+        log("Új TLS-tanúsítvány betöltve.")
+
     def background(self):
-        """Scheduled speed test and the optional CSV data log."""
+        """Scheduled speed test, renewed certificate and the optional CSV data log."""
         last_speed = last_log = time.monotonic()
         last_hist = last_clean = float("-inf")
-        last_upd, self.notified = float("-inf"), None
+        last_upd, self.notified, last_cert = float("-inf"), None, time.monotonic()
         while not self.sampler.stop_ev.wait(5):
             try:
+                if time.monotonic() - last_cert >= 60:
+                    last_cert = time.monotonic(); self.renew_cert()
                 h = float(self.cfg["speedtest_every_hours"] or 0)
                 if h > 0 and time.monotonic() - last_speed >= h * 3600:
                     last_speed = time.monotonic(); self.sampler.start_speedtest()
