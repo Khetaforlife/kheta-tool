@@ -195,7 +195,6 @@ settings_DEFAULTS = {
     "led_white_keyboard": 0, "led_white_mouse": 0,     # shade of white and pale colours, -5 (colder) .. 5 (warmer)
     "unified": {"effect": "steady", "color": "#7c5cff", "brightness": 100, "speed": 50},
     "combos": [],
-    "headset": {"light": "multi"},
     "audio": {"out": None, "in": None, "hard_mute": None},  # controlled audio devices (None = Windows default/auto)
     "bindings": {},  # devices added by hand: {"VID:PID": {"driver": id or None, "kind": "keyboard"/"mouse"}}
     "scanned_once": False,
@@ -295,6 +294,7 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'A kép fénye a közös színt követi.': 'The light in the picture follows the common colour.',
     'Nem rezeg? A vevő akkor is látszik, ha a kontroller ki van kapcsolva: nyomd meg a Home gombot. A rezgés erejét a kontrolleren az M gomb és az iránygomb fel állítja feljebb, az M és a le lejjebb; a legalsó fokozat kikapcsolja.': 'No vibration? The receiver is shown even when the controller is off: press the Home button. On the controller, M and D-pad up make the vibration stronger, M and down weaker; the lowest level turns it off.',
     'Nem rezeg? Nézd meg, be van-e kapcsolva a kontroller, és nincs-e rajta vagy a gyári programjában kikapcsolva a rezgés.': 'No vibration? Check that the controller is on, and that vibration is not turned off on it or in its own software.',
     'Xbox-kompatibilis (XInput)': 'Xbox compatible (XInput)',
@@ -388,7 +388,6 @@ EN_TEXT = {
     'Mindet megjeleníti': 'Show all',
     'Eredeti sorrend': 'Original order',
     'A fejhallgató a képen a közös színt követi. A valódi fénye csak akkor vált át, ha a program vezérelni tudja: ezt a Fejhallgató oldal mutatja.': 'The headset in the picture follows the common colour. Its real light only changes if the program can control it: the Headset page shows that.',
-    'Színváltó (a Szinkron oldalon a közös szín)': 'Colour change (the common colour on the Sync page)',
     'Egy szín mindenen': 'One colour everywhere',
     'Egy szín, mozgó fénnyel': 'One colour, moving light',
     'Két szín együtt': 'Two colours together',
@@ -874,7 +873,7 @@ EN_TEXT = {
     'A program teljes elérési útját add meg (pl. C:\\Program Files\\…\\program.exe), vagy egy https:// linket.': 'Enter the full path of the program (e.g. C:\\\\Program Files\\\\…\\\\program.exe), or an https:// link.',
     'A router nem válaszol erre': 'The router does not answer this',
     'A routered válaszideje': "Your router's response time",
-    'A szkennelés alapján a fejhallgatód fénye nem vezérelhető (sem a Kheta Tool, sem az OpenRGB nem ismeri a vezérlését). A bal oldali kép színét kézzel állíthatod be, hogy hasonlítson a valódira.': "According to the scan, your headset's light cannot be controlled (neither Kheta Tool nor OpenRGB knows its control). You can set the colour of the picture on the left by hand so it resembles the real one.",
+    'A szkennelés alapján a fejhallgatód fénye nem vezérelhető (sem a Kheta Tool, sem az OpenRGB nem ismeri a vezérlését). A bal oldali kép a közös színt mutatja.': "According to the scan, your headset's light cannot be controlled (neither Kheta Tool nor OpenRGB knows its control). The picture on the left shows the common colour.",
     'A szín minden támogatott világítású eszközre kerül (billentyűzet, egér). A billentyűzet a Lélegzés effektnél a hozzá legközelebbi beépített színt használja.': 'The colour goes to every device with supported lighting (keyboard, mouse). With the Breathing effect the keyboard uses the nearest built-in colour.',
     'A színprofilt nem sikerült beállítani.': 'The colour profile could not be set.',
     'A szöveg mérete beállítva.': 'The text size was set.',
@@ -1133,7 +1132,6 @@ EN_TEXT = {
     'Fut (LibreHardwareMonitor)': 'Running (LibreHardwareMonitor)',
     'Futó folyamatok': 'Running processes',
     'Fájl megnyitása': 'Open file',
-    'Fény színe a képen': 'Light colour in the picture',
     'Fényerő': 'Brightness',
     'Fényerő (szoftveres)': 'Brightness (software)',
     'Fényerő minden monitoron': 'Brightness on every monitor',
@@ -1666,7 +1664,6 @@ EN_TEXT = {
     'Állandó': 'Steady',
     'Állandó szín': 'Steady colour',
     'Állapot': 'Status',
-    'Állítsd arra a színre, amilyennel a fejhallgatód világít (csak a képhez)': 'Set it to the colour your headset glows (for the picture only)',
     'Álló': 'Portrait',
     'Álló, fordított': 'Portrait, flipped',
     'Áram ára': 'Electricity price',
@@ -3672,17 +3669,16 @@ def paint_mouse(p, rect, cfg, t, detail=True):
 
 
 # --------------------------------------------------------------------------- headset
-def headset_light(color, t):
-    if color == "multi":
-        return hue(t * 0.08)
-    return _QC(color)
+def headset_light(light, s, t):
+    """Colour of one ear cup (s: place along the light, as on the mouse). light: a "mouse" lighting or a fixed colour."""
+    return mouse_zone_color(light, s, t) if isinstance(light, dict) else _QC(light)
 
 
-def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, detail=True):
+def paint_headset(p, rect, t, light, mic=0.0, spk=0.0, mic_muted=False, detail=True):
     """Headset with lit ear cups; mic and speaker levels animate the sound waves."""
     s = min(rect.width() / 1.15, rect.height() / 1.1)
     cx, cy = rect.center().x(), rect.center().y() + s * 0.05
-    lc = headset_light(light, t)
+    cups = [(side, headset_light(light, 0.5 + side * 0.25, t)) for side in (-1, 1)]
     band = QPainterPath()
     band.moveTo(cx - s * 0.36, cy + s * 0.02)
     band.cubicTo(cx - s * 0.40, cy - s * 0.52, cx + s * 0.40, cy - s * 0.52, cx + s * 0.36, cy + s * 0.02)
@@ -3691,7 +3687,7 @@ def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, 
     p.setPen(QPen(_QC("#3a3946"), s * 0.02, Qt.SolidLine, Qt.RoundCap)); p.drawPath(band)
     # speaker sound rings
     if detail and spk > 0.01:
-        for side in (-1, 1):
+        for side, lc in cups:
             for k in range(3):
                 ph = (t * 1.2 + k / 3) % 1.0
                 a = int(160 * (1 - ph) * min(1.0, spk ** 0.5 * 2))
@@ -3700,12 +3696,15 @@ def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, 
                 rr = s * (0.16 + ph * 0.18)
                 p.drawArc(QRectF(cx + side * s * 0.40 - rr, cy + s * 0.12 - rr, rr * 2, rr * 2),
                           (130 if side < 0 else -50) * 16, 100 * 16)
-    for side in (-1, 1):
+    for side, lc in cups:
+        lit = lc.red() + lc.green() + lc.blue() >= 10
+        lc = lc if lit else _QC("#2a2933")
         ex = cx + side * s * 0.36
         cup = QRectF(ex - s * 0.12, cy - s * 0.06, s * 0.24, s * 0.36)
         g = QRadialGradient(cup.center(), s * 0.30)
         a = QColor(lc); a.setAlpha(110); g.setColorAt(0, a); a.setAlpha(0); g.setColorAt(1, a)
-        p.setPen(Qt.NoPen); p.setBrush(g); p.drawEllipse(cup.center(), s * 0.30, s * 0.32)
+        if lit:
+            p.setPen(Qt.NoPen); p.setBrush(g); p.drawEllipse(cup.center(), s * 0.30, s * 0.32)
         body = QLinearGradient(cup.topLeft(), cup.bottomRight())
         body.setColorAt(0, _QC("#2d2c36")); body.setColorAt(1, _QC("#121117"))
         p.setBrush(body); p.setPen(QPen(_QC("#3b3a47"), 1)); p.drawRoundedRect(cup, s * 0.1, s * 0.1)
@@ -3732,8 +3731,8 @@ def paint_headset(p, rect, t, light="multi", mic=0.0, spk=0.0, mic_muted=False, 
 
 
 # --------------------------------------------------------------------------- desk scene
-def paint_desk(p, rect, kcfg, mcfg, t, light="multi", detail=True):
-    """All three devices on a small desk."""
+def paint_desk(p, rect, kcfg, mcfg, t, detail=True):
+    """All three devices on a small desk; the headset glows like the mouse."""
     r = rect
     desk = QRectF(r.left(), r.top() + r.height() * 0.30, r.width(), r.height() * 0.70)
     g = QLinearGradient(desk.topLeft(), desk.bottomLeft())
@@ -3747,7 +3746,7 @@ def paint_desk(p, rect, kcfg, mcfg, t, light="multi", detail=True):
                    kcfg, t, detail)
     paint_mouse(p, QRectF(r.left() + r.width() * 0.68, desk.top() + desk.height() * 0.22, r.width() * 0.09,
                           desk.height() * 0.58), mcfg, t, detail)
-    paint_headset(p, QRectF(r.left() + r.width() * 0.79, r.top(), r.width() * 0.2, r.height() * 0.62), t, light,
+    paint_headset(p, QRectF(r.left() + r.width() * 0.79, r.top(), r.width() * 0.2, r.height() * 0.62), t, mcfg,
                   detail=detail)
 
 
@@ -3794,8 +3793,8 @@ class DeskView(Animated):
         super().__init__(); self.cfg_fn = cfg_fn; self.setMinimumHeight(200)
 
     def draw(self, p, r, t):
-        k, m, light = self.cfg_fn()
-        paint_desk(p, r.adjusted(4, 4, -4, -4), k, m, t, light)
+        k, m = self.cfg_fn()
+        paint_desk(p, r.adjusted(4, 4, -4, -4), k, m, t)
 
 
 # ==============================================================================
@@ -4440,12 +4439,12 @@ class ComboCard(QPushButton):
     """Clickable combo tile with a small animated desk (keyboard, mouse, headset) in the combo's lighting."""
     hovered = Signal(object)
 
-    def __init__(self, combo, light_fn, custom=False):
+    def __init__(self, combo, custom=False):
         super().__init__()
-        self.combo, self.custom, self.light_fn = combo, custom, light_fn
+        self.combo, self.custom = combo, custom
         self.t = 0.0; self._on = False
         k, m = combo["keyboard"], combo["mouse"]
-        self._still, self._drawn = (k["effect"] == STEADY or k["brightness"] <= 0) and m["mode"] in ("static", "off"), None
+        self._still, self._drawn = (k["effect"] == STEADY or k["brightness"] <= 0) and m["mode"] in ("static", "off"), False
         self.setFixedHeight(128); self.setMinimumWidth(170)
         self.setCursor(Qt.PointingHandCursor)
         self.setToolTip("Kattints az alkalmazáshoz · jobb klikk: törlés" if custom else COMBO_INFO.get(combo["name"], "Kattints az alkalmazáshoz"))
@@ -4462,12 +4461,10 @@ class ComboCard(QPushButton):
 
     def _tick(self, t):
         self._n = getattr(self, "_n", 0) + 1
-        if self._still:                         # nothing moves on it: drawn again only when the headset's light changes
-            light = self.light_fn()
-            if light != "multi":
-                if light != self._drawn:
-                    self._drawn = light; self.update()
-                return
+        if self._still:                         # nothing moves on it: drawn once
+            if not self._drawn:
+                self._drawn = True; self.update()
+            return
         win = self.window()
         # the tile under the mouse animates at 10 fps, the others at 4 fps, all at 2 fps while another program is in front
         if self._n % ((2 if self.underMouse() else 5) if win.isActiveWindow() else 10) == 0 and not win.isMinimized():
@@ -4489,7 +4486,7 @@ class ComboCard(QPushButton):
         p.save()
         clip = QPainterPath(); clip.addRoundedRect(r.adjusted(1, 1, -1, -1), 7, 7); p.setClipPath(clip)
         paint_desk(p, QRectF(r.left() + 8, r.top() + 6, r.width() - 16, r.height() - 38),
-                           self.combo["keyboard"], self.combo["mouse"], self.t, self.light_fn(), detail=False)
+                           self.combo["keyboard"], self.combo["mouse"], self.t, detail=False)
         p.restore()
         p.setPen(_QC("#ededed")); f = QFont(UI_FONT, 10); f.setWeight(QFont.DemiBold); p.setFont(f)
         p.drawText(QRectF(r.left() + 12, r.bottom() - 30, r.width() - 20, 24), Qt.AlignLeft | Qt.AlignVCenter,
@@ -5048,13 +5045,7 @@ class HeadsetPage(Page):
         pc, pl = card("Élő előnézet")
         self.pcard = pc
         pl.addWidget(self.view, 1)
-        lr = QHBoxLayout(); ll = QLabel("Fény színe a képen"); ll.setObjectName("hint"); lr.addWidget(ll); lr.addStretch(1)
-        self.light = Swatch(win.cfg["headset"]["light"], 26)
-        self.light.setToolTip("Állítsd arra a színre, amilyennel a fejhallgatód világít (csak a képhez)")
-        self.light.changed.connect(self._light_changed); lr.addWidget(self.light)
-        multi = Swatch("multi", 26, pickable=False); multi.setToolTip("Színváltó (a Szinkron oldalon a közös szín)")
-        multi.clicked.connect(lambda: (self.light.set_color("multi"), self._light_changed("multi"))); lr.addWidget(multi)
-        pl.addLayout(lr); pc.setMaximumWidth(300); pc.setMinimumWidth(1)
+        pl.addWidget(_hint("A kép fénye a közös színt követi.")); self._own = None; pc.setMaximumWidth(300); pc.setMinimumWidth(1)
         right = QVBoxLayout(); right.setSpacing(16); right.addWidget(c1); right.addWidget(c2)
         row = QHBoxLayout(); row.setSpacing(16); row.addWidget(pc); row.addLayout(right, 1)
         self.outer.addLayout(row); self.gear_slot = gear_slot(self.outer)
@@ -5082,16 +5073,12 @@ class HeadsetPage(Page):
         self.monitor = None
 
     def show_light(self, color):
-        """Real headset light changed: show the same colour on the picture."""
-        if color:
-            self.light.set_color(color); self._light_changed(color)
+        """The real light got a colour of its own: the picture shows that until the next common colour."""
+        self._own = None if not color or color.lower() == combo_look(self.win.cfg)[1].lower() else color
 
     def _view_state(self):
-        return {"light": self.light.color, "mic": self._mic_lvl, "spk": self._spk_lvl,
+        return {"light": self._own or self.win.cfg["mouse"], "mic": self._mic_lvl, "spk": self._spk_lvl,
                 "mic_muted": self.mic_mute.isChecked()}
-
-    def _light_changed(self, c):
-        self.win.cfg["headset"]["light"] = c; settings_save(self.win.cfg)
 
     def _meter(self):
         """The page keeps the microphone open itself, so the level shows even when no program uses it."""
@@ -5294,17 +5281,9 @@ class SyncPage(Page):
         self.outer.addWidget(self.desk_card); self.outer.addWidget(c1); self.outer.addWidget(c2); self.outer.addStretch(1)
         self.build_combos()
 
-    def _light(self, c=None):
-        """The headset's colour in the pictures: that of the combo, unless a fixed one was chosen on the Headset page."""
-        own = self.win.cfg["headset"]["light"]
-        if own != "multi":
-            return own
-        effect, color = combo_look(c or self.win.cfg)
-        return {"rainbow": "multi", "off": "#202028"}.get(effect, color)
-
     def _desk_cfg(self):
         c = self._hover or self.win.cfg
-        return c["keyboard"], c["mouse"], self._light(c)
+        return c["keyboard"], c["mouse"]
 
     def _hovered(self, combo):
         self._hover = combo
@@ -5320,7 +5299,7 @@ class SyncPage(Page):
 
     def _add_tiles(self, grid, combos, custom=False):
         for i, c in enumerate(combos):
-            t = ComboCard(c, lambda c=c: self._light(c), custom)
+            t = ComboCard(c, custom)
             t.hovered.connect(self._hovered)
             t.clicked.connect(lambda _=False, c=c: self.win.apply_combo(c))
             if custom:
@@ -6026,16 +6005,23 @@ def paint_pad(p, rect, pad, light=None):
 
 
 class PadView(Animated):
-    def __init__(self, pad_fn, light_fn):
-        super().__init__(); self.pad_fn, self.light_fn = pad_fn, light_fn; self.setMinimumSize(240, 220)
+    def __init__(self, pad_fn, light_fn, common_fn):
+        super().__init__(); self.pad_fn, self.light_fn, self.common_fn = pad_fn, light_fn, common_fn; self.setMinimumSize(240, 220)
         self.setAccessibleName("A kontroller képe")
 
     def static_key(self):
-        q = self.pad_fn()
-        return (q and (q.id, q.down, tuple(round(a, 2) for a in q.axes)), self.light_fn(), self.width(), self.height())
+        q, light, m = self.pad_fn(), self.light_fn(), self.common_fn()
+        if not light and m["mode"] not in ("static", "off"):
+            return None                         # the common light moves
+        return (q and (q.id, q.down, tuple(round(a, 2) for a in q.axes)), light, m["mode"], m["color"], m["brightness"],
+                self.width(), self.height())
 
     def draw(self, p, r, t):
-        paint_pad(p, r.adjusted(8, 8, -8, -8), self.pad_fn(), self.light_fn())
+        light = self.light_fn()                 # its own colour; without one the picture shows the common light
+        if not light:
+            c = mouse_zone_color(self.common_fn(), 0.5, t)
+            light = c if c.red() + c.green() + c.blue() >= 10 else None
+        paint_pad(p, r.adjusted(8, 8, -8, -8), self.pad_fn(), light)
 
 
 class StickView(Animated):
@@ -6093,7 +6079,7 @@ class ControllerPage(Page):
         self.key = f"page{id(self)}"
         self.pick = QVBoxLayout(); self.outer.addLayout(self.pick); self._chips = None
 
-        self.view = PadView(self.pad, self.light)
+        self.view = PadView(self.pad, self.light, lambda: self.win.cfg["mouse"])
         pc = preview_card(self.view)
         ic, self.il = card("Adatok")
         self.rows = {}
@@ -7221,6 +7207,7 @@ class MainWindow(QMainWindow):
         settings_save(self.cfg)
         self.kb.load(self.cfg["keyboard"]); self.ms.load(self.cfg["mouse"])
         k, m = self.cfg["keyboard"], self.cfg["mouse"]
+        self.hs.show_light(None)
         extra = apply_combo_everywhere(self, c)  # OpenRGB devices (headset, case, ...) and LED strips
         if not (self.supported("mouse") or self.supported("keyboard")):
             if extra:
@@ -11032,8 +11019,7 @@ class HeadsetLight(QWidget):
         f, l = card("Fejhallgató fénye")
         if last_running:
             l.addWidget(_hint("A szkennelés alapján a fejhallgatód fénye nem vezérelhető (sem a Kheta Tool, sem az "
-                              "OpenRGB nem ismeri a vezérlését). A bal oldali kép színét kézzel állíthatod be, hogy "
-                              "hasonlítson a valódira."))
+                              "OpenRGB nem ismeri a vezérlését). A bal oldali kép a közös színt mutatja."))
         else:
             l.addWidget(_hint("A fejhallgatók fényét az OpenRGB-n keresztül ismeri fel a Kheta Tool. Kapcsold be, és a "
                               "szkennelés eldönti, hogy a tiéd vezérelhető-e – ha igen, itt állíthatod a színét."))
