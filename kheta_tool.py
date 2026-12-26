@@ -4310,8 +4310,7 @@ class ComboCard(QPushButton):
                 return
         win = self.window()
         # the tile under the mouse animates at 10 fps, the others at 4 fps, all at 2 fps while another program is in front
-        # (and a quarter of that where only the headset's slow colour change moves)
-        if self._n % (((2 if self.underMouse() else 5) if win.isActiveWindow() else 10) * (4 if self._still else 1)) == 0 and not win.isMinimized():
+        if self._n % ((2 if self.underMouse() else 5) if win.isActiveWindow() else 10) == 0 and not win.isMinimized():
             self.t = t; self.update()
 
     def enterEvent(self, e):
