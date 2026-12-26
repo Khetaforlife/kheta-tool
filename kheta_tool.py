@@ -295,6 +295,8 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Nem rezeg? A vevő akkor is látszik, ha a kontroller ki van kapcsolva: nyomd meg a Home gombot. A rezgés erejét a kontrolleren az M gomb és az iránygomb fel állítja feljebb, az M és a le lejjebb; a legalsó fokozat kikapcsolja.': 'No vibration? The receiver is shown even when the controller is off: press the Home button. On the controller, M and D-pad up make the vibration stronger, M and down weaker; the lowest level turns it off.',
+    'Nem rezeg? Nézd meg, be van-e kapcsolva a kontroller, és nincs-e rajta vagy a gyári programjában kikapcsolva a rezgés.': 'No vibration? Check that the controller is on, and that vibration is not turned off on it or in its own software.',
     'Xbox-kompatibilis (XInput)': 'Xbox compatible (XInput)',
     'Gombok, karok, rezgés, fény, és egér a kontrollerről': 'Buttons, sticks, vibration, light, and the mouse from the controller',
     'Adatok': 'Details',
@@ -5604,6 +5606,7 @@ PAD_DEFAULTS = {"color": "#7c5cff", "led": False, "in_combos": True, "mouse": Fa
 
 PAD_MAKERS = {0x3537: "GameSir", 0x2DC8: "8BitDo", 0x046D: "Logitech", 0x0F0D: "HORI", 0x1532: "Razer", 0x0E6F: "PDP",
               0x20D6: "PowerA", 0x24C6: "PowerA", 0x045E: "Xbox"}
+PAD_MODELS = {(0x3537, 0x1040): "GameSir Nova Lite"}            # receivers that only say "XBOX 360 For Windows"
 
 
 class PadState:
@@ -5773,7 +5776,7 @@ class PadEngine(QObject):
             p.type, p.vid, p.pid = sdl.SDL_GetGamepadType(h), sdl.SDL_GetGamepadVendor(h), sdl.SDL_GetGamepadProduct(h)
             p.xinput = p.name.startswith("XInput")        # Windows' general Xbox driver: it hides the real name
             if p.xinput and p.vid in PAD_MAKERS:
-                p.name = f"{PAD_MAKERS[p.vid]} Controller"
+                p.name = PAD_MODELS.get((p.vid, p.pid)) or f"{PAD_MAKERS[p.vid]} Controller"
             p.serial = (sdl.SDL_GetGamepadSerial(h) or b"").decode("ascii", "replace")
             p.caps = {c for c in ("rumble", "trigger_rumble", "rgb_led", "mono_led", "player_led")
                       if sdl.SDL_GetBooleanProperty(pr, b"SDL.joystick.cap." + c.encode(), False)}
@@ -6073,6 +6076,7 @@ class ControllerPage(Page):
         r = QHBoxLayout(); r.setSpacing(8); r.addWidget(_btn("Kipróbálás", "primary", self.rumble))
         self.trig = _btn("Ravaszok kipróbálása", fn=lambda: self._do("RumbleGamepadTriggers", 0xC000, 0xC000, 700)); r.addWidget(self.trig)
         r.addWidget(_btn("■  Leállítás", fn=self.rumble_stop)); r.addStretch(1); l.addLayout(r)
+        self.rumble_note = _hint(""); l.addWidget(self.rumble_note)
 
         self.led_card, l = card("Fény")
         r = QHBoxLayout(); r.setSpacing(12); self.swatch = Swatch(c["color"], 44); r.addWidget(self.swatch); r.addLayout(palette_row(28, self.set_light))
@@ -6167,6 +6171,8 @@ class ControllerPage(Page):
                       (self.player_card, "player_led" in caps), (self.trig, "trigger_rumble" in caps)):
             w.setVisible(bool(on))
         if p:
+            self.rumble_note.setText("Nem rezeg? A vevő akkor is látszik, ha a kontroller ki van kapcsolva: nyomd meg a Home gombot. A rezgés erejét a kontrolleren az M gomb és az iránygomb fel állítja feljebb, az M és a le lejjebb; a legalsó fokozat kikapcsolja."
+                                     if (p.vid, p.pid) in PAD_MODELS else "Nem rezeg? Nézd meg, be van-e kapcsolva a kontroller, és nincs-e rajta vagy a gyári programjában kikapcsolva a rezgés.")
             can = [n for n, on in (("rezgés", "rumble" in caps), ("rezgő ravaszok", "trigger_rumble" in caps), ("színes fény", "rgb_led" in caps),
                                    ("játékos jelzőfény", "player_led" in caps), ("mozgásérzékelő", p.gyro), ("érintőfelület", p.touch)) if on]
             power = {2: "Nincs (kábelről megy)", 3: "töltődik", 4: "feltöltve"}.get(p.power, "")
