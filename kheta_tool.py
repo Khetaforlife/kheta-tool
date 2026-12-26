@@ -295,6 +295,7 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Xbox-kompatibilis (XInput)': 'Xbox compatible (XInput)',
     'Gombok, karok, rezgés, fény, és egér a kontrollerről': 'Buttons, sticks, vibration, light, and the mouse from the controller',
     'Adatok': 'Details',
     'Kapcsolat': 'Connection',
@@ -5601,10 +5602,14 @@ PAD_DEFAULTS = {"color": "#7c5cff", "led": False, "in_combos": True, "mouse": Fa
                 "map": PAD_MAP}
 
 
+PAD_MAKERS = {0x3537: "GameSir", 0x2DC8: "8BitDo", 0x046D: "Logitech", 0x0F0D: "HORI", 0x1532: "Razer", 0x0E6F: "PDP",
+              0x20D6: "PowerA", 0x24C6: "PowerA", 0x045E: "Xbox"}
+
+
 class PadState:
     """What a controller shows right now; replaced as a whole by the thread, only read by the window."""
     __slots__ = ("id", "name", "type", "vid", "pid", "serial", "wireless", "battery", "power", "caps", "labels", "gyro", "touch",
-                 "down", "axes")
+                 "xinput", "down", "axes")
 
     def info(self):
         return (self.id, self.name, self.wireless, self.battery, self.power)
@@ -5766,6 +5771,9 @@ class PadEngine(QObject):
             p = PadState(); p.id = i; pr = sdl.SDL_GetGamepadProperties(h)
             p.name = (sdl.SDL_GetGamepadName(h) or b"").decode("utf-8", "replace") or "Kontroller"
             p.type, p.vid, p.pid = sdl.SDL_GetGamepadType(h), sdl.SDL_GetGamepadVendor(h), sdl.SDL_GetGamepadProduct(h)
+            p.xinput = p.name.startswith("XInput")        # Windows' general Xbox driver: it hides the real name
+            if p.xinput and p.vid in PAD_MAKERS:
+                p.name = f"{PAD_MAKERS[p.vid]} Controller"
             p.serial = (sdl.SDL_GetGamepadSerial(h) or b"").decode("ascii", "replace")
             p.caps = {c for c in ("rumble", "trigger_rumble", "rgb_led", "mono_led", "player_led")
                       if sdl.SDL_GetBooleanProperty(pr, b"SDL.joystick.cap." + c.encode(), False)}
@@ -5776,6 +5784,8 @@ class PadEngine(QObject):
                 sdl.SDL_SetGamepadLED(h, *hex_rgb(self.cfg["color"]))
         for h, p in handles.values():
             pct = ctypes.c_int(-1); p.power = sdl.SDL_GetGamepadPowerInfo(h, ctypes.byref(pct)); p.battery = pct.value
+            if p.xinput and p.power == 3:       # said of every wired one ("charging, 100%"), measured by nobody
+                p.power, p.battery = 0, -1
             p.wireless = sdl.SDL_GetGamepadConnectionState(h) == 2
 
 
@@ -6161,7 +6171,7 @@ class ControllerPage(Page):
                                    ("játékos jelzőfény", "player_led" in caps), ("mozgásérzékelő", p.gyro), ("érintőfelület", p.touch)) if on]
             power = {2: "Nincs (kábelről megy)", 3: "töltődik", 4: "feltöltve"}.get(p.power, "")
             bat = f"{p.battery}%" if p.battery >= 0 and p.power != 2 else ""
-            for k, v in (("Típus", tr(PAD_TYPES[p.type] if p.type < len(PAD_TYPES) else PAD_TYPES[0])),
+            for k, v in (("Típus", tr("Xbox-kompatibilis (XInput)") if p.xinput and p.vid != 0x045E else tr(PAD_TYPES[p.type] if p.type < len(PAD_TYPES) else PAD_TYPES[0])),
                          ("Kapcsolat", "Vezeték nélküli" if p.wireless else "Kábel vagy USB-s vevő"),
                          ("Akkumulátor", " · ".join(x for x in (bat, tr(power)) if x) or "Nem árulja el"),
                          ("Tudása", ", ".join(map(tr, can)) or "gombok és karok"), ("Azonosító", f"{p.vid:04X}:{p.pid:04X}")):
