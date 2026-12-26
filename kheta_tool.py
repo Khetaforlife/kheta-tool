@@ -6553,7 +6553,7 @@ class MainWindow(QMainWindow):
             b.setIcon(nav_icon(icon, active="#ededed")); b.setIconSize(QSize(18, 18))
             b._label = f"  {name}"; b.setToolTip(name)
             self.nav.addButton(b, i); self.menu.add(icon, b); self.nav_btns.append(b)
-            if icon in ("monitor", "profiles", "scan", "strip", "macro"):      # a line after each group
+            if icon in ("monitor", "headset", "profiles", "scan", "strip", "macro"):      # a line after each group
                 self.menu.add("-" + icon, NavLine())
         self.menu.load()
         self.nav.idClicked.connect(self._go)
