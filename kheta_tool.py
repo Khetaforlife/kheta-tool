@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.21.0"
+__version__ = "2.21.1"
 
 
 # ==============================================================================
@@ -207,7 +207,7 @@ settings_DEFAULTS = {
     "strips": [],  # WiFi/Bluetooth LED strips: [{"dev": Strip dict, "color", "brightness", "on", "in_combos"}]
     "eq": {"enabled": False, "gains": [0] * 10, "preset": "Sík", "device_only": True},
     "auto_update": True,
-    "live": {"mode": "off", "brightness": 100, "screen": 0, "colors": "cycle"},  # lights that follow the screen / the music
+    "live": {"mode": "off", "brightness": 100, "colors": "cycle"},  # lights that follow the music
     "battery": {"on": True, "limit": 20},  # tells when something runs low
     "overlay": {},  # on-screen display; defaults in monitor.OVERLAY_DEFAULTS
     "power": {"price": 36.0, "eff": 87},  # power meter: electricity price (Ft/kWh), power supply efficiency (%)
@@ -298,17 +298,15 @@ THEME = "dark"
 
 EN_TEXT = {
     'Élő fény': 'Live light',
-    'Képernyő színe': 'Screen colour',
     'Váltakozó színek': 'Changing colours',
     'Az egységes szín': 'The common colour',
     'Zene színe': 'Colour for the music',
-    'Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. A billentyűzet minden színt a saját memóriájába ír, ezért a kímélése miatt ritkán vált: a képernyőnél legfeljebb percenként, zenénél a saját lüktető effektje megy. A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem.': 'The devices that the combos also set take part. The keyboard writes every colour into its own memory, so it changes rarely to protect it: once a minute at most with the screen, and its own pulsing effect with music. Slow Bluetooth lamps follow only the colour, not the beat.',
+    'Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. A billentyűzet minden színt a saját memóriájába ír, ezért a kímélése miatt a saját lüktető effektje megy, nem az ütemre. A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem.': 'The devices that the combos also set take part. The keyboard writes every colour into its own memory, so to protect it its own pulsing effect runs, not in time with the beat. Slow Bluetooth lamps follow only the colour, not the beat.',
     'Most követi: {}.': 'Following now: {}.',
     'Nem elérhető: {}.': 'Not reachable: {}.',
     'Nincs olyan eszköz, amelynek a színe állítható.': 'There is no device whose colour can be set.',
     'kontroller': 'controller',
     'Az élő fény kikapcsolt, a beállított fények látszanak': 'The live light was turned off, the set lights are shown',
-    'Wayland alatt a programok nem olvashatják a képernyőt. X11-es munkamenetben működik.': 'Under Wayland programs cannot read the screen. It works in an X11 session.',
     'Akkumulátorok': 'Batteries',
     'Szóljon, ha valami merül': 'Tell me when something runs low',
     'Ennél kevesebbnél': 'Below',
@@ -19167,12 +19165,11 @@ class WebCard(QFrame):
 # ==============================================================================
 # live.py
 # ==============================================================================
-# Live lights: every light follows the main colour of the screen or the music. Each device has a thread of its own that
-# always sends the newest colour at the pace this device can take, so a slow lamp never holds up the mouse.
+# Live lights: every light follows the music. Each device has a thread of its own that always sends the newest colour at the
+# pace this device can take, so a slow lamp never holds up the mouse.
 #
-# The keyboard is the exception: every change is a write into its own memory, which wears out. So it changes rarely in
-# screen mode (a colour that stays, at most once a minute, at most KEYBOARD_DAY times a day), and gets one of its own moving
-# effects for the music. The sound is only measured (how loud, how much bass), nothing is stored; the same for the picture.
+# The keyboard is the exception: every change is a write into its own memory, which wears out. It gets one of its own moving
+# effects instead, once. The sound is only measured (how loud, how much bass), nothing is stored.
 import array
 import colorsys
 import copy
@@ -19190,35 +19187,11 @@ import urllib.request
 
 import psutil
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtGui import QImage
-from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QSpinBox, QVBoxLayout
+from PySide6.QtWidgets import QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QSpinBox, QVBoxLayout
 
-LIVE_MODES = {"off": "Kikapcsolva", "screen": "Képernyő színe", "music": "Zene"}
+LIVE_MODES = {"off": "Kikapcsolva", "music": "Zene"}
 LIVE_PACE = {"wled": 0.2, "hue": 0.4, "yeelight": 3.5, "twinkly": 3.0, "kasa": 0.5, "tasmota": 2.0, "elgato": 0.6, "shelly": 1.0,
              "ble_ilink": 2.6}      # seconds between two colours; the iLink lamp fades for 1.4 s and must not be disturbed
-KEYBOARD_DAY = 100
-SCREEN_W, SCREEN_H = 64, 36
-
-
-def live_screen_color(data, was=None):
-    """The main colour of a small BGRX picture -> ((r, g, b) at full strength, brightness 0..1). Colourful parts count more."""
-    n = R = G = B = W = lum = 0
-    for i in range(0, len(data) - 3, 4):
-        b, g, r = data[i], data[i + 1], data[i + 2]
-        top = r if r > g else g
-        top = b if b > top else top
-        low = r if r < g else g
-        low = b if b < low else low
-        w = 6 + (top - low) * (top + 40) // 32
-        R += r * w; G += g * w; B += b * w; W += w; lum += top; n += 1
-    if not n or lum / n < 3:                    # a black picture: the colour stays, only darker
-        return (was or (255, 255, 255)), 0.12
-    r, g, b = R / W, G / W, B / W
-    top, low = max(r, g, b), min(r, g, b)
-    if top - low > top * 0.12:                  # a mixture is always pale: the grey part goes
-        r, g, b = (v - low * 0.75 for v in (r, g, b)); top = max(r, g, b)
-    k = 255 / max(top, 1)
-    return tuple(min(255, round(v * k)) for v in (r, g, b)), min(1.0, 0.2 + 1.3 * lum / n / 255)
 
 
 class LiveBeat:
@@ -19341,59 +19314,6 @@ class LiveSound:
         self.client = self.cap = self.proc = self.dev = None
 
 
-def live_monitors():
-    """[(x, y, w, h)] of the screens in real pixels, the main one first."""
-    if not IS_WIN:
-        return []
-    out = []
-    cb = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(wt.RECT), ctypes.c_ssize_t)(
-        lambda _m, _d, r, _p: out.append((r[0].left, r[0].top, r[0].right - r[0].left, r[0].bottom - r[0].top)) or 1)
-    ctypes.windll.user32.EnumDisplayMonitors(None, None, cb, 0)
-    return sorted(out, key=lambda r: (r[0], r[1]) != (0, 0))
-
-
-class LiveScreen:
-    """Small copies of a screen (Windows: GDI, one copy takes about 4 ms of the processor)."""
-
-    def __init__(self):
-        self.u, self.g = ctypes.WinDLL("user32"), ctypes.WinDLL("gdi32")
-        P, I = ctypes.c_void_p, ctypes.c_int
-        for f, res, args in ((self.u.GetDC, P, (P,)), (self.u.ReleaseDC, I, (P, P)), (self.g.CreateCompatibleDC, P, (P,)),
-                             (self.g.CreateDIBSection, P, (P, P, ctypes.c_uint, P, P, ctypes.c_uint)), (self.g.SelectObject, P, (P, P)),
-                             (self.g.DeleteObject, I, (P,)), (self.g.DeleteDC, I, (P,)), (self.g.SetStretchBltMode, I, (P, I)),
-                             (self.g.StretchBlt, I, (P, I, I, I, I, P, I, I, I, I, ctypes.c_uint32))):
-            f.restype, f.argtypes = res, args
-        dc = self.u.GetDC(None)
-        self.mem = self.g.CreateCompatibleDC(dc)
-        head = struct.pack("<IiiHHIIiiII", 40, SCREEN_W, -SCREEN_H, 1, 32, 0, 0, 0, 0, 0, 0)
-        self.bits = P()
-        self.bmp = self.g.CreateDIBSection(dc, head, 0, ctypes.byref(self.bits), None, 0)
-        self.u.ReleaseDC(None, dc)
-        self.old = self.g.SelectObject(self.mem, self.bmp); self.g.SetStretchBltMode(self.mem, 3)
-        self.rects, self.look = [], 0.0
-
-    def read(self, index):
-        """The picture, or None when it cannot be read now (locked PC, a program asking for administrator rights)."""
-        now = time.monotonic()
-        if now >= self.look:
-            self.look, self.rects = now + 5, live_monitors()
-        if not self.rects:
-            return None
-        x, y, w, h = self.rects[index if 0 <= index < len(self.rects) else 0]
-        dc = self.u.GetDC(None)
-        if not dc:
-            return None
-        try:
-            ok = self.g.StretchBlt(self.mem, 0, 0, SCREEN_W, SCREEN_H, dc, x, y, w, h, 0x00CC0020)
-            self.g.GdiFlush()
-        finally:
-            self.u.ReleaseDC(None, dc)
-        return ctypes.string_at(self.bits, SCREEN_W * SCREEN_H * 4) if ok else None
-
-    def close(self):
-        self.g.SelectObject(self.mem, self.old); self.g.DeleteObject(self.bmp); self.g.DeleteDC(self.mem)
-
-
 class LiveSink:
     """One light. send(rgb, level) gets the newest colour, never faster than `gap` seconds; back() puts the saved light back."""
 
@@ -19470,27 +19390,12 @@ class LiveMouse:
 
 
 class LiveKeyboard:
-    def __init__(self, win, mode):
-        self.win, self.mode, self.cand, self.next, self.done = win, mode, None, 0.0, False
+    def __init__(self, win):
+        self.win, self.done = win, False
 
-    def send(self, rgb, _level):
-        now = time.monotonic()
-        if self.mode == "music":
-            if not self.done:
-                apply_effect(13, LEVEL_MAX, 3); self.done = True            # its own pulsing light, once
-            return
-        near = lambda a, b: max(abs(x - y) for x, y in zip(a, b)) < 60
-        if self.cand is None or not near(self.cand[0], rgb):
-            self.cand = rgb, now
-        if now < self.next or now - self.cand[1] < 8 or (self.done and near(self.done, rgb)):
-            return
-        day = self.win.cfg["live"].setdefault("kb_day", ["", 0]); today = time.strftime("%Y-%m-%d")
-        if day[0] != today:
-            day[:] = [today, 0]
-        if day[1] >= KEYBOARD_DAY:
-            return
-        day[1] += 1; self.next = now + 60
-        apply_effect(STEADY, LEVEL_MAX, 2, nearest_palette("#%02x%02x%02x" % rgb), led_rgb(rgb, "keyboard")); self.done = rgb
+    def send(self, _rgb, _level):
+        if not self.done:
+            apply_effect(13, LEVEL_MAX, 3); self.done = True                # its own pulsing light, once
 
     def back(self):
         if self.done:
@@ -19566,10 +19471,9 @@ class LiveLights(QObject):
 
     def __init__(self, win):
         super().__init__(win)
-        self.win, self.mode, self.sinks, self.thread, self.stopping, self.picture = win, "off", {}, None, None, None
+        self.win, self.mode, self.sinks, self.thread, self.stopping = win, "off", {}, None, None
         self.failed.connect(self._failed)
         self.timer = QTimer(self); self.timer.setInterval(3000); self.timer.timeout.connect(self._devices)
-        self.grab = QTimer(self); self.grab.setInterval(250); self.grab.timeout.connect(self._grab)      # Linux: from the Qt thread
 
     @property
     def cfg(self):
@@ -19585,18 +19489,14 @@ class LiveLights(QObject):
             self._halt(back=mode == "off")
         if mode == "off":
             self.win.sync_macros(); self.changed.emit(); return
-        if mode == "screen" and IS_LINUX and os.environ.get("XDG_SESSION_TYPE") == "wayland":
-            self.cfg["mode"] = "off"; self.failed.emit("Wayland alatt a programok nem olvashatják a képernyőt. X11-es munkamenetben működik."); return
         self.mode, self.stopping = mode, threading.Event()
         pad_engine.need("live", True, "led")
         self._devices(); self.timer.start()
-        if mode == "screen" and not IS_WIN:
-            self.grab.start()
-        self.thread = threading.Thread(target=self._work, args=(mode, self.stopping), name="live lights", daemon=True); self.thread.start()
+        self.thread = threading.Thread(target=self._work, args=(self.stopping,), name="live lights", daemon=True); self.thread.start()
         self.win.sync_macros(); self.changed.emit()
 
     def _halt(self, back=True, wait=0):
-        self.mode = "off"; self.timer.stop(); self.grab.stop(); self.stopping.set()
+        self.mode = "off"; self.timer.stop(); self.stopping.set()
         old, self.sinks = list(self.sinks.values()), {}
         if self.thread is not None:
             self.thread.join(1)
@@ -19613,8 +19513,8 @@ class LiveLights(QObject):
         self.win.toast_text("Az élő fény kikapcsolt, a beállított fények látszanak", 2500)
 
     def resume(self):
-        if self.cfg.get("mode") in ("screen", "music"):
-            self.start(self.cfg["mode"], save=False)
+        if self.cfg.get("mode") == "music":
+            self.start("music", save=False)
 
     def shutdown(self):
         if self.mode != "off":
@@ -19631,7 +19531,7 @@ class LiveLights(QObject):
         if w.supported("mouse"):
             m = LiveMouse(w); want[("mouse", str(mouse_TARGET))] = ("egér", m, 0.12, 6)
         if w.supported("keyboard"):
-            want[("keyboard", str(keyboard_TARGET), self.mode)] = ("billentyűzet", LiveKeyboard(w, self.mode), 1.0, 0)
+            want[("keyboard", str(keyboard_TARGET))] = ("billentyűzet", LiveKeyboard(w), 1.0, 0)
         rgbs, strips = combo_targets(w)
         for c in rgbs:
             r = LiveRgb(c, copy.deepcopy(w.cfg["openrgb"].get("devices", {}).get(w.rgb.key_of(c))))
@@ -19668,45 +19568,18 @@ class LiveLights(QObject):
         time.sleep(0.1)
 
     # ---- the colour
-    def _grab(self):
-        ss = QApplication.screens(); i = self.cfg.get("screen", 0)
-        s = ss[i if i < len(ss) else 0]
-        px = s.grabWindow(0)
-        if not px.isNull():
-            im = px.scaled(SCREEN_W, SCREEN_H, Qt.IgnoreAspectRatio, Qt.FastTransformation).toImage().convertToFormat(QImage.Format_RGB32)
-            self.picture = bytes(im.constBits())
-
     def _give(self, rgb, level):
         k = max(5, min(100, self.cfg.get("brightness", 100))) / 100
         for s in list(self.sinks.values()):
             s.put(rgb, level * k)
 
-    def _work(self, mode, stop):
+    def _work(self, stop):
         try:
-            (self._screen if mode == "screen" else self._music)(stop)
+            self._music(stop)
         except Exception as e:  # noqa: BLE001 - told on the page, the saved lights come back
             traceback.print_exc()
             if not stop.is_set():
                 self.failed.emit(f"Az élő fény leállt: {e}")
-
-    def _screen(self, stop):
-        reader = LiveScreen() if IS_WIN else None
-        cur = lev = None
-        try:
-            while not stop.wait(0.2):
-                data = reader.read(self.cfg.get("screen", 0)) if reader else self.picture
-                if not data:
-                    continue
-                rgb, level = live_screen_color(data, cur and tuple(round(v) for v in cur))
-                if cur is None:
-                    cur, lev = rgb, level
-                far = max(abs(a - b) for a, b in zip(cur, rgb))
-                k = 0.7 if far > 120 else 0.35                  # a cut in the film quickly, small changes softly
-                cur = tuple(a + (b - a) * k for a, b in zip(cur, rgb)); lev += (level - lev) * 0.4
-                self._give(tuple(round(v) for v in cur), lev)
-        finally:
-            if reader:
-                reader.close()
 
     def _music(self, stop):
         if IS_WIN:
@@ -19736,7 +19609,7 @@ class LiveCard(QFrame):
         l = QVBoxLayout(self); l.setContentsMargins(20, 16, 20, 20); l.setSpacing(12)
         t = QLabel("Élő fény"); t.setObjectName("cardTitle"); l.addWidget(t)
         self.keys = list(LIVE_MODES)
-        grid, self.modes = chip_grid(list(LIVE_MODES.values()), 3, 0); self.modes.setParent(self)
+        grid, self.modes = chip_grid(list(LIVE_MODES.values()), 2, 0); self.modes.setParent(self)
         self.modes.idClicked.connect(lambda i: self.live.start(self.keys[i])); l.addLayout(grid)
         c = self.live.cfg
         r, self.bri = labeled_slider("Fényerő", 5, 100, c.get("brightness", 100), "%"); l.addLayout(r)
@@ -19744,18 +19617,10 @@ class LiveCard(QFrame):
         r = QHBoxLayout(); r.setSpacing(12)
         self.col = QComboBox(); self.col.addItem("Váltakozó színek", "cycle"); self.col.addItem("Az egységes szín", "own")
         self.col.setCurrentIndex(max(0, self.col.findData(c.get("colors")))); self.col.currentIndexChanged.connect(lambda _i: self._set("colors", self.col.currentData()))
-        r.addWidget(QLabel("Zene színe")); r.addWidget(self.col)
-        self.scr = QComboBox()
-        rects = live_monitors() if IS_WIN else [(0, 0, s.geometry().width(), s.geometry().height()) for s in QApplication.screens()]
-        for i, (_x, _y, sw, sh) in enumerate(rects):
-            self.scr.addItem(f"{i + 1}. {sw}×{sh}", i)
-        self.scr.setCurrentIndex(max(0, self.scr.findData(c.get("screen", 0)))); self.scr.currentIndexChanged.connect(lambda _i: self._set("screen", self.scr.currentData()))
-        lab = QLabel("Monitor"); r.addWidget(lab); r.addWidget(self.scr); r.addStretch(1); l.addLayout(r)
-        for x in (lab, self.scr):
-            x.setVisible(len(rects) > 1)
+        r.addWidget(QLabel("Zene színe")); r.addWidget(self.col); r.addStretch(1); l.addLayout(r)
         self.who = _hint(""); l.addWidget(self.who)
         l.addWidget(_hint("Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. A billentyűzet minden színt a saját memóriájába ír, "
-                          "ezért a kímélése miatt ritkán vált: a képernyőnél legfeljebb percenként, zenénél a saját lüktető effektje megy. "
+                          "ezért a kímélése miatt a saját lüktető effektje megy, nem az ütemre. "
                           "A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem."))
         self.live.changed.connect(self.show_state); self.show_state()
 
