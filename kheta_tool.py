@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.20.5"
+__version__ = "2.20.6"
 
 
 # ==============================================================================
@@ -12586,33 +12586,91 @@ def _conn(timeout=8):
 
 # --------------------------------------------------------------------------- latency
 def _rtt(conn):
+    """A tiny page that the edge of the network answers at once. (/__down is computed: about 30 ms more on every request.)"""
     t = time.perf_counter()
-    conn.request("GET", "/__down?bytes=0", headers={"Connection": "keep-alive"})
+    conn.request("GET", "/cdn-cgi/trace", headers={"Connection": "keep-alive"})
     conn.getresponse().read()
     return (time.perf_counter() - t) * 1000
 
 
-def nettest_ping(count=20, stop=lambda: False, progress=None):
-    """-> dict(min, avg, jitter, loss) in ms / percent. Uses one kept-alive connection (no TLS cost in the numbers)."""
-    c, samples, lost = None, [], 0
-    count = min(count, 6)                 # gentle on the router: never more than 6 pings
-    for i in range(count):
-        if stop():
-            raise Cancelled()
+class _Icmp:
+    """The ping of Windows itself: timed by the system, so neither the server's work nor our own window is in it."""
+
+    def __init__(self, ip):
+        self.ip = int.from_bytes(socket.inet_aton(ip), "little")
+        self.dll = ctypes.WinDLL("iphlpapi"); self.dll.IcmpCreateFile.restype = ctypes.c_void_p
+        self.h = self.dll.IcmpCreateFile(); self.buf = ctypes.create_string_buffer(256)
+
+    def ms(self, timeout=1000):
+        """Milliseconds; None when nothing came back."""
+        n = self.dll.IcmpSendEcho(ctypes.c_void_p(self.h), ctypes.c_uint32(self.ip), b"kheta" * 6, 30, None, self.buf, 256, timeout)
+        _ip, status, ms = (ctypes.c_uint32 * 3).from_buffer(self.buf)
+        return float(ms) if n and status == 0 else None
+
+    def close(self):
+        self.dll.IcmpCloseHandle(ctypes.c_void_p(self.h))
+
+
+class _Pinger:
+    """Asks the test server: with the system's ping where it is answered, else over one kept-alive connection."""
+
+    def __init__(self):
+        self.icmp = self.c = None
+        if os.name == "nt":
+            try:
+                p = _Icmp(socket.getaddrinfo(nettest_HOST, 443, socket.AF_INET)[0][4][0])
+                if any(p.ms() is not None for _ in range(2)):
+                    self.icmp = p
+                else:
+                    p.close()                     # a firewall drops it
+            except (OSError, AttributeError):
+                pass
+
+    def ms(self):
+        """Milliseconds; None = lost."""
+        if self.icmp:
+            return self.icmp.ms()
         try:
-            if c is None:
-                c = _conn(4)
-                _rtt(c)               # the first request carries the TCP + TLS set-up: not counted
-            samples.append(_rtt(c))
+            if self.c is None:
+                self.c = _conn(4)
+                _rtt(self.c)                      # the first request carries the TCP + TLS set-up: not counted
+            return _rtt(self.c)
         except (OSError, http.client.HTTPException):
-            lost += 1; c = None
-        if progress:
-            progress(i + 1, count, samples[-1] if c is not None else None)
-        time.sleep(0.5)
+            self.c = None
+            return None
+
+    def close(self):
+        if self.icmp:
+            self.icmp.close(); self.icmp = None
+        if self.c:
+            self.c.close(); self.c = None
+
+
+def nettest_ping(count=20, stop=lambda: False, progress=None):
+    """-> dict(min, avg, jitter, loss) in ms / percent."""
+    samples, lost, p = [], 0, _Pinger()
+    count = min(count, 6)                 # gentle on the router: never more than 6 pings
+    try:
+        for i in range(count):
+            if stop():
+                raise Cancelled()
+            ms = p.ms()
+            if ms is None:
+                lost += 1
+            else:
+                samples.append(ms)
+            if progress:
+                progress(i + 1, count, ms)
+            time.sleep(0.5)
+        exact = p.icmp is not None
+    finally:
+        p.close()
     if not samples:
         raise OSError("Nincs internetkapcsolat (a mérőszerver nem érhető el).")
-    jit = statistics.mean(abs(a - b) for a, b in zip(samples, samples[1:])) if len(samples) > 1 else 0.0
-    return {"min": min(samples), "avg": statistics.mean(samples), "jitter": jit, "loss": 100.0 * lost / count}
+    steps = [abs(a - b) for a, b in zip(samples, samples[1:])] or [0.0]
+    # over a connection a busy computer delays single samples: the middle one is the honest value there
+    mid = statistics.mean if exact else statistics.median
+    return {"min": min(samples), "avg": mid(samples), "jitter": mid(steps), "loss": 100.0 * lost / count}
 
 
 class _Meter:
@@ -12659,25 +12717,15 @@ class _Meter:
 def _run(worker, seconds, stop, on_sample, meter, loaded_ping=None):
     done, over, loaded = threading.Event(), threading.Event(), []
 
-    def pinger(c):
+    def pinger(p):
         while not done.wait(0.1 if not loaded else 0.7):
-            try:
-                if c is None:
-                    c = _conn(4); _rtt(c)
-                ms = _rtt(c)
-                if not over.is_set():
-                    loaded.append(ms)
-            except (OSError, http.client.HTTPException):
-                c = None
-        if c:
-            c.close()
+            ms = p.ms()
+            if ms is not None and not over.is_set():
+                loaded.append(ms)
+        p.close()
     if loaded_ping:
-        c = None
-        try:                              # connected before the load starts: the set-up is no ping
-            c = _conn(4); _rtt(c)
-        except (OSError, http.client.HTTPException):
-            c = None
-        threading.Thread(target=pinger, args=(c,), daemon=True).start()
+        p = _Pinger(); p.ms()             # connected before the load starts: the set-up is no ping
+        threading.Thread(target=pinger, args=(p,), daemon=True).start()
 
     def work():
         try:
@@ -12964,10 +13012,21 @@ def local_info():
 
 
 def gateway_ping(gw, count=2):
-    """Average ping of the router in ms (TCP connect to port 80/443/53, no admin rights or ping command needed);
-    None if it does not answer on any of them."""
+    """Ping of the router in ms: the system's own ping on Windows, else a TCP connect to port 80 (no admin rights needed);
+    None if it does not answer."""
     if not gw:
         return None
+    if os.name == "nt":
+        try:
+            p = _Icmp(gw)
+            try:
+                got = [x for x in (p.ms() for _ in range(count)) if x is not None]
+            finally:
+                p.close()
+            if got:
+                return statistics.mean(got)
+        except (OSError, AttributeError):         # not an IPv4 address
+            pass
     for port in (80,):
         res = []
         for _ in range(count):
@@ -12981,7 +13040,7 @@ def gateway_ping(gw, count=2):
                 break
             res.append((time.perf_counter() - t) * 1000)
         if len(res) == count:
-            return statistics.mean(res)
+            return min(res)               # our own waiting is in the longer one
     return None
 
 
@@ -17459,7 +17518,7 @@ class SpeedPage(Page):
         else:
             _set_tile(self.t_bloat, "—")
         _set_tile(self.t_dns, "—" if r.get("dns") is None else f"{r['dns']:.0f} ms", "#ffffff", "Weboldal-nevek feloldása")
-        _set_tile(self.t_gw, "—" if r.get("gw") is None else f"{r['gw']:.0f} ms", "#ffffff",
+        _set_tile(self.t_gw, "—" if r.get("gw") is None else "< 1 ms" if r["gw"] < 1 else f"{r['gw']:.0f} ms", "#ffffff",
                   "A routered válaszideje" if r.get("gw") is not None else "A router nem válaszol erre")
         _set_tile(self.t_data, f"{r['bytes'] / 1e6:.0f} MB", "#ffffff", "ennyi adat ment el a méréssel")
         score = self._score(r)
