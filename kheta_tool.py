@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.25.1"
+__version__ = "2.25.2"
 
 
 # ==============================================================================
@@ -340,6 +340,7 @@ EN_TEXT = {
     'Jobb lent': 'Bottom right',
     'Egérrel húzva': 'Dragged with the mouse',
     'Testreszabás és Bezárás gomb megjelenítése': 'Show the Customise and Close buttons',
+    'Nem jött létre a hálózati kapcsolat: ellenőrizd az eszközt és az internetet.': 'No network connection: check the device and the internet.',
     'Lüktető gömb teljes képernyőn': 'Pulsing ball on the whole screen',
     'Kheta Tool – lüktető gömb': 'Kheta Tool – pulsing ball',
     'Egy szín, együtt váltva': 'One colour, changing together',
@@ -1970,6 +1971,7 @@ EN_FMT = [
     ('Eszköz {}', 'Device {}'),
     ('{}. szint', 'Level {}'),
     ('Saját {}', 'Own {}'),
+    ('A kiszolgáló hibát jelzett ({}), próbáld újra később.', 'The server reported an error ({}), try again later.'),
     ('Hiba: {}', 'Error: {}'),
     ('{} perc', '{} min'),
     ('▼  Valószínűleg nem szalag ({})', '▼  Probably not a strip ({})'),
@@ -3987,6 +3989,12 @@ class DeskView(Animated):
     def __init__(self, cfg_fn):
         super().__init__(); self.cfg_fn = cfg_fn; self.setMinimumHeight(200)
 
+    def static_key(self):
+        k, m = self.cfg_fn()
+        if (k["effect"] == STEADY or k["brightness"] <= 0) and m["mode"] in ("off", "static"):
+            return repr(k), repr(m), self.size().width(), self.size().height()
+        return None
+
     def draw(self, p, r, t):
         k, m = self.cfg_fn()
         paint_desk(p, r.adjusted(4, 4, -4, -4), k, m, t)
@@ -4461,6 +4469,23 @@ class _Signals(QObject):
         self.alive.discard(self)
 
 
+def error_text(e):
+    """What the user reads when something failed in the background."""
+    import urllib.error
+    if isinstance(e, TimeoutError):
+        return "Az eszköz nem válaszol: ellenőrizd, hogy be van-e kapcsolva, és ugyanazon a hálózaton van-e."
+    if isinstance(e, urllib.error.HTTPError):
+        return f"A kiszolgáló hibát jelzett ({e.code}), próbáld újra később."
+    if isinstance(e, (urllib.error.URLError, ConnectionError)):
+        return "Nem jött létre a hálózati kapcsolat: ellenőrizd az eszközt és az internetet."
+    if (type(e).__module__ or "").startswith("bleak"):
+        if any(x in str(e).lower() for x in ("turned on", "adapter", "radio", "not available", "powered")):
+            return ("A Bluetooth nem érhető el: kapcsold be a rendszer Bluetooth-beállításaiban "
+                    "(vagy ennek a gépnek nincs Bluetooth-adaptere).")
+        return BLE_AWAY
+    return str(e) or type(e).__name__
+
+
 class Job(QRunnable):
     def __init__(self, fn, *args, **kw):
         super().__init__()
@@ -4479,8 +4504,7 @@ class Job(QRunnable):
         except Exception as e:  # noqa: BLE001 - surface every device error in the UI
             traceback.print_exc()
             try:
-                self.signals.failed.emit("Az eszköz nem válaszol: ellenőrizd, hogy be van-e kapcsolva, és ugyanazon a hálózaton van-e."
-                                         if isinstance(e, TimeoutError) else str(e) or type(e).__name__)
+                self.signals.failed.emit(error_text(e))
             except RuntimeError:  # window already closed
                 pass
             return
@@ -19110,6 +19134,7 @@ class NetAppsCard(QFrame):
 class WebCard(QFrame):
     """Read-only page with the computer's live values for a phone or another computer on the local network.
     Off by default; the address contains a random secret."""
+    ending = None                               # the server that is being stopped (also one of a replaced window)
     PAGE = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
             "<title>Kheta Tool</title><body style='background:#141415;color:#eee;font:18px system-ui;margin:0;padding:18px'>"
             "<h2 style='margin:0 0 12px'>Kheta Tool</h2><div id=d></div><script>"
@@ -19196,6 +19221,8 @@ class WebCard(QFrame):
         class S(socketserver.ThreadingMixIn, http.server.HTTPServer):
             daemon_threads = True
             allow_reuse_address = not IS_WIN      # on Windows "reuse" lets two programs share one port
+        if self.ending is not None:
+            self.ending.join(2); type(self).ending = None
         try:
             self.srv = S(("0.0.0.0", port), H)
         except OSError as e:
@@ -19220,7 +19247,8 @@ class WebCard(QFrame):
     def stop(self):
         if self.srv:
             srv, self.srv = self.srv, None
-            srv.shutdown(); srv.server_close()          # returns within half a second; the port is free afterwards
+            t = threading.Thread(target=lambda: (srv.shutdown(), srv.server_close()), daemon=True); t.start()
+            type(self).ending = t                       # takes up to half a second; the next start waits for the port
         self.tm.stop(); self.url.setText("")
 
 
