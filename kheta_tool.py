@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.20.1"
+__version__ = "2.20.2"
 
 
 # ==============================================================================
@@ -3232,8 +3232,9 @@ def apply_lighting(mode_id="static", speed=2, brightness=BRIGHTNESS_MAX, directi
 # --- the DPI light ------------------------------------------------------
 # A light on the strip shows the DPI level in a fixed colour; no command changes or turns it off. So the level whose light
 # fits the chosen colour is used, and the DPI values move along with it: the speed and the order of the DPI button stay.
-SPOT_HUES = ((60, 0), (240, 1), (262, 2), (300, 2), (120, 3), (0, 4), (180, 5))      # hue, level: 1 yellow, 2 blue, 3 violet,
-#                                               4 green, 5 red, 6 turquoise (seen on the IGM-4000); violet reaches up to pink
+SPOT_HUES = ((60, 0), (240, 1), (262, 2), (300, 2), (120, 3), (0, 4), (160, 5), (180, 5))      # hue, level: 1 yellow, 2 blue, 3 violet,
+#                                               4 green, 5 red, 6 turquoise (seen on the IGM-4000); violet reaches up to pink,
+#                                               turquoise down to emerald (the user's choice)
 mouse_spot = {"on": True}
 
 
