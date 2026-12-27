@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.25.0"
+__version__ = "2.25.1"
 
 
 # ==============================================================================
@@ -299,7 +299,7 @@ THEME = "dark"
 EN_TEXT = {
     'Élő fény': 'Live light',
     'Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Csendben és beszédnél nem villognak. A billentyűzet a saját lüktetésével megy, a zene tempójához igazított sebességgel. A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem.': 'The devices that the combos also set take part. In silence and with speech they do not flash. The keyboard uses its own pulsing, as fast as the tempo of the music. Slow Bluetooth lamps follow only the colour, not the beat.',
-    'Testreszabás': 'Customise',
+    'Testreszabás (Ctrl)': 'Customise (Ctrl)',
     'Forma': 'Shape',
     'Gömb': 'Ball',
     'Gyűrű': 'Ring',
@@ -339,8 +339,7 @@ EN_TEXT = {
     'Bal lent': 'Bottom left',
     'Jobb lent': 'Bottom right',
     'Egérrel húzva': 'Dragged with the mouse',
-    'Alsó menü egérmozgatásra': 'Bottom menu when the mouse moves',
-    'A testreszabást a Ctrl is nyitja és zárja. Az óra egérrel is odébb húzható.': 'Ctrl also opens and closes these settings. The clock can be dragged with the mouse too.',
+    'Testreszabás és Bezárás gomb megjelenítése': 'Show the Customise and Close buttons',
     'Lüktető gömb teljes képernyőn': 'Pulsing ball on the whole screen',
     'Kheta Tool – lüktető gömb': 'Kheta Tool – pulsing ball',
     'Egy szín, együtt váltva': 'One colour, changing together',
@@ -19254,7 +19253,7 @@ import urllib.request
 
 import psutil
 from PySide6.QtCore import QObject, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics, QIcon, QImage, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
+from PySide6.QtGui import QBrush, QColor, QFont, QIcon, QImage, QPainter, QPainterPath, QPen, QPixmap, QPolygonF, QRadialGradient
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
 
 LIVE_MODES = {"off": "Kikapcsolva", "music": "Zene"}
@@ -20011,7 +20010,7 @@ class LiveOrb(QWidget):
     placed for each frame; nothing is painted while nothing moves."""
     LOOK = {"shape": "ball", "count": 1, "size": 100, "pulse": 50, "shake": 30, "back": "black", "color": "#14141c", "image": "",
             "dark": 50, "cover": True, "text": True, "wave": True, "menu": True,
-            "clock": False, "seconds": False, "clock_size": 40, "clock_ink": "lights", "clock_color": "#7c5cff", "clock_x": 0.0, "clock_y": 0.0}
+            "clock": False, "seconds": False, "clock_high": 25, "clock_ink": "lights", "clock_color": "#7c5cff", "clock_x": 0.0, "clock_y": 0.0}
     SHAPES = (("Gömb", "ball"), ("Gyűrű", "ring"), ("Hatszög", "hexagon"), ("Négyzet", "square"), ("Háromszög", "triangle"), ("Csillag", "star"),
               ("Szív", "heart"), ("Virág", "flower"))
     BACKS = (("Fekete", "black"), ("Saját szín", "color"), ("A fények színe", "lights"), ("Elmosott borító", "cover"), ("Saját kép", "image"))
@@ -20024,6 +20023,9 @@ class LiveOrb(QWidget):
         super().__init__(None, Qt.Window | Qt.FramelessWindowHint)
         self.live = live
         self.look = live.cfg.setdefault("orb", {})
+        old = self.look.pop("clock_size", 40)   # 2.25.0; 40 was what it began with
+        if type(old) is int and old != 40:
+            self.look["clock_high"] = old
         for k, v in self.LOOK.items():
             if type(self.look.get(k)) is not type(v):
                 self.look[k] = v
@@ -20043,7 +20045,7 @@ class LiveOrb(QWidget):
             b.clicked.connect(lambda _=False, k=key: live.media.press(k)); self.keys[key] = b
         self.icons = self.grab_at = self.clock_was = self.clock_px = None
         self.ctrl, self.shut_at = False, 0.0
-        for text, fn in (("Testreszabás", self._customize), ("Bezárás (Esc)", self.close)):
+        for text, fn in (("Testreszabás (Ctrl)", self._customize), ("Bezárás (Esc)", self.close)):
             b = _btn(text, fn=fn); b.setFocusPolicy(Qt.TabFocus); h.addWidget(b)
         self.panel = None
         live.media.changed.connect(self._song)
@@ -20085,7 +20087,7 @@ class LiveOrb(QWidget):
             self.bar.show()
         self.hide_t.start()
         if isinstance(self.grab_at, QPoint):    # the clock is being moved
-            box = self._clock_box(); w, h = max(1, self.width() - box.width()), max(1, self.height() - box.height()); to = at - self.grab_at
+            box = self._clock_box(); w, h = max(1, self.width() - box.width() - 48), max(1, self.height() - box.height() - 48); to = at - self.grab_at - QPoint(24, 24)
             self.look["clock_x"], self.look["clock_y"] = max(0.0, min(1.0, to.x() / w)), max(0.0, min(1.0, to.y() / h))
             self.update(box.united(self._clock_box())); return
         what = self._hit(at)
@@ -20167,7 +20169,7 @@ class LiveOrb(QWidget):
         self.inner = QWidget(); self.inner.setObjectName("orbInner"); area.setWidget(self.inner)
         area.setStyleSheet("QScrollArea,#orbInner{background:transparent;}")
         l = QVBoxLayout(self.inner); l.setContentsMargins(20, 16, 20, 20); l.setSpacing(12)
-        t = QLabel("Testreszabás"); t.setObjectName("cardTitle"); l.addWidget(t)
+        t = QLabel("Testreszabás (Ctrl)"); t.setObjectName("cardTitle"); l.addWidget(t)
 
         def choice(text, items, key):
             r = QHBoxLayout(); r.setContentsMargins(0, 0, 0, 0); lab = QLabel(text); lab.setFixedWidth(96); r.addWidget(lab)
@@ -20194,14 +20196,14 @@ class LiveOrb(QWidget):
         check("Pontos idő", "clock")
         self.clock_rows = QWidget(); page = l; page.addWidget(self.clock_rows)
         l = QVBoxLayout(self.clock_rows); l.setContentsMargins(0, 0, 0, 0); l.setSpacing(12)
-        check("Másodperc is", "seconds"); slider("Óra mérete", 10, 100, "clock_size"); choice("Óra színe", self.INKS, "clock_ink")
+        check("Másodperc is", "seconds"); slider("Óra mérete", 10, 100, "clock_high"); choice("Óra színe", self.INKS, "clock_ink")
         self.clock_tint = _btn("Szín kiválasztása", fn=lambda: self._pick_color("clock_color")); l.addWidget(self.clock_tint)
         r = QHBoxLayout(); lab = QLabel("Óra helye"); lab.setFixedWidth(96); r.addWidget(lab); self.place = QComboBox()
         for name, _at in self.PLACES:
             self.place.addItem(name)
         self.place.addItem("Egérrel húzva"); self.place.setCurrentIndex(self._place_no()); self.place.activated.connect(self._put_clock)
         r.addWidget(self.place, 1); l.addLayout(r); l = page
-        check("Alsó menü egérmozgatásra", "menu"); l.addWidget(_hint("A testreszabást a Ctrl is nyitja és zárja. Az óra egérrel is odébb húzható."))
+        check("Testreszabás és Bezárás gomb megjelenítése", "menu")
         l.addWidget(_btn("Alaphelyzet", fn=self._defaults)); self._rows()
 
     def _defaults(self):
@@ -20257,18 +20259,38 @@ class LiveOrb(QWidget):
         self.clock_was = self.clock_px = None
         self._backdrop(); self._song(); self.drawn = None; self.update()
 
-    def _clock_font(self):
-        n = min(self.width(), self.height()) * 0.003 * max(10, min(100, self.look["clock_size"]))
-        n = min(n, (self.width() - 64) / (4.6 if self.look["seconds"] else 2.9))             # a narrow or standing monitor
-        f = QFont(self.font()); f.setPixelSize(max(14, int(n)))
-        f.setWeight(QFont.DemiBold)
-        return f
+    # the bars of a digital number: top, upper left, upper right, middle, lower left, lower right, bottom
+    BARS = {"0": "1110111", "1": "0010010", "2": "1011101", "3": "1011011", "4": "0111010", "5": "1101011", "6": "1101111", "7": "1010010",
+            "8": "1111111", "9": "1111011"}
+
+    def _clock_high(self):
+        """Height of the numbers and the width of the clock, frame included, in such heights."""
+        wide = 5.64 if self.look["seconds"] else 3.9
+        n = min(self.width(), self.height()) * 0.0024 * max(10, min(100, self.look["clock_high"]))
+        return max(12.0, min(n, (self.width() - 48) / wide)), wide
 
     def _clock_box(self):
         """Where the clock is. Its place is kept as a part of the free room, so it never hangs over the edge."""
-        b = QFontMetrics(self._clock_font()).boundingRect("00:00:00" if self.look["seconds"] else "00:00"); w, h = b.width() + 48, b.height() + 16
+        n, wide = self._clock_high(); w, h = math.ceil(n * wide), math.ceil(n * 1.7)
         x, y = (max(0.0, min(1.0, self.look[k])) for k in ("clock_x", "clock_y"))
-        return QRect(round((self.width() - w) * x), round((self.height() - h) * y), w, h)
+        return QRect(24 + round((self.width() - w - 48) * x), 24 + round((self.height() - h - 48) * y), w, h)
+
+    def _digits(self, p, text, x, y, n, ink):
+        """A digital display: the bars that are off shimmer through a little."""
+        w, t = n * 0.56, n * 0.12; g, a = t * 0.12, t / 2
+        p.setPen(Qt.NoPen)
+        for ch in text:
+            if ch == ":":
+                p.setBrush(QColor(*ink))
+                for k in (0.3, 0.7):
+                    p.drawEllipse(QPointF(x + n * 0.1, y + n * k), t * 0.6, t * 0.6)
+                x += n * 0.34; continue
+            l, r, mid, b = x + a, x + w - a, y + n / 2, y + n - a
+            for on, (x1, y1, x2, y2) in zip(self.BARS[ch], ((l, y + a, r, y + a), (l, y + a, l, mid), (r, y + a, r, mid), (l, mid, r, mid), (l, mid, l, b), (r, mid, r, b), (l, b, r, b))):
+                q = [(x1 + g, y1), (x1 + g + a, y1 - a), (x2 - g - a, y1 - a), (x2 - g, y1), (x2 - g - a, y1 + a), (x1 + g + a, y1 + a)] if y1 == y2 else \
+                    [(x1, y1 + g), (x1 + a, y1 + g + a), (x1 + a, y2 - g - a), (x1, y2 - g), (x1 - a, y2 - g - a), (x1 - a, y1 + g + a)]
+                p.setBrush(QColor(*ink, 255 if on == "1" else 26)); p.drawPolygon(QPolygonF([QPointF(*z) for z in q]))
+            x += w + n * 0.14
 
     def _clock(self):
         """Painted anew only when the time or the colour changes."""
@@ -20277,8 +20299,10 @@ class LiveOrb(QWidget):
         if now != self.clock_was:
             self.clock_was = now; box, k = self._clock_box(), self.devicePixelRatioF()
             px = QPixmap(round(box.width() * k), round(box.height() * k)); px.setDevicePixelRatio(k); px.fill(Qt.transparent)
-            p = QPainter(px); p.setRenderHint(QPainter.TextAntialiasing); p.setFont(self._clock_font()); p.setPen(QColor(*ink))
-            p.drawText(QRectF(0, 0, box.width(), box.height()), Qt.AlignCenter, now[0]); p.end()
+            p = QPainter(px); p.setRenderHint(QPainter.Antialiasing); n = self._clock_high()[0]; line = max(1.5, n * 0.045)
+            p.setPen(QPen(QColor(*ink), line)); p.setBrush(QColor(12, 12, 14, 235))
+            p.drawRoundedRect(QRectF(0, 0, box.width(), box.height()).adjusted(line, line, -line, -line), n * 0.28, n * 0.28)
+            self._digits(p, now[0], n * 0.45, (box.height() - n) / 2, n, ink); p.end()
             self.clock_px = px; self.update(box)
 
     def _buttons(self):
