@@ -20258,7 +20258,9 @@ class LiveOrb(QWidget):
         self._backdrop(); self._song(); self.drawn = None; self.update()
 
     def _clock_font(self):
-        f = QFont(self.font()); f.setPixelSize(max(14, int(min(self.width(), self.height()) * 0.003 * max(10, min(100, self.look["clock_size"])))))
+        n = min(self.width(), self.height()) * 0.003 * max(10, min(100, self.look["clock_size"]))
+        n = min(n, (self.width() - 64) / (4.6 if self.look["seconds"] else 2.9))             # a narrow or standing monitor
+        f = QFont(self.font()); f.setPixelSize(max(14, int(n)))
         f.setWeight(QFont.DemiBold)
         return f
 
