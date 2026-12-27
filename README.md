@@ -87,7 +87,7 @@ hozzáadhatod**.
   videókártyát a gép szenzorai mérik, a többi alkatrésznél a szokásos fogyasztás szerepel – ez „becsült” jelölést kap.
 - **Élő fény (2.21.0):** a fények a zenére mozognak: egér, kontroller, LED-szalag, lámpa, OpenRGB-eszközök és más márkák színezhető
   egerei, billentyűzetei. A Szinkron oldalon kapcsolható, alapból ki van kapcsolva. A billentyűzet minden színt a saját memóriájába ír,
-  ezért ott a saját lüktető effektje megy, a zene tempójához igazított sebességgel. Minden ütemre egészen más szín jön, csendben
+  ezért ott a saját lüktető effektje megy, a zene tempójához igazított sebességgel. Minden ütemre egészen más szín jön, csendben és beszédnél
   pedig folyamatosan világítanak, lassan váltva a színüket. Kikapcsoláskor a beállított fények jönnek vissza. A hangot csak méri, nem tárolja.
 - **Merülésjelzés (2.21.0):** szól, ha az egér, a billentyűzet, a fejhallgató, a kontroller, egy Bluetooth-eszköz vagy a laptop merül. A
   töltöttségek az Eszközök oldalon látszanak, a határ állítható.
@@ -374,7 +374,7 @@ New in 2.1:
   own sensors; the other parts show their typical draw, marked "becsült" (estimated).
 - **Live light (2.21.0):** the lights move to the music: mouse, controller, LED strip, lamp, OpenRGB devices and colour mice and keyboards
   of other makers. Switched on the Sync page, off by default. The keyboard writes every colour into its own memory, so its own pulsing
-  effect runs there, as fast as the tempo of the music. Every beat brings a very different colour; in silence the lights stay lit and
+  effect runs there, as fast as the tempo of the music. Every beat brings a very different colour; in silence and with speech the lights stay lit and
   slowly change their colour. When it is turned off, the lights you set come back. The sound is only measured, not stored.
 - **Low battery warning (2.21.0):** tells you when the mouse, keyboard, headset, controller, a Bluetooth device or the laptop runs low. The
   charges are on the Devices page, the limit can be set.

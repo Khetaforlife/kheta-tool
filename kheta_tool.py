@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.21.4"
+__version__ = "2.21.5"
 
 
 # ==============================================================================
@@ -301,7 +301,7 @@ EN_TEXT = {
     'Váltakozó színek': 'Changing colours',
     'Az egységes szín': 'The common colour',
     'Zene színe': 'Colour for the music',
-    'Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Ha nem szól semmi, folyamatosan világítanak, és lassan váltják a színüket. A billentyűzet minden változást a saját memóriájába ír, ezért a kímélése miatt a saját lüktető effektje megy, a zene tempójához igazított sebességgel. A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem.': 'The devices that the combos also set take part. When nothing plays they stay lit and slowly change their colour. The keyboard writes every change into its own memory, so to protect it its own pulsing effect runs, as fast as the tempo of the music. Slow Bluetooth lamps follow only the colour, not the beat.',
+    'Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Csendben és beszédnél folyamatosan világítanak, és lassan váltják a színüket. A billentyűzet minden változást a saját memóriájába ír, ezért a kímélése miatt a saját lüktető effektje megy, a zene tempójához igazított sebességgel. A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem.': 'The devices that the combos also set take part. In silence and with speech they stay lit and slowly change their colour. The keyboard writes every change into its own memory, so to protect it its own pulsing effect runs, as fast as the tempo of the music. Slow Bluetooth lamps follow only the colour, not the beat.',
     'Most követi: {}.': 'Following now: {}.',
     'Nem elérhető: {}.': 'Not reachable: {}.',
     'Nincs olyan eszköz, amelynek a színe állítható.': 'There is no device whose colour can be set.',
@@ -19204,7 +19204,8 @@ LIVE_COLORS = ((255, 0, 0), (0, 255, 0), (255, 0, 255), (255, 255, 0), (0, 0, 25
 class LiveBeat:
     """Loudness of the low, middle and high sounds -> light on at a beat, off between two beats, at any volume.
     What counts is how suddenly something gets louder (on a logarithmic scale, so loud, compressed music works too). When the
-    last seconds repeat evenly, the beats are timed ahead from that; else the light follows the single hits."""
+    last seconds repeat evenly, the beats are timed ahead from that; else the light follows the single hits. Speech has many
+    short pauses and no steady beat: `music` stays False then, and the lights do not flash."""
     REST = 0.34                                 # at most three beats a second: faster flashing is harmful to some people
     ON = 0.15                                   # seconds of light at a beat
     LEAD = 0.03                                 # the way to the lamp takes this long
@@ -19220,6 +19221,7 @@ class LiveBeat:
         self.top, self.was = [1e-4] * 4, [0.0] * 4
         self.rises = collections.deque(maxlen=self.KEEP)
         self.mean, self.dev, self.period, self.next, self.count = 0.0, 0.1, 0.0, 0.0, 0
+        self.louds, self.music, self.votes = collections.deque(maxlen=self.KEEP), False, 0
 
     def step(self, low, mid, high, loud):
         """One step every LIVE_STEP seconds -> (brightness, True at a beat)."""
@@ -19241,8 +19243,12 @@ class LiveBeat:
         hit = rise > 0.1 and rise > self.mean + 1.8 * self.dev
         self.mean += (rise - self.mean) * 0.02; self.dev += (abs(rise - self.mean) - self.dev) * 0.02
         self.rises.append(rise); self.count += 1
+        self.louds.append(loud)
         if self.count % 16 == 0:
             self._find()
+            self._judge()
+        if not self.music:
+            return 1.0, False
         if self.period:
             self.next -= LIVE_STEP
             hit = self.next <= self.LEAD
@@ -19257,6 +19263,17 @@ class LiveBeat:
     def _light(self):
         t = self.since - self.ON
         return 1.0 if t <= 0 else max(0.0, 1 - t / 0.06)
+
+    def _judge(self):
+        n = len(self.louds)
+        if n < 48:
+            return
+        top = sorted(self.louds)[-max(1, n // 20)]
+        pauses = sum(v < 0.12 * top for v in self.louds) / n
+        want = self.period > 0 or n >= 160 and pauses < (0.12 if self.music else 0.03)
+        self.votes = self.votes + 1 if want != self.music else 0
+        if self.votes >= (4 if self.music else 1):               # quickly on, off after a second and a half
+            self.music, self.votes = want, 0
 
     def _find(self):
         """The time between two beats and when the next one comes; period 0 when nothing repeats evenly."""
@@ -19273,7 +19290,7 @@ class LiveBeat:
         good = {k: (fit[k] + 0.5 * max(fit.get(q, 0.0) for q in (2 * k - 1, 2 * k, 2 * k + 1)))
                 * math.exp(-0.5 * (math.log2(k / 20) / 0.8) ** 2) for k in range(13, 41) if k + 1 in fit}
         k = max(good, key=good.get)
-        if fit[k] < (0.12 if self.period else 0.2):
+        if fit[k] < (0.2 if self.period else 0.36):
             self.period = 0.0
             return
         # the exact length: which one puts most of the hits of the last seconds on the beat, and where they are then
@@ -19503,7 +19520,7 @@ class LiveKeyboard:
         want = live.playing, live.speed if live.playing else 1
         if want != self.want:
             self.want, self.since = want, now
-        if want == self.done or now - self.since < (1 if live.playing else 0.3):
+        if want == self.done or now - self.since < (1 if live.playing else 0.3 if self.done else 5):
             return
         if self.done and now - self.at < (4 if want[0] != self.done[0] else 60):
             return
@@ -19715,12 +19732,12 @@ class LiveLights(QObject):
                 at = max(at + LIVE_STEP, time.monotonic() - 0.1)          # the steps stay in time
                 level, hit = beat.step(*sound.read())
                 own = self.cfg.get("colors", "cycle") == "own"
-                if hit or beat.playing and beat.since > 2.5:           # a part without a beat: goes on slowly
+                if hit or beat.music and beat.since > 2.5:           # a part without a beat: goes on slowly
                     n += 1
                     if not hit:
                         beat.since = 0.0
-                if beat.playing != self.playing:
-                    self.playing = beat.playing
+                if beat.music != self.playing:
+                    self.playing = beat.music
                 bpm = beat.tempo()
                 if bpm:                         # a little slack, so it does not jump between two steps
                     best = 1 if bpm < 85 else 2 if bpm < 115 else 3 if bpm < 145 else 4
@@ -19729,11 +19746,11 @@ class LiveLights(QObject):
                 if own:
                     h, s, _v = colorsys.rgb_to_hsv(*(v / 255 for v in hex_rgb(self.win.cfg["unified"].get("color", "#7c5cff"))))
                     c = tuple(round(v * 255) for v in colorsys.hsv_to_rgb(h, s, 1))
-                elif beat.playing:
+                elif beat.music:
                     c = LIVE_COLORS[n % len(LIVE_COLORS)]
-                else:                           # nothing plays: steady light, once around the colours in 24 seconds
+                else:                           # silence or speech: steady light, once around the colours in 24 seconds
                     c = tuple(round(v * 255) for v in colorsys.hsv_to_rgb((time.monotonic() - t0) / 24 % 1, 1, 1))
-                self._give(c, level if beat.playing else 1.0)
+                self._give(c, level if beat.music else 1.0)
         finally:
             sound.close()
 
@@ -19758,7 +19775,7 @@ class LiveCard(QFrame):
         self.col.setCurrentIndex(max(0, self.col.findData(c.get("colors")))); self.col.currentIndexChanged.connect(lambda _i: self._set("colors", self.col.currentData()))
         r.addWidget(QLabel("Zene színe")); r.addWidget(self.col); r.addStretch(1); l.addLayout(r)
         self.who = _hint(""); l.addWidget(self.who)
-        l.addWidget(_hint("Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Ha nem szól semmi, folyamatosan világítanak, "
+        l.addWidget(_hint("Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Csendben és beszédnél folyamatosan világítanak, "
                           "és lassan váltják a színüket. A billentyűzet minden változást a saját memóriájába ír, "
                           "ezért a kímélése miatt a saját lüktető effektje megy, a zene tempójához igazított sebességgel. "
                           "A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem."))
