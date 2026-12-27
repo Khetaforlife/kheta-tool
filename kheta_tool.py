@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.21.1"
+__version__ = "2.21.2"
 
 
 # ==============================================================================
@@ -301,7 +301,7 @@ EN_TEXT = {
     'Váltakozó színek': 'Changing colours',
     'Az egységes szín': 'The common colour',
     'Zene színe': 'Colour for the music',
-    'Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. A billentyűzet minden színt a saját memóriájába ír, ezért a kímélése miatt a saját lüktető effektje megy, nem az ütemre. A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem.': 'The devices that the combos also set take part. The keyboard writes every colour into its own memory, so to protect it its own pulsing effect runs, not in time with the beat. Slow Bluetooth lamps follow only the colour, not the beat.',
+    'Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Ha nem szól semmi, folyamatosan világítanak, és lassan váltják a színüket. A billentyűzet minden változást a saját memóriájába ír, ezért a kímélése miatt a saját lüktető effektje megy, a zene tempójához igazított sebességgel. A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem.': 'The devices that the combos also set take part. When nothing plays they stay lit and slowly change their colour. The keyboard writes every change into its own memory, so to protect it its own pulsing effect runs, as fast as the tempo of the music. Slow Bluetooth lamps follow only the colour, not the beat.',
     'Most követi: {}.': 'Following now: {}.',
     'Nem elérhető: {}.': 'Not reachable: {}.',
     'Nincs olyan eszköz, amelynek a színe állítható.': 'There is no device whose colour can be set.',
@@ -19194,32 +19194,57 @@ LIVE_PACE = {"wled": 0.2, "hue": 0.4, "yeelight": 3.5, "twinkly": 3.0, "kasa": 0
              "ble_ilink": 2.6}      # seconds between two colours; the iLink lamp fades for 1.4 s and must not be disturbed
 
 
+LIVE_STEP = 0.025            # seconds between two looks at the sound
+# One colour after the other at every beat; neighbours are far apart, so every change is seen at once.
+LIVE_COLORS = ((255, 0, 0), (0, 255, 0), (255, 0, 255), (255, 255, 0), (0, 0, 255), (255, 90, 0), (0, 255, 255))
+
+
 class LiveBeat:
-    """Loudness values -> how bright the lights are (0..1), whatever the volume is set to."""
-    FLOOR = 0.3                                 # never dark between two beats: no hard flashing
+    """Loudness values -> how bright the lights are (0..1), whatever the volume is set to. Loud, compressed music hardly
+    changes its loudness: only the part between the quietest and the loudest moment of the last seconds counts."""
+    FLOOR = 0.05
+    REST = 0.34                                 # at most three beats a second: faster flashing is harmful to some people
 
     def __init__(self):
-        self.top, self.mean, self.level, self.calm = 0.02, 0.0, 0.0, 0
+        self.high, self.low, self.mean, self.was, self.pulse = 0.01, 0.0, 0.0, 0.0, 0.0
+        self.since, self.quiet, self.gaps, self.playing = 9.0, 9.0, [], False
 
     def step(self, bass, loud):
-        """One step every 40 ms -> (brightness, True at a beat)."""
-        if loud < 0.002:                        # nothing is playing
-            self.level *= 0.9; self.mean *= 0.9
-            return self.FLOOR + (1 - self.FLOOR) * self.level, False
-        e = 0.75 * bass + 0.25 * loud
-        self.top = max(e, self.top * 0.997, 0.004)
-        v = e / self.top
-        beat = v > 0.35 and v > self.mean * 1.35 and self.calm <= 0
-        self.calm = 6 if beat else self.calm - 1            # at most four beats a second
-        self.mean = self.mean * 0.9 + v * 0.1
-        self.level = max(self.level * 0.86, v ** 1.4)
-        return self.FLOOR + (1 - self.FLOOR) * self.level, beat
+        """One step every LIVE_STEP seconds -> (brightness, True at a beat)."""
+        self.since += LIVE_STEP
+        if loud < 0.002:
+            self.quiet += LIVE_STEP
+            if self.quiet > 1.5:                # nothing is playing
+                self.playing = False; self.gaps.clear()
+            self.pulse *= 0.86; self.was = 0.0
+            return self.FLOOR + (1 - self.FLOOR) * self.pulse, False
+        if not self.playing:
+            self.high, self.low, self.mean = 0.0, bass, bass
+        self.playing, self.quiet = True, 0.0
+        e = bass + 0.1 * loud
+        self.high = max(e, self.high + (self.mean - self.high) * 0.006)
+        self.low = min(e, self.low + (self.mean - self.low) * 0.012)
+        span = max(self.high - self.low, 0.15 * self.high, 0.001)
+        v = max(0.0, min(1.0, (e - self.low) / span))
+        beat = v > 0.5 and e - self.mean > 0.2 * span and e > self.was and self.since >= self.REST
+        self.mean += (e - self.mean) * 0.14; self.was = e
+        self.pulse *= 0.86
+        if beat:
+            if self.since < 1.6:
+                self.gaps = self.gaps[-11:] + [self.since]
+            self.since, self.pulse = 0.0, 1.0
+        return self.FLOOR + (1 - self.FLOOR) * max(self.pulse, 0.25 * v * v), beat
+
+    def tempo(self):
+        """Beats a minute, 0 when it is not known."""
+        g = sorted(self.gaps)
+        return 60 / g[len(g) // 2] if len(g) >= 6 else 0
 
 
 def live_loudness(samples, channels, rate):
-    """(bass, loudness) 0..1 of float samples (array 'f'). Averages over 1/375 s keep only the low sounds."""
+    """(bass, loudness) 0..1 of float samples (array 'f'). Averages over 1/200 s keep only the low sounds."""
     one = samples[0::channels]
-    n = max(1, rate // 375)
+    n = max(1, rate // 200)
     if not one:
         return 0.0, 0.0
     parts = [sum(one[i:i + n]) / n for i in range(0, len(one) - n + 1, n)]
@@ -19233,6 +19258,7 @@ class LiveSound:
     def __init__(self):
         self.client = self.cap = self.proc = None
         self.dev, self.look, self.box = None, 0.0, [0.0, 0.0]
+        self.held, self.held_at = (0.0, 0.0), 0.0
 
     def read(self):
         if not IS_WIN:
@@ -19247,20 +19273,20 @@ class LiveSound:
                 self.close(); self._open(spk)
         if self.cap is None:
             return 0.0, 0.0
-        bass = loud = 0.0
+        a = array.array("f")
         try:
             for _ in range(100):
                 if not self.cap.GetNextPacketSize():
                     break
                 data, frames, flags, _p, _q = self.cap.GetBuffer()
                 if frames and not flags & 2:    # 2: silence
-                    a = array.array("f"); a.frombytes(ctypes.string_at(data, frames * self.fmt[0] * 4))
-                    x = live_loudness(a, *self.fmt)
-                    bass, loud = max(bass, x[0]), max(loud, x[1])
+                    a.frombytes(ctypes.string_at(data, frames * self.fmt[0] * 4))
                 self.cap.ReleaseBuffer(frames)
         except comtypes.COMError:               # the device was unplugged
             self.close(); self.look = now + 1
-        return bass, loud
+        if a:
+            self.held, self.held_at = live_loudness(a, *self.fmt), now
+        return self.held if now - self.held_at < 0.06 else (0.0, 0.0)     # the sound comes in portions
 
     def _open(self, spk):
         from pycaw.api.audioclient import IAudioClient
@@ -19289,19 +19315,18 @@ class LiveSound:
                 if name:
                     self.dev = name
                     self.proc = subprocess.Popen(["parec", f"--device={name}", "--format=s16le", "--rate=12000", "--channels=1",
-                                                  "--latency-msec=40", "--client-name=Kheta Tool live"], stdout=subprocess.PIPE,
+                                                  "--latency-msec=20", "--client-name=Kheta Tool live"], stdout=subprocess.PIPE,
                                                  stderr=subprocess.DEVNULL, env=_headset_env())
                     threading.Thread(target=self._pump, args=(self.proc,), daemon=True).start()
-        x, self.box = self.box, [0.0, 0.0]
-        return tuple(x)
+        return tuple(self.box) if now - self.held_at < 0.1 else (0.0, 0.0)
 
     def _pump(self, proc):
         while True:
-            data = proc.stdout.read(960)        # 40 ms
+            data = proc.stdout.read(600)        # 25 ms
             if not data:
                 return
             a = array.array("h", data[:len(data) // 2 * 2])
-            self.box = list(live_loudness(array.array("f", (v / 32768 for v in a)), 1, 12000))
+            self.box = list(live_loudness(array.array("f", (v / 32768 for v in a)), 1, 12000)); self.held_at = time.monotonic()
 
     def close(self):
         if self.client is not None:
@@ -19319,12 +19344,17 @@ class LiveSink:
 
     def __init__(self, name, send, back, gap, step=10):
         self.name, self.send, self.back, self.gap, self.step = name, send, back, gap, step
+        self.taken = True
         self.slow = gap >= 1                    # cannot follow a beat: it gets the colour without the pulsing
         self.new, self.last, self.wake, self.end, self.error = None, None, threading.Event(), None, ""
         self.thread = threading.Thread(target=self._run, name=f"live {name}", daemon=True); self.thread.start()
 
-    def put(self, rgb, level):
-        self.new = rgb, 1.0 if self.slow and level > 0.3 else level
+    def put(self, rgb, level, top=1.0):
+        old = self.new
+        level = top if self.slow else level * top
+        if old and old[0] == rgb and not self.taken:        # a flash between two looks is not lost
+            level = max(level, old[1])
+        self.new, self.taken = (rgb, level), False
         self.wake.set()
 
     def stop(self, back=True):
@@ -19336,7 +19366,7 @@ class LiveSink:
             self.wake.wait(1); self.wake.clear()
             if self.end or not self.new:
                 continue
-            rgb, level = self.new
+            (rgb, level), self.taken = self.new, True
             now = tuple(round(v * level) for v in rgb)
             if self.last and max(abs(a - b) for a, b in zip(now, self.last)) < self.step:
                 continue
@@ -19390,12 +19420,34 @@ class LiveMouse:
 
 
 class LiveKeyboard:
+    """Its own effects only: a pulsing one as fast as the music, a slow change of colours while nothing plays. Every change is a
+    write into its memory, so they are rare."""
+    DAY = 100
+
     def __init__(self, win):
-        self.win, self.done = win, False
+        self.win, self.done, self.want, self.since, self.at = win, None, None, 0.0, -1e9
 
     def send(self, _rgb, _level):
-        if not self.done:
-            apply_effect(13, LEVEL_MAX, 3); self.done = True                # its own pulsing light, once
+        live, now = self.win.live, time.monotonic()
+        want = live.playing, live.speed if live.playing else 1
+        if want != self.want:
+            self.want, self.since = want, now
+        if want == self.done or now - self.since < (3 if live.playing else 8):
+            return
+        if self.done and now - self.at < (20 if want[0] != self.done[0] else 60):
+            return
+        day = live.cfg.setdefault("kb_day", ["", 0]); today = time.strftime("%Y-%m-%d")
+        if day[0] != today:
+            day[:] = [today, 0]
+        if day[1] >= self.DAY:
+            return
+        day[1] += 1; self.at = now
+        own = self.win.cfg["unified"].get("color", "#7c5cff") if live.cfg.get("colors") == "own" else None
+        if own and not want[0]:
+            apply_effect(STEADY, LEVEL_MAX, 2, nearest_palette(own), led_rgb(hex_rgb(own), "keyboard"))
+        else:                                   # 13: the whole keyboard pulses, 0: all keys slowly from colour to colour
+            apply_effect(13 if want[0] else 0, LEVEL_MAX, want[1], nearest_palette(own) if own else MULTICOLOR)
+        self.done = want
 
     def back(self):
         if self.done:
@@ -19472,6 +19524,7 @@ class LiveLights(QObject):
     def __init__(self, win):
         super().__init__(win)
         self.win, self.mode, self.sinks, self.thread, self.stopping = win, "off", {}, None, None
+        self.playing, self.speed = False, 2     # for the keyboard: is there music, and how fast (0..4)
         self.failed.connect(self._failed)
         self.timer = QTimer(self); self.timer.setInterval(3000); self.timer.timeout.connect(self._devices)
 
@@ -19529,13 +19582,13 @@ class LiveLights(QObject):
     def _devices(self):
         w, want = self.win, {}
         if w.supported("mouse"):
-            m = LiveMouse(w); want[("mouse", str(mouse_TARGET))] = ("egér", m, 0.12, 6)
+            m = LiveMouse(w); want[("mouse", str(mouse_TARGET))] = ("egér", m, 0.02, 6)
         if w.supported("keyboard"):
             want[("keyboard", str(keyboard_TARGET))] = ("billentyűzet", LiveKeyboard(w), 1.0, 0)
         rgbs, strips = combo_targets(w)
         for c in rgbs:
             r = LiveRgb(c, copy.deepcopy(w.cfg["openrgb"].get("devices", {}).get(w.rgb.key_of(c))))
-            want[("rgb", w.rgb.key_of(c), c.index)] = (c.name, r, 0.1 if r.direct else 2.0, 8)
+            want[("rgb", w.rgb.key_of(c), c.index)] = (c.name, r, 0.05 if r.direct else 2.0, 8)
         for x in strips:
             if strip_has_color(Strip(**x["dev"])) and x.get("on", True):
                 p = x["dev"]["proto"]
@@ -19545,7 +19598,7 @@ class LiveLights(QObject):
             if g.can_live():
                 want[("gear", g.key)] = (g.name, LiveGear(g), 0.2, 12)
         if w.pads.cfg["in_combos"] and w.pads.has_light():
-            want[("pads",)] = ("kontroller", self, 0.08, 6)
+            want[("pads",)] = ("kontroller", self, 0.03, 6)
         for k in [k for k in self.sinks if k not in want]:
             self.sinks.pop(k).stop(back=k[0] in ("rgb", "strip"))
         for k, (name, d, gap, step) in want.items():
@@ -19571,7 +19624,7 @@ class LiveLights(QObject):
     def _give(self, rgb, level):
         k = max(5, min(100, self.cfg.get("brightness", 100))) / 100
         for s in list(self.sinks.values()):
-            s.put(rgb, level * k)
+            s.put(rgb, level, k)
 
     def _work(self, stop):
         try:
@@ -19584,17 +19637,30 @@ class LiveLights(QObject):
     def _music(self, stop):
         if IS_WIN:
             _headset_ensure_com()
-        sound, beat = LiveSound(), LiveBeat()
-        r, g, b = (v / 255 for v in hex_rgb(self.win.cfg["unified"].get("color", "#7c5cff")))
-        hue, sat, _v = colorsys.rgb_to_hsv(r, g, b)
+        sound, beat, n, t0 = LiveSound(), LiveBeat(), 0, time.monotonic()
         try:
-            while not stop.wait(0.04):
+            while not stop.wait(LIVE_STEP):
                 level, hit = beat.step(*sound.read())
-                if self.cfg.get("colors", "cycle") == "cycle":
-                    hue = (hue + (0.07 if hit else 0.0006)) % 1; c = colorsys.hsv_to_rgb(hue, 1, 1)
-                else:
-                    c = colorsys.hsv_to_rgb(*colorsys.rgb_to_hsv(*(v / 255 for v in hex_rgb(self.win.cfg["unified"].get("color", "#7c5cff"))))[:2], 1)
-                self._give(tuple(round(v * 255) for v in c), level)
+                own = self.cfg.get("colors", "cycle") == "own"
+                if hit or beat.playing and beat.since > 2.5:           # a part without a beat: goes on slowly
+                    n += 1
+                    if not hit:
+                        beat.since = 0.0; beat.pulse = 1.0
+                if beat.playing != self.playing:
+                    self.playing = beat.playing
+                bpm = beat.tempo()
+                if bpm:                         # a little slack, so it does not jump between two steps
+                    best = 1 if bpm < 85 else 2 if bpm < 115 else 3 if bpm < 145 else 4
+                    if min(abs(bpm - x) for x in (85, 115, 145)) > 4:
+                        self.speed = best
+                if own:
+                    h, s, _v = colorsys.rgb_to_hsv(*(v / 255 for v in hex_rgb(self.win.cfg["unified"].get("color", "#7c5cff"))))
+                    c = tuple(round(v * 255) for v in colorsys.hsv_to_rgb(h, s, 1))
+                elif beat.playing:
+                    c = LIVE_COLORS[n % len(LIVE_COLORS)]
+                else:                           # nothing plays: steady light, once around the colours in 24 seconds
+                    c = tuple(round(v * 255) for v in colorsys.hsv_to_rgb((time.monotonic() - t0) / 24 % 1, 1, 1))
+                self._give(c, level if beat.playing else 1.0)
         finally:
             sound.close()
 
@@ -19619,8 +19685,9 @@ class LiveCard(QFrame):
         self.col.setCurrentIndex(max(0, self.col.findData(c.get("colors")))); self.col.currentIndexChanged.connect(lambda _i: self._set("colors", self.col.currentData()))
         r.addWidget(QLabel("Zene színe")); r.addWidget(self.col); r.addStretch(1); l.addLayout(r)
         self.who = _hint(""); l.addWidget(self.who)
-        l.addWidget(_hint("Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. A billentyűzet minden színt a saját memóriájába ír, "
-                          "ezért a kímélése miatt a saját lüktető effektje megy, nem az ütemre. "
+        l.addWidget(_hint("Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Ha nem szól semmi, folyamatosan világítanak, "
+                          "és lassan váltják a színüket. A billentyűzet minden változást a saját memóriájába ír, "
+                          "ezért a kímélése miatt a saját lüktető effektje megy, a zene tempójához igazított sebességgel. "
                           "A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem."))
         self.live.changed.connect(self.show_state); self.show_state()
 
