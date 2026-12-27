@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.21.3"
+__version__ = "2.21.4"
 
 
 # ==============================================================================
@@ -19177,6 +19177,7 @@ import copy
 import ctypes
 import json
 import math
+import operator
 import os
 import re
 import struct
@@ -19201,47 +19202,56 @@ LIVE_COLORS = ((255, 0, 0), (0, 255, 0), (255, 0, 255), (255, 255, 0), (0, 0, 25
 
 
 class LiveBeat:
-    """Loudness values -> light on at a beat, off between two beats, whatever the volume is set to. Loud, compressed music
-    hardly changes its loudness: only the part between the quietest and the loudest moment of the last seconds counts.
-    Once the tempo is known, a beat that is hard to hear is filled in and a sound between two beats does not count."""
+    """Loudness of the low, middle and high sounds -> light on at a beat, off between two beats, at any volume.
+    What counts is how suddenly something gets louder (on a logarithmic scale, so loud, compressed music works too). When the
+    last seconds repeat evenly, the beats are timed ahead from that; else the light follows the single hits."""
     REST = 0.34                                 # at most three beats a second: faster flashing is harmful to some people
     ON = 0.15                                   # seconds of light at a beat
+    LEAD = 0.03                                 # the way to the lamp takes this long
+    WEIGHT = (0.5, 1.0, 0.5, 1.0)
+    PRESS = 1.5                                 # how much quiet sounds are lifted
+    KEEP = 280                                  # steps looked back: 7 seconds
 
     def __init__(self):
-        self.high, self.low, self.mean, self.was, self.period = 0.01, 0.0, 0.0, 0.0, 0.0
-        self.since, self.quiet, self.playing, self.missed, self.count = 9.0, 9.0, False, 0, 0
-        self.rises = collections.deque(maxlen=240)          # how much louder it got, 6 seconds
+        self.since, self.quiet, self.playing = 9.0, 9.0, False
+        self._reset()
 
-    def step(self, bass, loud):
+    def _reset(self):
+        self.top, self.was = [1e-4] * 4, [0.0] * 4
+        self.rises = collections.deque(maxlen=self.KEEP)
+        self.mean, self.dev, self.period, self.next, self.count = 0.0, 0.1, 0.0, 0.0, 0
+
+    def step(self, low, mid, high, loud):
         """One step every LIVE_STEP seconds -> (brightness, True at a beat)."""
         self.since += LIVE_STEP
         if loud < 0.002:
-            self.quiet += LIVE_STEP; self.was = 0.0
-            if self.quiet > 0.7:                # nothing is playing
-                self.playing = False; self.rises.clear(); self.period = 0.0
-            return self._light(), False
+            self.quiet += LIVE_STEP
+            if self.quiet > 0.7 and self.playing:                # nothing is playing
+                self.playing = False; self._reset()
+            low = mid = high = loud = 0.0
+        else:
+            self.playing, self.quiet = True, 0.0
         if not self.playing:
-            self.high, self.low, self.mean, self.missed = 0.0, bass, bass, 0
-        self.playing, self.quiet = True, 0.0
-        e = bass + 0.1 * loud
-        self.high = max(e, self.high + (self.mean - self.high) * 0.006)
-        self.low = min(e, self.low + (self.mean - self.low) * 0.012)
-        span = max(self.high - self.low, 0.15 * self.high, 0.001)
-        rise = max(0.0, e - self.was) / span
-        self.rises.append(rise)
-        v = (e - self.low) / span
-        hit = self.since >= self.REST and (v > 0.35 and rise > 0.22 or v > 0.5 and rise > 0 and e - self.mean > 0.2 * span)
-        self.mean += (e - self.mean) * 0.14; self.was = e
-        self.count += 1
-        if self.count % 20 == 0:
+            return self._light(), False
+        rise = 0.0
+        for n, v in enumerate((low, mid, high, loud)):
+            self.top[n] = max(v, self.top[n] * 0.9985, 1e-4)
+            c = math.log1p(self.PRESS * v / self.top[n]) / math.log1p(self.PRESS)
+            rise += self.WEIGHT[n] * max(0.0, c - self.was[n]) * (0.2 + 0.8 * v / self.top[n]); self.was[n] = c        # a big hit counts more
+        hit = rise > 0.1 and rise > self.mean + 1.8 * self.dev
+        self.mean += (rise - self.mean) * 0.02; self.dev += (abs(rise - self.mean) - self.dev) * 0.02
+        self.rises.append(rise); self.count += 1
+        if self.count % 16 == 0:
             self._find()
-        p = self.period
-        if p and hit and self.since < 0.8 * p and self.missed < 3:
-            hit = False                         # between two beats
+        if self.period:
+            self.next -= LIVE_STEP
+            hit = self.next <= self.LEAD
+            if hit:
+                self.next += self.period
+        if hit and self.since < self.REST:
+            hit = False
         if hit:
-            self.since, self.missed = 0.0, 0
-        elif p and self.missed < 8 and self.since >= 1.1 * p:
-            hit = True; self.since -= p; self.missed += 1
+            self.since = 0.0
         return self._light(), hit
 
     def _light(self):
@@ -19249,25 +19259,50 @@ class LiveBeat:
         return 1.0 if t <= 0 else max(0.0, 1 - t / 0.06)
 
     def _find(self):
-        """The time between two beats: the shift at which the last seconds fit themselves best."""
+        """The time between two beats and when the next one comes; period 0 when nothing repeats evenly."""
         x = list(self.rises); n = len(x)
-        if n < 120:
+        if n < 110:
             return
-        m = sum(x) / n; x = [v - m for v in x]
-        power = sum(v * v for v in x) / n or 1
-        fit = {k: sum(a * b for a, b in zip(x, x[k:])) / (n - k) / power for k in range(13, 34)}
-        k = max(range(14, 33), key=lambda q: fit[q] + 0.5 * max(fit[q - 1], fit[q + 1]))
-        half = max((q for q in (k // 2, k // 2 + 1) if q in fit and q > 13), key=fit.get, default=k)
-        if fit[half] > 0.6 * fit[k]:            # every second beat fits as well: the shorter one is meant
-            k = half
-        if fit[k] + max(fit[k - 1], fit[k + 1]) < 0.25:
-            self.period = 0.0                   # no steady beat: only what is heard
+        x = [a / 2 + b + c / 2 for a, b, c in zip([0.0] + x, x, x[1:] + [0.0])]        # a hit may be one step early or late
+        m = sum(x) / n; y = [v - m for v in x]
+        power = sum(v * v for v in y) / n
+        if power < 1e-6:
+            self.period = 0.0
             return
-        w = [(q, max(0.0, fit[q])) for q in (k - 1, k, k + 1)]
-        new = sum(q * v for q, v in w) / max(sum(v for _q, v in w), 1e-9) * LIVE_STEP
-        if new < self.REST + 0.03:              # very fast music: every second beat
-            new *= 2
-        self.period = new if abs(new - self.period) > 0.06 else self.period * 0.7 + new * 0.3
+        fit = {k: sum(map(operator.mul, y, y[k:])) / (n - k) / power for k in range(12, min(82, n // 2))}
+        good = {k: (fit[k] + 0.5 * max(fit.get(q, 0.0) for q in (2 * k - 1, 2 * k, 2 * k + 1)))
+                * math.exp(-0.5 * (math.log2(k / 20) / 0.8) ** 2) for k in range(13, 41) if k + 1 in fit}
+        k = max(good, key=good.get)
+        if fit[k] < (0.12 if self.period else 0.2):
+            self.period = 0.0
+            return
+        # the exact length: which one puts most of the hits of the last seconds on the beat, and where they are then
+        best = None
+        for q in range(-8, 9):
+            p = k + q / 8
+            for back in range(int(p + 0.999)):                   # the last beat was this many steps ago
+                at, s, c, w = n - 1 - back, 0.0, 0.0, 1.0
+                while at >= 0:
+                    s += w * x[int(at + 0.5)]; c += w; w *= 0.93; at -= p
+                s /= c
+                if self.period:                                  # no jumping between two that are nearly as good
+                    d = abs((p - back) * LIVE_STEP - self.next) % (p * LIVE_STEP)
+                    if min(d, p * LIVE_STEP - d) < 0.06:
+                        s *= 1.2
+                if best is None or s > best[0]:
+                    best = s, p, back
+        _s, p, back = best
+        period, new = p * LIVE_STEP, (p - back) * LIVE_STEP
+        if period < self.REST + 0.02:                            # very fast music: every second beat
+            period *= 2
+            if self.period and abs(new - self.next) > period / 4:
+                new += period / 2
+        if new <= self.LEAD:
+            new += period
+        # just flashed for this very beat: the next one is a whole period away
+        if self.since < 0.12 and new < 0.12:
+            new += period
+        self.period, self.next = period, new
 
     def tempo(self):
         """Beats a minute, 0 when it is not known."""
@@ -19275,23 +19310,26 @@ class LiveBeat:
 
 
 def live_loudness(samples, channels, rate):
-    """(bass, loudness) 0..1 of float samples (array 'f'). Averages over 1/200 s keep only the low sounds."""
+    """(low, middle, high sounds, loudest sample) 0..1 of float samples (array 'f')."""
     one = samples[0::channels]
-    n = max(1, rate // 200)
-    if not one:
-        return 0.0, 0.0
-    parts = [sum(one[i:i + n]) / n for i in range(0, len(one) - n + 1, n)]
-    bass = math.sqrt(sum(v * v for v in parts) / len(parts)) if parts else 0.0
-    return min(1.0, bass * 1.4), min(1.0, max(max(one), -min(one)))
+    n = max(1, rate // 4000)
+    y = [sum(one[i:i + n]) / n for i in range(0, len(one) - n + 1, n)]      # 4000 values a second are enough
+    if len(y) < 20:
+        return 0.0, 0.0, 0.0, max(map(abs, one), default=0.0)
+    low = [sum(y[i:i + 20]) / 20 for i in range(0, len(y) - 19, 20)]
+    mid = [sum(y[i:i + 4]) / 4 for i in range(0, len(y) - 3, 4)]
+    rms = lambda v: math.sqrt(sum(q * q for q in v) / len(v)) if v else 0.0
+    step = lambda v: rms(list(map(operator.sub, v[1:], v)))
+    return rms(low), step(mid), step(y), min(1.0, max(max(one), -min(one)))
 
 
 class LiveSound:
-    """What the PC is playing: (bass, loudness) since the last question. Used by one thread only."""
+    """What the PC is playing: (low, middle, high, loudness) since the last question. Used by one thread only."""
 
     def __init__(self):
         self.client = self.cap = self.proc = None
-        self.dev, self.look, self.box = None, 0.0, [0.0, 0.0]
-        self.held, self.held_at = (0.0, 0.0), 0.0
+        self.dev, self.look, self.box = None, 0.0, (0.0,) * 4
+        self.held, self.held_at = (0.0,) * 4, 0.0
 
     def read(self):
         if not IS_WIN:
@@ -19305,7 +19343,7 @@ class LiveSound:
             elif self.dev is None or spk.id != self.dev:
                 self.close(); self._open(spk)
         if self.cap is None:
-            return 0.0, 0.0
+            return (0.0,) * 4
         a = array.array("f")
         try:
             for _ in range(100):
@@ -19319,7 +19357,7 @@ class LiveSound:
             self.close(); self.look = now + 1
         if a:
             self.held, self.held_at = live_loudness(a, *self.fmt), now
-        return self.held if now - self.held_at < 0.06 else (0.0, 0.0)     # the sound comes in portions
+        return self.held if now - self.held_at < 0.06 else (0.0,) * 4     # the sound comes in portions
 
     def _open(self, spk):
         from pycaw.api.audioclient import IAudioClient
@@ -19351,7 +19389,7 @@ class LiveSound:
                                                   "--latency-msec=20", "--client-name=Kheta Tool live"], stdout=subprocess.PIPE,
                                                  stderr=subprocess.DEVNULL, env=_headset_env())
                     threading.Thread(target=self._pump, args=(self.proc,), daemon=True).start()
-        return tuple(self.box) if now - self.held_at < 0.1 else (0.0, 0.0)
+        return tuple(self.box) if now - self.held_at < 0.1 else (0.0,) * 4
 
     def _pump(self, proc):
         while True:
@@ -19359,7 +19397,7 @@ class LiveSound:
             if not data:
                 return
             a = array.array("h", data[:len(data) // 2 * 2])
-            self.box = list(live_loudness(array.array("f", (v / 32768 for v in a)), 1, 12000)); self.held_at = time.monotonic()
+            self.box = (live_loudness(array.array("f", (v / 32768 for v in a)), 1, 12000)); self.held_at = time.monotonic()
 
     def close(self):
         if self.client is not None:
