@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.22.1"
+__version__ = "2.23.0"
 
 
 # ==============================================================================
@@ -19216,7 +19216,7 @@ import urllib.request
 
 import psutil
 from PySide6.QtCore import QObject, QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap, QRadialGradient
+from PySide6.QtGui import QBrush, QColor, QFont, QIcon, QImage, QPainter, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
 
 LIVE_MODES = {"off": "Kikapcsolva", "music": "Zene"}
@@ -19661,6 +19661,7 @@ class _WinMedia:
                      ("RoGetActivationFactory", (P, P, P))):
             getattr(self.c, f).argtypes = a
         self.info = uuid.UUID("00000036-0000-0000-c000-000000000046").bytes_le
+        self.stream = uuid.UUID("0000000c-0000-0000-c000-000000000046").bytes_le
         self.c.RoInitialize(1)
         s, f = P(), P()
         self.c.WindowsCreateString(self.NAME, len(self.NAME), ctypes.byref(s))
@@ -19733,12 +19734,51 @@ class _WinMedia:
                     title, artist = (self._text(m, 6), self._text(m, 9)) if m else ("", "")
                 finally:
                     self._drop(m)
-                out.append({"app": self._text(s, 6), "playing": st == 4, "title": title, "artist": artist})
+                out.append({"app": self._text(s, 6), "playing": st == 4, "title": title, "artist": artist, "time": self._time(s, st == 4)})
             except OSError:                     # the player was closed just now
                 pass
             finally:
                 self._drop(s)
         return out
+
+    def _time(self, s, playing):
+        """(position, length) in seconds."""
+        t = self._get(s, 8)
+        try:
+            a, b, pos, told = (self._get(t, n, kind=ctypes.c_int64).value / 1e7 for n in (6, 7, 10, 11))
+        finally:
+            self._drop(t)
+        if playing and told > 0:                # the player tells its position only now and then
+            pos += max(0.0, time.time() + 11644473600 - told)
+        return max(0.0, min(pos, b) - a), b - a
+
+    def cover(self, app):
+        """The picture of the song, as the bytes of an image file."""
+        for s in self._sessions():
+            held = [s]
+
+            def own(p):
+                held.append(p)
+                return p
+            try:
+                if self._text(s, 6) != app or not (m := own(self._wait(self._get(s, 7)))) or not (ref := own(self._get(m, 15))):
+                    continue
+                if not (raw := own(self._wait(self._get(ref, 6)))):
+                    continue
+                f = ctypes.c_void_p()
+                if ctypes.WinDLL("shcore").CreateStreamOverRandomAccessStream(raw, self.stream, ctypes.byref(f)) < 0:
+                    continue
+                own(f); out, buf, got = b"", ctypes.create_string_buffer(65536), ctypes.c_uint32()
+                while len(out) < 8 << 20:
+                    self._call(f, 3, ctypes.cast(buf, ctypes.c_void_p), 65536, ctypes.c_void_p(ctypes.addressof(got)))
+                    if not got.value:
+                        break
+                    out += buf.raw[:got.value]
+                return out
+            finally:
+                for p in reversed(held):
+                    self._drop(p)
+        return b""
 
     def press(self, app, key):
         for s in self._sessions():
@@ -19761,10 +19801,17 @@ class _LinuxMedia:
             raise OSError("no playerctl")
 
     def read(self):
-        r = subprocess.run(["playerctl", "-a", "metadata", "--format", "{{playerInstance}}\t{{status}}\t{{artist}}\t{{title}}"],
+        r = subprocess.run(["playerctl", "-a", "metadata", "--format", "{{playerInstance}}\t{{status}}\t{{position}}\t{{mpris:length}}\t{{mpris:artUrl}}\t{{artist}}\t{{title}}"],
                            capture_output=True, text=True, timeout=3).stdout
-        rows = [x.split("\t", 3) for x in r.splitlines() if x.count("\t") >= 3]
-        return [{"app": a, "playing": st == "Playing", "title": t, "artist": who} for a, st, who, t in rows]
+        rows = [x.split("\t", 6) for x in r.splitlines() if x.count("\t") >= 6]
+        sec = lambda x: int(x) / 1e6 if x.isdigit() else 0.0
+        self.art = {x[0]: x[4] for x in rows}
+        return [{"app": a, "playing": st == "Playing", "title": t, "artist": who, "time": (sec(pos), sec(n))} for a, st, pos, n, _u, who, t in rows]
+
+    def cover(self, app):
+        from urllib.parse import unquote, urlparse
+        u = urlparse(self.art.get(app, ""))     # a picture on the disk only, nothing is downloaded
+        return Path(unquote(u.path)).read_bytes() if u.scheme == "file" else b""
 
     def press(self, app, key):
         subprocess.run(["playerctl", "-p", app, self.KEYS[key]], capture_output=True, timeout=3)
@@ -19781,6 +19828,7 @@ class LiveMedia(QObject):
     def __init__(self, win):
         super().__init__(win)
         self.win, self.users, self.thread, self.now, self.works = win, set(), None, dict(self.NONE), None
+        self.time, self.art, self.art_of = (0.0, 0.0, 0.0), b"", None        # position, length, when; picture and its song
         self.jobs, self.wake, self.end = queue.SimpleQueue(), threading.Event(), None
 
     def need(self, who, on):
@@ -19798,6 +19846,28 @@ class LiveMedia(QObject):
     def source(self):
         return self.win.cfg["live"].get("source", "auto")
 
+    def position(self):
+        """(position, length) at this moment, or None."""
+        pos, n, at = self.time
+        if not 0 < n < 86400:                   # unknown, or a live stream
+            return None
+        return min(n, pos + (time.monotonic() - at if self.now["playing"] else 0)), n
+
+    def _cover(self, reader, tries):
+        """The picture follows the title a little later, so it is asked a few times."""
+        song = self.now["app"], self.now["title"], self.now["artist"]
+        if self.art_of != song:
+            self.art_of, tries = song, 4
+        if tries and "orb" in self.users:
+            tries -= 1
+            try:
+                new = reader.cover(song[0]) if song[0] else b""
+            except (OSError, ValueError):
+                new = b""
+            if new != self.art and (new or not tries):
+                self.art = new; self.changed.emit()
+        return tries
+
     def silent(self):
         """A player was chosen and it is not playing: other sounds of the PC do not count."""
         return bool(self.works) and self.source() != "auto" and not self.now["playing"]
@@ -19813,7 +19883,7 @@ class LiveMedia(QObject):
         return next((x for x in found if x["playing"]), found[0] if found else dict(self.NONE))
 
     def _run(self, end):
-        reader = None
+        reader, tries, self.art_of = None, 0, None
         try:
             try:
                 reader = _WinMedia() if IS_WIN else _LinuxMedia()
@@ -19826,9 +19896,11 @@ class LiveMedia(QObject):
                     now = self.pick(reader.read())
                 except (OSError, subprocess.SubprocessError):
                     now = dict(self.NONE)
+                now = dict(now); self.time = (*now.pop("time", (0.0, 0.0)), time.monotonic())
                 if now != self.now or not self.works:
                     self.now, self.works = now, True
                     self.changed.emit()
+                tries = self._cover(reader, tries)
                 self.wake.wait(1); self.wake.clear()
         except RuntimeError:                    # the window is gone
             pass
@@ -19856,7 +19928,7 @@ def open_player(app, url):
 class MediaRow(QWidget):
     """What plays, with previous / play / next."""
 
-    def __init__(self, media, name):
+    def __init__(self, media, name, text=True):
         super().__init__()
         self.media, self.name = media, name
         h = QHBoxLayout(self); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(8)
@@ -19867,6 +19939,7 @@ class MediaRow(QWidget):
             b.clicked.connect(lambda _=False, k=key: media.press(k)); h.addWidget(b); self.b[key] = b
         self.text = QLabel(); self.text.setTextFormat(Qt.PlainText); h.addWidget(self.text, 1)
         self.text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        self.text.setVisible(text)
         media.changed.connect(self.show_now); self.show_now()
 
     def show_now(self):
@@ -19894,10 +19967,12 @@ class LiveOrb(QWidget):
         self.setAttribute(Qt.WA_DeleteOnClose); self.setAttribute(Qt.WA_QuitOnClose, False); self.setAttribute(Qt.WA_OpaquePaintEvent)
         self.setWindowTitle("Kheta Tool – lüktető gömb"); self.setMouseTracking(True); self.setGeometry(screen.geometry())
         self.size_, self.ring, self.rgb, self.was, self.old = 0.0, 1.0, [124.0, 92.0, 255.0], -1, QRect()
-        self.at = time.monotonic()
+        self.at, self.sec = time.monotonic(), -1
+        self.cover, self.cover_of, self.words = None, None, None
+        live.media.changed.connect(self._song)
         self.bar = QFrame(self); self.bar.setStyleSheet("QFrame{background:#1b1b1d; border-radius:12px;} QLabel{color:#ededed;}")
         h = QHBoxLayout(self.bar); h.setContentsMargins(16, 8, 16, 8); h.setSpacing(16)
-        h.addWidget(MediaRow(live.media, "orb"), 1)
+        h.addWidget(MediaRow(live.media, "orb", text=False)); h.addStretch(1)
         b = _btn("Bezárás (Esc)", fn=self.close); b.setFocusPolicy(Qt.TabFocus); h.addWidget(b)
         self.hide_t = QTimer(self); self.hide_t.setSingleShot(True); self.hide_t.setInterval(3000); self.hide_t.timeout.connect(self._quiet)
         self.t = QTimer(self); self.t.setTimerType(Qt.PreciseTimer); self.t.setInterval(16); self.t.timeout.connect(self._step)
@@ -19916,7 +19991,7 @@ class LiveOrb(QWidget):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
-        w = min(720, self.width() - 48); self.bar.setGeometry((self.width() - w) // 2, self.height() - 88, w, 56); self.update()
+        w = 320; self.bar.setGeometry((self.width() - w) // 2, self.height() - 72, w, 56); self._song(); self.update()
 
     def _quiet(self):
         if self.bar.underMouse():
@@ -19949,14 +20024,42 @@ class LiveOrb(QWidget):
         self.rgb = [a + (b - a) * c for a, b in zip(self.rgb, rgb)]
         self.ring = min(1.0, self.ring + dt / 0.6)
         new = self._area(); self.update(new.united(self.old)); self.old = new
+        if int(now * 2) != self.sec:            # the time line, twice a second
+            self.sec = int(now * 2); self.update(self._line())
+
+    def _song(self):
+        """Title and performer painted once for every song, and its picture cut round."""
+        n, m = self.live.media.now, min(self.width(), self.height())
+        if self.live.media.art is not self.cover_of:
+            self.cover_of = self.live.media.art; im = QImage.fromData(self.cover_of) if self.cover_of else QImage(); self.cover = None
+            if not im.isNull():
+                a = min(im.width(), im.height()); d = 512
+                im = im.copy((im.width() - a) // 2, (im.height() - a) // 2, a, a).scaled(d, d, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+                o = QImage(d, d, QImage.Format_ARGB32_Premultiplied); o.fill(Qt.transparent)
+                p = QPainter(o); p.setRenderHint(QPainter.Antialiasing); p.setPen(Qt.NoPen); p.setBrush(QBrush(im)); p.drawEllipse(1, 1, d - 2, d - 2); p.end()
+                self.cover = o
+        w, k = int(self.width() * 0.8), self.devicePixelRatioF()
+        px = QPixmap(int(w * k), int(m * 0.12 * k)); px.setDevicePixelRatio(k); px.fill(Qt.transparent); p = QPainter(px)
+        for text, top, high, size, weight, color in ((n["title"], 0, 0.07, 0.044, QFont.DemiBold, "#ffffff"), (n["artist"], 0.07, 0.045, 0.024, QFont.Normal, "#b8b8bd")):
+            f = QFont(self.font()); f.setPixelSize(max(12, int(m * size))); f.setWeight(weight); p.setFont(f); p.setPen(QColor(color))
+            p.drawText(QRectF(0, m * top, w, m * high), Qt.AlignCenter, p.fontMetrics().elidedText(text, Qt.ElideRight, w))
+        p.end(); self.words = px; self.update()
+
+    def _mid(self):
+        return self.width() / 2, self.height() * 0.4
+
+    def _line(self):
+        """Where the time line is, with room for its numbers."""
+        m = min(self.width(), self.height()); w = int(m * 0.56)
+        return QRect((self.width() - w) // 2 - 80, int(self.height() * 0.895), w + 160, 28)
 
     def _radius(self):
         return min(self.width(), self.height()) * (0.2 + 0.09 * self.size_)
 
     def _area(self):
-        m = min(self.width(), self.height())
+        m, (cx, cy) = min(self.width(), self.height()), self._mid()
         r = int(max(self._radius() * 1.55, m * 0.46 * self.ring if self.ring < 1 else 0)) + 6
-        return QRect(self.width() // 2 - r, self.height() // 2 - r, 2 * r, 2 * r)
+        return QRect(int(cx) - r, int(cy) - r, 2 * r, 2 * r)
 
     def _ball(self):
         """The ball and its glow, painted small and drawn larger: soft edges need no more, and it is several times quicker."""
@@ -19974,7 +20077,7 @@ class LiveOrb(QWidget):
 
     def paintEvent(self, e):
         p = QPainter(self); p.fillRect(e.rect(), Qt.black)
-        cx, cy, r = self.width() / 2, self.height() / 2, self._radius() * 1.55
+        (cx, cy), r = self._mid(), self._radius() * 1.55
         p.setRenderHint(QPainter.SmoothPixmapTransform); p.drawImage(QRectF(cx - r, cy - r, 2 * r, 2 * r), self._ball())
         if self.ring < 1:                       # a wave runs out at every beat
             q = min(self.width(), self.height()) * 0.46 * self.ring
@@ -19982,6 +20085,19 @@ class LiveOrb(QWidget):
                 p.setRenderHint(QPainter.Antialiasing)
                 p.setPen(QPen(QColor(*(int(v) for v in self.rgb), int(150 * (1 - self.ring))), 3)); p.setBrush(Qt.NoBrush)
                 p.drawEllipse(QPointF(cx, cy), q, q)
+        if self.cover is not None:              # inside the ball, a thick rim keeps the colour of the lights
+            q = r / 1.55 * 0.8; p.drawImage(QRectF(cx - q, cy - q, 2 * q, 2 * q), self.cover)
+        if self.words is not None:
+            p.drawPixmap(int(self.width() * 0.1), int(self.height() * 0.765), self.words)
+        at, box = self.live.media.position(), self._line()
+        if at and e.rect().intersects(box):
+            p.setRenderHint(QPainter.Antialiasing); p.setPen(Qt.NoPen); x, w, y = box.x() + 80, box.width() - 160, box.center().y() - 2
+            p.setBrush(QColor("#38383c")); p.drawRoundedRect(QRectF(x, y, w, 4), 2, 2)
+            p.setBrush(QColor(*(int(v) for v in self.rgb))); p.drawRoundedRect(QRectF(x, y, max(4, w * at[0] / at[1]), 4), 2, 2)
+            f = QFont(self.font()); f.setPixelSize(14); p.setFont(f); p.setPen(QColor("#b8b8bd"))
+            clock = lambda t: f"{int(t) // 3600}:{int(t) // 60 % 60:02}:{int(t) % 60:02}" if at[1] >= 3600 else f"{int(t) // 60}:{int(t) % 60:02}"
+            p.drawText(QRectF(box.x(), box.y(), 68, box.height()), Qt.AlignRight | Qt.AlignVCenter, clock(at[0]))
+            p.drawText(QRectF(box.right() - 67, box.y(), 68, box.height()), Qt.AlignLeft | Qt.AlignVCenter, clock(at[1]))
 
 
 class LiveLights(QObject):
@@ -20190,6 +20306,8 @@ class LiveCard(QFrame):
         self.keys = list(LIVE_MODES)
         grid, self.modes = chip_grid(list(LIVE_MODES.values()), 2, 0); self.modes.setParent(self)
         self.modes.idClicked.connect(lambda i: self.live.start(self.keys[i])); l.addLayout(grid)
+        self.body = QWidget(); l.addWidget(self.body)          # everything else: only while it is on
+        l = QVBoxLayout(self.body); l.setContentsMargins(0, 0, 0, 0); l.setSpacing(12)
         c = self.live.cfg
         r, self.bri = labeled_slider("Fényerő", 5, 100, c.get("brightness", 100), "%"); l.addLayout(r)
         self.bri.valueChanged.connect(lambda v: self._set("brightness", v))
@@ -20238,7 +20356,7 @@ class LiveCard(QFrame):
 
     def show_state(self):
         self.modes.button(self.keys.index(self.live.mode)).setChecked(True)
-        self.ball.setVisible(self.live.mode == "music")
+        self.ball.setVisible(self.live.mode == "music"); self.body.setVisible(self.live.mode != "off")
         names = [tr(s.name) for s in self.live.sinks.values() if not s.error]
         lost = [tr(s.name) for s in self.live.sinks.values() if s.error]
         self.who.setText("" if self.live.mode == "off" else
