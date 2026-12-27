@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.20.4"
+__version__ = "2.20.5"
 
 
 # ==============================================================================
@@ -2364,7 +2364,17 @@ if IS_WIN:
                     _hid_names[key] = tuple(got)
             maker, name = _hid_names.get(key, ("", ""))
             return {"path": path.encode("utf-8"), "vendor_id": a.vid, "product_id": a.pid, "usage_page": c.page, "usage": c.usage,
-                    "feature_len": c.rest[2], "manufacturer_string": maker, "product_string": name}
+                    "feature_len": c.rest[2], "output_len": c.rest[1], "manufacturer_string": maker, "product_string": name}
+        finally:
+            _hid_k32.CloseHandle(f)
+
+    def hid_set_output(path, packet):
+        """Sends an output report through the control channel (HidD_SetOutputReport), for devices that refuse a plain write."""
+        f = _hid_k32.CreateFileW(path.decode("utf-8"), 0xC0000000, 3, None, 3, 0, None)
+        if f in (None, ctypes.c_void_p(-1).value):
+            return False
+        try:
+            return bool(_hid_dll.HidD_SetOutputReport(ctypes.c_void_p(f), ctypes.c_char_p(bytes(packet)), ctypes.c_uint32(len(packet))))
         finally:
             _hid_k32.CloseHandle(f)
 
@@ -2525,28 +2535,49 @@ def evision_packet(command, offset=0, data=b"", size=None):
     return bytes(buf)
 
 
-def evision_send(h, packet):
+def evision_error(h, step, answer=b""):
+    """The message carries what is needed to find the cause from a screenshot: model, step, the first bytes of the answer."""
+    ids = _evision_ids.get(id(h), "")
+    return KeyboardError("A billentyűzet nem fogadta a parancsot." + f" ({ids} · {step} · {bytes(answer[:8]).hex() or '-'})")
+
+
+_evision_ids, _evision_paths = {}, {}      # id of an open device -> "VID:PID" / its path
+
+
+def evision_send(h, packet, wait=0.5):
+    """Sends a packet and returns the keyboard's answer to it; b"" when there is none."""
+    for _ in range(16):                        # late answers of earlier packets
+        if not h.read(64, 1):
+            break
     if h.write(packet) < 0:
-        raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
-    for _ in range(8):                         # the keyboard answers every packet; wait for it so they stay in step
-        answer = bytes(h.read(64, 300) or b"")
-        if not answer or answer[0] == 0x04:    # other reports (key presses) may come in between
-            return answer
-    return b""
+        path = _evision_paths.get(id(h))
+        if not (IS_WIN and path and hid_set_output(path, packet)):
+            raise evision_error(h, f"w{packet[3]:02x}")
+    last, end = b"", time.monotonic() + wait
+    while time.monotonic() < end:              # it answers every packet; wait for it so they stay in step
+        answer = bytes(h.read(64, max(1, int((end - time.monotonic()) * 1000))) or b"")
+        if answer and answer[0] == 0x04:       # other reports (key presses) may come in between
+            last = answer
+            if answer[3:4] == packet[3:4] and (packet[3] in (0x01, 0x02) or answer[5:7] == packet[5:7]):
+                break
+    return last
 
 
 def evision_read(h, offset, size):
     """Bytes of the keyboard's settings memory; b"" when it does not answer this question."""
     packet = evision_packet(0x05, offset, size=size)
     a = evision_send(h, packet)
-    good = len(a) >= 8 + size and a[1:4] == packet[1:4] and a[5:7] == packet[5:7] and a[7] == 0 and a[4] == size
+    good = len(a) >= 8 + size and a[3] == 0x05 and a[5:7] == packet[5:7] and a[7] == 0 and a[4] == size
     return a[8:8 + size] if good else b""
 
 
 def evision_write(h, offset, data):
-    a = evision_send(h, evision_packet(0x06, offset, data))
-    if len(a) < 8 or a[3] != 0x06 or a[5:7] != bytes([offset & 0xFF, offset >> 8]) or a[7]:
-        raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
+    """Writes to the memory. The answer may be late or missing although it was written: then the memory itself decides."""
+    a = evision_send(h, evision_packet(0x06, offset, data), 1.5)
+    if len(a) >= 8 and a[3] == 0x06 and a[5:7] == bytes([offset & 0xFF, offset >> 8]) and not a[7]:
+        return
+    if evision_read(h, offset, len(data)) != bytes(data):
+        raise evision_error(h, f"06@{offset:02x}", a)
 
 
 def evision_is_v2(h, ids):
@@ -2579,28 +2610,48 @@ def evision_apply(info, effect, brightness, speed, color_index, rgb):
         random_flag = 1
     direction = 1 if effect in (9,) else 0
     level = (LEVEL_MAX if brightness else 0) if effect == STEADY else brightness      # steady: brightness is in the colour
+    data = bytes([mode, level, max(0, 4 - speed), direction, random_flag, r, g, b])
+    ids = info["vendor_id"], info["product_id"]
+    # some models show the vendor page on more than one channel: the ones that take 64 byte packets come first
+    ways = sorted((d for d in hid_list(*ids) if d["usage_page"] == evision_PAGE), key=lambda d: d.get("output_len", 64) != 64) or [info]
+    error = None
+    for path in dict.fromkeys(d["path"] for d in ways):
+        try:
+            return _evision_set(path, ids, data)
+        except (KeyboardError, OSError) as x:
+            error = error or x
+    raise error
+
+
+def _evision_set(path, ids, data):
     h = hid.device()
-    h.open_path(info["path"])
+    h.open_path(path)
+    _evision_ids[id(h)], _evision_paths[id(h)] = f"{ids[0]:04X}:{ids[1]:04X}", path
     try:
         try:
             evision_send(h, evision_packet(0x01))
-            data = [mode, level, max(0, 4 - speed), direction, random_flag, r, g, b]
-            if evision_is_v2(h, (info["vendor_id"], info["product_id"])):
-                profile = evision_read(h, 0, 1)
-                if not profile:
-                    raise KeyboardError("A billentyűzet nem fogadta a parancsot.")
-                profile = profile[0]
+            if evision_is_v2(h, ids):
+                profile = evision_read(h, 0, 1) or evision_read(h, 0, 1)
+                profile = profile[0] if profile else 0
                 if profile > 2:
                     profile = 0
                     evision_write(h, 0, b"\0")
-                data[4] = 255 if random_flag else 0
-                evision_write(h, profile * 0x40 + 1, bytes(data + [0]))      # 0: colour offset
+                at = profile * 0x40 + 1
+                # the whole block of 18 bytes at once, like the programs these keyboards are known to work with
+                block = bytearray(evision_read(h, at, 18) or bytes(18))
+                block[:9] = data[:4] + bytes([255 if data[4] else 0]) + data[5:] + b"\0"      # 0: colour offset
+                evision_write(h, at, bytes(block))
             else:
-                evision_send(h, evision_packet(0x06, 0, bytes(data)))
-        finally:
-            evision_send(h, evision_packet(0x02))          # also after an error: the change is always closed
+                evision_send(h, evision_packet(0x06, 0, data))
+        except (KeyboardError, OSError):
+            try:
+                evision_send(h, evision_packet(0x02))      # also after an error: the change is always closed
+            except (KeyboardError, OSError):
+                pass                                       # the first error tells the cause
+            raise
+        evision_send(h, evision_packet(0x02))
     finally:
-        h.close()
+        _evision_ids.pop(id(h), None); _evision_paths.pop(id(h), None); h.close()
 
 
 _keyboard_lock = __import__("threading").Lock()
