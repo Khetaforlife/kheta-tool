@@ -1,6 +1,7 @@
 // Kheta Tool's own sensor reader: no window, no tray icon. It reads the PC's sensors through LibreHardwareMonitorLib
 // (MPL-2.0, the unmodified library) and answers GET /data.json on 127.0.0.1 with the tree Kheta Tool understands.
 //  - measures only when it is asked (at most once a second), rarely in between so that the maximums stay right
+//  - GET /fps.json: frames per second of the running programs, counted only while somebody asks (see Fps below)
 //  - closes itself when Kheta Tool is no longer running
 // Built by build.ps1 with the C# compiler that is part of Windows (C# 5 syntax only).
 using System;
@@ -12,13 +13,155 @@ using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 using LibreHardwareMonitor.Hardware;
 
 [assembly: AssemblyTitle("Kheta Tool sensors")]
 [assembly: AssemblyProduct("Kheta Tool")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+
+// Frames per second: Windows itself reports every finished frame (event tracing). Nothing is put into the games. Direct3D
+// tells it through DXGI / D3D9, the rest (OpenGL, Vulkan) through the graphics kernel. Only the process id and the time of an
+// event are read. The session exists while the number is asked for, and ends 15 seconds after the last question.
+static class Fps
+{
+    const string Name = "KhetaToolFps";
+    const long Second = 10000000;                            // of the event clock (100 ns)
+    static readonly Guid Dxgi = new Guid("ca11c036-0102-4a2d-a6ad-f03cfed5d3c9");
+    static readonly Guid D3d9 = new Guid("783aca0a-790e-4d7f-8451-aa850511c6b9");
+    static readonly Guid Kernel = new Guid("802ec45a-1e99-4b83-9920-87c98277ba9d");
+    static readonly object Gate = new object();
+    static readonly Stopwatch Clock = Stopwatch.StartNew();
+    static readonly Dictionary<int, Queue<long>> direct = new Dictionary<int, Queue<long>>(), kernel = new Dictionary<int, Queue<long>>();
+    static ulong session, trace;
+    static long asked, retry;
+    static OnEvent keep;                                     // the system holds only a pointer to it
+    static long latest;
+
+    delegate void OnEvent(IntPtr record);
+
+    [DllImport("advapi32", CharSet = CharSet.Unicode)] static extern int StartTraceW(out ulong handle, string name, IntPtr props);
+    [DllImport("advapi32", CharSet = CharSet.Unicode)] static extern int ControlTraceW(ulong handle, string name, IntPtr props, uint code);
+    [DllImport("advapi32")] static extern int EnableTraceEx2(ulong handle, ref Guid provider, uint code, byte level, ulong any, ulong all, uint wait, IntPtr par);
+    [DllImport("advapi32", CharSet = CharSet.Unicode, SetLastError = true)] static extern ulong OpenTraceW(IntPtr logfile);
+    [DllImport("advapi32")] static extern int ProcessTrace(ulong[] handles, uint count, IntPtr start, IntPtr end);
+    [DllImport("advapi32")] static extern int CloseTrace(ulong handle);
+
+    static IntPtr Zero(int size)
+    {
+        IntPtr p = Marshal.AllocHGlobal(size);
+        for (int i = 0; i < size; i++) Marshal.WriteByte(p, i, 0);
+        return p;
+    }
+
+    static IntPtr Props()                                    // EVENT_TRACE_PROPERTIES + room for the name
+    {
+        const int size = 120 + 512;
+        IntPtr p = Zero(size);
+        Marshal.WriteInt32(p, 0, size);
+        Marshal.WriteInt32(p, 40, 1);                        // clock: performance counter
+        Marshal.WriteInt32(p, 44, 0x20000);                  // WNODE_FLAG_TRACED_GUID
+        Marshal.WriteInt32(p, 48, 64);                       // KB a buffer
+        Marshal.WriteInt32(p, 64, 0x100);                    // real time, no file
+        Marshal.WriteInt32(p, 68, 1);                        // handed over every second
+        Marshal.WriteInt32(p, 116, 120);
+        return p;
+    }
+
+    static void Enable(Guid provider, ulong keyword, short id)
+    {
+        IntPtr ids = Zero(8), filter = Zero(16), par = Zero(48);     // only this one event reaches us
+        try
+        {
+            Marshal.WriteByte(ids, 0, 1); Marshal.WriteInt16(ids, 2, 1); Marshal.WriteInt16(ids, 4, id);
+            Marshal.WriteInt64(filter, 0, ids.ToInt64()); Marshal.WriteInt32(filter, 8, 6); Marshal.WriteInt32(filter, 12, unchecked((int)0x80000200));
+            Marshal.WriteInt32(par, 0, 2); Marshal.WriteIntPtr(par, 32, filter); Marshal.WriteInt32(par, 40, 1);
+            EnableTraceEx2(session, ref provider, 1, 5, keyword, 0, 0, par);
+        }
+        finally { Marshal.FreeHGlobal(ids); Marshal.FreeHGlobal(filter); Marshal.FreeHGlobal(par); }
+    }
+
+    static void Event(IntPtr r)
+    {
+        try
+        {
+            int id = (ushort)Marshal.ReadInt16(r, 40), pid = Marshal.ReadInt32(r, 12);
+            Dictionary<int, Queue<long>> to = id == 42 || id == 1 ? direct : id == 184 ? kernel : null;
+            if (to == null || pid <= 4) return;
+            long t = Marshal.ReadInt64(r, 16);
+            lock (Gate)
+            {
+                Queue<long> q;
+                if (!to.TryGetValue(pid, out q)) to[pid] = q = new Queue<long>();
+                q.Enqueue(t);
+                if (t > latest) latest = t;
+                while (t - q.Peek() > Second) q.Dequeue();
+            }
+        }
+        catch (Exception) { }
+    }
+
+    static void Start()                                      // inside the lock
+    {
+        IntPtr p = Props(), log = Zero(448), name = Marshal.StringToHGlobalUni(Name);
+        try
+        {
+            ControlTraceW(0, Name, p, 1);                    // left behind by a crash
+            Marshal.FreeHGlobal(p); p = Props();
+            if (StartTraceW(out session, Name, p) != 0) { session = 0; return; }
+            Enable(Dxgi, 0, 42); Enable(D3d9, 0, 1); Enable(Kernel, 0x8000000, 184);
+            keep = Event;
+            Marshal.WriteIntPtr(log, 8, name);
+            Marshal.WriteInt32(log, 28, 0x100 | 0x10000000);          // real time, event records
+            Marshal.WriteIntPtr(log, 424, Marshal.GetFunctionPointerForDelegate(keep));
+            trace = OpenTraceW(log);
+            if (trace == ulong.MaxValue) { trace = 0; End(); return; }
+            ulong mine = trace;
+            new Thread(() => ProcessTrace(new[] { mine }, 1, IntPtr.Zero, IntPtr.Zero)) { IsBackground = true, Priority = ThreadPriority.BelowNormal }.Start();
+        }
+        finally { Marshal.FreeHGlobal(p); Marshal.FreeHGlobal(log); Marshal.FreeHGlobal(name); }
+    }
+
+    static void End()                                        // inside the lock
+    {
+        if (session != 0)
+        {
+            IntPtr p = Props();
+            ControlTraceW(session, null, p, 1);
+            Marshal.FreeHGlobal(p); session = 0;
+        }
+        if (trace != 0) { CloseTrace(trace); trace = 0; }
+        direct.Clear(); kernel.Clear(); latest = 0;
+    }
+
+    public static void Stop() { lock (Gate) End(); }
+
+    public static void Rest() { lock (Gate) if (session != 0 && Clock.ElapsedMilliseconds - asked > 15000) End(); }
+
+    /// {"process id": frames per second, ...}
+    public static string Json()
+    {
+        lock (Gate)
+        {
+            asked = Clock.ElapsedMilliseconds;
+            if (session == 0 && asked >= retry) { retry = asked + 30000; Start(); }
+            var b = new StringBuilder("{");
+            foreach (var from in new[] { direct, kernel })
+                foreach (int pid in from.Keys.ToArray())
+                {
+                    Queue<long> q = from[pid];
+                    long last = q.Last();
+                    if (latest - last > 2 * Second || DateTime.UtcNow.ToFileTimeUtc() - last > 4 * Second) { from.Remove(pid); continue; }
+                    if (from == kernel && direct.ContainsKey(pid) || q.Count < 3 || last <= q.Peek()) continue;
+                    b.Append(b.Length > 1 ? "," : "").Append('"').Append(pid).Append("\":")
+                     .Append(((q.Count - 1) * (double)Second / (last - q.Peek())).ToString("F1", CultureInfo.InvariantCulture));
+                }
+            return b.Append('}').ToString();
+        }
+    }
+}
 
 static class KhetaSensors
 {
@@ -177,10 +320,11 @@ static class KhetaSensors
                     if (head.Contains("\r\n\r\n")) break;
                 }
                 // only this PC's own programs: a web page that points its name at 127.0.0.1 has another Host
-                bool ok = head.StartsWith("GET /data.json ") &&
+                bool fps = head.StartsWith("GET /fps.json ");
+                bool ok = (fps || head.StartsWith("GET /data.json ")) &&
                           head.IndexOf("\r\nHost: 127.0.0.1:" + Port + "\r\n", StringComparison.OrdinalIgnoreCase) > 0;
                 byte[] body = new byte[0];
-                if (ok) { asked = Clock.ElapsedMilliseconds; body = Measure(FreshMs); }
+                if (ok) { asked = Clock.ElapsedMilliseconds; body = fps ? Encoding.ASCII.GetBytes(Fps.Json()) : Measure(FreshMs); }
                 byte[] h = Encoding.ASCII.GetBytes("HTTP/1.1 " + (ok ? "200 OK" : "404 Not Found") +
                     "\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: " + body.Length +
                     "\r\nConnection: close\r\n\r\n");
@@ -208,8 +352,10 @@ static class KhetaSensors
             if (now - asked < AloneMs || ToolRuns()) seen = now;
             if (now - seen > AloneMs)
             {
+                Fps.Stop();
                 lock (Gate) { try { computer.Close(); } catch (Exception) { } Environment.Exit(0); }
             }
+            Fps.Rest();
             Measure(IdleMs);
         }
     }

@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.20.7"
+__version__ = "2.21.0"
 
 
 # ==============================================================================
@@ -207,6 +207,8 @@ settings_DEFAULTS = {
     "strips": [],  # WiFi/Bluetooth LED strips: [{"dev": Strip dict, "color", "brightness", "on", "in_combos"}]
     "eq": {"enabled": False, "gains": [0] * 10, "preset": "Sík", "device_only": True},
     "auto_update": True,
+    "live": {"mode": "off", "brightness": 100, "screen": 0, "colors": "cycle"},  # lights that follow the screen / the music
+    "battery": {"on": True, "limit": 20},  # tells when something runs low
     "overlay": {},  # on-screen display; defaults in monitor.OVERLAY_DEFAULTS
     "power": {"price": 36.0, "eff": 87},  # power meter: electricity price (Ft/kWh), power supply efficiency (%)
     "sensors_auto": False,  # start LibreHardwareMonitor (detailed temperatures) together with Kheta Tool
@@ -295,6 +297,34 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'Élő fény': 'Live light',
+    'Képernyő színe': 'Screen colour',
+    'Váltakozó színek': 'Changing colours',
+    'Az egységes szín': 'The common colour',
+    'Zene színe': 'Colour for the music',
+    'Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. A billentyűzet minden színt a saját memóriájába ír, ezért a kímélése miatt ritkán vált: a képernyőnél legfeljebb percenként, zenénél a saját lüktető effektje megy. A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem.': 'The devices that the combos also set take part. The keyboard writes every colour into its own memory, so it changes rarely to protect it: once a minute at most with the screen, and its own pulsing effect with music. Slow Bluetooth lamps follow only the colour, not the beat.',
+    'Most követi: {}.': 'Following now: {}.',
+    'Nem elérhető: {}.': 'Not reachable: {}.',
+    'Nincs olyan eszköz, amelynek a színe állítható.': 'There is no device whose colour can be set.',
+    'kontroller': 'controller',
+    'Az élő fény kikapcsolt, a beállított fények látszanak': 'The live light was turned off, the set lights are shown',
+    'Wayland alatt a programok nem olvashatják a képernyőt. X11-es munkamenetben működik.': 'Under Wayland programs cannot read the screen. It works in an X11 session.',
+    'Akkumulátorok': 'Batteries',
+    'Szóljon, ha valami merül': 'Tell me when something runs low',
+    'Ennél kevesebbnél': 'Below',
+    'Lekérdezés most': 'Ask now',
+    'Egér, billentyűzet, fejhallgató, kontroller és Bluetooth-eszköz, ha elárulja a töltöttségét. A program ötpercenként nézi meg.': 'Mouse, keyboard, headset, controller and Bluetooth device, if it tells its charge. Checked every five minutes.',
+    'Nincs olyan csatlakoztatott eszköz, amelyik elárulja a töltöttségét': 'No connected device tells its charge',
+    'Még nem kérdeztem le': 'Not asked yet',
+    'Merül: {}': 'Running low: {}',
+    'tölt': 'charging',
+    'Bluetooth-eszköz': 'Bluetooth device',
+    'Játékhoz': 'For games',
+    'FPS (az előtérben lévő program)': 'FPS (the program in front)',
+    'Ping (internet)': 'Ping (internet)',
+    'Az FPS-hez a program szenzormérőjének új változata kell, és futnia kell. Indítsd el egyszer a Kheta Tool telepítőjét, és engedélyezd a kiegészítők telepítését.': "FPS needs the new version of the program's sensor reader, and it has to run. Start the Kheta Tool setup once and allow the add-ons to be installed.",
+    'A közös (szinkron) világítás, az élő fény beállításai és a mentett kombók törlődnek.': 'The common (sync) lighting, the settings of the live light and the saved combos are deleted.',
+    'A hangkimenet formátuma ismeretlen.': 'The format of the sound output is unknown.',
     'nem áll vissza középre, koszos vagy hibás lehet': 'does not return to the middle, it may be dirty or faulty',
     'A DPI-jelző fénye illjen a színhez': 'The DPI light fits the colour',
     'A csíkon lévő kis fény a DPI-szint színét mutatja, és nem kapcsolható ki. Bekapcsolva a program arra a szintre vált, amelyiknek a színe a legközelebb van a választotthoz. A kurzor sebessége nem változik.': 'The small light on the strip shows the colour of the DPI level and cannot be turned off. With this on, the program uses the level whose colour is nearest to the chosen one. The pointer speed does not change.',
@@ -612,7 +642,7 @@ EN_TEXT = {
     'Lámpa': 'Lamp',
     'A Kheta Tool a helyi hálózaton és Bluetooth-on keresi a szalagokat, nem kell hozzá fiók. WiFi-n ismeri: WLED, Philips Hue, LIFX, WiZ, TP-Link Kasa, Nanoleaf, Twinkly, Elgato, Shelly, Tasmota, Magic Home / Zengge, Govee (az appban kapcsold be a „LAN Control”-t), Yeelight („LAN vezérlés”). Bluetooth-on: ELK-BLEDOM / duoCo / Lotus Lantern, Triones / Happy Lighting, iLink, LEDnetWF, Govee, SP LED (SP6xxE), SP110E, BJ_LED, LEDDMX, iDeal LED, Playbulb, Hello Fairy. Bluetooth-nál a telefonos app ne legyen épp csatlakozva a lámpához.':
         'Kheta Tool looks for strips on the local network and over Bluetooth, no account is needed. Known over WiFi: WLED, Philips Hue, LIFX, WiZ, TP-Link Kasa, Nanoleaf, Twinkly, Elgato, Shelly, Tasmota, Magic Home / Zengge, Govee (turn on "LAN Control" in the app), Yeelight ("LAN control"). Over Bluetooth: ELK-BLEDOM / duoCo / Lotus Lantern, Triones / Happy Lighting, iLink, LEDnetWF, Govee, SP LED (SP6xxE), SP110E, BJ_LED, LEDDMX, iDeal LED, Playbulb, Hello Fairy. With Bluetooth the phone app must not be connected to the lamp at the same time.',
-    'A Beolvasás gombbal kérdezi le az eszközt. Addig a program nem küld neki semmit.':
+    'A Beolvasás gombbal kérdezi le az eszközt.':
         'The Read button asks the device. Until then the program sends nothing to it.',
     'A Hue-hídat a „Csatlakozás” gombbal add hozzá.': 'Add the Hue bridge with the "Connect" button.',
     'A Hue-hídhoz még nincs lámpa párosítva.': 'No lamp is paired with the Hue bridge yet.',
@@ -1261,7 +1291,7 @@ EN_TEXT = {
     'Keresés… (6 mp)': 'Scanning… (6 s)',
     'Keresés… (8 mp)': 'Scanning… (8 s)',
     'Kheta Tool saját vezérlő: világítás, effektek': "Kheta Tool's own controller: lighting, effects",
-    'Kheta Tool – a háttérben fut (makrók / képernyő-kijelző / adatnapló)': 'Kheta Tool – running in the background (macros / on-screen display / data log)',
+    'Kheta Tool – a háttérben fut (makrók / képernyő-kijelző / élő fény / adatnapló)': 'Kheta Tool – running in the background (macros / on-screen display / live light / data log)',
     'Kheta Tool – kritikus érték': 'Kheta Tool – critical value',
     'Kheta Tool – képernyő-kijelző': 'Kheta Tool – on-screen display',
     'Kheta Tool – rendszerjelentés': 'Kheta Tool – system report',
@@ -3175,17 +3205,28 @@ def mouse_is_connected():
     return mouse_find() is not None
 
 
+_mouse_lock = __import__("threading").RLock()      # its answers belong to the last question: one talker at a time
+
+
 class _Conn:
     def __enter__(self):
-        info = mouse_find()
-        if not info:
-            raise MouseError("Nem találom a támogatott egeret.")
-        self.h = hid.device()
-        self.h.open_path(info["path"])
+        _mouse_lock.acquire()
+        try:
+            info = mouse_find()
+            if not info:
+                raise MouseError("Nem találom a támogatott egeret.")
+            self.h = hid.device()
+            self.h.open_path(info["path"])
+        except BaseException:
+            _mouse_lock.release()
+            raise
         return self
 
     def __exit__(self, *exc):
-        self.h.close()
+        try:
+            self.h.close()
+        finally:
+            _mouse_lock.release()
 
     def send(self, pkt):
         pkt = list(pkt) + [0] * (8 - len(pkt))
@@ -5395,7 +5436,7 @@ class SyncPage(Page):
         self.desk_card = preview_card(self.desk, "Élő előnézet · az asztalod")
         self.hs_note = _hint("A fejhallgató a képen a közös színt követi. A valódi fénye csak akkor vált át, ha a program vezérelni tudja: "
                              "ezt a Fejhallgató oldal mutatja."); self.desk_card.layout().addWidget(self.hs_note)
-        self.outer.addWidget(self.desk_card); self.outer.addWidget(c1); self.outer.addWidget(c2); self.outer.addStretch(1)
+        self.outer.addWidget(self.desk_card); self.outer.addWidget(c1); self.outer.addWidget(LiveCard(win)); self.outer.addWidget(c2); self.outer.addStretch(1)
         self.build_combos()
 
     def mark_chosen(self):
@@ -5601,7 +5642,7 @@ class DevicesPage(Page):
         self.rgb_lay = QVBoxLayout(); self.rgb_lay.setSpacing(8); l4.addLayout(self.rgb_lay)
         b = QPushButton("RGB eszközök oldal"); b.setObjectName("ghost"); b.setCursor(Qt.PointingHandCursor)
         b.clicked.connect(lambda: win.go_page(win.rgb)); r4 = QHBoxLayout(); r4.addWidget(b); r4.addStretch(1); l4.addLayout(r4)
-        self.outer.addWidget(c); self.outer.addWidget(c4); self.outer.addLayout(row); self.outer.addStretch(1)
+        self.outer.addWidget(c); self.outer.addWidget(BatteryCard(win)); self.outer.addWidget(c4); self.outer.addLayout(row); self.outer.addStretch(1)
         self.show_rgb([], False)
 
     def show_devices(self, devices, pick, audio_names):
@@ -6716,6 +6757,7 @@ class MainWindow(QMainWindow):
         sl.addLayout(brand_row); sl.addSpacing(12)
 
         self.stack = QStackedWidget()
+        self.live, self.battery = LiveLights(self), BatteryWatch(self)
         self.devices, self.pick, self.rgb_shown = [], {}, []
         self.kb, self.ms, self.hs, self.sy = KeyboardPage(self), MousePage(self), HeadsetPage(self), SyncPage(self)
         self.dv = DevicesPage(self)
@@ -6748,8 +6790,8 @@ class MainWindow(QMainWindow):
                   self.kb: (("keyboard", "led_pure_keyboard", "led_blue_keyboard", "led_white_keyboard"), "A billentyűzet világítása (effekt, szín, fényerő, sebesség) az alapértékekre áll."),
                   self.ms: (("mouse", "mouse_spot", "led_pure_mouse", "led_white_mouse"), "Az egér világítása és beállításai az alapértékekre állnak."),
                   self.hs: (("headset", "audio", "eq"), "A fejhallgató világítása, a kiválasztott hangeszközök és az equalizer az alapértékekre állnak."),
-                  self.sy: (("unified", "combos"), "A közös (szinkron) világítás és a mentett kombók törlődnek."),
-                  self.dv: (("bindings", "chosen", "scanned_once", "vendor_apps"), "A kézzel hozzáadott eszközök, a választott eszközök és a gyártói programok hivatkozásai törlődnek."),
+                  self.sy: (("unified", "combos", "live"), "A közös (szinkron) világítás, az élő fény beállításai és a mentett kombók törlődnek."),
+                  self.dv: (("bindings", "chosen", "scanned_once", "vendor_apps", "battery"), "A kézzel hozzáadott eszközök, a választott eszközök és a gyártói programok hivatkozásai törlődnek."),
                   self.rgb: (("openrgb",), "Az RGB eszközök mentett színei és módjai törlődnek."),
                   self.strips: (("strips",), "A felvett LED-szalagok listája és színei törlődnek."),
                   self.mc: (("macros", "macros_on"), "FIGYELEM: az összes makró törlődik."),
@@ -6970,11 +7012,11 @@ class MainWindow(QMainWindow):
         macros_on = on and any(m.get("enabled") for m in self.cfg.get("macros", []))
         overlay_on = bool((self.cfg.get("overlay") or {}).get("enabled"))
         log_on = bool((self.cfg.get("datalog") or {}).get("enabled"))
-        active = macros_on or overlay_on or log_on
+        active = macros_on or overlay_on or log_on or self.live.mode != "off"
         if active and not self.tray:
             from PySide6.QtWidgets import QSystemTrayIcon
             self.tray = QSystemTrayIcon(logo_icon(), self)
-            self.tray.setToolTip("Kheta Tool – a háttérben fut (makrók / képernyő-kijelző / adatnapló)")
+            self.tray.setToolTip("Kheta Tool – a háttérben fut (makrók / képernyő-kijelző / élő fény / adatnapló)")
             menu = QMenu(); menu.addAction("Megnyitás", self._restore)
             lock = menu.addAction("Képernyő-kijelző zárolva"); lock.setCheckable(True)
             lock.triggered.connect(lambda on: self.sysp._ov_menu_set("locked", bool(on)))
@@ -7058,7 +7100,7 @@ class MainWindow(QMainWindow):
         geo, cur, shown = self.geometry(), self.stack.currentIndex(), self.isVisible()
         app.setQuitOnLastWindowClosed(False)
         self._really_quit = True
-        self.pads.shutdown(); macros_engine.stop(); stop()
+        self.live.shutdown(); self.pads.shutdown(); macros_engine.stop(); stop()
         for web in self.findChildren(WebCard):
             web.stop()
         if getattr(self, "sysp", None) is not None:
@@ -7084,7 +7126,7 @@ class MainWindow(QMainWindow):
                 self.tray.showMessage("Kheta Tool", "A makrók, a képernyő-kijelző vagy az adatnapló miatt a tálcán fut tovább. "
                                                     "Kilépés: jobb klikk az ikonon.")
             return
-        self.pads.shutdown(); macros_engine.stop(); stop()
+        self.live.shutdown(); self.pads.shutdown(); macros_engine.stop(); stop()
         if getattr(self, "sysp", None) is not None:
             self.sysp.shutdown()
         QApplication.quit()
@@ -7413,13 +7455,14 @@ class MainWindow(QMainWindow):
             if self.cfg.get("apply_on_start", True):
                 self.apply_saved()
                 self.strips.apply_saved()
+                self._later(2500, self.live.resume)
             return
         if manual:
             self.status("Újraszkennelés kész.")
         # a newly plugged-in supported mouse has lost its RAM lighting: send the saved lighting again
         if self.cfg.get("apply_on_start", True) and self.supported("mouse"):
             new = (pick["mouse"].key, True)
-            if old.get("mouse") != new:
+            if old.get("mouse") != new and self.live.mode == "off":
                 self.run(apply_mouse, self.cfg["mouse"], ok="Egér csatlakoztatva, világítás visszaállítva.", coalesce="mouse")
 
     def apply_combo(self, c):
@@ -7468,6 +7511,8 @@ class MainWindow(QMainWindow):
     def run(self, fn, *a, ok=None, done=None, fail=None, coalesce=None, **kw):
         """Run a device job on the worker thread. Jobs with the same `coalesce` key replace each other
         while waiting, so fast slider/colour changes send only the newest state. fail(): called after an error."""
+        if coalesce and self.live.mode != "off" and coalesce.split(":")[0] in ("mouse", "kb", "orgb", "strip"):
+            self.live.user_change()
         if coalesce:
             inner = fn
             token = object()
@@ -14524,7 +14569,27 @@ def _ilink_send(address, *a):
         return _ble_links.call(_ilink_set(address, *a))     # broken connection: once more on a new one
 
 
+_ble_live = set()          # addresses that get a stream of colours now: their connection is kept
+
+
 def _ble_write(address, char, packets):
+    if address in _ble_live:
+        async def more():
+            x = await _ble_links.open(address, char)
+            ch = x["c"].services.get_characteristic(char)
+            sure = ch is not None and "write-without-response" not in ch.properties and "write" in ch.properties
+            try:
+                for p in packets:
+                    await x["c"].write_gatt_char(char, bytes(p), response=sure)
+                    await __import__("asyncio").sleep(0.02)
+            except Exception:
+                await _ble_links.close(address)
+                raise
+            _ble_links.rest(address)
+        try:
+            return _ble_links.call(more())
+        except Exception as e:  # noqa: BLE001
+            raise RuntimeError(BLE_AWAY) if _ble_away(e) else e
     BleakClient = _bleak().BleakClient
 
     async def go():
@@ -16319,7 +16384,8 @@ class SystemPage(Page):
         self.static, self.last, self.sens = None, None, None
         self._row_cache = {}
         self.ov = ocfg(win.cfg)
-        self.pins, self.metrics, self.mnames = {}, {}, {}
+        self.pins, self.metrics, self.mnames = {}, {}, {"fps": "FPS (az előtérben lévő program)", "ping": "Ping (internet)"}
+        self.ping, self._fps_told = LivePing(), False
         self.overlay = None
         self.energy_wh, self.energy_s, self.peak_w, self._last_t, self.wall_w = 0.0, 0.0, 0.0, None, None
         self._prev_w = None
@@ -16469,15 +16535,36 @@ class SystemPage(Page):
             return
         self._busy = True
 
+        shown = self.ov["items"] if self.ov.get("enabled") else []
+        fps, ping = "fps" in shown and IS_WIN, "ping" in shown
+
         def job():
-            return live(), sysinfo_sensors()
+            more = {}
+            if fps:
+                try:
+                    more["fps"] = fps_now()
+                except LookupError:
+                    more["fps"] = LookupError
+            if ping:
+                more["ping"] = self.ping.ms()
+            elif self.ping.p is not None:
+                self.ping.close()
+            return live(), sysinfo_sensors(), more
         self._job(job, self._got_live)
 
     def _got_live(self, res):
         self._busy = False
         if self._gone:
             return
-        self.last, self.sens = res
+        self.last, self.sens, more = res
+        if "ping" in more:
+            v = more["ping"]
+            self._m("ping", "Ping", "—" if v is None else f"{v:.0f} ms", "#85858b" if v is None else GREEN if v < 50 else YELLOW if v < 100 else RED,
+                    self.mnames["ping"])
+        if "fps" in more:
+            v = more["fps"]; lost = v is LookupError
+            self._m("fps", "FPS", "—" if lost or v is None else f"{v:.0f}", "#85858b" if lost or v is None else "#ffffff", self.mnames["fps"])
+            self.fps_note.setVisible(lost)
         if IS_WIN and bool(self.sens) != self._lhm_on:  # started or stopped outside Kheta Tool too
             self._update_lhm_state()
         self._fill_live()
@@ -16521,6 +16608,8 @@ class SystemPage(Page):
         self.win.cfg["overlay"] = dict(self.ov); settings_save(self.win.cfg)
 
     def _build_overlay_card(self):
+        def mid_on(m):
+            return m in self.ov["items"]
         c, l = card("Képernyő-kijelző (játék közben)")
         r = QHBoxLayout(); r.setSpacing(12)
         self.ov_on = QCheckBox("Bekapcsolva"); self.ov_on.setChecked(bool(self.ov.get("enabled")))
@@ -16563,6 +16652,17 @@ class SystemPage(Page):
             cb = QCheckBox(text); cb.setChecked(bool(self.ov.get(key)))
             cb.toggled.connect(lambda on, k=key: self._ov_set(k, on)); r.addWidget(cb); self._ovw[key] = cb
         r.addStretch(1); l.addLayout(r)
+
+        r = QHBoxLayout(); r.setSpacing(12)
+        r.addWidget(QLabel("Játékhoz"))
+        for mid, text in (("fps", "FPS"), ("ping", "Ping")):
+            if mid == "fps" and not IS_WIN:
+                continue
+            cb = QCheckBox(text); cb.setChecked(mid in self.ov["items"]); cb.toggled.connect(lambda on, m=mid: (mid_on(m) != on) and self.pin(m, on))
+            self.pins.setdefault(mid, []).append(cb); r.addWidget(cb)
+        r.addStretch(1); l.addLayout(r)
+        self.fps_note = _hint("Az FPS-hez a program szenzormérőjének új változata kell, és futnia kell. Indítsd el egyszer a Kheta Tool telepítőjét, "
+                              "és engedélyezd a kiegészítők telepítését."); self.fps_note.hide(); l.addWidget(self.fps_note)
 
         t = QLabel("Megjelenített értékek (sorrendben)"); t.setStyleSheet("font-weight: 600;"); t.setContentsMargins(0, 8, 0, 0); l.addWidget(t)
         self.ov_list = QVBoxLayout(); self.ov_list.setSpacing(4); l.addLayout(self.ov_list)
@@ -18669,7 +18769,7 @@ class ProfileManager(QObject):
         w, cfg = self.win, self.win.cfg
         if self.active and self.active != p["exe"].lower():
             self.restore(quiet=True)
-        base = cfg.get("profile_base")
+        base, live = cfg.get("profile_base"), w.live.mode
         if base is None:
             base = cfg["profile_base"] = {"keyboard": copy.deepcopy(cfg["keyboard"]), "mouse": copy.deepcopy(cfg["mouse"]),
                                           "orgb": copy.deepcopy(cfg["openrgb"].get("devices", {})),
@@ -18679,7 +18779,10 @@ class ProfileManager(QObject):
         self.active = p["exe"].lower()
         combo = next((c for c in list(combos_PRESETS) + list(cfg.get("combos", [])) if c.get("name") == p.get("combo")), None)
         if combo:
-            base["light"] = True; settings_save(cfg)
+            base["light"] = True
+            if live != "off":
+                base["live"] = live; w.live.start("off")
+            settings_save(cfg)
             w.apply_combo(combo)
         mp = w.monitor
         if p.get("brightness") is not None or p.get("contrast") is not None:
@@ -18719,6 +18822,8 @@ class ProfileManager(QObject):
         if base.get("light"):
             w.kb.load(cfg["keyboard"]); w.ms.load(cfg["mouse"])
             w.apply_saved(); w.strips.render(); w.strips.apply_saved(); w.rgb.apply_saved()
+            if base.get("live"):
+                w._later(1500, lambda: w.live.start(base["live"]))
         mp = w.monitor
         if base.get("mon"):
             def mon():
@@ -19053,6 +19158,838 @@ class WebCard(QFrame):
             srv, self.srv = self.srv, None
             srv.shutdown(); srv.server_close()          # returns within half a second; the port is free afterwards
         self.tm.stop(); self.url.setText("")
+
+
+# ==============================================================================
+# live.py
+# ==============================================================================
+# Live lights: every light follows the main colour of the screen or the music. Each device has a thread of its own that
+# always sends the newest colour at the pace this device can take, so a slow lamp never holds up the mouse.
+#
+# The keyboard is the exception: every change is a write into its own memory, which wears out. So it changes rarely in
+# screen mode (a colour that stays, at most once a minute, at most KEYBOARD_DAY times a day), and gets one of its own moving
+# effects for the music. The sound is only measured (how loud, how much bass), nothing is stored; the same for the picture.
+import array
+import colorsys
+import copy
+import ctypes
+import json
+import math
+import os
+import re
+import struct
+import subprocess
+import threading
+import time
+import traceback
+import urllib.request
+
+import psutil
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtGui import QImage
+from PySide6.QtWidgets import QApplication, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QSpinBox, QVBoxLayout
+
+LIVE_MODES = {"off": "Kikapcsolva", "screen": "Képernyő színe", "music": "Zene"}
+LIVE_PACE = {"wled": 0.2, "hue": 0.4, "yeelight": 3.5, "twinkly": 3.0, "kasa": 0.5, "tasmota": 2.0, "elgato": 0.6, "shelly": 1.0,
+             "ble_ilink": 2.6}      # seconds between two colours; the iLink lamp fades for 1.4 s and must not be disturbed
+KEYBOARD_DAY = 100
+SCREEN_W, SCREEN_H = 64, 36
+
+
+def live_screen_color(data, was=None):
+    """The main colour of a small BGRX picture -> ((r, g, b) at full strength, brightness 0..1). Colourful parts count more."""
+    n = R = G = B = W = lum = 0
+    for i in range(0, len(data) - 3, 4):
+        b, g, r = data[i], data[i + 1], data[i + 2]
+        top = r if r > g else g
+        top = b if b > top else top
+        low = r if r < g else g
+        low = b if b < low else low
+        w = 6 + (top - low) * (top + 40) // 32
+        R += r * w; G += g * w; B += b * w; W += w; lum += top; n += 1
+    if not n or lum / n < 3:                    # a black picture: the colour stays, only darker
+        return (was or (255, 255, 255)), 0.12
+    r, g, b = R / W, G / W, B / W
+    top, low = max(r, g, b), min(r, g, b)
+    if top - low > top * 0.12:                  # a mixture is always pale: the grey part goes
+        r, g, b = (v - low * 0.75 for v in (r, g, b)); top = max(r, g, b)
+    k = 255 / max(top, 1)
+    return tuple(min(255, round(v * k)) for v in (r, g, b)), min(1.0, 0.2 + 1.3 * lum / n / 255)
+
+
+class LiveBeat:
+    """Loudness values -> how bright the lights are (0..1), whatever the volume is set to."""
+    FLOOR = 0.3                                 # never dark between two beats: no hard flashing
+
+    def __init__(self):
+        self.top, self.mean, self.level, self.calm = 0.02, 0.0, 0.0, 0
+
+    def step(self, bass, loud):
+        """One step every 40 ms -> (brightness, True at a beat)."""
+        if loud < 0.002:                        # nothing is playing
+            self.level *= 0.9; self.mean *= 0.9
+            return self.FLOOR + (1 - self.FLOOR) * self.level, False
+        e = 0.75 * bass + 0.25 * loud
+        self.top = max(e, self.top * 0.997, 0.004)
+        v = e / self.top
+        beat = v > 0.35 and v > self.mean * 1.35 and self.calm <= 0
+        self.calm = 6 if beat else self.calm - 1            # at most four beats a second
+        self.mean = self.mean * 0.9 + v * 0.1
+        self.level = max(self.level * 0.86, v ** 1.4)
+        return self.FLOOR + (1 - self.FLOOR) * self.level, beat
+
+
+def live_loudness(samples, channels, rate):
+    """(bass, loudness) 0..1 of float samples (array 'f'). Averages over 1/375 s keep only the low sounds."""
+    one = samples[0::channels]
+    n = max(1, rate // 375)
+    if not one:
+        return 0.0, 0.0
+    parts = [sum(one[i:i + n]) / n for i in range(0, len(one) - n + 1, n)]
+    bass = math.sqrt(sum(v * v for v in parts) / len(parts)) if parts else 0.0
+    return min(1.0, bass * 1.4), min(1.0, max(max(one), -min(one)))
+
+
+class LiveSound:
+    """What the PC is playing: (bass, loudness) since the last question. Used by one thread only."""
+
+    def __init__(self):
+        self.client = self.cap = self.proc = None
+        self.dev, self.look, self.box = None, 0.0, [0.0, 0.0]
+
+    def read(self):
+        if not IS_WIN:
+            return self._read_linux()
+        now = time.monotonic()
+        if now >= self.look:                    # another output was chosen in Windows: follows it
+            self.look = now + 3
+            spk = _headset_wrap(AudioUtilities.GetDeviceEnumerator().GetDefaultAudioEndpoint(EDataFlow.eRender.value, 1))
+            if spk is None:
+                self.close()
+            elif self.dev is None or spk.id != self.dev:
+                self.close(); self._open(spk)
+        if self.cap is None:
+            return 0.0, 0.0
+        bass = loud = 0.0
+        try:
+            for _ in range(100):
+                if not self.cap.GetNextPacketSize():
+                    break
+                data, frames, flags, _p, _q = self.cap.GetBuffer()
+                if frames and not flags & 2:    # 2: silence
+                    a = array.array("f"); a.frombytes(ctypes.string_at(data, frames * self.fmt[0] * 4))
+                    x = live_loudness(a, *self.fmt)
+                    bass, loud = max(bass, x[0]), max(loud, x[1])
+                self.cap.ReleaseBuffer(frames)
+        except comtypes.COMError:               # the device was unplugged
+            self.close(); self.look = now + 1
+        return bass, loud
+
+    def _open(self, spk):
+        from pycaw.api.audioclient import IAudioClient
+        client = _headset_activate(spk, IAudioClient)
+        fmt = client.GetMixFormat()
+        try:
+            f = fmt.contents
+            if f.wBitsPerSample != 32:
+                raise RuntimeError("A hangkimenet formátuma ismeretlen.")
+            self.fmt = f.nChannels, f.nSamplesPerSec
+            client.Initialize(0, 0x20000, 2_000_000, 0, fmt, None)      # shared, loopback: what goes to the speakers
+        finally:
+            ctypes.windll.ole32.CoTaskMemFree(fmt)
+        self.cap = client.GetService(_headset_IAudioCaptureClient._iid_).QueryInterface(_headset_IAudioCaptureClient)
+        client.Start()
+        self.client, self.dev = client, spk.id
+
+    def _read_linux(self):
+        now = time.monotonic()
+        if now >= self.look:
+            self.look = now + 3
+            d = _headset_target("out")
+            name = d["name"] + ".monitor" if d else None
+            if name != self.dev or self.proc is None or self.proc.poll() is not None:
+                self.close()
+                if name:
+                    self.dev = name
+                    self.proc = subprocess.Popen(["parec", f"--device={name}", "--format=s16le", "--rate=12000", "--channels=1",
+                                                  "--latency-msec=40", "--client-name=Kheta Tool live"], stdout=subprocess.PIPE,
+                                                 stderr=subprocess.DEVNULL, env=_headset_env())
+                    threading.Thread(target=self._pump, args=(self.proc,), daemon=True).start()
+        x, self.box = self.box, [0.0, 0.0]
+        return tuple(x)
+
+    def _pump(self, proc):
+        while True:
+            data = proc.stdout.read(960)        # 40 ms
+            if not data:
+                return
+            a = array.array("h", data[:len(data) // 2 * 2])
+            self.box = list(live_loudness(array.array("f", (v / 32768 for v in a)), 1, 12000))
+
+    def close(self):
+        if self.client is not None:
+            try:
+                self.client.Stop()
+            except comtypes.COMError:
+                pass
+        if self.proc is not None:
+            self.proc.terminate(); self.proc.wait(1)
+        self.client = self.cap = self.proc = self.dev = None
+
+
+def live_monitors():
+    """[(x, y, w, h)] of the screens in real pixels, the main one first."""
+    if not IS_WIN:
+        return []
+    out = []
+    cb = ctypes.WINFUNCTYPE(ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(wt.RECT), ctypes.c_ssize_t)(
+        lambda _m, _d, r, _p: out.append((r[0].left, r[0].top, r[0].right - r[0].left, r[0].bottom - r[0].top)) or 1)
+    ctypes.windll.user32.EnumDisplayMonitors(None, None, cb, 0)
+    return sorted(out, key=lambda r: (r[0], r[1]) != (0, 0))
+
+
+class LiveScreen:
+    """Small copies of a screen (Windows: GDI, one copy takes about 4 ms of the processor)."""
+
+    def __init__(self):
+        self.u, self.g = ctypes.WinDLL("user32"), ctypes.WinDLL("gdi32")
+        P, I = ctypes.c_void_p, ctypes.c_int
+        for f, res, args in ((self.u.GetDC, P, (P,)), (self.u.ReleaseDC, I, (P, P)), (self.g.CreateCompatibleDC, P, (P,)),
+                             (self.g.CreateDIBSection, P, (P, P, ctypes.c_uint, P, P, ctypes.c_uint)), (self.g.SelectObject, P, (P, P)),
+                             (self.g.DeleteObject, I, (P,)), (self.g.DeleteDC, I, (P,)), (self.g.SetStretchBltMode, I, (P, I)),
+                             (self.g.StretchBlt, I, (P, I, I, I, I, P, I, I, I, I, ctypes.c_uint32))):
+            f.restype, f.argtypes = res, args
+        dc = self.u.GetDC(None)
+        self.mem = self.g.CreateCompatibleDC(dc)
+        head = struct.pack("<IiiHHIIiiII", 40, SCREEN_W, -SCREEN_H, 1, 32, 0, 0, 0, 0, 0, 0)
+        self.bits = P()
+        self.bmp = self.g.CreateDIBSection(dc, head, 0, ctypes.byref(self.bits), None, 0)
+        self.u.ReleaseDC(None, dc)
+        self.old = self.g.SelectObject(self.mem, self.bmp); self.g.SetStretchBltMode(self.mem, 3)
+        self.rects, self.look = [], 0.0
+
+    def read(self, index):
+        """The picture, or None when it cannot be read now (locked PC, a program asking for administrator rights)."""
+        now = time.monotonic()
+        if now >= self.look:
+            self.look, self.rects = now + 5, live_monitors()
+        if not self.rects:
+            return None
+        x, y, w, h = self.rects[index if 0 <= index < len(self.rects) else 0]
+        dc = self.u.GetDC(None)
+        if not dc:
+            return None
+        try:
+            ok = self.g.StretchBlt(self.mem, 0, 0, SCREEN_W, SCREEN_H, dc, x, y, w, h, 0x00CC0020)
+            self.g.GdiFlush()
+        finally:
+            self.u.ReleaseDC(None, dc)
+        return ctypes.string_at(self.bits, SCREEN_W * SCREEN_H * 4) if ok else None
+
+    def close(self):
+        self.g.SelectObject(self.mem, self.old); self.g.DeleteObject(self.bmp); self.g.DeleteDC(self.mem)
+
+
+class LiveSink:
+    """One light. send(rgb, level) gets the newest colour, never faster than `gap` seconds; back() puts the saved light back."""
+
+    def __init__(self, name, send, back, gap, step=10):
+        self.name, self.send, self.back, self.gap, self.step = name, send, back, gap, step
+        self.slow = gap >= 1                    # cannot follow a beat: it gets the colour without the pulsing
+        self.new, self.last, self.wake, self.end, self.error = None, None, threading.Event(), None, ""
+        self.thread = threading.Thread(target=self._run, name=f"live {name}", daemon=True); self.thread.start()
+
+    def put(self, rgb, level):
+        self.new = rgb, 1.0 if self.slow and level > 0.3 else level
+        self.wake.set()
+
+    def stop(self, back=True):
+        self.end = "back" if back else "leave"; self.wake.set()
+
+    def _run(self):
+        rest = self.gap
+        while not self.end:
+            self.wake.wait(1); self.wake.clear()
+            if self.end or not self.new:
+                continue
+            rgb, level = self.new
+            now = tuple(round(v * level) for v in rgb)
+            if self.last and max(abs(a - b) for a, b in zip(now, self.last)) < self.step:
+                continue
+            try:
+                self.send(rgb, level); self.last, self.error, rest = now, "", self.gap
+            except Exception as e:  # noqa: BLE001 - unplugged, switched off, out of reach: tried again later and later
+                self.last, self.error, rest = None, str(e) or type(e).__name__, min(60, max(2, rest * 2))
+            self._rest(rest)
+        if self.end == "back":
+            try:
+                self.back()
+            except Exception:  # noqa: BLE001 - it is not there any more
+                pass
+
+    def _rest(self, seconds):
+        end = time.monotonic() + seconds
+        while not self.end and time.monotonic() < end:
+            time.sleep(min(0.1, max(0.001, end - time.monotonic())))
+        self.wake.set()                         # what came meanwhile is looked at
+
+
+class LiveMouse:
+    """The ISY mouse: its colours live in its working memory, so they may change as often as needed."""
+
+    def __init__(self, win):
+        self.win, self.c, self.sent = win, None, None
+
+    def send(self, rgb, level):
+        h = "#%02x%02x%02x" % tuple(round(v * level) for v in rgb)
+        pk = [_color_packet(i, h) for i in range(LEVELS)]
+        if pk == self.sent:
+            return
+        try:
+            with _mouse_lock:
+                if self.c is None:
+                    self.c = _Conn(); self.c.__enter__(); _mouse_lock.release()      # held only while it is talked to
+                    self.c.send(_mode_packet(0x0A, 0, BRIGHTNESS_MAX, 0))
+                for p in pk:
+                    self.c.send(p)
+            self.sent = pk
+        except Exception:
+            self.close(); raise
+
+    def close(self):
+        c, self.c, self.sent = self.c, None, None
+        if c is not None and hasattr(c, "h"):
+            c.h.close()
+
+    def back(self):
+        self.close(); apply_mouse(copy.deepcopy(self.win.cfg["mouse"]))
+
+
+class LiveKeyboard:
+    def __init__(self, win, mode):
+        self.win, self.mode, self.cand, self.next, self.done = win, mode, None, 0.0, False
+
+    def send(self, rgb, _level):
+        now = time.monotonic()
+        if self.mode == "music":
+            if not self.done:
+                apply_effect(13, LEVEL_MAX, 3); self.done = True            # its own pulsing light, once
+            return
+        near = lambda a, b: max(abs(x - y) for x, y in zip(a, b)) < 60
+        if self.cand is None or not near(self.cand[0], rgb):
+            self.cand = rgb, now
+        if now < self.next or now - self.cand[1] < 8 or (self.done and near(self.done, rgb)):
+            return
+        day = self.win.cfg["live"].setdefault("kb_day", ["", 0]); today = time.strftime("%Y-%m-%d")
+        if day[0] != today:
+            day[:] = [today, 0]
+        if day[1] >= KEYBOARD_DAY:
+            return
+        day[1] += 1; self.next = now + 60
+        apply_effect(STEADY, LEVEL_MAX, 2, nearest_palette("#%02x%02x%02x" % rgb), led_rgb(rgb, "keyboard")); self.done = rgb
+
+    def back(self):
+        if self.done:
+            apply_keyboard(copy.deepcopy(self.win.cfg["keyboard"]))
+
+
+class LiveRgb:
+    """A device of OpenRGB."""
+
+    def __init__(self, ctrl, cfg):
+        self.ctrl, self.cfg, self.ready = ctrl, cfg, False
+        self.direct = any(m.name.lower() in ("direct", "custom") for m in ctrl.modes) and bool(ctrl.leds)
+
+    def send(self, rgb, level):
+        cl = client()
+        if not cl:
+            self.ready = False
+            raise RuntimeError("Az OpenRGB nem fut.")
+        c = tuple(round(v * level) for v in rgb)
+        try:
+            if self.direct:
+                if not self.ready:
+                    cl.direct(self.ctrl.index); self.ready = True
+                cl.set_leds(self.ctrl.index, [c] * len(self.ctrl.leds))
+            else:
+                cl.set_mode(self.ctrl, openrgb_mode_for(self.ctrl, "static") or 0, color=c)
+        except OSError:
+            self.ready = False; raise
+
+    def back(self):
+        if self.cfg:
+            apply_openrgb(self.ctrl, self.cfg)
+
+
+class LiveStrip:
+    def __init__(self, x):
+        self.x, self.lit = x, False
+        self.p, self.a = x["dev"]["proto"], x["dev"]["address"]
+
+    def send(self, rgb, level):
+        if self.p.startswith("ble_") and self.p != "ble_ilink":
+            _ble_live.add(self.a)               # one kept connection instead of a new one for every colour
+        if self.p == "magichome" and self.lit:
+            _magichome_send(self.a, [0x41, *(round(v * level) for v in rgb), 0x00, 0xF0, 0x0F]); return     # 0x41: not stored in it
+        if self.p == "ble_ilink" and max(rgb) - min(rgb) < 40:
+            rgb = (255, 255, 255)               # its white has its own, stronger lights
+        set_state(self.x["dev"], rgb, max(1, round(level * 100))); self.lit = True
+
+    def back(self):
+        try:
+            apply_strip(self.x)
+        finally:
+            if self.a in _ble_live:
+                _ble_live.discard(self.a); _ble_links.drop(self.a)
+
+
+class LiveGear:
+    """Mice and keyboards of other makers whose colour can be set for now, without storing it in them."""
+
+    def __init__(self, gear):
+        self.g = gear
+
+    def send(self, rgb, level):
+        self.g.live(rgb, level)
+
+    def back(self):
+        self.g.live_end()
+
+
+class LiveLights(QObject):
+    changed = Signal()
+    failed = Signal(str)
+
+    def __init__(self, win):
+        super().__init__(win)
+        self.win, self.mode, self.sinks, self.thread, self.stopping, self.picture = win, "off", {}, None, None, None
+        self.failed.connect(self._failed)
+        self.timer = QTimer(self); self.timer.setInterval(3000); self.timer.timeout.connect(self._devices)
+        self.grab = QTimer(self); self.grab.setInterval(250); self.grab.timeout.connect(self._grab)      # Linux: from the Qt thread
+
+    @property
+    def cfg(self):
+        return self.win.cfg["live"]
+
+    # ---- on and off
+    def start(self, mode, save=True):
+        if save:
+            self.cfg["mode"] = mode; self.win._later_save()
+        if mode == self.mode:
+            return
+        if self.mode != "off":
+            self._halt(back=mode == "off")
+        if mode == "off":
+            self.win.sync_macros(); self.changed.emit(); return
+        if mode == "screen" and IS_LINUX and os.environ.get("XDG_SESSION_TYPE") == "wayland":
+            self.cfg["mode"] = "off"; self.failed.emit("Wayland alatt a programok nem olvashatják a képernyőt. X11-es munkamenetben működik."); return
+        self.mode, self.stopping = mode, threading.Event()
+        pad_engine.need("live", True, "led")
+        self._devices(); self.timer.start()
+        if mode == "screen" and not IS_WIN:
+            self.grab.start()
+        self.thread = threading.Thread(target=self._work, args=(mode, self.stopping), name="live lights", daemon=True); self.thread.start()
+        self.win.sync_macros(); self.changed.emit()
+
+    def _halt(self, back=True, wait=0):
+        self.mode = "off"; self.timer.stop(); self.grab.stop(); self.stopping.set()
+        old, self.sinks = list(self.sinks.values()), {}
+        if self.thread is not None:
+            self.thread.join(1)
+        for s in old:
+            s.stop(back)
+        end = time.monotonic() + (wait or 3) if wait or not back else 0       # the next mode starts when the old one let go
+        for s in old if end else ():
+            s.thread.join(max(0, end - time.monotonic()))
+        pad_engine.need("live", False)
+
+    def user_change(self):
+        """A light was set by hand while the lights were live: the user's choice counts."""
+        self.start("off")
+        self.win.toast_text("Az élő fény kikapcsolt, a beállított fények látszanak", 2500)
+
+    def resume(self):
+        if self.cfg.get("mode") in ("screen", "music"):
+            self.start(self.cfg["mode"], save=False)
+
+    def shutdown(self):
+        if self.mode != "off":
+            self._halt(wait=3)
+
+    def _failed(self, text):
+        if self.mode != "off":
+            self.start("off")
+        self.win.status(text, error=True); self.changed.emit()
+
+    # ---- the devices that take part: the same ones as for the combos
+    def _devices(self):
+        w, want = self.win, {}
+        if w.supported("mouse"):
+            m = LiveMouse(w); want[("mouse", str(mouse_TARGET))] = ("egér", m, 0.12, 6)
+        if w.supported("keyboard"):
+            want[("keyboard", str(keyboard_TARGET), self.mode)] = ("billentyűzet", LiveKeyboard(w, self.mode), 1.0, 0)
+        rgbs, strips = combo_targets(w)
+        for c in rgbs:
+            r = LiveRgb(c, copy.deepcopy(w.cfg["openrgb"].get("devices", {}).get(w.rgb.key_of(c))))
+            want[("rgb", w.rgb.key_of(c), c.index)] = (c.name, r, 0.1 if r.direct else 2.0, 8)
+        for x in strips:
+            if strip_has_color(Strip(**x["dev"])) and x.get("on", True):
+                p = x["dev"]["proto"]
+                want[("strip", x["dev"]["address"])] = (x["dev"].get("name") or "LED-szalag", LiveStrip(copy.deepcopy(x)),
+                                                       LIVE_PACE.get(p, 0.3), 60 if p == "ble_ilink" else 12)
+        for g in w.gears:
+            if g.can_live():
+                want[("gear", g.key)] = (g.name, LiveGear(g), 0.2, 12)
+        if w.pads.cfg["in_combos"] and w.pads.has_light():
+            want[("pads",)] = ("kontroller", self, 0.08, 6)
+        for k in [k for k in self.sinks if k not in want]:
+            self.sinks.pop(k).stop(back=k[0] in ("rgb", "strip"))
+        for k, (name, d, gap, step) in want.items():
+            if k not in self.sinks:
+                self.sinks[k] = LiveSink(name, d.send if d is not self else self._pads, d.back if d is not self else self._pads_back, gap, step)
+        sig = [(s.name, bool(s.error)) for s in self.sinks.values()]
+        if sig != getattr(self, "_sig", None):
+            self._sig = sig; self.changed.emit()
+
+    def _pads(self, rgb, level):
+        for p in pad_engine.pads:
+            if "rgb_led" in p.caps:
+                pad_engine.do(p.id, "SetGamepadLED", *(round(v * level) for v in rgb))
+
+    def _pads_back(self):
+        c = self.win.pads.cfg
+        for p in pad_engine.pads:
+            if "rgb_led" in p.caps:
+                pad_engine.do(p.id, "SetGamepadLED", *(hex_rgb(c["color"]) if c["led"] else (0, 0, 64)))
+        time.sleep(0.1)
+
+    # ---- the colour
+    def _grab(self):
+        ss = QApplication.screens(); i = self.cfg.get("screen", 0)
+        s = ss[i if i < len(ss) else 0]
+        px = s.grabWindow(0)
+        if not px.isNull():
+            im = px.scaled(SCREEN_W, SCREEN_H, Qt.IgnoreAspectRatio, Qt.FastTransformation).toImage().convertToFormat(QImage.Format_RGB32)
+            self.picture = bytes(im.constBits())
+
+    def _give(self, rgb, level):
+        k = max(5, min(100, self.cfg.get("brightness", 100))) / 100
+        for s in list(self.sinks.values()):
+            s.put(rgb, level * k)
+
+    def _work(self, mode, stop):
+        try:
+            (self._screen if mode == "screen" else self._music)(stop)
+        except Exception as e:  # noqa: BLE001 - told on the page, the saved lights come back
+            traceback.print_exc()
+            if not stop.is_set():
+                self.failed.emit(f"Az élő fény leállt: {e}")
+
+    def _screen(self, stop):
+        reader = LiveScreen() if IS_WIN else None
+        cur = lev = None
+        try:
+            while not stop.wait(0.2):
+                data = reader.read(self.cfg.get("screen", 0)) if reader else self.picture
+                if not data:
+                    continue
+                rgb, level = live_screen_color(data, cur and tuple(round(v) for v in cur))
+                if cur is None:
+                    cur, lev = rgb, level
+                far = max(abs(a - b) for a, b in zip(cur, rgb))
+                k = 0.7 if far > 120 else 0.35                  # a cut in the film quickly, small changes softly
+                cur = tuple(a + (b - a) * k for a, b in zip(cur, rgb)); lev += (level - lev) * 0.4
+                self._give(tuple(round(v) for v in cur), lev)
+        finally:
+            if reader:
+                reader.close()
+
+    def _music(self, stop):
+        if IS_WIN:
+            _headset_ensure_com()
+        sound, beat = LiveSound(), LiveBeat()
+        r, g, b = (v / 255 for v in hex_rgb(self.win.cfg["unified"].get("color", "#7c5cff")))
+        hue, sat, _v = colorsys.rgb_to_hsv(r, g, b)
+        try:
+            while not stop.wait(0.04):
+                level, hit = beat.step(*sound.read())
+                if self.cfg.get("colors", "cycle") == "cycle":
+                    hue = (hue + (0.07 if hit else 0.0006)) % 1; c = colorsys.hsv_to_rgb(hue, 1, 1)
+                else:
+                    c = colorsys.hsv_to_rgb(*colorsys.rgb_to_hsv(*(v / 255 for v in hex_rgb(self.win.cfg["unified"].get("color", "#7c5cff"))))[:2], 1)
+                self._give(tuple(round(v * 255) for v in c), level)
+        finally:
+            sound.close()
+
+
+class LiveCard(QFrame):
+    """The live lights on the Sync page."""
+
+    def __init__(self, win):
+        super().__init__()
+        self.win, self.live = win, win.live
+        self.setObjectName("card")
+        l = QVBoxLayout(self); l.setContentsMargins(20, 16, 20, 20); l.setSpacing(12)
+        t = QLabel("Élő fény"); t.setObjectName("cardTitle"); l.addWidget(t)
+        self.keys = list(LIVE_MODES)
+        grid, self.modes = chip_grid(list(LIVE_MODES.values()), 3, 0); self.modes.setParent(self)
+        self.modes.idClicked.connect(lambda i: self.live.start(self.keys[i])); l.addLayout(grid)
+        c = self.live.cfg
+        r, self.bri = labeled_slider("Fényerő", 5, 100, c.get("brightness", 100), "%"); l.addLayout(r)
+        self.bri.valueChanged.connect(lambda v: self._set("brightness", v))
+        r = QHBoxLayout(); r.setSpacing(12)
+        self.col = QComboBox(); self.col.addItem("Váltakozó színek", "cycle"); self.col.addItem("Az egységes szín", "own")
+        self.col.setCurrentIndex(max(0, self.col.findData(c.get("colors")))); self.col.currentIndexChanged.connect(lambda _i: self._set("colors", self.col.currentData()))
+        r.addWidget(QLabel("Zene színe")); r.addWidget(self.col)
+        self.scr = QComboBox()
+        rects = live_monitors() if IS_WIN else [(0, 0, s.geometry().width(), s.geometry().height()) for s in QApplication.screens()]
+        for i, (_x, _y, sw, sh) in enumerate(rects):
+            self.scr.addItem(f"{i + 1}. {sw}×{sh}", i)
+        self.scr.setCurrentIndex(max(0, self.scr.findData(c.get("screen", 0)))); self.scr.currentIndexChanged.connect(lambda _i: self._set("screen", self.scr.currentData()))
+        lab = QLabel("Monitor"); r.addWidget(lab); r.addWidget(self.scr); r.addStretch(1); l.addLayout(r)
+        for x in (lab, self.scr):
+            x.setVisible(len(rects) > 1)
+        self.who = _hint(""); l.addWidget(self.who)
+        l.addWidget(_hint("Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. A billentyűzet minden színt a saját memóriájába ír, "
+                          "ezért a kímélése miatt ritkán vált: a képernyőnél legfeljebb percenként, zenénél a saját lüktető effektje megy. "
+                          "A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem."))
+        self.live.changed.connect(self.show_state); self.show_state()
+
+    def _set(self, k, v):
+        self.live.cfg[k] = v; self.win._later_save()
+
+    def show_state(self):
+        self.modes.button(self.keys.index(self.live.mode)).setChecked(True)
+        names = [tr(s.name) for s in self.live.sinks.values() if not s.error]
+        lost = [tr(s.name) for s in self.live.sinks.values() if s.error]
+        self.who.setText("" if self.live.mode == "off" else
+                         " ".join(x for x in (tr("Most követi: {}.").format(", ".join(names)) if names else tr("Nincs olyan eszköz, amelynek a színe állítható."),
+                                              tr("Nem elérhető: {}.").format(", ".join(lost)) if lost else "") if x))
+        self.who.setVisible(self.live.mode != "off")
+
+
+# --------------------------------------------------------------------------- batteries
+# Everything that tells its charge: the mice, keyboards and headsets the program can ask itself, controllers, and what
+# Windows / Linux knows about Bluetooth devices. Asked every five minutes.
+_BAT_KEY = ("104ea319-6ee2-4701-bd47-8ddbf425bbe5", 2)
+_BAT_ON = ("83da6326-97a6-4088-9453-a1923f573b29", 15)
+_BAT_NAME = ("b725f130-47ef-101a-a5f1-02608c9eebac", 10)
+
+
+def battery_bluetooth():
+    """[(name, percent, charging)] of the connected Bluetooth devices as Windows knows them."""
+    import uuid
+    cm = ctypes.WinDLL("cfgmgr32"); found = {}
+
+    def prop(node, key):
+        k = uuid.UUID(key[0]).bytes_le + struct.pack("<I", key[1])
+        typ, size, buf = ctypes.c_uint32(), ctypes.c_uint32(512), ctypes.create_string_buffer(512)
+        if cm.CM_Get_DevNode_PropertyW(node, k, ctypes.byref(typ), buf, ctypes.byref(size), 0):
+            return None
+        return buf.raw[:size.value]
+    for bus in ("BTHENUM", "BTHLE", "BTHLEDEVICE"):
+        n = ctypes.c_uint32()
+        if cm.CM_Get_Device_ID_List_SizeW(ctypes.byref(n), bus, 0x101) or n.value < 2:
+            continue
+        buf = ctypes.create_unicode_buffer(n.value)
+        if cm.CM_Get_Device_ID_ListW(bus, buf, n, 0x101):
+            continue
+        for i in filter(None, buf[:].split("\0")):
+            addr = re.findall(r"(?<![0-9A-F])[0-9A-F]{12}(?![0-9A-F])", i.upper())
+            node = ctypes.c_uint32()
+            if not addr or addr[-1] == "0" * 12 or cm.CM_Locate_DevNodeW(ctypes.byref(node), i, 0):
+                continue
+            d = found.setdefault(addr[-1], {"name": "", "pct": None, "on": False})
+            pct = prop(node, _BAT_KEY)
+            if pct and pct[0] <= 100:
+                d["pct"] = pct[0]
+            if "\\DEV_" in i.upper():
+                d["on"] = d["on"] or bool((prop(node, _BAT_ON) or b"\0")[0])
+                d["name"] = (prop(node, _BAT_NAME) or b"").decode("utf-16-le", "ignore").rstrip("\0") or d["name"]
+    return [(d["name"] or "Bluetooth-eszköz", d["pct"], False) for d in found.values() if d["on"] and d["pct"] is not None]
+
+
+def battery_linux(root="/sys/class/power_supply"):
+    out = []
+    for p in sorted(Path(root).glob("*")):
+        def get(n, p=p):
+            try:
+                return (p / n).read_text(encoding="utf-8", errors="replace").strip()
+            except OSError:
+                return ""
+        if get("scope") != "Device" or get("online") == "0":
+            continue
+        pct = get("capacity") or {"Critical": "5", "Low": "15", "Normal": "60", "High": "80", "Full": "100"}.get(get("capacity_level"), "")
+        if pct.isdigit():
+            out.append((get("model_name") or p.name, int(pct), get("status") in ("Charging", "Full")))
+    return out
+
+
+def battery_xinput():
+    """Controllers in Xbox mode, while the controller page's own reader is not running: four steps only."""
+    try:
+        x = ctypes.WinDLL("xinput1_4")
+    except OSError:
+        return []
+    out = []
+    for i in range(4):
+        b = (ctypes.c_ubyte * 2)()
+        if x.XInputGetBatteryInformation(i, 0, b) == 0 and b[0] in (2, 3):
+            out.append(("Kontroller", (5, 20, 60, 100)[min(3, b[1])], False))
+    return out
+
+
+def battery_all(gears):
+    """[(name, percent, charging)]. Runs on the device thread."""
+    out = []
+    for g in gears:
+        if not g.readable or getattr(g, "no_battery", False):
+            continue
+        try:
+            g.read()
+        except Exception:  # noqa: BLE001 - asleep or switched off
+            continue
+        got = [(g.name, g.battery)] + [(c["label"], c["value"]) for c in g.controls if c["kind"] == "info"]
+        got = [(n, *b) for n, b in got if b and b[0] is not None]
+        g.no_battery = not got and g.battery is None
+        out += got
+    try:
+        out += battery_bluetooth() if IS_WIN else battery_linux()
+    except (OSError, ValueError, AttributeError):
+        pass
+    pads = [(p.name, p.battery, p.power in (3, 4)) for p in pad_engine.pads if p.battery >= 0 and p.power != 2]      # 2: no battery in it
+    out += pads or (battery_xinput() if IS_WIN and not pad_engine.pads else [])
+    b = psutil.sensors_battery() if hasattr(psutil, "sensors_battery") else None
+    if b:
+        out.append(("Laptop", round(b.percent), bool(b.power_plugged)))
+    seen, one = set(), []
+    for n, pct, on in out:                      # a Bluetooth controller is known to both
+        if (n, pct) not in seen:
+            seen.add((n, pct)); one.append((n, pct, on))
+    return one
+
+
+class BatteryWatch(QObject):
+    """Tells once when something runs low, and once more when it is nearly empty."""
+    changed = Signal()
+
+    def __init__(self, win):
+        super().__init__(win)
+        self.win, self.found, self.told, self.busy, self.asked = win, [], {}, False, False
+        self.timer = QTimer(self); self.timer.setInterval(300_000); self.timer.timeout.connect(self.look); self.timer.start()
+        win._later(20000, self.look)
+
+    @property
+    def cfg(self):
+        return self.win.cfg["battery"]
+
+    def look(self, force=False):
+        if self.busy or self.win._really_quit or not (force or self.cfg.get("on", True)):
+            return
+        self.busy = True
+        j = Job(battery_all, list(self.win.gears)); j.setAutoDelete(False); self._job = j
+        j.signals.done.connect(self._got); j.signals.failed.connect(lambda _m: self._got(None))
+        self.win.pool.start(j)
+
+    def _got(self, found):
+        self.busy = False
+        if self.win._really_quit or found is None:
+            return
+        self.found, self.asked = found, True
+        low = []
+        for name, pct, charging in found:
+            if charging or pct > self.cfg["limit"] + 5:
+                self.told.pop(name, None); continue
+            step = 2 if pct <= 7 else 1 if pct <= self.cfg["limit"] else 0
+            if step > self.told.get(name, 0):
+                self.told[name] = step; low.append(f"{tr(name)}: {pct}%")
+        if low and self.cfg.get("on", True):
+            text = tr("Merül: {}").format(", ".join(low))
+            self.win.toast_text(text, 6000); self.win.status(text)
+            if self.win.tray and self.win.tray.isVisible():
+                self.win.tray.showMessage("Kheta Tool", text)
+        self.changed.emit()
+
+
+class BatteryCard(QFrame):
+    def __init__(self, win):
+        super().__init__()
+        self.win, self.w = win, win.battery
+        self.setObjectName("card")
+        l = QVBoxLayout(self); l.setContentsMargins(20, 16, 20, 20); l.setSpacing(12)
+        t = QLabel("Akkumulátorok"); t.setObjectName("cardTitle"); l.addWidget(t)
+        self.rows = QVBoxLayout(); self.rows.setSpacing(4); l.addLayout(self.rows)
+        r = QHBoxLayout(); r.setSpacing(12)
+        self.on = QCheckBox("Szóljon, ha valami merül"); self.on.setChecked(self.w.cfg.get("on", True))
+        self.on.toggled.connect(lambda v: self._set("on", v)); r.addWidget(self.on)
+        self.limit = QSpinBox(); self.limit.setRange(8, 50); self.limit.setSuffix("%"); self.limit.setValue(self.w.cfg.get("limit", 20))
+        self.limit.valueChanged.connect(lambda v: self._set("limit", v)); r.addWidget(QLabel("Ennél kevesebbnél")); r.addWidget(self.limit)
+        r.addStretch(1); r.addWidget(_btn("Lekérdezés most", fn=lambda: self.w.look(force=True))); l.addLayout(r)
+        l.addWidget(_hint("Egér, billentyűzet, fejhallgató, kontroller és Bluetooth-eszköz, ha elárulja a töltöttségét. "
+                          "A program ötpercenként nézi meg."))
+        self.w.changed.connect(self.show_all); self.show_all()
+
+    def _set(self, k, v):
+        self.w.cfg[k] = v; self.win._later_save()
+
+    def show_all(self):
+        _clear(self.rows)
+        for name, pct, charging in self.w.found:
+            r = QHBoxLayout(); r.setSpacing(12); r.addWidget(QLabel(name), 1)
+            v = QLabel(f"{pct}%" + (" · " + tr("tölt") if charging else ""))
+            v.setStyleSheet(f"font-weight:600; color:{'#f2777a' if pct <= self.w.cfg['limit'] and not charging else '#ededed'};"); r.addWidget(v)
+            self.rows.addLayout(r)
+        if not self.w.found:
+            self.rows.addWidget(_hint("Nincs olyan csatlakoztatott eszköz, amelyik elárulja a töltöttségét" if self.w.asked else "Még nem kérdeztem le"))
+
+
+# --------------------------------------------------------------------------- frames per second and ping for the display
+def fps_now():
+    """Frames per second of the program in front. None: it draws nothing now. Raises LookupError when it cannot be measured."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{LHM_PORT}/fps.json", timeout=1.5) as r:
+            got = json.loads(r.read())
+    except (OSError, ValueError) as e:
+        raise LookupError from e
+    pid = wt.DWORD()
+    ctypes.windll.user32.GetWindowThreadProcessId(ctypes.c_void_p(_front_window()), ctypes.byref(pid))
+    if not pid.value or pid.value == os.getpid():
+        return None
+    if str(pid.value) in got:
+        return got[str(pid.value)]
+    try:                                        # browsers draw in a helper process of the same name
+        name = psutil.Process(pid.value).name()
+        return max((v for k, v in got.items() if psutil.pid_exists(int(k)) and psutil.Process(int(k)).name() == name), default=None)
+    except psutil.Error:
+        return None
+
+
+def _front_window():
+    f = ctypes.windll.user32.GetForegroundWindow; f.restype = ctypes.c_void_p
+    return f()
+
+
+class LivePing:
+    """One ping per question on a kept way; a single lost one is not shown as a fault."""
+
+    def __init__(self):
+        self.p, self.last, self.lost = None, None, 0
+
+    def ms(self):
+        if self.p is None:
+            self.p = _Pinger()
+        v = self.p.ms()
+        if v is None:
+            self.lost += 1
+            if self.lost >= 2:
+                self.last = None; self.close()
+            return self.last
+        self.lost, self.last = 0, v
+        return v
+
+    def close(self):
+        if self.p is not None:
+            self.p.close(); self.p = None
 
 
 # ==============================================================================
@@ -19396,6 +20333,10 @@ class Gear:
     def write(self, cid, value):
         """Sets one value. Returns what the device says it is now, or None when it cannot tell."""
 
+    def can_live(self):
+        """Can its colour be set for the moment, without storing it?"""
+        return False
+
 
 # --------------------------------------------------------------------------- Razer mice (90-byte feature report)
 def _razer_table():
@@ -19551,6 +20492,21 @@ class SteelMouse(Gear):
                 p.write(d)
                 time.sleep(0.05)
         return None
+
+    def can_live(self):
+        return bool(self.colors)
+
+    def live(self, rgb, level):
+        with _Port(self.path) as p:
+            for d in self.packets("color", tuple(round(v * level) for v in rgb))[:-1]:      # the last one would store it
+                p.write(d)
+                time.sleep(0.02)
+
+    def live_end(self):
+        """What was set here before; else the mouse shows its own stored colour again after it is plugged in anew."""
+        v = next((c["value"] for c in self.controls if c["id"] == "color"), None)
+        if v:
+            self.live(v, 1)
 
     def read(self):
         if not self.bat:
@@ -19860,6 +20816,33 @@ class ViaKeyboard(Gear):
                 self.controls += got
         if not self.controls:
             raise GearError("Ennek a billentyűzetnek nincs VIA-ból állítható világítása.")
+
+    _was = None
+
+    def can_live(self):
+        return any(c["kind"] == "color" for c in self.controls)     # known after it was asked
+
+    def _raw(self, p, ch, part, *d):
+        self._ask(p, 7, *((ch, part) if self.new else (VIA_OLD[ch, part],)), *d)
+
+    def live(self, rgb, level):
+        h, s, _v = colorsys.rgb_to_hsv(*(x / 255 for x in rgb))
+        with _Port(self.path) as p:
+            chs = [int(c["id"].split(":")[0]) for c in self.controls if c["kind"] == "color"]
+            if self._was is None:
+                self._was = [(ch, part, tuple(self._get(p, ch, part) or ())) for ch in chs for part in (1, 4)]
+            for ch in chs:
+                self._raw(p, ch, 4, round(h * 255), round(s * 255))
+                top = next((w[0] for c, part, w in self._was if (c, part) == (ch, 1) and w), None)
+                if top is not None:
+                    self._raw(p, ch, 1, round(max(top, 60) * level))
+
+    def live_end(self):
+        was, self._was = self._was, None
+        with _Port(self.path) as p:
+            for ch, part, v in was or ():
+                if v:
+                    self._raw(p, ch, part, *(v if part == 4 else v[:1]))
 
     def write(self, cid, v):
         ch, part = (int(x) for x in cid.split(":"))
@@ -20317,7 +21300,7 @@ class GearCard(QFrame):
         for c in g.controls:
             self.body.addWidget(self._row(c))
         note = " ".join(tr(x) for x in ("" if g.controls or g.battery else
-                                        "A Beolvasás gombbal kérdezi le az eszközt. Addig a program nem küld neki semmit.", g.note) if x)
+                                        "A Beolvasás gombbal kérdezi le az eszközt.", g.note) if x)
         self.note.setText(note); self.note.setVisible(bool(note))
 
     def _row(self, c):

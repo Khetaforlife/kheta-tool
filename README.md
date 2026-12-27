@@ -85,6 +85,14 @@ hozzáadhatod**.
   összesen is mutatja a gép fogyasztását wattban, a konnektorból felvett teljesítményt (tápegység-hatásfokkal), a
   csúcsot, valamint a mérés óta elhasznált energiát kWh-ban és forintban (az áram ára beállítható). A processzort és a
   videókártyát a gép szenzorai mérik, a többi alkatrésznél a szokásos fogyasztás szerepel – ez „becsült” jelölést kap.
+- **Élő fény (2.21.0):** a fények követik a képernyő fő színét vagy a zenét: egér, kontroller, LED-szalag, lámpa, OpenRGB-eszközök és
+  más márkák színezhető egerei, billentyűzetei. A Szinkron oldalon kapcsolható, alapból ki van kapcsolva. A billentyűzet minden színt a
+  saját memóriájába ír, ezért ritkán vált (a képernyőnél legfeljebb percenként, zenénél a saját lüktető effektje megy). Kikapcsoláskor a
+  beállított fények jönnek vissza. A képet és a hangot csak méri, nem tárolja. Linuxon a képernyőkövetéshez X11 kell.
+- **Merülésjelzés (2.21.0):** szól, ha az egér, a billentyűzet, a fejhallgató, a kontroller, egy Bluetooth-eszköz vagy a laptop merül. A
+  töltöttségek az Eszközök oldalon látszanak, a határ állítható.
+- **FPS és ping a képernyő-kijelzőn (2.21.0):** külön bekapcsolható értékek. Az FPS csak Windowson van, és a telepítő kiegészítői kellenek
+  hozzá. A ping az internetkapcsolaté, nem a játék szerveréé.
 - **Pontosabb feltöltésmérés (2.20.7):** a Speedtest azt számolja, ami tényleg megérkezett, a mérőszerver feldolgozási ideje nélkül. Az adatkeret maradt legfeljebb 40 MB, fele letöltés, fele feltöltés.
 - **Pontos ping a Speedtestben (2.20.6):** a ping, az ingadozás és a router válaszideje már nem tartalmazza a mérőszerver számolási idejét és a program saját késését.
 - **EVision billentyűzetek (2.20.5):** a program kivárja a lassabban válaszoló billentyűzeteket (például Trust GXT 864), több küldési módot is kipróbál, és hiba esetén kiírja a típust és az elakadt lépést.
@@ -364,6 +372,14 @@ New in 2.1:
   in total, the power taken from the wall (with the power supply's efficiency), the peak, and the energy used since
   measuring started in kWh and in forints (electricity price can be set). CPU and video card are measured by the PC's
   own sensors; the other parts show their typical draw, marked "becsült" (estimated).
+- **Live light (2.21.0):** the lights follow the main colour of the screen or the music: mouse, controller, LED strip, lamp, OpenRGB
+  devices and colour mice and keyboards of other makers. Switched on the Sync page, off by default. The keyboard writes every colour into
+  its own memory, so it changes rarely (once a minute at most with the screen, its own pulsing effect with music). When it is turned off,
+  the lights you set come back. The picture and the sound are only measured, not stored. On Linux following the screen needs X11.
+- **Low battery warning (2.21.0):** tells you when the mouse, keyboard, headset, controller, a Bluetooth device or the laptop runs low. The
+  charges are on the Devices page, the limit can be set.
+- **FPS and ping on the on-screen display (2.21.0):** optional values. FPS is for Windows only and needs the add-ons of the setup. The ping
+  is that of the internet connection, not of the game server.
 - **More accurate upload test (2.20.7):** Speedtest counts what really arrived, without the processing time of the test server. The data limit is still 40 MB, half download and half upload.
 - **Accurate ping in Speedtest (2.20.6):** ping, jitter and the router's response time no longer include the computing time of the test server or the program's own delay.
 - **EVision keyboards (2.20.5):** the program waits for keyboards that answer slowly (such as the Trust GXT 864), tries more than one way of sending, and on an error shows the model and the step that failed.
