@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.20.2"
+__version__ = "2.20.3"
 
 
 # ==============================================================================
@@ -295,6 +295,7 @@ THEME = "dark"
 
 
 EN_TEXT = {
+    'nem áll vissza középre, koszos vagy hibás lehet': 'does not return to the middle, it may be dirty or faulty',
     'A DPI-jelző fénye illjen a színhez': 'The DPI light fits the colour',
     'A csíkon lévő kis fény a DPI-szint színét mutatja, és nem kapcsolható ki. Bekapcsolva a program arra a szintre vált, amelyiknek a színe a legközelebb van a választotthoz. A kurzor sebessége nem változik.': 'The small light on the strip shows the colour of the DPI level and cannot be turned off. With this on, the program uses the level whose colour is nearest to the chosen one. The pointer speed does not change.',
     'Gombok': 'Buttons',
@@ -6320,8 +6321,10 @@ class StickView(Animated):
                 s = self.still[i]                       # let go and still for a second: that is its resting place
                 if s is None or math.dist(s[0], xy) > 0.02:
                     self.still[i] = (xy, t)
-                elif t - s[1] > 1 and math.hypot(*xy) < 0.35:
-                    self.drift[i] = math.hypot(*xy)
+                else:                                   # far from the middle it may be held: only a longer rest counts there,
+                    d = math.hypot(*xy)                 # and none at the rim, where a finger can keep it still
+                    if t - s[1] > (1 if d < 0.35 else 4) and d < 0.9:
+                        self.drift[i] = d
         super()._tick(t)
 
     def static_key(self):
@@ -6596,8 +6599,10 @@ class ControllerPage(Page):
                 text, col = "rendben", "#4cc38a"
             elif d < 0.14:
                 text, col = "kicsit eltér, a játékok holtjátéka elnyeli", "#e5b454"
-            else:
+            elif d < 0.35:
                 text, col = "elmászik (drift), játékban állíts nagyobb holtjátékot", "#f2777a"
+            else:
+                text, col = "nem áll vissza középre, koszos vagy hibás lehet", "#f2777a"
             new = f"{tr(side)}: " + (f"{round(d * 100)}% · " if d is not None else "") + tr(text)
             if lab.text() != new:
                 lab.setText(new); lab.setStyleSheet(f"color:{col};")
