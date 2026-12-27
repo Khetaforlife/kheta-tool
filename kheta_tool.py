@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.21.2"
+__version__ = "2.21.3"
 
 
 # ==============================================================================
@@ -19171,6 +19171,7 @@ class WebCard(QFrame):
 # The keyboard is the exception: every change is a write into its own memory, which wears out. It gets one of its own moving
 # effects instead, once. The sound is only measured (how loud, how much bass), nothing is stored.
 import array
+import collections
 import colorsys
 import copy
 import ctypes
@@ -19200,45 +19201,77 @@ LIVE_COLORS = ((255, 0, 0), (0, 255, 0), (255, 0, 255), (255, 255, 0), (0, 0, 25
 
 
 class LiveBeat:
-    """Loudness values -> how bright the lights are (0..1), whatever the volume is set to. Loud, compressed music hardly
-    changes its loudness: only the part between the quietest and the loudest moment of the last seconds counts."""
-    FLOOR = 0.05
+    """Loudness values -> light on at a beat, off between two beats, whatever the volume is set to. Loud, compressed music
+    hardly changes its loudness: only the part between the quietest and the loudest moment of the last seconds counts.
+    Once the tempo is known, a beat that is hard to hear is filled in and a sound between two beats does not count."""
     REST = 0.34                                 # at most three beats a second: faster flashing is harmful to some people
+    ON = 0.15                                   # seconds of light at a beat
 
     def __init__(self):
-        self.high, self.low, self.mean, self.was, self.pulse = 0.01, 0.0, 0.0, 0.0, 0.0
-        self.since, self.quiet, self.gaps, self.playing = 9.0, 9.0, [], False
+        self.high, self.low, self.mean, self.was, self.period = 0.01, 0.0, 0.0, 0.0, 0.0
+        self.since, self.quiet, self.playing, self.missed, self.count = 9.0, 9.0, False, 0, 0
+        self.rises = collections.deque(maxlen=240)          # how much louder it got, 6 seconds
 
     def step(self, bass, loud):
         """One step every LIVE_STEP seconds -> (brightness, True at a beat)."""
         self.since += LIVE_STEP
         if loud < 0.002:
-            self.quiet += LIVE_STEP
-            if self.quiet > 1.5:                # nothing is playing
-                self.playing = False; self.gaps.clear()
-            self.pulse *= 0.86; self.was = 0.0
-            return self.FLOOR + (1 - self.FLOOR) * self.pulse, False
+            self.quiet += LIVE_STEP; self.was = 0.0
+            if self.quiet > 0.7:                # nothing is playing
+                self.playing = False; self.rises.clear(); self.period = 0.0
+            return self._light(), False
         if not self.playing:
-            self.high, self.low, self.mean = 0.0, bass, bass
+            self.high, self.low, self.mean, self.missed = 0.0, bass, bass, 0
         self.playing, self.quiet = True, 0.0
         e = bass + 0.1 * loud
         self.high = max(e, self.high + (self.mean - self.high) * 0.006)
         self.low = min(e, self.low + (self.mean - self.low) * 0.012)
         span = max(self.high - self.low, 0.15 * self.high, 0.001)
-        v = max(0.0, min(1.0, (e - self.low) / span))
-        beat = v > 0.5 and e - self.mean > 0.2 * span and e > self.was and self.since >= self.REST
+        rise = max(0.0, e - self.was) / span
+        self.rises.append(rise)
+        v = (e - self.low) / span
+        hit = self.since >= self.REST and (v > 0.35 and rise > 0.22 or v > 0.5 and rise > 0 and e - self.mean > 0.2 * span)
         self.mean += (e - self.mean) * 0.14; self.was = e
-        self.pulse *= 0.86
-        if beat:
-            if self.since < 1.6:
-                self.gaps = self.gaps[-11:] + [self.since]
-            self.since, self.pulse = 0.0, 1.0
-        return self.FLOOR + (1 - self.FLOOR) * max(self.pulse, 0.25 * v * v), beat
+        self.count += 1
+        if self.count % 20 == 0:
+            self._find()
+        p = self.period
+        if p and hit and self.since < 0.8 * p and self.missed < 3:
+            hit = False                         # between two beats
+        if hit:
+            self.since, self.missed = 0.0, 0
+        elif p and self.missed < 8 and self.since >= 1.1 * p:
+            hit = True; self.since -= p; self.missed += 1
+        return self._light(), hit
+
+    def _light(self):
+        t = self.since - self.ON
+        return 1.0 if t <= 0 else max(0.0, 1 - t / 0.06)
+
+    def _find(self):
+        """The time between two beats: the shift at which the last seconds fit themselves best."""
+        x = list(self.rises); n = len(x)
+        if n < 120:
+            return
+        m = sum(x) / n; x = [v - m for v in x]
+        power = sum(v * v for v in x) / n or 1
+        fit = {k: sum(a * b for a, b in zip(x, x[k:])) / (n - k) / power for k in range(13, 34)}
+        k = max(range(14, 33), key=lambda q: fit[q] + 0.5 * max(fit[q - 1], fit[q + 1]))
+        half = max((q for q in (k // 2, k // 2 + 1) if q in fit and q > 13), key=fit.get, default=k)
+        if fit[half] > 0.6 * fit[k]:            # every second beat fits as well: the shorter one is meant
+            k = half
+        if fit[k] + max(fit[k - 1], fit[k + 1]) < 0.25:
+            self.period = 0.0                   # no steady beat: only what is heard
+            return
+        w = [(q, max(0.0, fit[q])) for q in (k - 1, k, k + 1)]
+        new = sum(q * v for q, v in w) / max(sum(v for _q, v in w), 1e-9) * LIVE_STEP
+        if new < self.REST + 0.03:              # very fast music: every second beat
+            new *= 2
+        self.period = new if abs(new - self.period) > 0.06 else self.period * 0.7 + new * 0.3
 
     def tempo(self):
         """Beats a minute, 0 when it is not known."""
-        g = sorted(self.gaps)
-        return 60 / g[len(g) // 2] if len(g) >= 6 else 0
+        return 60 / self.period if self.period else 0
 
 
 def live_loudness(samples, channels, rate):
@@ -19422,7 +19455,7 @@ class LiveMouse:
 class LiveKeyboard:
     """Its own effects only: a pulsing one as fast as the music, a slow change of colours while nothing plays. Every change is a
     write into its memory, so they are rare."""
-    DAY = 100
+    DAY = 200
 
     def __init__(self, win):
         self.win, self.done, self.want, self.since, self.at = win, None, None, 0.0, -1e9
@@ -19432,9 +19465,9 @@ class LiveKeyboard:
         want = live.playing, live.speed if live.playing else 1
         if want != self.want:
             self.want, self.since = want, now
-        if want == self.done or now - self.since < (3 if live.playing else 8):
+        if want == self.done or now - self.since < (1 if live.playing else 0.3):
             return
-        if self.done and now - self.at < (20 if want[0] != self.done[0] else 60):
+        if self.done and now - self.at < (4 if want[0] != self.done[0] else 60):
             return
         day = live.cfg.setdefault("kb_day", ["", 0]); today = time.strftime("%Y-%m-%d")
         if day[0] != today:
@@ -19584,7 +19617,7 @@ class LiveLights(QObject):
         if w.supported("mouse"):
             m = LiveMouse(w); want[("mouse", str(mouse_TARGET))] = ("egér", m, 0.02, 6)
         if w.supported("keyboard"):
-            want[("keyboard", str(keyboard_TARGET))] = ("billentyűzet", LiveKeyboard(w), 1.0, 0)
+            want[("keyboard", str(keyboard_TARGET))] = ("billentyűzet", LiveKeyboard(w), 0.3, 0)
         rgbs, strips = combo_targets(w)
         for c in rgbs:
             r = LiveRgb(c, copy.deepcopy(w.cfg["openrgb"].get("devices", {}).get(w.rgb.key_of(c))))
@@ -19638,21 +19671,23 @@ class LiveLights(QObject):
         if IS_WIN:
             _headset_ensure_com()
         sound, beat, n, t0 = LiveSound(), LiveBeat(), 0, time.monotonic()
+        at = t0
         try:
-            while not stop.wait(LIVE_STEP):
+            while not stop.wait(max(0.001, at - time.monotonic())):
+                at = max(at + LIVE_STEP, time.monotonic() - 0.1)          # the steps stay in time
                 level, hit = beat.step(*sound.read())
                 own = self.cfg.get("colors", "cycle") == "own"
                 if hit or beat.playing and beat.since > 2.5:           # a part without a beat: goes on slowly
                     n += 1
                     if not hit:
-                        beat.since = 0.0; beat.pulse = 1.0
+                        beat.since = 0.0
                 if beat.playing != self.playing:
                     self.playing = beat.playing
                 bpm = beat.tempo()
                 if bpm:                         # a little slack, so it does not jump between two steps
                     best = 1 if bpm < 85 else 2 if bpm < 115 else 3 if bpm < 145 else 4
                     if min(abs(bpm - x) for x in (85, 115, 145)) > 4:
-                        self.speed = best
+                        self.speed = min(4, best + 1)
                 if own:
                     h, s, _v = colorsys.rgb_to_hsv(*(v / 255 for v in hex_rgb(self.win.cfg["unified"].get("color", "#7c5cff"))))
                     c = tuple(round(v * 255) for v in colorsys.hsv_to_rgb(h, s, 1))
