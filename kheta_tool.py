@@ -884,7 +884,7 @@ EN_TEXT = {
     'A letöltési oldalon vagy a csomagkezelővel frissíthetsz.': 'You can update on the download page or with the package manager.',
     'A letöltött fájl ellenőrzőkódja nem egyezik, ezért töröltem.': "The downloaded file's checksum does not match, so I deleted it.",
     'A makró-hozzáférés beállítva – jelentkezz ki és be.': 'Macro access is set up – sign out and back in.',
-    'A makrók, a képernyő-kijelző vagy az adatnapló miatt a tálcán fut tovább. Kilépés: jobb klikk az ikonon.': 'Because of the macros, the on-screen display or the data log it keeps running in the tray. Quit: right-click the icon.',
+    'A makrók, a képernyő-kijelző, az élő fény vagy az adatnapló miatt a tálcán fut tovább. Kilépés: jobb klikk az ikonon.': 'Because of the macros, the on-screen display, the live light or the data log it keeps running in the tray. Quit: right-click the icon.',
     'A makrókhoz a python-evdev csomag kell (Debian: python3-evdev, Arch: python-evdev).': 'Macros need the python-evdev package (Debian: python3-evdev, Arch: python-evdev).',
     'A mappa nem nyílt meg.': 'The folder did not open.',
     'A mentett beállítások visszaálltak': 'The saved settings are back',
@@ -7123,7 +7123,7 @@ class MainWindow(QMainWindow):
             e.ignore(); self.hide()
             if not getattr(self, "_tray_told", False):
                 self._tray_told = True
-                self.tray.showMessage("Kheta Tool", "A makrók, a képernyő-kijelző vagy az adatnapló miatt a tálcán fut tovább. "
+                self.tray.showMessage("Kheta Tool", "A makrók, a képernyő-kijelző, az élő fény vagy az adatnapló miatt a tálcán fut tovább. "
                                                     "Kilépés: jobb klikk az ikonon.")
             return
         self.live.shutdown(); self.pads.shutdown(); macros_engine.stop(); stop()
@@ -16378,6 +16378,8 @@ class _pages4_Bridge(QObject):
 
 
 class SystemPage(Page):
+    GAME = (("fps", "FPS"), ("ping", "Ping"))       # optional values of the on-screen display
+
     def __init__(self, win):
         super().__init__(win, "system", "Rendszer", "Minden a gépedről: hőmérsékletek, terhelés, alkatrészek")
         self.pill.hide()
@@ -16556,7 +16558,8 @@ class SystemPage(Page):
         self._busy = False
         if self._gone:
             return
-        self.last, self.sens, more = res
+        self.last, self.sens = res[:2]
+        more = res[2] if len(res) > 2 else {}
         if "ping" in more:
             v = more["ping"]
             self._m("ping", "Ping", "—" if v is None else f"{v:.0f} ms", "#85858b" if v is None else GREEN if v < 50 else YELLOW if v < 100 else RED,
@@ -16654,8 +16657,9 @@ class SystemPage(Page):
         r.addStretch(1); l.addLayout(r)
 
         r = QHBoxLayout(); r.setSpacing(12)
-        r.addWidget(QLabel("Játékhoz"))
-        for mid, text in (("fps", "FPS"), ("ping", "Ping")):
+        if self.GAME:
+            r.addWidget(QLabel("Játékhoz"))
+        for mid, text in self.GAME:
             if mid == "fps" and not IS_WIN:
                 continue
             cb = QCheckBox(text); cb.setChecked(mid in self.ov["items"]); cb.toggled.connect(lambda on, m=mid: (mid_on(m) != on) and self.pin(m, on))
