@@ -3050,12 +3050,10 @@ def nav_icon(kind, color="#a1a1a6", size=40, active=None):
         p.drawEllipse(QPointF(15 * s, 14 * s), 4.2 * s, 4.2 * s); p.drawLine(QPointF(18.2 * s, 17.2 * s), QPointF(21 * s, 20 * s))
     elif kind == "orb":  # a ball with a shine
         p.drawEllipse(QPointF(12 * s, 12 * s), 9 * s, 9 * s); p.drawArc(QRectF(6.5 * s, 6.5 * s, 11 * s, 11 * s), 100 * 16, 70 * 16)
-    elif kind in ("play", "next", "previous"):
+    elif kind in ("next", "previous"):
         m = lambda x: (24 - x if kind == "previous" else x) * s
-        a, b = (8, 19) if kind == "play" else (6, 15.5)
-        path = QPainterPath(); path.moveTo(m(a), 5.5 * s); path.lineTo(m(b), 12 * s); path.lineTo(m(a), 18.5 * s); path.closeSubpath(); p.drawPath(path)
-        if kind != "play":
-            p.drawLine(QPointF(m(18.5), 5.5 * s), QPointF(m(18.5), 18.5 * s))
+        p.drawLine(QPointF(m(18), 6 * s), QPointF(m(18), 18 * s)); p.setBrush(_QC(color))
+        p.drawPolygon(QPolygonF([QPointF(m(6), 6 * s), QPointF(m(14.5), 12 * s), QPointF(m(6), 18 * s)]))
     elif kind == "pause":
         p.drawLine(QPointF(8.5 * s, 6 * s), QPointF(8.5 * s, 18 * s)); p.drawLine(QPointF(15.5 * s, 6 * s), QPointF(15.5 * s, 18 * s))
     elif kind == "sync":  # two linked rings
@@ -19874,7 +19872,7 @@ class MediaRow(QWidget):
     def show_now(self):
         n = self.media.now
         for k, b in self.b.items():
-            b.setEnabled(bool(n["app"])); b.setIcon(nav_icon({"toggle": "pause" if n["playing"] else "play"}.get(k, k), "#d5d5d9", 24))
+            b.setEnabled(bool(n["app"])); b.setIcon(nav_icon({"toggle": "pause" if n["playing"] else "play"}.get(k, k), "#ededed", 36))
         who = " – ".join(x for x in (n["artist"], n["title"]) if x)
         self.text.setText(who or tr("Most nem játszik le semmit" if self.media.works is not False else
                                     "A lejátszó nem kérdezhető le" if IS_WIN else "A lejátszó vezérléséhez a playerctl csomag kell"))
@@ -20186,7 +20184,7 @@ class LiveCard(QFrame):
         r = QHBoxLayout(); r.setSpacing(12)
         t = QLabel("Élő fény"); t.setObjectName("cardTitle"); r.addWidget(t); r.addStretch(1)
         self.ball = QPushButton(); self.ball.setObjectName("ghost"); self.ball.setFixedSize(36, 36); self.ball.setStyleSheet("padding:0;")
-        self.ball.setIcon(nav_icon("orb", "#d5d5d9", 24)); self.ball.setIconSize(QSize(20, 20)); self.ball.setCursor(Qt.PointingHandCursor)
+        self.ball.setIcon(nav_icon("orb", "#ededed", 36)); self.ball.setIconSize(QSize(20, 20)); self.ball.setCursor(Qt.PointingHandCursor)
         self.ball.setToolTip("Lüktető gömb teljes képernyőn"); self.ball.setAccessibleName("Lüktető gömb teljes képernyőn")
         self.ball.clicked.connect(self.live.show_orb); r.addWidget(self.ball); l.addLayout(r)
         self.keys = list(LIVE_MODES)
