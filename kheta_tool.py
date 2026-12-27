@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.21.5"
+__version__ = "2.21.6"
 
 
 # ==============================================================================
@@ -19533,8 +19533,8 @@ class LiveKeyboard:
         own = self.win.cfg["unified"].get("color", "#7c5cff") if live.cfg.get("colors") == "own" else None
         if own and not want[0]:
             apply_effect(STEADY, LEVEL_MAX, 2, nearest_palette(own), led_rgb(hex_rgb(own), "keyboard"))
-        else:                                   # 13: the whole keyboard pulses, 0: all keys slowly from colour to colour
-            apply_effect(13 if want[0] else 0, LEVEL_MAX, want[1], nearest_palette(own) if own else MULTICOLOR)
+        else:                                   # 1: the whole keyboard brighter and darker, 0: all keys slowly from colour to colour
+            apply_effect(1 if want[0] else 0, LEVEL_MAX, want[1], nearest_palette(own) if own else MULTICOLOR)
         self.done = want
 
     def back(self):
