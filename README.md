@@ -87,8 +87,13 @@ hozzáadhatod**.
   videókártyát a gép szenzorai mérik, a többi alkatrésznél a szokásos fogyasztás szerepel – ez „becsült” jelölést kap.
 - **Élő fény (2.21.0):** a fények a zenére mozognak: egér, kontroller, LED-szalag, lámpa, OpenRGB-eszközök és más márkák színezhető
   egerei, billentyűzetei. A Szinkron oldalon kapcsolható, alapból ki van kapcsolva. A billentyűzet minden színt a saját memóriájába ír,
-  ezért ott a saját lüktető effektje megy, a zene tempójához igazított sebességgel. Minden ütemre egészen más szín jön, csendben és beszédnél
-  pedig folyamatosan világítanak, lassan váltva a színüket. Kikapcsoláskor a beállított fények jönnek vissza. A hangot csak méri, nem tárolja.
+  ezért ott a saját lüktető effektje megy, a zene tempójához igazított sebességgel. Csendben és beszédnél
+  folyamatosan világítanak. Kikapcsoláskor a beállított fények jönnek vissza. A hangot csak méri, nem tárolja.
+- **Élő fény színei és lüktető gömb (2.22.0):** három színmód van: szivárvány, egy szín együtt váltva, vagy egy állandó szín. Az utóbbi
+  kettőnél minden eszköz ugyanazt a színt mutatja. A közös szín új számnál vagy négy percenként vált, mert a billentyűzet minden változást
+  eltárol. Zene módban egy ikon nyitja meg a teljes képernyős gömböt, amely az ütemre, a fények színével lüktet (Esc: bezárás).
+- **Zenelejátszók (2.22.0):** az Élő fény kártya mutatja és vezérli, ami a Spotifyban vagy a böngészőben (YouTube, SoundCloud) szól.
+  Bejelentkezés nem kell hozzá, a rendszer saját médiavezérlését használja. Linuxon a `playerctl` csomag kell.
 - **Merülésjelzés (2.21.0):** szól, ha az egér, a billentyűzet, a fejhallgató, a kontroller, egy Bluetooth-eszköz vagy a laptop merül. A
   töltöttségek az Eszközök oldalon látszanak, a határ állítható.
 - **FPS és ping a képernyő-kijelzőn (2.21.0):** külön bekapcsolható értékek. Az FPS csak Windowson van, és a telepítő kiegészítői kellenek
@@ -374,8 +379,12 @@ New in 2.1:
   own sensors; the other parts show their typical draw, marked "becsült" (estimated).
 - **Live light (2.21.0):** the lights move to the music: mouse, controller, LED strip, lamp, OpenRGB devices and colour mice and keyboards
   of other makers. Switched on the Sync page, off by default. The keyboard writes every colour into its own memory, so its own pulsing
-  effect runs there, as fast as the tempo of the music. Every beat brings a very different colour; in silence and with speech the lights stay lit and
-  slowly change their colour. When it is turned off, the lights you set come back. The sound is only measured, not stored.
+  effect runs there, as fast as the tempo of the music. In silence and with speech the lights stay lit. When it is turned off, the lights you set come back. The sound is only measured, not stored.
+- **Live light colours and pulsing ball (2.22.0):** three colour modes: rainbow, one colour changing together, or one steady colour. With
+  the last two every device shows the same colour. The common colour changes with a new song or every four minutes, because the keyboard
+  stores every change. In music mode an icon opens a ball on the whole screen that pulses to the beat in the colour of the lights (Esc closes it).
+- **Music players (2.22.0):** the Live light card shows and controls what plays in Spotify or in the browser (YouTube, SoundCloud). No
+  sign-in is needed, it uses the media control of the system. On Linux it needs the `playerctl` package.
 - **Low battery warning (2.21.0):** tells you when the mouse, keyboard, headset, controller, a Bluetooth device or the laptop runs low. The
   charges are on the Devices page, the limit can be set.
 - **FPS and ping on the on-screen display (2.21.0):** optional values. FPS is for Windows only and needs the add-ons of the setup. The ping

@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.21.6"
+__version__ = "2.22.0"
 
 
 # ==============================================================================
@@ -207,7 +207,7 @@ settings_DEFAULTS = {
     "strips": [],  # WiFi/Bluetooth LED strips: [{"dev": Strip dict, "color", "brightness", "on", "in_combos"}]
     "eq": {"enabled": False, "gains": [0] * 10, "preset": "Sík", "device_only": True},
     "auto_update": True,
-    "live": {"mode": "off", "brightness": 100, "colors": "cycle"},  # lights that follow the music
+    "live": {"mode": "off", "brightness": 100, "colors": "change", "one": 0, "source": "auto"},  # lights that follow the music
     "battery": {"on": True, "limit": 20},  # tells when something runs low
     "overlay": {},  # on-screen display; defaults in monitor.OVERLAY_DEFAULTS
     "power": {"price": 36.0, "eff": 87},  # power meter: electricity price (Ft/kWh), power supply efficiency (%)
@@ -298,10 +298,27 @@ THEME = "dark"
 
 EN_TEXT = {
     'Élő fény': 'Live light',
-    'Váltakozó színek': 'Changing colours',
-    'Az egységes szín': 'The common colour',
-    'Zene színe': 'Colour for the music',
-    'Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Csendben és beszédnél folyamatosan világítanak, és lassan váltják a színüket. A billentyűzet minden változást a saját memóriájába ír, ezért a kímélése miatt a saját lüktető effektje megy, a zene tempójához igazított sebességgel. A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem.': 'The devices that the combos also set take part. In silence and with speech they stay lit and slowly change their colour. The keyboard writes every change into its own memory, so to protect it its own pulsing effect runs, as fast as the tempo of the music. Slow Bluetooth lamps follow only the colour, not the beat.',
+    'Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Csendben és beszédnél nem villognak. A billentyűzet a saját lüktetésével megy, a zene tempójához igazított sebességgel. A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem.': 'The devices that the combos also set take part. In silence and with speech they do not flash. The keyboard uses its own pulsing, as fast as the tempo of the music. Slow Bluetooth lamps follow only the colour, not the beat.',
+    'Lüktető gömb teljes képernyőn': 'Pulsing ball on the whole screen',
+    'Kheta Tool – lüktető gömb': 'Kheta Tool – pulsing ball',
+    'Egy szín, együtt váltva': 'One colour, changing together',
+    'Egy állandó szín': 'One steady colour',
+    'Zene forrása': 'Source of the music',
+    'Minden hang': 'Every sound',
+    'Csak a Spotify': 'Spotify only',
+    'Csak a böngésző (YouTube, SoundCloud)': 'Browser only (YouTube, SoundCloud)',
+    'Előző': 'Previous',
+    'Következő': 'Next',
+    'Bezárás (Esc)': 'Close (Esc)',
+    'Most nem játszik le semmit': 'Nothing is playing now',
+    'A lejátszó nem kérdezhető le': 'The player cannot be asked',
+    'A lejátszó vezérléséhez a playerctl csomag kell': 'Controlling the player needs the playerctl package',
+    'Minden ütemre más szín jön, minden eszközön ugyanaz. A billentyűzet a saját szivárványával megy, mert nem váltható ütemenként.': 'A different colour at every beat, the same on every device. The keyboard uses its own rainbow, because it cannot change at every beat.',
+    'Minden eszköz ugyanazt a színt mutatja, és egyszerre váltanak: új számnál vagy négy percenként. Sűrűbben a billentyűzet kímélése miatt nem. Billentyűzet nélkül nyolc másodpercenként.': 'Every device shows the same colour and they change at once: with a new song or every four minutes. Not more often, to protect the keyboard. Without a keyboard every eight seconds.',
+    'Minden eszköz végig a választott színnel megy.': 'Every device keeps the chosen colour.',
+    'Sárga': 'Yellow',
+    'Lila': 'Purple',
+    'Türkiz': 'Turquoise',
     'Most követi: {}.': 'Following now: {}.',
     'Nem elérhető: {}.': 'Not reachable: {}.',
     'Nincs olyan eszköz, amelynek a színe állítható.': 'There is no device whose colour can be set.',
@@ -3031,6 +3048,16 @@ def nav_icon(kind, color="#a1a1a6", size=40, active=None):
         for y, x2 in ((5, 20), (10, 9), (15, 8)):
             p.drawLine(QPointF(3.5 * s, y * s), QPointF(x2 * s, y * s))
         p.drawEllipse(QPointF(15 * s, 14 * s), 4.2 * s, 4.2 * s); p.drawLine(QPointF(18.2 * s, 17.2 * s), QPointF(21 * s, 20 * s))
+    elif kind == "orb":  # a ball with a shine
+        p.drawEllipse(QPointF(12 * s, 12 * s), 9 * s, 9 * s); p.drawArc(QRectF(6.5 * s, 6.5 * s, 11 * s, 11 * s), 100 * 16, 70 * 16)
+    elif kind in ("play", "next", "previous"):
+        m = lambda x: (24 - x if kind == "previous" else x) * s
+        a, b = (8, 19) if kind == "play" else (6, 15.5)
+        path = QPainterPath(); path.moveTo(m(a), 5.5 * s); path.lineTo(m(b), 12 * s); path.lineTo(m(a), 18.5 * s); path.closeSubpath(); p.drawPath(path)
+        if kind != "play":
+            p.drawLine(QPointF(m(18.5), 5.5 * s), QPointF(m(18.5), 18.5 * s))
+    elif kind == "pause":
+        p.drawLine(QPointF(8.5 * s, 6 * s), QPointF(8.5 * s, 18 * s)); p.drawLine(QPointF(15.5 * s, 6 * s), QPointF(15.5 * s, 18 * s))
     elif kind == "sync":  # two linked rings
         p.drawEllipse(QPointF(8.8 * s, 12 * s), 5.8 * s, 5.8 * s); p.drawEllipse(QPointF(15.2 * s, 12 * s), 5.8 * s, 5.8 * s)
     elif kind == "rgb":  # light bulb
@@ -19179,7 +19206,9 @@ import json
 import math
 import operator
 import os
+import queue
 import re
+import shutil
 import struct
 import subprocess
 import threading
@@ -19188,14 +19217,19 @@ import traceback
 import urllib.request
 
 import psutil
-from PySide6.QtCore import QObject, Qt, QTimer, Signal
-from PySide6.QtWidgets import QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QSpinBox, QVBoxLayout
+from PySide6.QtCore import QObject, QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QColor, QIcon, QImage, QPainter, QPen, QPixmap, QRadialGradient
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
 
 LIVE_MODES = {"off": "Kikapcsolva", "music": "Zene"}
 LIVE_PACE = {"wled": 0.2, "hue": 0.4, "yeelight": 3.5, "twinkly": 3.0, "kasa": 0.5, "tasmota": 2.0, "elgato": 0.6, "shelly": 1.0,
              "ble_ilink": 2.6}      # seconds between two colours; the iLink lamp fades for 1.4 s and must not be disturbed
 
 
+# The keyboard's own pulsing effect knows seven colours only. The common colour is always one of them, so every light shows the same.
+LIVE_NAMES = ("Piros", "Zöld", "Kék", "Sárga", "Lila", "Türkiz", "Fehér")
+LIVE_ORDER = (0, 5, 4, 1, 2, 3)     # one after the other, neighbours far apart
+LIVE_HOLD = 240                     # seconds a common colour stays (or until the next song): the keyboard stores every change
 LIVE_STEP = 0.025            # seconds between two looks at the sound
 # One colour after the other at every beat; neighbours are far apart, so every change is seen at once.
 LIVE_COLORS = ((255, 0, 0), (0, 255, 0), (255, 0, 255), (255, 255, 0), (0, 0, 255), (255, 90, 0), (0, 255, 255))
@@ -19214,7 +19248,7 @@ class LiveBeat:
     KEEP = 280                                  # steps looked back: 7 seconds
 
     def __init__(self):
-        self.since, self.quiet, self.playing = 9.0, 9.0, False
+        self.since, self.quiet, self.playing, self.sure = 9.0, 9.0, False, False      # sure: it is known to be music
         self._reset()
 
     def _reset(self):
@@ -19270,7 +19304,7 @@ class LiveBeat:
             return
         top = sorted(self.louds)[-max(1, n // 20)]
         pauses = sum(v < 0.12 * top for v in self.louds) / n
-        want = self.period > 0 or n >= 160 and pauses < (0.12 if self.music else 0.03)
+        want = self.sure or self.period > 0 or n >= 160 and pauses < (0.12 if self.music else 0.03)
         self.votes = self.votes + 1 if want != self.music else 0
         if self.votes >= (4 if self.music else 1):               # quickly on, off after a second and a half
             self.music, self.votes = want, 0
@@ -19508,34 +19542,38 @@ class LiveMouse:
 
 
 class LiveKeyboard:
-    """Its own effects only: a pulsing one as fast as the music, a slow change of colours while nothing plays. Every change is a
-    write into its memory, so they are rare."""
-    DAY = 200
+    """Its own effects only: with music all of it brighter and darker together, else steady light. Every change is a write into its
+    memory, so they are rare; the other lights wait for it, so the colour changes everywhere at once."""
+    DAY = 80
 
     def __init__(self, win):
         self.win, self.done, self.want, self.since, self.at = win, None, None, 0.0, -1e9
 
-    def send(self, _rgb, _level):
-        live, now = self.win.live, time.monotonic()
-        want = live.playing, live.speed if live.playing else 1
-        if want != self.want:
-            self.want, self.since = want, now
-        if want == self.done or now - self.since < (1 if live.playing else 0.3 if self.done else 5):
-            return
-        if self.done and now - self.at < (4 if want[0] != self.done[0] else 60):
-            return
-        day = live.cfg.setdefault("kb_day", ["", 0]); today = time.strftime("%Y-%m-%d")
+    def spent(self):
+        day = self.win.live.cfg.setdefault("kb_day", ["", 0]); today = time.strftime("%Y-%m-%d")
         if day[0] != today:
             day[:] = [today, 0]
-        if day[1] >= self.DAY:
+        return day[1] >= self.DAY
+
+    def send(self, _rgb, _level):
+        live, now = self.win.live, time.monotonic()
+        want = live.playing, live.color, live.speed if live.playing else 1       # color None: all colours
+        if want[:2] != (self.want or ())[:2]:
+            self.since = now
+        self.want = want
+        if self.done and want[:2] == self.done[:2] and (want == self.done or now - self.at < 60):
             return
-        day[1] += 1; self.at = now
-        own = self.win.cfg["unified"].get("color", "#7c5cff") if live.cfg.get("colors") == "own" else None
-        if own and not want[0]:
-            apply_effect(STEADY, LEVEL_MAX, 2, nearest_palette(own), led_rgb(hex_rgb(own), "keyboard"))
-        else:                                   # 1: the whole keyboard brighter and darker, 0: all keys slowly from colour to colour
-            apply_effect(1 if want[0] else 0, LEVEL_MAX, want[1], nearest_palette(own) if own else MULTICOLOR)
-        self.done = want
+        wait = 5 if not self.done and not want[0] else 1 if want[0] and not (self.done and self.done[0]) else 0.3
+        if now - self.since < wait or self.done and now - self.at < 4 or self.spent():
+            return
+        live.cfg["kb_day"][1] += 1; self.at = now
+        if want[1] is None:                     # 1: brighter and darker, 0: slowly from colour to colour
+            apply_effect(1 if want[0] else 0, LEVEL_MAX, want[2], MULTICOLOR)
+        elif want[0]:
+            apply_effect(1, LEVEL_MAX, want[2], want[1])
+        else:
+            apply_effect(STEADY, LEVEL_MAX, 2, want[1], hex_rgb(PALETTE[want[1]]))
+        self.done, live.shown = want, want[1]
 
     def back(self):
         if self.done:
@@ -19605,6 +19643,349 @@ class LiveGear:
         self.g.live_end()
 
 
+# --------------------------------------------------------------------------- the player: Spotify, a browser with YouTube or SoundCloud
+# Windows itself knows what plays (the same as in its volume panel), so no account, password or key is needed.
+def media_kind(app):
+    app = app.lower()                           # the second one: Spotify installed from the browser as an app
+    return "spotify" if "spotify" in app or "_crx_pjibgcll" in app else "browser"
+
+
+class _WinMedia:
+    """The media sessions of Windows, called directly (WinRT). Belongs to the thread that made it."""
+    NAME = "Windows.Media.Control.GlobalSystemMediaTransportControlsSessionManager"
+    KEYS = {"toggle": 20, "next": 16, "previous": 17}
+
+    def __init__(self):
+        import uuid
+        self.c = ctypes.WinDLL("combase"); P = ctypes.c_void_p
+        self.c.WindowsGetStringRawBuffer.restype = ctypes.c_wchar_p
+        for f, a in (("WindowsGetStringRawBuffer", (P, P)), ("WindowsDeleteString", (P,)), ("WindowsCreateString", (ctypes.c_wchar_p, ctypes.c_uint32, P)),
+                     ("RoGetActivationFactory", (P, P, P))):
+            getattr(self.c, f).argtypes = a
+        self.info = uuid.UUID("00000036-0000-0000-c000-000000000046").bytes_le
+        self.c.RoInitialize(1)
+        s, f = P(), P()
+        self.c.WindowsCreateString(self.NAME, len(self.NAME), ctypes.byref(s))
+        r = self.c.RoGetActivationFactory(s, uuid.UUID("2050c4ee-11a0-57de-aed7-c97c70338245").bytes_le, ctypes.byref(f))
+        self.c.WindowsDeleteString(s)
+        if r < 0 or not f:
+            raise OSError("no media control")
+        try:
+            self.man = self._wait(self._get(f, 6))
+        finally:
+            self._drop(f)
+        if not self.man:
+            raise OSError("no media control")
+
+    @staticmethod
+    def _call(p, n, *args):
+        table = ctypes.cast(p, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0]
+        r = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, *(ctypes.c_uint32 if isinstance(a, int) else ctypes.c_void_p for a in args))(table[n])(p, *args)
+        if r < 0:
+            raise OSError(f"media {r & 0xFFFFFFFF:08x}")
+
+    def _get(self, p, n, *args, kind=ctypes.c_void_p):
+        out = kind()
+        self._call(p, n, *args, ctypes.c_void_p(ctypes.addressof(out)))
+        return out
+
+    def _drop(self, p):
+        if p:
+            table = ctypes.cast(p, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0]
+            ctypes.WINFUNCTYPE(ctypes.c_ulong, ctypes.c_void_p)(table[2])(p)
+
+    def _text(self, p, n):
+        s = self._get(p, n)
+        try:
+            return self.c.WindowsGetStringRawBuffer(s, None) or ""
+        finally:
+            self.c.WindowsDeleteString(s)
+
+    def _wait(self, op, kind=ctypes.c_void_p):
+        """The result of an operation that runs beside us, after at most a second."""
+        i = ctypes.c_void_p()
+        try:
+            self._call(op, 0, ctypes.cast(ctypes.c_char_p(self.info), ctypes.c_void_p), ctypes.c_void_p(ctypes.addressof(i)))
+            end = time.monotonic() + 1
+            while (st := self._get(i, 7, kind=ctypes.c_int32).value) == 0 and time.monotonic() < end:
+                time.sleep(0.004)
+            return self._get(op, 8, kind=kind) if st == 1 else None
+        finally:
+            self._drop(i); self._drop(op)
+
+    def _sessions(self):
+        v = self._get(self.man, 7)
+        try:
+            return [self._get(v, 6, i) for i in range(self._get(v, 7, kind=ctypes.c_uint32).value)]
+        finally:
+            self._drop(v)
+
+    def read(self):
+        """[{app, playing, title, artist}]"""
+        out = []
+        for s in self._sessions():
+            try:
+                b = self._get(s, 9)
+                try:
+                    st = self._get(b, 7, kind=ctypes.c_int32).value
+                finally:
+                    self._drop(b)
+                m = self._wait(self._get(s, 7))
+                try:
+                    title, artist = (self._text(m, 6), self._text(m, 9)) if m else ("", "")
+                finally:
+                    self._drop(m)
+                out.append({"app": self._text(s, 6), "playing": st == 4, "title": title, "artist": artist})
+            except OSError:                     # the player was closed just now
+                pass
+            finally:
+                self._drop(s)
+        return out
+
+    def press(self, app, key):
+        for s in self._sessions():
+            try:
+                if self._text(s, 6) == app:
+                    self._wait(self._get(s, self.KEYS[key]), ctypes.c_ubyte)
+            finally:
+                self._drop(s)
+
+    def close(self):
+        self._drop(self.man); self.man = None; self.c.RoUninitialize()
+
+
+class _LinuxMedia:
+    """The same through playerctl, when it is installed."""
+    KEYS = {"toggle": "play-pause", "next": "next", "previous": "previous"}
+
+    def __init__(self):
+        if not shutil.which("playerctl"):
+            raise OSError("no playerctl")
+
+    def read(self):
+        r = subprocess.run(["playerctl", "-a", "metadata", "--format", "{{playerInstance}}\t{{status}}\t{{artist}}\t{{title}}"],
+                           capture_output=True, text=True, timeout=3).stdout
+        rows = [x.split("\t", 3) for x in r.splitlines() if x.count("\t") >= 3]
+        return [{"app": a, "playing": st == "Playing", "title": t, "artist": who} for a, st, who, t in rows]
+
+    def press(self, app, key):
+        subprocess.run(["playerctl", "-p", app, self.KEYS[key]], capture_output=True, timeout=3)
+
+    def close(self):
+        pass
+
+
+class LiveMedia(QObject):
+    """What plays now. Asked once a second, and only while somebody needs it."""
+    changed = Signal()
+    NONE = {"app": "", "playing": False, "title": "", "artist": ""}
+
+    def __init__(self, win):
+        super().__init__(win)
+        self.win, self.users, self.thread, self.now, self.works = win, set(), None, dict(self.NONE), None
+        self.jobs, self.wake, self.end = queue.SimpleQueue(), threading.Event(), None
+
+    def need(self, who, on):
+        (self.users.add if on else self.users.discard)(who)
+        if self.users and self.thread is None:
+            self.end = threading.Event(); self.wake.clear()
+            self.thread = threading.Thread(target=self._run, args=(self.end,), name="live media", daemon=True); self.thread.start()
+        elif not self.users and self.thread is not None:
+            self.end.set(); self.wake.set(); self.thread = None
+
+    def press(self, key):
+        if self.now["app"]:
+            self.jobs.put((self.now["app"], key)); self.wake.set()
+
+    def source(self):
+        return self.win.cfg["live"].get("source", "auto")
+
+    def silent(self):
+        """A player was chosen and it is not playing: other sounds of the PC do not count."""
+        return bool(self.works) and self.source() != "auto" and not self.now["playing"]
+
+    def surely(self):
+        """Spotify plays: music, no need to listen whether it is speech."""
+        return self.now["playing"] and media_kind(self.now["app"]) == "spotify"
+
+    def pick(self, found):
+        src = self.source()
+        if src != "auto":
+            found = [x for x in found if media_kind(x["app"]) == src]
+        return next((x for x in found if x["playing"]), found[0] if found else dict(self.NONE))
+
+    def _run(self, end):
+        reader = None
+        try:
+            try:
+                reader = _WinMedia() if IS_WIN else _LinuxMedia()
+            except OSError:
+                self.works = False; self.changed.emit(); return
+            while not end.is_set():
+                try:
+                    while not self.jobs.empty():
+                        reader.press(*self.jobs.get()); time.sleep(0.15)
+                    now = self.pick(reader.read())
+                except (OSError, subprocess.SubprocessError):
+                    now = dict(self.NONE)
+                if now != self.now or not self.works:
+                    self.now, self.works = now, True
+                    self.changed.emit()
+                self.wake.wait(1); self.wake.clear()
+        except RuntimeError:                    # the window is gone
+            pass
+        finally:
+            if reader:
+                reader.close()
+
+
+LIVE_PLAYERS = (("Spotify", "spotify:", "https://open.spotify.com"), ("YouTube", None, "https://www.youtube.com"),
+                ("SoundCloud", None, "https://soundcloud.com"))
+
+
+def open_player(app, url):
+    if app and IS_WIN:
+        try:
+            os.startfile(app)
+            return
+        except OSError:                         # not installed: its web player
+            pass
+    from PySide6.QtCore import QUrl
+    from PySide6.QtGui import QDesktopServices
+    QDesktopServices.openUrl(QUrl(url))
+
+
+class MediaRow(QWidget):
+    """What plays, with previous / play / next."""
+
+    def __init__(self, media, name):
+        super().__init__()
+        self.media, self.name = media, name
+        h = QHBoxLayout(self); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(8)
+        self.b = {}
+        for key, tip in (("previous", "Előző"), ("toggle", "Lejátszás / szünet"), ("next", "Következő")):
+            b = QPushButton(); b.setObjectName("ghost"); b.setFixedSize(36, 36); b.setIconSize(QSize(18, 18)); b.setToolTip(tip); b.setAccessibleName(tip)
+            b.setStyleSheet("padding:0;"); b.setCursor(Qt.PointingHandCursor); b.setFocusPolicy(Qt.TabFocus)
+            b.clicked.connect(lambda _=False, k=key: media.press(k)); h.addWidget(b); self.b[key] = b
+        self.text = QLabel(); self.text.setTextFormat(Qt.PlainText); h.addWidget(self.text, 1)
+        self.text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
+        media.changed.connect(self.show_now); self.show_now()
+
+    def show_now(self):
+        n = self.media.now
+        for k, b in self.b.items():
+            b.setEnabled(bool(n["app"])); b.setIcon(nav_icon({"toggle": "pause" if n["playing"] else "play"}.get(k, k), "#d5d5d9", 24))
+        who = " – ".join(x for x in (n["artist"], n["title"]) if x)
+        self.text.setText(who or tr("Most nem játszik le semmit" if self.media.works is not False else
+                                    "A lejátszó nem kérdezhető le" if IS_WIN else "A lejátszó vezérléséhez a playerctl csomag kell"))
+        self.text.setToolTip(who)
+
+    def showEvent(self, e):
+        super().showEvent(e); self.media.need(self.name, True)
+
+    def hideEvent(self, e):
+        super().hideEvent(e); self.media.need(self.name, False)
+
+
+class LiveOrb(QWidget):
+    """A pulsing ball on the whole screen, in the colour and beat of the lights."""
+
+    def __init__(self, live, screen):
+        super().__init__(None, Qt.Window | Qt.FramelessWindowHint)
+        self.live = live
+        self.setAttribute(Qt.WA_DeleteOnClose); self.setAttribute(Qt.WA_QuitOnClose, False); self.setAttribute(Qt.WA_OpaquePaintEvent)
+        self.setWindowTitle("Kheta Tool – lüktető gömb"); self.setMouseTracking(True); self.setGeometry(screen.geometry())
+        self.size_, self.ring, self.rgb, self.was, self.old = 0.0, 1.0, [124.0, 92.0, 255.0], -1, QRect()
+        self.at = time.monotonic()
+        self.bar = QFrame(self); self.bar.setStyleSheet("QFrame{background:#1b1b1d; border-radius:12px;} QLabel{color:#ededed;}")
+        h = QHBoxLayout(self.bar); h.setContentsMargins(16, 8, 16, 8); h.setSpacing(16)
+        h.addWidget(MediaRow(live.media, "orb"), 1)
+        b = _btn("Bezárás (Esc)", fn=self.close); b.setFocusPolicy(Qt.TabFocus); h.addWidget(b)
+        self.hide_t = QTimer(self); self.hide_t.setSingleShot(True); self.hide_t.setInterval(3000); self.hide_t.timeout.connect(self._quiet)
+        self.t = QTimer(self); self.t.setTimerType(Qt.PreciseTimer); self.t.setInterval(16); self.t.timeout.connect(self._step)
+
+    def showEvent(self, e):
+        super().showEvent(e); self.live.media.need("orb", True); self.t.start(); self.hide_t.start()
+        if IS_WIN:
+            ctypes.windll.kernel32.SetThreadExecutionState(0x80000003)     # the screen stays on
+
+    def closeEvent(self, e):
+        self.t.stop(); self.hide_t.stop(); self.live.media.need("orb", False)
+        if IS_WIN:
+            ctypes.windll.kernel32.SetThreadExecutionState(0x80000000)
+        self.live.orb_closed()
+        super().closeEvent(e)
+
+    def resizeEvent(self, e):
+        super().resizeEvent(e)
+        w = min(720, self.width() - 48); self.bar.setGeometry((self.width() - w) // 2, self.height() - 88, w, 56); self.update()
+
+    def _quiet(self):
+        if self.bar.underMouse():
+            self.hide_t.start(); return
+        self.bar.hide(); self.setCursor(Qt.BlankCursor)
+
+    def mouseMoveEvent(self, _e):
+        self.bar.show(); self.unsetCursor(); self.hide_t.start()
+
+    def mouseDoubleClickEvent(self, _e):
+        self.close()
+
+    def keyPressEvent(self, e):
+        k = {Qt.Key_Space: "toggle", Qt.Key_Left: "previous", Qt.Key_Right: "next"}.get(e.key())
+        if e.key() in (Qt.Key_Escape, Qt.Key_F11):
+            self.close()
+        elif k:
+            self.live.media.press(k)
+
+    def _step(self):
+        now = time.monotonic(); dt, self.at = min(0.1, now - self.at), now
+        rgb, level, beats = self.live.now
+        if not self.live.playing:               # silence: breathes slowly
+            level = 0.3 + 0.15 * math.sin(now * 1.3)
+        if beats != self.was:
+            self.was, self.ring = beats, 0.0 if self.live.playing else 1.0
+        k = 1 - math.exp(-dt * (30 if level > self.size_ else 7))           # quickly out, softly back
+        self.size_ += (level - self.size_) * k
+        c = 1 - math.exp(-dt * 12)
+        self.rgb = [a + (b - a) * c for a, b in zip(self.rgb, rgb)]
+        self.ring = min(1.0, self.ring + dt / 0.6)
+        new = self._area(); self.update(new.united(self.old)); self.old = new
+
+    def _radius(self):
+        return min(self.width(), self.height()) * (0.2 + 0.09 * self.size_)
+
+    def _area(self):
+        m = min(self.width(), self.height())
+        r = int(max(self._radius() * 1.55, m * 0.46 * self.ring if self.ring < 1 else 0)) + 6
+        return QRect(self.width() // 2 - r, self.height() // 2 - r, 2 * r, 2 * r)
+
+    def _ball(self):
+        """The ball and its glow, painted small and drawn larger: soft edges need no more, and it is several times quicker."""
+        n = 360; im = QImage(n, n, QImage.Format_RGB32); im.fill(Qt.black)
+        p = QPainter(im); p.setRenderHint(QPainter.Antialiasing); p.setPen(Qt.NoPen)
+        r, g, b = (int(v) for v in self.rgb); c, R = n / 2, n / 2 / 1.55
+        glow = QRadialGradient(c, c, n / 2); a = int(40 + 50 * self.size_)
+        glow.setColorAt(0.6, QColor(r, g, b, a)); glow.setColorAt(0.78, QColor(r, g, b, a // 4)); glow.setColorAt(1, QColor(r, g, b, 0))
+        p.setBrush(glow); p.drawRect(0, 0, n, n)
+        ball = QRadialGradient(c, c, R, c - R * 0.35, c - R * 0.4)
+        mix = lambda k, w: QColor(*(min(255, int(v * k + 255 * w)) for v in (r, g, b)))
+        ball.setColorAt(0, mix(0.6, 0.4)); ball.setColorAt(0.5, mix(0.95, 0.03)); ball.setColorAt(1, mix(0.62, 0))
+        p.setBrush(ball); p.drawEllipse(QRectF(c - R, c - R, 2 * R, 2 * R)); p.end()
+        return im
+
+    def paintEvent(self, e):
+        p = QPainter(self); p.fillRect(e.rect(), Qt.black)
+        cx, cy, r = self.width() / 2, self.height() / 2, self._radius() * 1.55
+        p.setRenderHint(QPainter.SmoothPixmapTransform); p.drawImage(QRectF(cx - r, cy - r, 2 * r, 2 * r), self._ball())
+        if self.ring < 1:                       # a wave runs out at every beat
+            q = min(self.width(), self.height()) * 0.46 * self.ring
+            if q > r / 1.55:
+                p.setRenderHint(QPainter.Antialiasing)
+                p.setPen(QPen(QColor(*(int(v) for v in self.rgb), int(150 * (1 - self.ring))), 3)); p.setBrush(Qt.NoBrush)
+                p.drawEllipse(QPointF(cx, cy), q, q)
+
+
 class LiveLights(QObject):
     changed = Signal()
     failed = Signal(str)
@@ -19613,6 +19994,9 @@ class LiveLights(QObject):
         super().__init__(win)
         self.win, self.mode, self.sinks, self.thread, self.stopping = win, "off", {}, None, None
         self.playing, self.speed = False, 2     # for the keyboard: is there music, and how fast (0..4)
+        self.color = self.shown = None          # number of the common colour: wanted / shown by the keyboard; None: all colours
+        self.now, self.orb = ((124, 92, 255), 1.0, 0), None                  # colour, brightness, number of beats: for the ball
+        self.media = LiveMedia(win)
         self.failed.connect(self._failed)
         self.timer = QTimer(self); self.timer.setInterval(3000); self.timer.timeout.connect(self._devices)
 
@@ -19630,17 +20014,37 @@ class LiveLights(QObject):
             self._halt(back=mode == "off")
         if mode == "off":
             self.win.sync_macros(); self.changed.emit(); return
-        self.mode, self.stopping = mode, threading.Event()
+        self.mode = mode
         pad_engine.need("live", True, "led")
-        self._devices(); self.timer.start()
-        self.thread = threading.Thread(target=self._work, args=(self.stopping,), name="live lights", daemon=True); self.thread.start()
+        self._devices(); self.timer.start(); self._listen()
         self.win.sync_macros(); self.changed.emit()
 
+    def _listen(self):
+        """The sound is measured while the lights are live."""
+        want = self.mode != "off"
+        self.media.need("live", want)
+        if want and (self.thread is None or not self.thread.is_alive()):
+            self.stopping = threading.Event()
+            self.thread = threading.Thread(target=self._work, args=(self.stopping,), name="live lights", daemon=True); self.thread.start()
+        elif not want and self.thread is not None:
+            self.stopping.set(); self.thread.join(1); self.thread = None; self.playing = False
+
+    def show_orb(self):
+        if self.mode == "off":                   # the ball belongs to the music light
+            return
+        if self.orb is None:
+            self.orb = LiveOrb(self, self.win.screen()); self.orb.showFullScreen()
+        self.orb.raise_(); self.orb.activateWindow()
+
+    def orb_closed(self):
+        self.orb = None
+
     def _halt(self, back=True, wait=0):
-        self.mode = "off"; self.timer.stop(); self.stopping.set()
+        self.mode = "off"; self.timer.stop()
+        if self.orb is not None:
+            self.orb.close()
         old, self.sinks = list(self.sinks.values()), {}
-        if self.thread is not None:
-            self.thread.join(1)
+        self._listen()
         for s in old:
             s.stop(back)
         end = time.monotonic() + (wait or 3) if wait or not back else 0       # the next mode starts when the old one let go
@@ -19726,31 +20130,47 @@ class LiveLights(QObject):
         if IS_WIN:
             _headset_ensure_com()
         sound, beat, n, t0 = LiveSound(), LiveBeat(), 0, time.monotonic()
-        at = t0
+        at, pos, turned, song, asked = t0, 0, t0, None, t0
         try:
             while not stop.wait(max(0.001, at - time.monotonic())):
                 at = max(at + LIVE_STEP, time.monotonic() - 0.1)          # the steps stay in time
-                level, hit = beat.step(*sound.read())
-                own = self.cfg.get("colors", "cycle") == "own"
+                heard = sound.read(); now = time.monotonic()
+                beat.sure = self.media.surely()
+                level, hit = beat.step(*((0.0,) * 4 if self.media.silent() else heard))
                 if hit or beat.music and beat.since > 2.5:           # a part without a beat: goes on slowly
                     n += 1
                     if not hit:
                         beat.since = 0.0
-                if beat.music != self.playing:
-                    self.playing = beat.music
+                self.playing = beat.music
                 bpm = beat.tempo()
                 if bpm:                         # a little slack, so it does not jump between two steps
                     best = 1 if bpm < 85 else 2 if bpm < 115 else 3 if bpm < 145 else 4
                     if min(abs(bpm - x) for x in (85, 115, 145)) > 4:
                         self.speed = min(4, best + 1)
-                if own:
-                    h, s, _v = colorsys.rgb_to_hsv(*(v / 255 for v in hex_rgb(self.win.cfg["unified"].get("color", "#7c5cff"))))
-                    c = tuple(round(v * 255) for v in colorsys.hsv_to_rgb(h, s, 1))
+                way, kb = self.cfg.get("colors"), next((s for k, s in list(self.sinks.items()) if k[0] == "keyboard"), None)
+                if way == "rainbow":
+                    want = None
+                elif way == "one":
+                    want = self.cfg.get("one", 0) % len(PALETTE)
+                else:
+                    title = self.media.now["title"] if self.media.now["playing"] else song
+                    new, song = song is not None and title != song, title
+                    spent = kb is not None and self.cfg.get("kb_day", ["", 0])[1] >= LiveKeyboard.DAY       # it cannot follow today
+                    if not spent and (now - turned > (LIVE_HOLD if kb else 8) or new and now - turned > (15 if kb else 2)):
+                        pos += 1; turned = now
+                    want = LIVE_ORDER[pos % len(LIVE_ORDER)]
+                if want != self.color:
+                    self.color, asked = want, now
+                if kb is None or kb.error or now - asked > 6:        # the others wait for the keyboard, but not for ever
+                    self.shown = self.color
+                if self.shown is not None:
+                    c = hex_rgb(PALETTE[self.shown])
                 elif beat.music:
                     c = LIVE_COLORS[n % len(LIVE_COLORS)]
-                else:                           # silence or speech: steady light, once around the colours in 24 seconds
-                    c = tuple(round(v * 255) for v in colorsys.hsv_to_rgb((time.monotonic() - t0) / 24 % 1, 1, 1))
-                self._give(c, level if beat.music else 1.0)
+                else:                           # silence or speech: once around the colours in 24 seconds
+                    c = tuple(round(v * 255) for v in colorsys.hsv_to_rgb((now - t0) / 24 % 1, 1, 1))
+                self.now = c, level if beat.music else 1.0, n
+                self._give(c, self.now[1])
         finally:
             sound.close()
 
@@ -19763,7 +20183,12 @@ class LiveCard(QFrame):
         self.win, self.live = win, win.live
         self.setObjectName("card")
         l = QVBoxLayout(self); l.setContentsMargins(20, 16, 20, 20); l.setSpacing(12)
-        t = QLabel("Élő fény"); t.setObjectName("cardTitle"); l.addWidget(t)
+        r = QHBoxLayout(); r.setSpacing(12)
+        t = QLabel("Élő fény"); t.setObjectName("cardTitle"); r.addWidget(t); r.addStretch(1)
+        self.ball = QPushButton(); self.ball.setObjectName("ghost"); self.ball.setFixedSize(36, 36); self.ball.setStyleSheet("padding:0;")
+        self.ball.setIcon(nav_icon("orb", "#d5d5d9", 24)); self.ball.setIconSize(QSize(20, 20)); self.ball.setCursor(Qt.PointingHandCursor)
+        self.ball.setToolTip("Lüktető gömb teljes képernyőn"); self.ball.setAccessibleName("Lüktető gömb teljes képernyőn")
+        self.ball.clicked.connect(self.live.show_orb); r.addWidget(self.ball); l.addLayout(r)
         self.keys = list(LIVE_MODES)
         grid, self.modes = chip_grid(list(LIVE_MODES.values()), 2, 0); self.modes.setParent(self)
         self.modes.idClicked.connect(lambda i: self.live.start(self.keys[i])); l.addLayout(grid)
@@ -19771,21 +20196,51 @@ class LiveCard(QFrame):
         r, self.bri = labeled_slider("Fényerő", 5, 100, c.get("brightness", 100), "%"); l.addLayout(r)
         self.bri.valueChanged.connect(lambda v: self._set("brightness", v))
         r = QHBoxLayout(); r.setSpacing(12)
-        self.col = QComboBox(); self.col.addItem("Váltakozó színek", "cycle"); self.col.addItem("Az egységes szín", "own")
-        self.col.setCurrentIndex(max(0, self.col.findData(c.get("colors")))); self.col.currentIndexChanged.connect(lambda _i: self._set("colors", self.col.currentData()))
-        r.addWidget(QLabel("Zene színe")); r.addWidget(self.col); r.addStretch(1); l.addLayout(r)
+        if c.get("colors") not in ("rainbow", "change", "one"):          # settings of 2.21
+            c["colors"] = "one" if c.get("colors") == "own" else "change"
+        self.col = QComboBox()
+        for text, key in (("Szivárvány", "rainbow"), ("Egy szín, együtt váltva", "change"), ("Egy állandó szín", "one")):
+            self.col.addItem(text, key)
+        self.one = QComboBox(); self.one.setIconSize(QSize(14, 14))
+        for i, name in enumerate(LIVE_NAMES):
+            px = QPixmap(28, 28); px.fill(Qt.transparent); p = QPainter(px); p.setRenderHint(QPainter.Antialiasing); p.setPen(Qt.NoPen)
+            p.setBrush(QColor(PALETTE[i])); p.drawEllipse(2, 2, 24, 24); p.end()
+            self.one.addItem(QIcon(px), name, i)
+        self.col.setCurrentIndex(self.col.findData(c["colors"])); self.one.setCurrentIndex(max(0, self.one.findData(c.get("one", 0))))
+        self.col.currentIndexChanged.connect(lambda _i: (self._set("colors", self.col.currentData()), self._ways()))
+        self.one.currentIndexChanged.connect(lambda _i: self._set("one", self.one.currentData()))
+        r.addWidget(QLabel("Szín")); r.addWidget(self.col); r.addWidget(self.one); r.addStretch(1); l.addLayout(r)
+        self.way = _hint(""); l.addWidget(self.way); self._ways()
+        r = QHBoxLayout(); r.setSpacing(12)
+        self.src = QComboBox()
+        for text, key in (("Minden hang", "auto"), ("Csak a Spotify", "spotify"), ("Csak a böngésző (YouTube, SoundCloud)", "browser")):
+            self.src.addItem(text, key)
+        self.src.setCurrentIndex(max(0, self.src.findData(c.get("source", "auto"))))
+        self.src.currentIndexChanged.connect(lambda _i: (self._set("source", self.src.currentData()), self.live.media.wake.set()))
+        r.addWidget(QLabel("Zene forrása")); r.addWidget(self.src); r.addStretch(1)
+        for name, app, url in LIVE_PLAYERS:
+            r.addWidget(_btn(name, fn=lambda a=app, u=url: open_player(a, u)))
+        l.addLayout(r); l.addWidget(MediaRow(self.live.media, "card"))
         self.who = _hint(""); l.addWidget(self.who)
-        l.addWidget(_hint("Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Csendben és beszédnél folyamatosan világítanak, "
-                          "és lassan váltják a színüket. A billentyűzet minden változást a saját memóriájába ír, "
-                          "ezért a kímélése miatt a saját lüktető effektje megy, a zene tempójához igazított sebességgel. "
+        l.addWidget(_hint("Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Csendben és beszédnél nem villognak. "
+                          "A billentyűzet a saját lüktetésével megy, a zene tempójához igazított sebességgel. "
                           "A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem."))
         self.live.changed.connect(self.show_state); self.show_state()
 
     def _set(self, k, v):
         self.live.cfg[k] = v; self.win._later_save()
 
+    def _ways(self):
+        way = self.live.cfg["colors"]
+        self.one.setVisible(way == "one")
+        self.way.setText({"rainbow": "Minden ütemre más szín jön, minden eszközön ugyanaz. A billentyűzet a saját szivárványával megy, mert nem váltható ütemenként.",
+                          "change": "Minden eszköz ugyanazt a színt mutatja, és egyszerre váltanak: új számnál vagy négy percenként. "
+                                    "Sűrűbben a billentyűzet kímélése miatt nem. Billentyűzet nélkül nyolc másodpercenként.",
+                          "one": "Minden eszköz végig a választott színnel megy."}[way])
+
     def show_state(self):
         self.modes.button(self.keys.index(self.live.mode)).setChecked(True)
+        self.ball.setVisible(self.live.mode == "music")
         names = [tr(s.name) for s in self.live.sinks.values() if not s.error]
         lost = [tr(s.name) for s in self.live.sinks.values() if s.error]
         self.who.setText("" if self.live.mode == "off" else
