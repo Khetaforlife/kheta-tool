@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.23.0"
+__version__ = "2.24.0"
 
 
 # ==============================================================================
@@ -207,7 +207,7 @@ settings_DEFAULTS = {
     "strips": [],  # WiFi/Bluetooth LED strips: [{"dev": Strip dict, "color", "brightness", "on", "in_combos"}]
     "eq": {"enabled": False, "gains": [0] * 10, "preset": "Sík", "device_only": True},
     "auto_update": True,
-    "live": {"mode": "off", "brightness": 100, "colors": "change", "one": 0, "source": "auto"},  # lights that follow the music
+    "live": {"mode": "off", "brightness": 100, "colors": "change", "one": 0, "source": "auto", "orb": {}},  # lights that follow the music
     "battery": {"on": True, "limit": 20},  # tells when something runs low
     "overlay": {},  # on-screen display; defaults in monitor.OVERLAY_DEFAULTS
     "power": {"price": 36.0, "eff": 87},  # power meter: electricity price (Ft/kWh), power supply efficiency (%)
@@ -299,6 +299,35 @@ THEME = "dark"
 EN_TEXT = {
     'Élő fény': 'Live light',
     'Ugyanazok az eszközök követik, amelyeket a kombók is állítanak. Csendben és beszédnél nem villognak. A billentyűzet a saját lüktetésével megy, a zene tempójához igazított sebességgel. A lassan váltó Bluetooth-lámpák csak a színt követik, az ütemet nem.': 'The devices that the combos also set take part. In silence and with speech they do not flash. The keyboard uses its own pulsing, as fast as the tempo of the music. Slow Bluetooth lamps follow only the colour, not the beat.',
+    'Testreszabás': 'Customise',
+    'Forma': 'Shape',
+    'Gömb': 'Ball',
+    'Gyűrű': 'Ring',
+    'Hatszög': 'Hexagon',
+    'Négyzet': 'Square',
+    'Háromszög': 'Triangle',
+    'Csillag': 'Star',
+    'Szív': 'Heart',
+    'Virág': 'Flower',
+    'Darab': 'Count',
+    'Méret': 'Size',
+    'Lüktetés': 'Pulse',
+    'Rázkódás': 'Shake',
+    'Háttér': 'Background',
+    'Fekete': 'Black',
+    'Saját szín': 'Own colour',
+    'A fények színe': 'Colour of the lights',
+    'Elmosott borító': 'Blurred cover',
+    'Saját kép': 'Own picture',
+    'Szín kiválasztása': 'Choose a colour',
+    'Ez a kép nem olvasható, válassz másikat': 'This picture cannot be read, choose another',
+    'Kép kiválasztása': 'Choose a picture',
+    'Képek': 'Pictures',
+    'Sötétítés': 'Darken',
+    'Borító a formában': 'Cover in the shape',
+    'Cím, előadó és idő': 'Title, performer and time',
+    'Hullám az ütemre': 'Wave at the beat',
+    'Alaphelyzet': 'Defaults',
     'Lüktető gömb teljes képernyőn': 'Pulsing ball on the whole screen',
     'Kheta Tool – lüktető gömb': 'Kheta Tool – pulsing ball',
     'Egy szín, együtt váltva': 'One colour, changing together',
@@ -781,8 +810,6 @@ EN_TEXT = {
     'A kijelző zárolva: a bal klikk átmegy rajta. Feloldás: jobb klikk a kijelzőn.': 'The display is locked: left clicks pass through it. To unlock: right-click the display.',
     'Jobb klikk a kijelzőn: zárolás / feloldás és gyors beállítások. Zárolva a bal klikk átmegy rajta, és nem mozdul el.': 'Right-click the display: lock / unlock and quick settings. When locked, left clicks pass through it and it stays in place.',
     'Zárolás (átkattintható lesz)': 'Lock (clicks pass through)',
-    'Méret': 'Size',
-    'Háttér': 'Background',
     'Hely': 'Position',
     'Alapbeállítások visszaállítása': 'Restore default settings',
     'Kijelző kikapcsolása': 'Turn the display off',
@@ -953,7 +980,6 @@ EN_TEXT = {
     'Akkumulátor': 'Battery',
     'Alap': 'Basic',
     'Alap támogatás': 'Basic support',
-    'Alaphelyzet': 'Defaults',
     'Alaplap': 'Motherboard',
     'Alaplap és BIOS': 'Motherboard and BIOS',
     'Alaplap – CPU-foglalat': 'Motherboard – CPU socket',
@@ -1566,7 +1592,6 @@ EN_TEXT = {
     'Szivárvány': 'Rainbow',
     'Szivárvány hullám': 'Rainbow wave',
     'Szín': 'Colour',
-    'Szín kiválasztása': 'Choose a colour',
     'Szín-egyensúly (piros, zöld, kék)': 'Colour balance (red, green, blue)',
     'Színciklus': 'Colour cycle',
     'Színes értékek': 'Coloured values',
@@ -19216,7 +19241,7 @@ import urllib.request
 
 import psutil
 from PySide6.QtCore import QObject, QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QBrush, QColor, QFont, QIcon, QImage, QPainter, QPen, QPixmap, QRadialGradient
+from PySide6.QtGui import QBrush, QColor, QFont, QIcon, QImage, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
 
 LIVE_MODES = {"off": "Kikapcsolva", "music": "Zene"}
@@ -19959,24 +19984,42 @@ class MediaRow(QWidget):
 
 
 class LiveOrb(QWidget):
-    """A pulsing ball on the whole screen, in the colour and beat of the lights."""
+    """A pulsing shape on the whole screen, in the colour and beat of the lights. Every look is a picture made once and only
+    placed for each frame; nothing is painted while nothing moves."""
+    LOOK = {"shape": "ball", "count": 1, "size": 100, "pulse": 50, "shake": 30, "back": "black", "color": "#14141c", "image": "",
+            "dark": 50, "cover": True, "text": True, "wave": True}
+    SHAPES = (("Gömb", "ball"), ("Gyűrű", "ring"), ("Hatszög", "hexagon"), ("Négyzet", "square"), ("Háromszög", "triangle"), ("Csillag", "star"),
+              ("Szív", "heart"), ("Virág", "flower"))
+    BACKS = (("Fekete", "black"), ("Saját szín", "color"), ("A fények színe", "lights"), ("Elmosott borító", "cover"), ("Saját kép", "image"))
+    SPOTS = {1: (1,), 2: (0.8, 0.8), 3: (0.6, 1, 0.6), 4: (0.45, 0.75, 0.75, 0.45), 5: (0.42, 0.6, 1, 0.6, 0.42)}
+    GLOW = 1.5                                  # the picture reaches this far beyond the shape
 
     def __init__(self, live, screen):
         super().__init__(None, Qt.Window | Qt.FramelessWindowHint)
         self.live = live
+        self.look = live.cfg.setdefault("orb", {})
+        for k, v in self.LOOK.items():
+            if type(self.look.get(k)) is not type(v):
+                self.look[k] = v
         self.setAttribute(Qt.WA_DeleteOnClose); self.setAttribute(Qt.WA_QuitOnClose, False); self.setAttribute(Qt.WA_OpaquePaintEvent)
         self.setWindowTitle("Kheta Tool – lüktető gömb"); self.setMouseTracking(True); self.setGeometry(screen.geometry())
-        self.size_, self.ring, self.rgb, self.was, self.old = 0.0, 1.0, [124.0, 92.0, 255.0], -1, QRect()
-        self.at, self.sec = time.monotonic(), -1
-        self.cover, self.cover_of, self.words = None, None, None
-        live.media.changed.connect(self._song)
+        self.size_, self.ring, self.rgb, self.was, self.old = 0.0, 1.0, (124, 92, 255), -1, QRect()
+        self.kick, self.off, self.drawn = 0.0, (0.0, 0.0), None
+        self.at, self.sec, self.slow, self.slow_at = time.monotonic(), -1, [0.0] * 3, 0.0
+        self.sized = {}                         # part: (what, the picture made to size)
+        self.pics, self.spots, self.back, self.ink = {}, [], None, ("#ffffff", "#b8b8bd")
+        self.art, self.art_of, self.words = None, None, None
         self.bar = QFrame(self); self.bar.setStyleSheet("QFrame{background:#1b1b1d; border-radius:12px;} QLabel{color:#ededed;}")
-        h = QHBoxLayout(self.bar); h.setContentsMargins(16, 8, 16, 8); h.setSpacing(16)
+        h = QHBoxLayout(self.bar); h.setContentsMargins(16, 8, 16, 8); h.setSpacing(12)
         h.addWidget(MediaRow(live.media, "orb", text=False)); h.addStretch(1)
-        b = _btn("Bezárás (Esc)", fn=self.close); b.setFocusPolicy(Qt.TabFocus); h.addWidget(b)
+        for text, fn in (("Testreszabás", self._customize), ("Bezárás (Esc)", self.close)):
+            b = _btn(text, fn=fn); b.setFocusPolicy(Qt.TabFocus); h.addWidget(b)
+        self.panel = None
+        live.media.changed.connect(self._song)
         self.hide_t = QTimer(self); self.hide_t.setSingleShot(True); self.hide_t.setInterval(3000); self.hide_t.timeout.connect(self._quiet)
         self.t = QTimer(self); self.t.setTimerType(Qt.PreciseTimer); self.t.setInterval(16); self.t.timeout.connect(self._step)
 
+    # ---- the window
     def showEvent(self, e):
         super().showEvent(e); self.live.media.need("orb", True); self.t.start(); self.hide_t.start()
         if IS_WIN:
@@ -19991,10 +20034,10 @@ class LiveOrb(QWidget):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
-        w = 320; self.bar.setGeometry((self.width() - w) // 2, self.height() - 72, w, 56); self._song(); self.update()
+        w = 460; self.bar.setGeometry((self.width() - w) // 2, self.height() - 72, w, 56); self._place_panel(); self._fresh()
 
     def _quiet(self):
-        if self.bar.underMouse():
+        if self.bar.underMouse() or self.panel is not None and self.panel.isVisible():
             self.hide_t.start(); return
         self.bar.hide(); self.setCursor(Qt.BlankCursor)
 
@@ -20006,95 +20049,285 @@ class LiveOrb(QWidget):
 
     def keyPressEvent(self, e):
         k = {Qt.Key_Space: "toggle", Qt.Key_Left: "previous", Qt.Key_Right: "next"}.get(e.key())
-        if e.key() in (Qt.Key_Escape, Qt.Key_F11):
+        if e.key() == Qt.Key_Escape and self.panel is not None and self.panel.isVisible():
+            self.panel.hide()
+        elif e.key() in (Qt.Key_Escape, Qt.Key_F11):
             self.close()
         elif k:
             self.live.media.press(k)
 
-    def _step(self):
-        now = time.monotonic(); dt, self.at = min(0.1, now - self.at), now
-        rgb, level, beats = self.live.now
-        if not self.live.playing:               # silence: breathes slowly
-            level = 0.3 + 0.15 * math.sin(now * 1.3)
-        if beats != self.was:
-            self.was, self.ring = beats, 0.0 if self.live.playing else 1.0
-        k = 1 - math.exp(-dt * (30 if level > self.size_ else 7))           # quickly out, softly back
-        self.size_ += (level - self.size_) * k
-        c = 1 - math.exp(-dt * 12)
-        self.rgb = [a + (b - a) * c for a, b in zip(self.rgb, rgb)]
-        self.ring = min(1.0, self.ring + dt / 0.6)
-        new = self._area(); self.update(new.united(self.old)); self.old = new
-        if int(now * 2) != self.sec:            # the time line, twice a second
-            self.sec = int(now * 2); self.update(self._line())
+    # ---- the settings, tried at once
+    def _customize(self):
+        if self.panel is not None and self.panel.isVisible():
+            self.panel.hide(); return
+        if self.panel is None:
+            self._make_panel()
+        self._place_panel(); self.panel.show(); self.panel.raise_()
+
+    def _place_panel(self):
+        if self.panel is not None:
+            self.panel.adjustSize(); self.panel.setFixedWidth(368); self.panel.move(self.width() - 392, max(8, (self.height() - self.panel.height()) // 2))
+
+    def _set(self, k, v):
+        self.look[k] = v; self.live.win._later_save(); self._fresh()
+        if k == "back":
+            self._rows()
+
+    def _rows(self):
+        b = self.look["back"]
+        self.tint.setVisible(b == "color"); self.file.setVisible(b == "image"); self.shade.setVisible(b in ("cover", "image"))
+        self._place_panel()
+
+    def _make_panel(self):
+        o = self.look
+        self.panel = QFrame(self); self.panel.setObjectName("orbPanel")
+        self.panel.setStyleSheet("#orbPanel{background:#1b1b1d; border-radius:12px;} QLabel{color:#ededed;}")
+        l = QVBoxLayout(self.panel); l.setContentsMargins(20, 16, 20, 20); l.setSpacing(12)
+        t = QLabel("Testreszabás"); t.setObjectName("cardTitle"); l.addWidget(t)
+
+        def choice(text, items, key):
+            r = QHBoxLayout(); r.setContentsMargins(0, 0, 0, 0); lab = QLabel(text); lab.setFixedWidth(96); r.addWidget(lab)
+            c = QComboBox()
+            for name, v in items:
+                c.addItem(name, v)
+            c.setCurrentIndex(max(0, c.findData(o[key]))); c.currentIndexChanged.connect(lambda _i: self._set(key, c.currentData()))
+            r.addWidget(c, 1); l.addLayout(r)
+
+        def slider(text, lo, hi, key, end="%"):
+            w = QWidget(); r, s = labeled_slider(text, lo, hi, max(lo, min(hi, o[key])), end); w.setLayout(r); l.addWidget(w)
+            s.valueChanged.connect(lambda v: self._set(key, v))
+            return w
+        choice("Forma", self.SHAPES, "shape")
+        slider("Darab", 1, 5, "count", ""); slider("Méret", 50, 120, "size"); slider("Lüktetés", 0, 100, "pulse"); slider("Rázkódás", 0, 100, "shake")
+        choice("Háttér", self.BACKS, "back")
+        self.tint = _btn("Szín kiválasztása", fn=self._pick_color); l.addWidget(self.tint)
+        self.file = _btn("Kép kiválasztása", fn=self._pick_image); l.addWidget(self.file)
+        self.shade = slider("Sötétítés", 0, 90, "dark")
+        for text, key in (("Borító a formában", "cover"), ("Cím, előadó és idő", "text"), ("Hullám az ütemre", "wave")):
+            c = QCheckBox(text); c.setChecked(o[key]); c.toggled.connect(lambda v, k=key: self._set(k, v)); l.addWidget(c)
+        l.addWidget(_btn("Alaphelyzet", fn=self._defaults)); self._rows()
+
+    def _defaults(self):
+        self.look.update(self.LOOK); self.live.win._later_save()
+        self.panel.hide(); self.panel.deleteLater(); self.panel = None
+        self._fresh(); self._customize()
+
+    def _pick_color(self):
+        from PySide6.QtWidgets import QColorDialog
+        c = QColorDialog.getColor(QColor(self.look["color"]), self, tr("Szín kiválasztása"))
+        if c.isValid():
+            self._set("color", c.name())
+
+    def _pick_image(self):
+        from PySide6.QtWidgets import QFileDialog
+        f, _ = QFileDialog.getOpenFileName(self, tr("Kép kiválasztása"), "", tr("Képek") + " (*.png *.jpg *.jpeg *.webp *.bmp)")
+        if f:
+            bad = self._photo(f).isNull()
+            self.file.setText("Ez a kép nem olvasható, válassz másikat" if bad else "Kép kiválasztása")
+            if not bad:
+                self._set("image", f)
+
+    # ---- the pictures
+    @staticmethod
+    def _photo(path):
+        from PySide6.QtGui import QImageReader
+        r = QImageReader(path); r.setAutoTransform(True); r.setDecideFormatFromContent(True)      # photos of phones lie on their side
+        return r.read()
+
+    def _fresh(self):
+        """Something about the look changed: the pictures are made again."""
+        self.pics.clear(); self.sized.clear()
+        m, o = min(self.width(), self.height()), self.look
+        self.full = m * 0.29 * max(50, min(120, o["size"])) / 100                         # largest radius
+        rel = self.SPOTS[max(1, min(5, o["count"]))]
+        x, at = [0.0], 0.0
+        for a, b in zip(rel, rel[1:]):
+            at += (a + b) * 1.12; x.append(at)
+        wide = (at + rel[0] + rel[-1]) * self.full
+        if wide > self.width() * 0.94:
+            self.full *= self.width() * 0.94 / wide
+        self.spots = [((v - at / 2) * self.full, s) for v, s in zip(x, rel)]
+        light = o["back"] == "color" and QColor(o["color"]).lightnessF() > 0.55
+        self.ink = ("#141415", "#3a3a3e") if light else ("#ffffff", "#b8b8bd")
+        self._backdrop(); self._song(); self.drawn = None; self.update()
+
+    def _backdrop(self):
+        o, kind = self.look, self.look["back"]
+        self.back = QColor(o["color"]) if kind == "color" else QColor("#000000")
+        im = QImage()
+        if kind == "image" and o["image"]:
+            im = self._photo(o["image"])
+        elif kind == "cover" and self.live.media.art:
+            im = QImage.fromData(self.live.media.art)
+            if not im.isNull():                 # made tiny and large again: soft
+                im = im.scaled(24, 24, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation).scaled(160, 160, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        if im.isNull() or self.width() < 2:
+            return
+        k = self.devicePixelRatioF(); w, h = round(self.width() * k), round(self.height() * k)
+        im = im.scaled(w, h, Qt.KeepAspectRatioByExpanding, Qt.SmoothTransformation)
+        im = im.copy((im.width() - w) // 2, (im.height() - h) // 2, w, h).convertToFormat(QImage.Format_RGB32)
+        p = QPainter(im); p.fillRect(im.rect(), QColor(0, 0, 0, round(2.55 * max(0, min(90, o["dark"]))))); p.end()
+        self.back = QPixmap.fromImage(im); self.back.setDevicePixelRatio(k)
 
     def _song(self):
-        """Title and performer painted once for every song, and its picture cut round."""
-        n, m = self.live.media.now, min(self.width(), self.height())
-        if self.live.media.art is not self.cover_of:
-            self.cover_of = self.live.media.art; im = QImage.fromData(self.cover_of) if self.cover_of else QImage(); self.cover = None
+        """Title and performer painted once for every song; its picture is kept as a square."""
+        media, m = self.live.media, min(self.width(), self.height())
+        if media.art is not self.art_of:
+            self.art_of = media.art; im = QImage.fromData(self.art_of) if self.art_of else QImage(); self.art = None
             if not im.isNull():
-                a = min(im.width(), im.height()); d = 512
-                im = im.copy((im.width() - a) // 2, (im.height() - a) // 2, a, a).scaled(d, d, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
-                o = QImage(d, d, QImage.Format_ARGB32_Premultiplied); o.fill(Qt.transparent)
-                p = QPainter(o); p.setRenderHint(QPainter.Antialiasing); p.setPen(Qt.NoPen); p.setBrush(QBrush(im)); p.drawEllipse(1, 1, d - 2, d - 2); p.end()
-                self.cover = o
+                a = min(im.width(), im.height()); self.art = im.copy((im.width() - a) // 2, (im.height() - a) // 2, a, a)
+            self.pics.clear(); self.sized.clear(); self.drawn = None
+            if self.look["back"] == "cover":
+                self._backdrop()
         w, k = int(self.width() * 0.8), self.devicePixelRatioF()
-        px = QPixmap(int(w * k), int(m * 0.12 * k)); px.setDevicePixelRatio(k); px.fill(Qt.transparent); p = QPainter(px)
-        for text, top, high, size, weight, color in ((n["title"], 0, 0.07, 0.044, QFont.DemiBold, "#ffffff"), (n["artist"], 0.07, 0.045, 0.024, QFont.Normal, "#b8b8bd")):
+        px = QPixmap(max(1, int(w * k)), max(1, int(m * 0.12 * k))); px.setDevicePixelRatio(k); px.fill(Qt.transparent); p = QPainter(px)
+        for text, top, high, size, weight, color in ((media.now["title"], 0, 0.07, 0.044, QFont.DemiBold, self.ink[0]),
+                                                     (media.now["artist"], 0.07, 0.045, 0.024, QFont.Normal, self.ink[1])):
             f = QFont(self.font()); f.setPixelSize(max(12, int(m * size))); f.setWeight(weight); p.setFont(f); p.setPen(QColor(color))
             p.drawText(QRectF(0, m * top, w, m * high), Qt.AlignCenter, p.fontMetrics().elidedText(text, Qt.ElideRight, w))
         p.end(); self.words = px; self.update()
 
+    @staticmethod
+    def _path(shape, r):
+        """The outline of a shape around 0, 0."""
+        q = QPainterPath()
+        if shape in ("ball", "ring"):
+            q.addEllipse(QPointF(0, 0), r, r)
+        elif shape == "square":
+            q.addRoundedRect(QRectF(-r * 0.86, -r * 0.86, r * 1.72, r * 1.72), r * 0.3, r * 0.3)
+        elif shape == "heart":
+            q.moveTo(0, r * 0.95)
+            q.cubicTo(-r * 0.5, r * 0.55, -r * 1.05, r * 0.15, -r * 1.0, -r * 0.35); q.cubicTo(-r * 0.95, -r * 0.95, -r * 0.2, -r * 1.0, 0, -r * 0.45)
+            q.cubicTo(r * 0.2, -r * 1.0, r * 0.95, -r * 0.95, r * 1.0, -r * 0.35); q.cubicTo(r * 1.05, r * 0.15, r * 0.5, r * 0.55, 0, r * 0.95)
+        elif shape == "flower":
+            for i in range(181):
+                a = math.radians(i * 2); d = r * (0.88 + 0.12 * math.cos(8 * a)); z = QPointF(d * math.sin(a), -d * math.cos(a))
+                q.lineTo(z) if i else q.moveTo(z)
+            q.closeSubpath()
+        else:
+            n, inner = {"hexagon": (6, 0), "triangle": (3, 0), "star": (5, 0.52)}[shape]
+            for i in range(n * (2 if inner else 1)):
+                d = r * (inner if inner and i % 2 else 1); a = math.pi * i / n * (1 if inner else 2); z = QPointF(d * math.sin(a), -d * math.cos(a))
+                q.lineTo(z) if i else q.moveTo(z)
+            q.closeSubpath()
+        return q
+
+    def _pic(self, part):
+        """The shape with its glow and the cover in it, as large as it can get. One for each colour in use."""
+        key = part, self.rgb
+        px = self.pics.pop(key, None)
+        if px is None:
+            n = max(16, min(1400, round(2 * self.GLOW * self.full * part * self.devicePixelRatioF())))
+            px = QPixmap(n, n); px.fill(Qt.transparent); p = QPainter(px); p.setRenderHint(QPainter.Antialiasing); p.setRenderHint(QPainter.SmoothPixmapTransform)
+            p.setPen(Qt.NoPen); p.translate(n / 2, n / 2); R, (r, g, b), shape = n / 2 / self.GLOW, self.rgb, self.look["shape"]
+            glow = QRadialGradient(0, 0, n / 2)
+            for at, a in ((0.1, 110), (0.35, 60), (0.65, 18), (1, 0)) if shape in ("triangle", "star") else ((0.55, 95), (0.78, 24), (1, 0)):
+                glow.setColorAt(at, QColor(r, g, b, a))     # pointed shapes: no edge of a disc behind them
+            p.setBrush(glow); p.drawEllipse(QPointF(0, 0), n / 2, n / 2)
+            mix = lambda k, w: QColor(*(min(255, int(v * k + 255 * w)) for v in (r, g, b)))
+            body = QRadialGradient(0, 0, R, -R * 0.35, -R * 0.4)
+            body.setColorAt(0, mix(0.6, 0.4)); body.setColorAt(0.5, mix(0.95, 0.03)); body.setColorAt(1, mix(0.62, 0))
+            path, hole = self._path(shape, R), self._path(shape, R * 0.8)
+            if shape == "ring":
+                p.setCompositionMode(QPainter.CompositionMode_Clear); p.drawPath(hole); p.setCompositionMode(QPainter.CompositionMode_SourceOver)
+                path = path.subtracted(self._path(shape, R * 0.86))
+            p.setBrush(body); p.drawPath(path)
+            if self.art is not None and self.look["cover"] and part >= 0.75:       # a thick rim keeps the colour of the lights
+                box = hole.boundingRect(); a = max(box.width(), box.height())
+                t = QBrush(self.art.scaled(math.ceil(a), math.ceil(a), Qt.IgnoreAspectRatio, Qt.SmoothTransformation))
+                p.setBrush(t); p.setBrushOrigin(QPointF(box.center().x() - a / 2, box.center().y() - a / 2)); p.drawPath(hole)
+            p.end()
+            while len(self.pics) >= 14:         # the oldest goes
+                self.pics.pop(next(iter(self.pics)))
+        self.pics[key] = px
+        return px
+
+    def _place(self, p, part, x, y, n):
+        """Draws the picture n points large; the same size again takes the one already made to size."""
+        px, key = self._pic(part), (part, self.rgb, n)
+        last, ready = self.sized.get(part, (None, None))
+        if last != key:                         # moving: straight to the screen
+            self.sized[part] = key, None
+            p.drawPixmap(QRectF(x - n / 2, y - n / 2, n, n), px, QRectF(px.rect())); return
+        if ready is None:
+            k = self.devicePixelRatioF(); ready = QPixmap(round(n * k), round(n * k)); ready.setDevicePixelRatio(k); ready.fill(Qt.transparent)
+            q = QPainter(ready); q.setRenderHint(QPainter.SmoothPixmapTransform); q.drawPixmap(QRectF(0, 0, n, n), px, QRectF(px.rect())); q.end()
+            self.sized[part] = key, ready
+        p.drawPixmap(round(x - n / 2), round(y - n / 2), ready)
+
+    # ---- the movement
+    def _step(self):
+        now = time.monotonic(); dt, self.at = min(0.1, now - self.at), now
+        rgb, level, beats = self.live.now; o, music = self.look, self.live.playing
+        if not music:                           # silence: breathes slowly, its colour goes in small steps
+            level = 0.3 + 0.15 * math.sin(now * 1.3); rgb = tuple(round(round(v / 25.5) * 25.5) for v in rgb)
+        if beats != self.was:
+            self.was = beats
+            if music:
+                self.ring, self.kick = 0.0, 1.0
+        self.rgb = tuple(rgb)
+        self.size_ += (level - self.size_) * (1 - math.exp(-dt * (30 if level > self.size_ else 7)))       # quickly out, softly back
+        self.ring = min(1.0, self.ring + dt / 0.6) if o["wave"] else 1.0
+        self.kick = self.kick * math.exp(-dt * 7) if self.kick > 0.03 else 0.0
+        a = min(self.width(), self.height()) * 0.00045 * max(0, min(100, o["shake"])) * self.kick
+        self.off = (a * math.sin(now * 71), a * math.cos(now * 57)) if a else (0.0, 0.0)
+        if o["back"] == "lights":               # calm: the background never flashes with the beat
+            k = 1 - math.exp(-dt * 0.9); self.slow = [x + (v * 0.3 - x) * k for x, v in zip(self.slow, rgb)]
+            c = QColor(*(round(v / 2) * 2 for v in self.slow))
+            if c != self.back and now - self.slow_at > 0.15:
+                self.back, self.slow_at = c, now; self.update()
+        state = self.rgb, round(self._radius() * 3), self.ring if self.ring < 1 else 1, self.off
+        if state != self.drawn:
+            self.drawn = state; new = self._area(); self.update(new.united(self.old)); self.old = new
+        if o["text"] and int(now * 2) != self.sec:            # the time line, twice a second
+            self.sec = int(now * 2); self.update(self._line())
+
     def _mid(self):
-        return self.width() / 2, self.height() * 0.4
+        return self.width() / 2 + self.off[0], self.height() * (0.4 if self.look["text"] else 0.5) + self.off[1]
 
     def _line(self):
         """Where the time line is, with room for its numbers."""
-        m = min(self.width(), self.height()); w = int(m * 0.56)
+        w = int(min(self.width(), self.height()) * 0.56)
         return QRect((self.width() - w) // 2 - 80, int(self.height() * 0.895), w + 160, 28)
 
     def _radius(self):
-        return min(self.width(), self.height()) * (0.2 + 0.09 * self.size_)
+        return self.full * (1 - 0.62 * max(0, min(100, self.look["pulse"])) / 100 * (1 - min(1.0, self.size_)))
+
+    def _wave(self):
+        return min(self.width(), self.height()) * 0.46 * self.ring if self.ring < 1 else 0
 
     def _area(self):
-        m, (cx, cy) = min(self.width(), self.height()), self._mid()
-        r = int(max(self._radius() * 1.55, m * 0.46 * self.ring if self.ring < 1 else 0)) + 6
-        return QRect(int(cx) - r, int(cy) - r, 2 * r, 2 * r)
-
-    def _ball(self):
-        """The ball and its glow, painted small and drawn larger: soft edges need no more, and it is several times quicker."""
-        n = 360; im = QImage(n, n, QImage.Format_RGB32); im.fill(Qt.black)
-        p = QPainter(im); p.setRenderHint(QPainter.Antialiasing); p.setPen(Qt.NoPen)
-        r, g, b = (int(v) for v in self.rgb); c, R = n / 2, n / 2 / 1.55
-        glow = QRadialGradient(c, c, n / 2); a = int(40 + 50 * self.size_)
-        glow.setColorAt(0.6, QColor(r, g, b, a)); glow.setColorAt(0.78, QColor(r, g, b, a // 4)); glow.setColorAt(1, QColor(r, g, b, 0))
-        p.setBrush(glow); p.drawRect(0, 0, n, n)
-        ball = QRadialGradient(c, c, R, c - R * 0.35, c - R * 0.4)
-        mix = lambda k, w: QColor(*(min(255, int(v * k + 255 * w)) for v in (r, g, b)))
-        ball.setColorAt(0, mix(0.6, 0.4)); ball.setColorAt(0.5, mix(0.95, 0.03)); ball.setColorAt(1, mix(0.62, 0))
-        p.setBrush(ball); p.drawEllipse(QRectF(c - R, c - R, 2 * R, 2 * R)); p.end()
-        return im
+        (cx, cy), r = self._mid(), self._radius() * self.GLOW
+        high = max(r * max(s for _x, s in self.spots), self._wave()) + 4
+        left = min(min(x - r * s for x, s in self.spots), -self._wave()) - 4
+        return QRect(int(cx + left), int(cy - high), int(-2 * left) + 2, int(2 * high) + 2)
 
     def paintEvent(self, e):
-        p = QPainter(self); p.fillRect(e.rect(), Qt.black)
-        (cx, cy), r = self._mid(), self._radius() * 1.55
-        p.setRenderHint(QPainter.SmoothPixmapTransform); p.drawImage(QRectF(cx - r, cy - r, 2 * r, 2 * r), self._ball())
-        if self.ring < 1:                       # a wave runs out at every beat
-            q = min(self.width(), self.height()) * 0.46 * self.ring
-            if q > r / 1.55:
-                p.setRenderHint(QPainter.Antialiasing)
-                p.setPen(QPen(QColor(*(int(v) for v in self.rgb), int(150 * (1 - self.ring))), 3)); p.setBrush(Qt.NoBrush)
+        p = QPainter(self); box = e.rect()
+        if isinstance(self.back, QPixmap):
+            k = self.back.devicePixelRatio(); p.drawPixmap(QRectF(box), self.back, QRectF(box.x() * k, box.y() * k, box.width() * k, box.height() * k))
+        else:
+            p.fillRect(box, self.back)
+        (cx, cy), r = self._mid(), self._radius()
+        if box.intersects(self._area()):
+            p.setRenderHint(QPainter.SmoothPixmapTransform)
+            for x, s in self.spots:
+                self._place(p, s, cx + x, cy, round(2 * r * s * self.GLOW))
+            q = self._wave()
+            if q > r:                           # a wave runs out at every beat
+                p.setRenderHint(QPainter.Antialiasing); p.setPen(QPen(QColor(*self.rgb, int(150 * (1 - self.ring))), 3)); p.setBrush(Qt.NoBrush)
                 p.drawEllipse(QPointF(cx, cy), q, q)
-        if self.cover is not None:              # inside the ball, a thick rim keeps the colour of the lights
-            q = r / 1.55 * 0.8; p.drawImage(QRectF(cx - q, cy - q, 2 * q, 2 * q), self.cover)
+        if not self.look["text"]:
+            return
         if self.words is not None:
             p.drawPixmap(int(self.width() * 0.1), int(self.height() * 0.765), self.words)
         at, box = self.live.media.position(), self._line()
         if at and e.rect().intersects(box):
             p.setRenderHint(QPainter.Antialiasing); p.setPen(Qt.NoPen); x, w, y = box.x() + 80, box.width() - 160, box.center().y() - 2
-            p.setBrush(QColor("#38383c")); p.drawRoundedRect(QRectF(x, y, w, 4), 2, 2)
-            p.setBrush(QColor(*(int(v) for v in self.rgb))); p.drawRoundedRect(QRectF(x, y, max(4, w * at[0] / at[1]), 4), 2, 2)
-            f = QFont(self.font()); f.setPixelSize(14); p.setFont(f); p.setPen(QColor("#b8b8bd"))
+            track = QColor(self.ink[0]); track.setAlpha(50)
+            p.setBrush(track); p.drawRoundedRect(QRectF(x, y, w, 4), 2, 2)
+            p.setBrush(QColor(*self.rgb)); p.drawRoundedRect(QRectF(x, y, max(4, w * at[0] / at[1]), 4), 2, 2)
+            f = QFont(self.font()); f.setPixelSize(14); p.setFont(f); p.setPen(QColor(self.ink[1]))
             clock = lambda t: f"{int(t) // 3600}:{int(t) // 60 % 60:02}:{int(t) % 60:02}" if at[1] >= 3600 else f"{int(t) // 60}:{int(t) % 60:02}"
             p.drawText(QRectF(box.x(), box.y(), 68, box.height()), Qt.AlignRight | Qt.AlignVCenter, clock(at[0]))
             p.drawText(QRectF(box.right() - 67, box.y(), 68, box.height()), Qt.AlignLeft | Qt.AlignVCenter, clock(at[1]))

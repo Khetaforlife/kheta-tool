@@ -27,6 +27,8 @@ DROP = ('opengl32sw.dll', 'qt6quick', 'qt6qml', 'qt6pdf', 'qt6opengl', 'qt6netwo
 
 def keep(entry):
     name = (entry[0] + '|' + entry[1]).lower()
+    if 'imageformats' in name and ('qjpeg' in name or 'qwebp' in name):     # own background picture, song covers
+        return True
     return not any(d in name for d in DROP)
 
 

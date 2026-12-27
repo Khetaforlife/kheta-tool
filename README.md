@@ -91,7 +91,7 @@ hozzáadhatod**.
   folyamatosan világítanak. Kikapcsoláskor a beállított fények jönnek vissza. A hangot csak méri, nem tárolja.
 - **Élő fény színei és lüktető gömb (2.22.0):** három színmód van: szivárvány, egy szín együtt váltva, vagy egy állandó szín. Az utóbbi
   kettőnél minden eszköz ugyanazt a színt mutatja. A közös szín új számnál vagy négy percenként vált, mert a billentyűzet minden változást
-  eltárol. Zene módban egy ikon nyitja meg a teljes képernyős gömböt, amely az ütemre, a fények színével lüktet (Esc: bezárás). A gömbben a szám borítója, alatta a címe, az előadója és az ideje látszik (2.23.0).
+  eltárol. Zene módban egy ikon nyitja meg a teljes képernyős gömböt, amely az ütemre, a fények színével lüktet (Esc: bezárás). A gömbben a szám borítója, alatta a címe, az előadója és az ideje látszik (2.23.0). Testreszabható (2.24.0): nyolc forma, 1–5 darab, méret, lüktetés, rázkódás és ötféle háttér, saját kép is.
 - **Zenelejátszók (2.22.0):** az Élő fény kártya mutatja és vezérli, ami a Spotifyban vagy a böngészőben (YouTube, SoundCloud) szól.
   Bejelentkezés nem kell hozzá, a rendszer saját médiavezérlését használja. Linuxon a `playerctl` csomag kell.
 - **Merülésjelzés (2.21.0):** szól, ha az egér, a billentyűzet, a fejhallgató, a kontroller, egy Bluetooth-eszköz vagy a laptop merül. A
@@ -382,7 +382,7 @@ New in 2.1:
   effect runs there, as fast as the tempo of the music. In silence and with speech the lights stay lit. When it is turned off, the lights you set come back. The sound is only measured, not stored.
 - **Live light colours and pulsing ball (2.22.0):** three colour modes: rainbow, one colour changing together, or one steady colour. With
   the last two every device shows the same colour. The common colour changes with a new song or every four minutes, because the keyboard
-  stores every change. In music mode an icon opens a ball on the whole screen that pulses to the beat in the colour of the lights (Esc closes it). The ball shows the cover of the song, with its title, performer and time below (2.23.0).
+  stores every change. In music mode an icon opens a ball on the whole screen that pulses to the beat in the colour of the lights (Esc closes it). The ball shows the cover of the song, with its title, performer and time below (2.23.0). It can be customised (2.24.0): eight shapes, 1–5 of them, size, pulse, shake and five backgrounds, own picture too.
 - **Music players (2.22.0):** the Live light card shows and controls what plays in Spotify or in the browser (YouTube, SoundCloud). No
   sign-in is needed, it uses the media control of the system. On Linux it needs the `playerctl` package.
 - **Low battery warning (2.21.0):** tells you when the mouse, keyboard, headset, controller, a Bluetooth device or the laptop runs low. The
