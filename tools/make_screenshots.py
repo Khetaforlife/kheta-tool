@@ -54,7 +54,7 @@ for name, attr in pages:
                            "adapter": "", "ssid": "", "server": "", "provider": "", "link": 1000}); wait(400)
     if attr == "pads":                                     # an invented controller: the picture is the same on every computer
         q = A.PadState(); q.id, q.name, q.type, q.vid, q.pid = 1, "DualSense Wireless Controller", 6, 0x054C, 0x0CE6
-        q.serial = q.guid = ""; q.wireless, q.battery, q.power, q.xinput, q.known = True, 80, 1, False, True
+        q.serial = ""; q.wireless, q.battery, q.power, q.xinput, q.known = True, 80, 1, False, True
         q.caps, q.labels, q.gyro, q.touch = {"rumble", "trigger_rumble", "rgb_led"}, ("cross", "circle", "square", "triangle"), True, True
         q.down, q.axes = frozenset({"south", "up"}), (0.6, -0.4, 0.0, 0.0, 0.0, 0.7)
         A.pad_engine.close(*list(A.pad_engine.needs)); A.pad_engine.pads = [q]; pg.refresh(); wait(900)
