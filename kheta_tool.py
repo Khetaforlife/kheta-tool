@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.24.0"
+__version__ = "2.25.0"
 
 
 # ==============================================================================
@@ -325,9 +325,22 @@ EN_TEXT = {
     'Képek': 'Pictures',
     'Sötétítés': 'Darken',
     'Borító a formában': 'Cover in the shape',
-    'Cím, előadó és idő': 'Title, performer and time',
     'Hullám az ütemre': 'Wave at the beat',
     'Alaphelyzet': 'Defaults',
+    'Cím, előadó és vezérlők': 'Title, performer and controls',
+    'Pontos idő': 'Clock',
+    'Másodperc is': 'With seconds',
+    'Óra mérete': 'Clock size',
+    'Óra színe': 'Clock colour',
+    'Óra helye': 'Clock place',
+    'Középen fent': 'Top middle',
+    'Bal fent': 'Top left',
+    'Jobb fent': 'Top right',
+    'Bal lent': 'Bottom left',
+    'Jobb lent': 'Bottom right',
+    'Egérrel húzva': 'Dragged with the mouse',
+    'Alsó menü egérmozgatásra': 'Bottom menu when the mouse moves',
+    'A testreszabást a Ctrl is nyitja és zárja. Az óra egérrel is odébb húzható.': 'Ctrl also opens and closes these settings. The clock can be dragged with the mouse too.',
     'Lüktető gömb teljes képernyőn': 'Pulsing ball on the whole screen',
     'Kheta Tool – lüktető gömb': 'Kheta Tool – pulsing ball',
     'Egy szín, együtt váltva': 'One colour, changing together',
@@ -19240,9 +19253,9 @@ import traceback
 import urllib.request
 
 import psutil
-from PySide6.QtCore import QObject, QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
-from PySide6.QtGui import QBrush, QColor, QFont, QIcon, QImage, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
-from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
+from PySide6.QtCore import QObject, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtGui import QBrush, QColor, QFont, QFontMetrics, QIcon, QImage, QPainter, QPainterPath, QPen, QPixmap, QRadialGradient
+from PySide6.QtWidgets import (QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QSpinBox, QVBoxLayout, QWidget)
 
 LIVE_MODES = {"off": "Kikapcsolva", "music": "Zene"}
 LIVE_PACE = {"wled": 0.2, "hue": 0.4, "yeelight": 3.5, "twinkly": 3.0, "kasa": 0.5, "tasmota": 2.0, "elgato": 0.6, "shelly": 1.0,
@@ -19704,7 +19717,7 @@ class _WinMedia:
     @staticmethod
     def _call(p, n, *args):
         table = ctypes.cast(p, ctypes.POINTER(ctypes.POINTER(ctypes.c_void_p)))[0]
-        r = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, *(ctypes.c_uint32 if isinstance(a, int) else ctypes.c_void_p for a in args))(table[n])(p, *args)
+        r = ctypes.WINFUNCTYPE(ctypes.c_long, ctypes.c_void_p, *(ctypes.c_uint32 if isinstance(a, int) else type(a) for a in args))(table[n])(p, *args)
         if r < 0:
             raise OSError(f"media {r & 0xFFFFFFFF:08x}")
 
@@ -19805,10 +19818,19 @@ class _WinMedia:
                     self._drop(p)
         return b""
 
-    def press(self, app, key):
+    def press(self, app, key, to=None):
         for s in self._sessions():
             try:
-                if self._text(s, 6) == app:
+                if self._text(s, 6) != app:
+                    continue
+                if key == "seek":               # `to`: seconds from the beginning
+                    t = self._get(s, 8)
+                    try:
+                        start = self._get(t, 6, kind=ctypes.c_int64).value
+                    finally:
+                        self._drop(t)
+                    self._wait(self._get(s, 24, ctypes.c_int64(start + int(to * 1e7))), ctypes.c_ubyte)
+                else:
                     self._wait(self._get(s, self.KEYS[key]), ctypes.c_ubyte)
             finally:
                 self._drop(s)
@@ -19838,8 +19860,8 @@ class _LinuxMedia:
         u = urlparse(self.art.get(app, ""))     # a picture on the disk only, nothing is downloaded
         return Path(unquote(u.path)).read_bytes() if u.scheme == "file" else b""
 
-    def press(self, app, key):
-        subprocess.run(["playerctl", "-p", app, self.KEYS[key]], capture_output=True, timeout=3)
+    def press(self, app, key, to=None):
+        subprocess.run(["playerctl", "-p", app, *(("position", f"{to:.1f}") if key == "seek" else (self.KEYS[key],))], capture_output=True, timeout=3)
 
     def close(self):
         pass
@@ -19864,9 +19886,11 @@ class LiveMedia(QObject):
         elif not self.users and self.thread is not None:
             self.end.set(); self.wake.set(); self.thread = None
 
-    def press(self, key):
+    def press(self, key, to=None):
         if self.now["app"]:
-            self.jobs.put((self.now["app"], key)); self.wake.set()
+            if key == "seek":                   # shown at once, the player tells it a little later
+                self.time = to, self.time[1], time.monotonic()
+            self.jobs.put((self.now["app"], key, to)); self.wake.set()
 
     def source(self):
         return self.win.cfg["live"].get("source", "auto")
@@ -19953,7 +19977,7 @@ def open_player(app, url):
 class MediaRow(QWidget):
     """What plays, with previous / play / next."""
 
-    def __init__(self, media, name, text=True):
+    def __init__(self, media, name):
         super().__init__()
         self.media, self.name = media, name
         h = QHBoxLayout(self); h.setContentsMargins(0, 0, 0, 0); h.setSpacing(8)
@@ -19964,7 +19988,6 @@ class MediaRow(QWidget):
             b.clicked.connect(lambda _=False, k=key: media.press(k)); h.addWidget(b); self.b[key] = b
         self.text = QLabel(); self.text.setTextFormat(Qt.PlainText); h.addWidget(self.text, 1)
         self.text.setSizePolicy(QSizePolicy.Ignored, QSizePolicy.Preferred)
-        self.text.setVisible(text)
         media.changed.connect(self.show_now); self.show_now()
 
     def show_now(self):
@@ -19987,10 +20010,13 @@ class LiveOrb(QWidget):
     """A pulsing shape on the whole screen, in the colour and beat of the lights. Every look is a picture made once and only
     placed for each frame; nothing is painted while nothing moves."""
     LOOK = {"shape": "ball", "count": 1, "size": 100, "pulse": 50, "shake": 30, "back": "black", "color": "#14141c", "image": "",
-            "dark": 50, "cover": True, "text": True, "wave": True}
+            "dark": 50, "cover": True, "text": True, "wave": True, "menu": True,
+            "clock": False, "seconds": False, "clock_size": 40, "clock_ink": "lights", "clock_color": "#7c5cff", "clock_x": 0.0, "clock_y": 0.0}
     SHAPES = (("Gömb", "ball"), ("Gyűrű", "ring"), ("Hatszög", "hexagon"), ("Négyzet", "square"), ("Háromszög", "triangle"), ("Csillag", "star"),
               ("Szív", "heart"), ("Virág", "flower"))
     BACKS = (("Fekete", "black"), ("Saját szín", "color"), ("A fények színe", "lights"), ("Elmosott borító", "cover"), ("Saját kép", "image"))
+    INKS = (("A fények színe", "lights"), ("Fehér", "white"), ("Saját szín", "own"))
+    PLACES = (("Bal fent", (0.0, 0.0)), ("Középen fent", (0.5, 0.0)), ("Jobb fent", (1.0, 0.0)), ("Bal lent", (0.0, 1.0)), ("Jobb lent", (1.0, 1.0)))
     SPOTS = {1: (1,), 2: (0.8, 0.8), 3: (0.6, 1, 0.6), 4: (0.45, 0.75, 0.75, 0.45), 5: (0.42, 0.6, 1, 0.6, 0.42)}
     GLOW = 1.5                                  # the picture reaches this far beyond the shape
 
@@ -20009,9 +20035,14 @@ class LiveOrb(QWidget):
         self.sized = {}                         # part: (what, the picture made to size)
         self.pics, self.spots, self.back, self.ink = {}, [], None, ("#ffffff", "#b8b8bd")
         self.art, self.art_of, self.words = None, None, None
-        self.bar = QFrame(self); self.bar.setStyleSheet("QFrame{background:#1b1b1d; border-radius:12px;} QLabel{color:#ededed;}")
+        self.bar = QFrame(self); self.bar.setAttribute(Qt.WA_NoMousePropagation); self.bar.setStyleSheet("QFrame{background:#1b1b1d; border-radius:12px;} QLabel{color:#ededed;}")
         h = QHBoxLayout(self.bar); h.setContentsMargins(16, 8, 16, 8); h.setSpacing(12)
-        h.addWidget(MediaRow(live.media, "orb", text=False)); h.addStretch(1)
+        self.keys = {}                          # previous, play, next: under the title
+        for key, tip in (("previous", "Előző"), ("toggle", "Lejátszás / szünet"), ("next", "Következő")):
+            b = QPushButton(self); b.setToolTip(tip); b.setAccessibleName(tip); b.setCursor(Qt.PointingHandCursor); b.setFocusPolicy(Qt.NoFocus)
+            b.clicked.connect(lambda _=False, k=key: live.media.press(k)); self.keys[key] = b
+        self.icons = self.grab_at = self.clock_was = self.clock_px = None
+        self.ctrl, self.shut_at = False, 0.0
         for text, fn in (("Testreszabás", self._customize), ("Bezárás (Esc)", self.close)):
             b = _btn(text, fn=fn); b.setFocusPolicy(Qt.TabFocus); h.addWidget(b)
         self.panel = None
@@ -20034,20 +20065,65 @@ class LiveOrb(QWidget):
 
     def resizeEvent(self, e):
         super().resizeEvent(e)
-        w = 460; self.bar.setGeometry((self.width() - w) // 2, self.height() - 72, w, 56); self._place_panel(); self._fresh()
+        w = self.bar.sizeHint().width(); self.bar.setGeometry(self.width() - w - 24, self.height() - 80, w, 56); self._place_panel(); self._fresh()
 
     def _quiet(self):
         if self.bar.underMouse() or self.panel is not None and self.panel.isVisible():
             self.hide_t.start(); return
         self.bar.hide(); self.setCursor(Qt.BlankCursor)
 
-    def mouseMoveEvent(self, _e):
-        self.bar.show(); self.unsetCursor(); self.hide_t.start()
+    def _hit(self, at):
+        """What is under the pointer: "clock", "line" or None."""
+        if self.look["clock"] and self._clock_box().contains(at):
+            return "clock"
+        x = self._line().adjusted(72, -4, -72, 4)
+        return "line" if self.look["text"] and x.contains(at) and self.live.media.position() else None
 
-    def mouseDoubleClickEvent(self, _e):
-        self.close()
+    def mouseMoveEvent(self, e):
+        at = e.position().toPoint()
+        if self.look["menu"]:
+            self.bar.show()
+        self.hide_t.start()
+        if isinstance(self.grab_at, QPoint):    # the clock is being moved
+            box = self._clock_box(); w, h = max(1, self.width() - box.width()), max(1, self.height() - box.height()); to = at - self.grab_at
+            self.look["clock_x"], self.look["clock_y"] = max(0.0, min(1.0, to.x() / w)), max(0.0, min(1.0, to.y() / h))
+            self.update(box.united(self._clock_box())); return
+        what = self._hit(at)
+        self.setCursor(Qt.OpenHandCursor if what == "clock" else Qt.PointingHandCursor if what else Qt.ArrowCursor)
+
+    def mousePressEvent(self, e):
+        at = e.position().toPoint(); what = self._hit(at)
+        if e.button() != Qt.LeftButton:
+            return
+        if what == "clock":
+            self.grab_at = at - self._clock_box().topLeft(); self.setCursor(Qt.ClosedHandCursor)
+        elif what == "line":
+            x = self._line(); self.live.media.press("seek", max(0.0, min(1.0, (at.x() - x.x() - 80) / (x.width() - 160))) * self.live.media.position()[1]); self.update(x)
+        elif self.panel is not None and self.panel.isVisible():       # a click beside the settings closes them
+            self.panel.hide(); self.shut_at = time.monotonic()
+
+    def mouseReleaseEvent(self, _e):
+        if self.grab_at is not None:
+            self.grab_at = None; self.setCursor(Qt.OpenHandCursor); self.live.win._later_save()
+            if self.panel is not None:
+                self.place.setCurrentIndex(self._place_no())
+
+    def mouseDoubleClickEvent(self, e):
+        if self._hit(e.position().toPoint()) or time.monotonic() - self.shut_at < 1:
+            self.mousePressEvent(e)
+        else:
+            self.close()
+
+    def focusOutEvent(self, e):
+        self.ctrl = False; super().focusOutEvent(e)
+
+    def keyReleaseEvent(self, e):
+        if e.key() == Qt.Key_Control and not e.isAutoRepeat() and self.ctrl:       # Ctrl alone, not as a part of another shortcut
+            self.ctrl = False; self._customize()
 
     def keyPressEvent(self, e):
+        if not e.isAutoRepeat():
+            self.ctrl = e.key() == Qt.Key_Control
         k = {Qt.Key_Space: "toggle", Qt.Key_Left: "previous", Qt.Key_Right: "next"}.get(e.key())
         if e.key() == Qt.Key_Escape and self.panel is not None and self.panel.isVisible():
             self.panel.hide()
@@ -20062,27 +20138,35 @@ class LiveOrb(QWidget):
             self.panel.hide(); return
         if self.panel is None:
             self._make_panel()
-        self._place_panel(); self.panel.show(); self.panel.raise_()
+        self._place_panel(); self.panel.show(); self.panel.raise_(); self.unsetCursor(); self.hide_t.start()
 
     def _place_panel(self):
         if self.panel is not None:
-            self.panel.adjustSize(); self.panel.setFixedWidth(368); self.panel.move(self.width() - 392, max(8, (self.height() - self.panel.height()) // 2))
+            self.inner.adjustSize(); h = min(self.inner.sizeHint().height(), self.height() - 32)
+            self.panel.setGeometry(self.width() - 408, (self.height() - h) // 2, 384, h)
 
     def _set(self, k, v):
         self.look[k] = v; self.live.win._later_save(); self._fresh()
-        if k == "back":
+        if k in ("back", "clock", "clock_ink"):
             self._rows()
+        if k == "menu":
+            self.bar.setVisible(v)
 
     def _rows(self):
         b = self.look["back"]
         self.tint.setVisible(b == "color"); self.file.setVisible(b == "image"); self.shade.setVisible(b in ("cover", "image"))
+        self.clock_rows.setVisible(self.look["clock"]); self.clock_tint.setVisible(self.look["clock_ink"] == "own")
         self._place_panel()
 
     def _make_panel(self):
         o = self.look
-        self.panel = QFrame(self); self.panel.setObjectName("orbPanel")
+        self.panel = QFrame(self); self.panel.setObjectName("orbPanel"); self.panel.setAttribute(Qt.WA_NoMousePropagation)
         self.panel.setStyleSheet("#orbPanel{background:#1b1b1d; border-radius:12px;} QLabel{color:#ededed;}")
-        l = QVBoxLayout(self.panel); l.setContentsMargins(20, 16, 20, 20); l.setSpacing(12)
+        l = QVBoxLayout(self.panel); l.setContentsMargins(0, 0, 0, 0)
+        area = QScrollArea(); area.setWidgetResizable(True); area.setFrameShape(QFrame.NoFrame); area.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff); l.addWidget(area)
+        self.inner = QWidget(); self.inner.setObjectName("orbInner"); area.setWidget(self.inner)
+        area.setStyleSheet("QScrollArea,#orbInner{background:transparent;}")
+        l = QVBoxLayout(self.inner); l.setContentsMargins(20, 16, 20, 20); l.setSpacing(12)
         t = QLabel("Testreszabás"); t.setObjectName("cardTitle"); l.addWidget(t)
 
         def choice(text, items, key):
@@ -20093,6 +20177,9 @@ class LiveOrb(QWidget):
             c.setCurrentIndex(max(0, c.findData(o[key]))); c.currentIndexChanged.connect(lambda _i: self._set(key, c.currentData()))
             r.addWidget(c, 1); l.addLayout(r)
 
+        def check(text, key):
+            c = QCheckBox(text); c.setChecked(o[key]); c.toggled.connect(lambda v: self._set(key, v)); l.addWidget(c)
+
         def slider(text, lo, hi, key, end="%"):
             w = QWidget(); r, s = labeled_slider(text, lo, hi, max(lo, min(hi, o[key])), end); w.setLayout(r); l.addWidget(w)
             s.valueChanged.connect(lambda v: self._set(key, v))
@@ -20100,11 +20187,21 @@ class LiveOrb(QWidget):
         choice("Forma", self.SHAPES, "shape")
         slider("Darab", 1, 5, "count", ""); slider("Méret", 50, 120, "size"); slider("Lüktetés", 0, 100, "pulse"); slider("Rázkódás", 0, 100, "shake")
         choice("Háttér", self.BACKS, "back")
-        self.tint = _btn("Szín kiválasztása", fn=self._pick_color); l.addWidget(self.tint)
+        self.tint = _btn("Szín kiválasztása", fn=lambda: self._pick_color()); l.addWidget(self.tint)
         self.file = _btn("Kép kiválasztása", fn=self._pick_image); l.addWidget(self.file)
         self.shade = slider("Sötétítés", 0, 90, "dark")
-        for text, key in (("Borító a formában", "cover"), ("Cím, előadó és idő", "text"), ("Hullám az ütemre", "wave")):
-            c = QCheckBox(text); c.setChecked(o[key]); c.toggled.connect(lambda v, k=key: self._set(k, v)); l.addWidget(c)
+        check("Borító a formában", "cover"); check("Cím, előadó és vezérlők", "text"); check("Hullám az ütemre", "wave")
+        check("Pontos idő", "clock")
+        self.clock_rows = QWidget(); page = l; page.addWidget(self.clock_rows)
+        l = QVBoxLayout(self.clock_rows); l.setContentsMargins(0, 0, 0, 0); l.setSpacing(12)
+        check("Másodperc is", "seconds"); slider("Óra mérete", 10, 100, "clock_size"); choice("Óra színe", self.INKS, "clock_ink")
+        self.clock_tint = _btn("Szín kiválasztása", fn=lambda: self._pick_color("clock_color")); l.addWidget(self.clock_tint)
+        r = QHBoxLayout(); lab = QLabel("Óra helye"); lab.setFixedWidth(96); r.addWidget(lab); self.place = QComboBox()
+        for name, _at in self.PLACES:
+            self.place.addItem(name)
+        self.place.addItem("Egérrel húzva"); self.place.setCurrentIndex(self._place_no()); self.place.activated.connect(self._put_clock)
+        r.addWidget(self.place, 1); l.addLayout(r); l = page
+        check("Alsó menü egérmozgatásra", "menu"); l.addWidget(_hint("A testreszabást a Ctrl is nyitja és zárja. Az óra egérrel is odébb húzható."))
         l.addWidget(_btn("Alaphelyzet", fn=self._defaults)); self._rows()
 
     def _defaults(self):
@@ -20112,11 +20209,19 @@ class LiveOrb(QWidget):
         self.panel.hide(); self.panel.deleteLater(); self.panel = None
         self._fresh(); self._customize()
 
-    def _pick_color(self):
+    def _place_no(self):
+        at = self.look["clock_x"], self.look["clock_y"]
+        return next((i for i, x in enumerate(self.PLACES) if x[1] == at), len(self.PLACES))
+
+    def _put_clock(self, i):
+        if i < len(self.PLACES):
+            self.look["clock_x"] = self.PLACES[i][1][0]; self._set("clock_y", self.PLACES[i][1][1])
+
+    def _pick_color(self, key="color"):
         from PySide6.QtWidgets import QColorDialog
-        c = QColorDialog.getColor(QColor(self.look["color"]), self, tr("Szín kiválasztása"))
+        c = QColorDialog.getColor(QColor(self.look[key]), self, tr("Szín kiválasztása"))
         if c.isValid():
-            self._set("color", c.name())
+            self._set(key, c.name())
 
     def _pick_image(self):
         from PySide6.QtWidgets import QFileDialog
@@ -20149,7 +20254,41 @@ class LiveOrb(QWidget):
         self.spots = [((v - at / 2) * self.full, s) for v, s in zip(x, rel)]
         light = o["back"] == "color" and QColor(o["color"]).lightnessF() > 0.55
         self.ink = ("#141415", "#3a3a3e") if light else ("#ffffff", "#b8b8bd")
+        self.clock_was = self.clock_px = None
         self._backdrop(); self._song(); self.drawn = None; self.update()
+
+    def _clock_font(self):
+        f = QFont(self.font()); f.setPixelSize(max(14, int(min(self.width(), self.height()) * 0.003 * max(10, min(100, self.look["clock_size"])))))
+        f.setWeight(QFont.DemiBold)
+        return f
+
+    def _clock_box(self):
+        """Where the clock is. Its place is kept as a part of the free room, so it never hangs over the edge."""
+        b = QFontMetrics(self._clock_font()).boundingRect("00:00:00" if self.look["seconds"] else "00:00"); w, h = b.width() + 48, b.height() + 16
+        x, y = (max(0.0, min(1.0, self.look[k])) for k in ("clock_x", "clock_y"))
+        return QRect(round((self.width() - w) * x), round((self.height() - h) * y), w, h)
+
+    def _clock(self):
+        """Painted anew only when the time or the colour changes."""
+        ink = {"white": (255, 255, 255), "own": hex_rgb(self.look["clock_color"])}.get(self.look["clock_ink"], self.rgb)
+        now = time.strftime("%H:%M:%S" if self.look["seconds"] else "%H:%M"), ink
+        if now != self.clock_was:
+            self.clock_was = now; box, k = self._clock_box(), self.devicePixelRatioF()
+            px = QPixmap(round(box.width() * k), round(box.height() * k)); px.setDevicePixelRatio(k); px.fill(Qt.transparent)
+            p = QPainter(px); p.setRenderHint(QPainter.TextAntialiasing); p.setFont(self._clock_font()); p.setPen(QColor(*ink))
+            p.drawText(QRectF(0, 0, box.width(), box.height()), Qt.AlignCenter, now[0]); p.end()
+            self.clock_px = px; self.update(box)
+
+    def _buttons(self):
+        """Previous, play and next under the time line."""
+        now, n = self.live.media.now, max(32, int(min(self.width(), self.height()) * 0.05)); state = now["playing"], self.ink[0], n
+        if state != self.icons:
+            self.icons = state; ink = "#151516" if self.ink[0] == "#141415" else "#fefefe"
+            for k, b in self.keys.items():
+                b.setIcon(nav_icon({"toggle": "pause" if now["playing"] else "play"}.get(k, k), ink, 48)); b.setIconSize(QSize(n * 3 // 5, n * 3 // 5)); b.setFixedSize(n, n)
+                b.setStyleSheet(f"QPushButton{{background:transparent; border:none; padding:0; border-radius:{n // 2}px;}} QPushButton:hover{{background:rgba(128,128,128,70);}}")
+        for i, b in enumerate(self.keys.values()):
+            b.move(self.width() // 2 + int((i - 1) * n * 1.4) - n // 2, int(self.height() * 0.905)); b.setVisible(self.look["text"] and bool(now["app"]))
 
     def _backdrop(self):
         o, kind = self.look, self.look["back"]
@@ -20185,7 +20324,7 @@ class LiveOrb(QWidget):
                                                      (media.now["artist"], 0.07, 0.045, 0.024, QFont.Normal, self.ink[1])):
             f = QFont(self.font()); f.setPixelSize(max(12, int(m * size))); f.setWeight(weight); p.setFont(f); p.setPen(QColor(color))
             p.drawText(QRectF(0, m * top, w, m * high), Qt.AlignCenter, p.fontMetrics().elidedText(text, Qt.ElideRight, w))
-        p.end(); self.words = px; self.update()
+        p.end(); self.words = px; self._buttons(); self.update()
 
     @staticmethod
     def _path(shape, r):
@@ -20279,6 +20418,8 @@ class LiveOrb(QWidget):
         state = self.rgb, round(self._radius() * 3), self.ring if self.ring < 1 else 1, self.off
         if state != self.drawn:
             self.drawn = state; new = self._area(); self.update(new.united(self.old)); self.old = new
+        if o["clock"]:
+            self._clock()
         if o["text"] and int(now * 2) != self.sec:            # the time line, twice a second
             self.sec = int(now * 2); self.update(self._line())
 
@@ -20288,7 +20429,7 @@ class LiveOrb(QWidget):
     def _line(self):
         """Where the time line is, with room for its numbers."""
         w = int(min(self.width(), self.height()) * 0.56)
-        return QRect((self.width() - w) // 2 - 80, int(self.height() * 0.895), w + 160, 28)
+        return QRect((self.width() - w) // 2 - 80, int(self.height() * 0.866), w + 160, 28)
 
     def _radius(self):
         return self.full * (1 - 0.62 * max(0, min(100, self.look["pulse"])) / 100 * (1 - min(1.0, self.size_)))
@@ -20317,10 +20458,12 @@ class LiveOrb(QWidget):
             if q > r:                           # a wave runs out at every beat
                 p.setRenderHint(QPainter.Antialiasing); p.setPen(QPen(QColor(*self.rgb, int(150 * (1 - self.ring))), 3)); p.setBrush(Qt.NoBrush)
                 p.drawEllipse(QPointF(cx, cy), q, q)
+        if self.look["clock"] and self.clock_px is not None:
+            p.drawPixmap(self._clock_box().topLeft(), self.clock_px)
         if not self.look["text"]:
             return
         if self.words is not None:
-            p.drawPixmap(int(self.width() * 0.1), int(self.height() * 0.765), self.words)
+            p.drawPixmap(int(self.width() * 0.1), int(self.height() * 0.74), self.words)
         at, box = self.live.media.position(), self._line()
         if at and e.rect().intersects(box):
             p.setRenderHint(QPainter.Antialiasing); p.setPen(Qt.NoPen); x, w, y = box.x() + 80, box.width() - 160, box.center().y() - 2
