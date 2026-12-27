@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.20.6"
+__version__ = "2.20.7"
 
 
 # ==============================================================================
@@ -12688,6 +12688,12 @@ class _Meter:
         if now - self.t0 - self.points[-1][0] >= 0.02:
             self.points.append((now - self.t0, self.total))
 
+    def at(self, total):
+        """The same with a running total from the system's own counter."""
+        if total > self.total or self.t0 is None:
+            self.add(total - self.total)
+            self.total = total
+
     def end(self):
         if self.t0 is not None:
             self.points.append((time.perf_counter() - self.t0, self.total))
@@ -12763,7 +12769,7 @@ def _run(worker, seconds, stop, on_sample, meter, loaded_ping=None):
 
 
 MAX_DOWN_BYTES = 30_000_000              # a download test never moves more than this
-MAX_UP_BYTES = 10_000_000                # ... and an upload test never more than this
+MAX_UP_BYTES = 20_000_000                # ... and an upload test never more than this
 
 
 def nettest_download(seconds=6, stop=lambda: False, on_sample=None, loaded_ping=True, size=MAX_DOWN_BYTES):
@@ -12794,6 +12800,28 @@ def nettest_download(seconds=6, stop=lambda: False, on_sample=None, loaded_ping=
     return meter.final(), meter.total, loaded
 
 
+class _TcpInfo(ctypes.Structure):         # TCP_INFO_v0 of Windows, up to what is needed
+    _fields_ = [("state", ctypes.c_uint32), ("mss", ctypes.c_uint32), ("ms", ctypes.c_uint64), ("stamps", ctypes.c_uint8),
+                ("rtt", ctypes.c_uint32), ("min_rtt", ctypes.c_uint32), ("flying", ctypes.c_uint32), ("cwnd", ctypes.c_uint32),
+                ("snd_wnd", ctypes.c_uint32), ("rcv_wnd", ctypes.c_uint32), ("rcv_buf", ctypes.c_uint32), ("out", ctypes.c_uint64),
+                ("inn", ctypes.c_uint64), ("reordered", ctypes.c_uint32), ("again", ctypes.c_uint32), ("rest", ctypes.c_uint32 * 8)]
+
+
+def _delivered(sock):
+    """Bytes of this connection the other side has confirmed; None when the system does not tell."""
+    try:
+        if os.name == "nt":
+            s, n, ver = _TcpInfo(), ctypes.c_uint32(), ctypes.c_uint32(0)
+            if ctypes.WinDLL("ws2_32").WSAIoctl(ctypes.c_void_p(sock.fileno()), ctypes.c_uint32(0xD8000027), ctypes.byref(ver), 4,
+                                                ctypes.byref(s), ctypes.sizeof(s), ctypes.byref(n), None, None):
+                return None
+            return s.out - s.flying - s.again
+        b = sock.getsockopt(socket.IPPROTO_TCP, 11, 192)              # TCP_INFO of Linux: tcpi_bytes_acked
+        return int.from_bytes(b[120:128], sys.byteorder) if len(b) >= 128 else None
+    except (OSError, AttributeError, ValueError):
+        return None
+
+
 def upload(seconds=5, stop=lambda: False, on_sample=None, loaded_ping=True, size=MAX_UP_BYTES):
     """-> (Mbit/s, bytes, loaded-ping samples)."""
     meter = _Meter()
@@ -12804,14 +12832,36 @@ def upload(seconds=5, stop=lambda: False, on_sample=None, loaded_ping=True, size
         while not done.is_set() and m.total < size // 2:
             try:
                 c = _conn(10)
+                c.connect(); sock = c.sock
+                base, over = _delivered(sock), threading.Event()
+
+                def count():
+                    """What really arrived. Sending only fills a buffer, and the answer comes after the server's own work."""
+                    while not over.is_set() and not done.is_set():
+                        n = _delivered(sock)
+                        if n is None:
+                            break
+                        m.at(min(size, n - base))
+                        if m.total >= size:
+                            break
+                        over.wait(0.01)
                 c.putrequest("POST", "/__up"); c.putheader("Content-Length", str(size))
                 c.putheader("Content-Type", "application/octet-stream"); c.endheaders()
+                if base is not None:
+                    m.at(0); threading.Thread(target=count, daemon=True).start()
                 sent = 0
-                while sent < size and not done.is_set():
-                    part = block[:size - sent]
-                    c.send(part); sent += len(part); m.add(len(part))
-                if sent >= size:
-                    c.getresponse().read(); m.end()      # only the answer proves that everything got there
+                try:
+                    while sent < size and not done.is_set():
+                        part = block[:size - sent]
+                        c.send(part); sent += len(part)
+                        if base is None:
+                            m.add(len(part))
+                    if sent >= size:
+                        c.getresponse().read()           # only the answer proves that everything got there
+                        if base is None:
+                            m.end()
+                finally:
+                    over.set()
                 c.close()
             except (OSError, http.client.HTTPException):
                 done.wait(2.0)
@@ -17183,7 +17233,7 @@ from PySide6.QtWidgets import (QApplication, QComboBox, QFileDialog, QFrame, QGr
 
 GREEN, YELLOW, RED, DOWN, UP = "#4cc38a", "#e5b454", "#f2777a", "#4c9ffe", "#a1a1a6"
 SCALES = (10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000)
-LENGTHS = {"Kímélő (legfeljebb 15 MB)": (4, 11_000_000, 4_000_000), "Normál (legfeljebb 40 MB)": (6, 30_000_000, 10_000_000)}
+LENGTHS = {"Kímélő (legfeljebb 15 MB)": (4, 11_000_000, 4_000_000), "Normál (legfeljebb 40 MB)": (6, 20_000_000, 20_000_000)}
 NORMAL = "Normál (legfeljebb 40 MB)"
 MAX_HISTORY = 100
 

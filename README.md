@@ -85,6 +85,7 @@ hozzáadhatod**.
   összesen is mutatja a gép fogyasztását wattban, a konnektorból felvett teljesítményt (tápegység-hatásfokkal), a
   csúcsot, valamint a mérés óta elhasznált energiát kWh-ban és forintban (az áram ára beállítható). A processzort és a
   videókártyát a gép szenzorai mérik, a többi alkatrésznél a szokásos fogyasztás szerepel – ez „becsült” jelölést kap.
+- **Pontosabb feltöltésmérés (2.20.7):** a Speedtest azt számolja, ami tényleg megérkezett, a mérőszerver feldolgozási ideje nélkül. Az adatkeret maradt legfeljebb 40 MB, fele letöltés, fele feltöltés.
 - **Pontos ping a Speedtestben (2.20.6):** a ping, az ingadozás és a router válaszideje már nem tartalmazza a mérőszerver számolási idejét és a program saját késését.
 - **EVision billentyűzetek (2.20.5):** a program kivárja a lassabban válaszoló billentyűzeteket (például Trust GXT 864), több küldési módot is kipróbál, és hiba esetén kiírja a típust és az elakadt lépést.
 - **Hibás kar jelzése, egyszerűbb Kontroller oldal (2.20.4):** a karok ellenőrzése azt is kiírja, ha egy kar messze a középtől áll meg. A gombok betanítása kikerült a programból. A Smaragd és a Mentazöld kombónál az ISY egér DPI-fénye türkiz.
@@ -363,6 +364,7 @@ New in 2.1:
   in total, the power taken from the wall (with the power supply's efficiency), the peak, and the energy used since
   measuring started in kWh and in forints (electricity price can be set). CPU and video card are measured by the PC's
   own sensors; the other parts show their typical draw, marked "becsült" (estimated).
+- **More accurate upload test (2.20.7):** Speedtest counts what really arrived, without the processing time of the test server. The data limit is still 40 MB, half download and half upload.
 - **Accurate ping in Speedtest (2.20.6):** ping, jitter and the router's response time no longer include the computing time of the test server or the program's own delay.
 - **EVision keyboards (2.20.5):** the program waits for keyboards that answer slowly (such as the Trust GXT 864), tries more than one way of sending, and on an error shows the model and the step that failed.
 - **Faulty sticks are reported, simpler Controller page (2.20.4):** the stick check also tells when a stick comes to rest far from the middle. Teaching the buttons was removed from the program. With the Emerald and Mint green combos the DPI light of the ISY mouse is turquoise.
