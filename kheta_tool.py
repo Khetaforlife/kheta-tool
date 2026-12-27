@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.22.0"
+__version__ = "2.22.1"
 
 
 # ==============================================================================
@@ -19540,7 +19540,7 @@ class LiveMouse:
 
 
 class LiveKeyboard:
-    """Its own effects only: with music all of it brighter and darker together, else steady light. Every change is a write into its
+    """Its own effects only: with music its quick pulsing, else steady light. Every change is a write into its
     memory, so they are rare; the other lights wait for it, so the colour changes everywhere at once."""
     DAY = 80
 
@@ -19565,10 +19565,10 @@ class LiveKeyboard:
         if now - self.since < wait or self.done and now - self.at < 4 or self.spent():
             return
         live.cfg["kb_day"][1] += 1; self.at = now
-        if want[1] is None:                     # 1: brighter and darker, 0: slowly from colour to colour
-            apply_effect(1 if want[0] else 0, LEVEL_MAX, want[2], MULTICOLOR)
+        if want[1] is None:                     # 13: quick pulsing (1, breathing, takes 8 seconds), 0: slowly from colour to colour
+            apply_effect(13 if want[0] else 0, LEVEL_MAX, want[2], MULTICOLOR)
         elif want[0]:
-            apply_effect(1, LEVEL_MAX, want[2], want[1])
+            apply_effect(13, LEVEL_MAX, want[2], want[1])
         else:
             apply_effect(STEADY, LEVEL_MAX, 2, want[1], hex_rgb(PALETTE[want[1]]))
         self.done, live.shown = want, want[1]
