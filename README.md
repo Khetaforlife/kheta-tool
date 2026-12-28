@@ -23,10 +23,12 @@
   <img src="docs/screenshots/08-system.png" width="49%" alt="Rendszer: hőmérséklet, terhelés, fogyasztás">
   <img src="docs/screenshots/11-controller.png" width="49%" alt="Kontroller: gombok, karok, rezgés, egér mód">
   <img src="docs/screenshots/10-combos.png" width="49%" alt="Szinkron: kész kombók">
+  <img src="docs/screenshots/12-ball.png" width="49%" alt="Élő fény: zenére lüktető gömb">
   <img src="docs/screenshots/07-macros.png" width="49%" alt="Makrók: gyors ötletek">
   <img src="docs/screenshots/02-keyboard.png" width="49%" alt="Billentyűzet: effektek élő előnézettel">
   <img src="docs/screenshots/09-speedtest.png" width="49%" alt="Speedtest: internetsebesség és hálózati adatok">
   <img src="docs/screenshots/04-headset.png" width="49%" alt="Fejhallgató: hang, mikrofon, equalizer">
+  <img src="docs/screenshots/03-mouse.png" width="49%" alt="Egér: világítás, DPI, érzékenység">
 </p>
 <!-- screenshots:end -->
 
@@ -85,6 +87,9 @@ hozzáadhatod**.
   összesen is mutatja a gép fogyasztását wattban, a konnektorból felvett teljesítményt (tápegység-hatásfokkal), a
   csúcsot, valamint a mérés óta elhasznált energiát kWh-ban és forintban (az áram ára beállítható). A processzort és a
   videókártyát a gép szenzorai mérik, a többi alkatrésznél a szokásos fogyasztás szerepel – ez „becsült” jelölést kap.
+- **Megbízhatóbb monitor-visszaállítás (2.25.3):** a „Visszaállítom” több egymás utáni módosítást is együtt von vissza, akkor is, ha
+  visszaszámlálás közben zárod be a programot, és szól, ha nem sikerült. A „Csak az 1. monitor” módból a programban is van visszaút. A hálózati és
+  Bluetooth-hibák szövege érthető, és a Szinkron oldal kevesebb processzoridőt használ.
 - **Élő fény (2.21.0):** a fények a zenére mozognak: egér, kontroller, LED-szalag, lámpa, OpenRGB-eszközök és más márkák színezhető
   egerei, billentyűzetei. A Szinkron oldalon kapcsolható, alapból ki van kapcsolva. A billentyűzet minden színt a saját memóriájába ír,
   ezért ott a saját lüktető effektje megy, a zene tempójához igazított sebességgel. Csendben és beszédnél
@@ -316,10 +321,12 @@ listába (azonosítók + a szükséges HID-csatorna). Hibát vagy új eszközt a
   <img src="docs/screenshots/08-system.png" width="49%" alt="System: temperatures, load, power">
   <img src="docs/screenshots/11-controller.png" width="49%" alt="Controller: buttons, sticks, vibration, mouse mode">
   <img src="docs/screenshots/10-combos.png" width="49%" alt="Sync: ready-made combos">
+  <img src="docs/screenshots/12-ball.png" width="49%" alt="Live light: ball pulsing to the music">
   <img src="docs/screenshots/07-macros.png" width="49%" alt="Macros: quick ideas">
   <img src="docs/screenshots/02-keyboard.png" width="49%" alt="Keyboard: effects with a live preview">
   <img src="docs/screenshots/09-speedtest.png" width="49%" alt="Speedtest: internet speed and network details">
   <img src="docs/screenshots/04-headset.png" width="49%" alt="Headset: sound, microphone, equalizer">
+  <img src="docs/screenshots/03-mouse.png" width="49%" alt="Mouse: lighting, DPI, sensitivity">
 </p>
 <!-- screenshots:end -->
 
@@ -377,6 +384,9 @@ New in 2.1:
   in total, the power taken from the wall (with the power supply's efficiency), the peak, and the energy used since
   measuring started in kWh and in forints (electricity price can be set). CPU and video card are measured by the PC's
   own sensors; the other parts show their typical draw, marked "becsült" (estimated).
+- **More reliable monitor revert (2.25.3):** "Revert" takes back several changes made one after the other, also when you close the program
+  during the countdown, and it tells you when it did not work. There is a way back from "Only monitor 1" inside the program too. Network and
+  Bluetooth errors are readable, and the Sync page uses less processor time.
 - **Live light (2.21.0):** the lights move to the music: mouse, controller, LED strip, lamp, OpenRGB devices and colour mice and keyboards
   of other makers. Switched on the Sync page, off by default. The keyboard writes every colour into its own memory, so its own pulsing
   effect runs there, as fast as the tempo of the music. In silence and with speech the lights stay lit. When it is turned off, the lights you set come back. The sound is only measured, not stored.

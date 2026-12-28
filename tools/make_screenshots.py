@@ -14,7 +14,8 @@ if sys.platform != "win32" and not os.environ.get("DISPLAY"):
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")   # headless Linux; Windows renders with its own fonts
 sys.path.insert(0, ROOT)
 
-from PySide6.QtCore import QEventLoop, QTimer  # noqa: E402
+from PySide6.QtCore import QBuffer, QEventLoop, QRectF, Qt, QTimer  # noqa: E402
+from PySide6.QtGui import QColor, QImage, QLinearGradient, QPainter  # noqa: E402
 from PySide6.QtWidgets import QApplication, QLabel  # noqa: E402
 
 import kheta_tool as A  # noqa: E402
@@ -23,7 +24,7 @@ pages3 = A  # noqa: E402
 A.MainWindow.apply_saved = lambda self: None          # never touch real devices
 pages3.StripPage.apply_saved = lambda self: None
 qa = QApplication(sys.argv); A.set_look(); qa.setStyleSheet(A.theme_css(A.STYLE)); A.responsive_install(qa)
-w = A.MainWindow(); w.resize(1180, 780); w.show()
+w = A.MainWindow(); w.setAttribute(Qt.WA_DontShowOnScreen); w.resize(1180, 780); w.show()      # drawn, but no window opens
 
 
 def wait(ms):
@@ -64,7 +65,46 @@ for name, attr in pages:
         sc = w.stack.currentWidget(); head = next(x for x in w.findChildren(QLabel) if x.text() == "Egy szín mindenen")
         sc.verticalScrollBar().setValue(head.mapTo(sc.widget(), head.rect().topLeft()).y() - 60); wait(400)
     w.grab().save(os.path.join(OUT, f"{n:02d}-{name}.png")); print("ok", name)
-w.close()
+
+# ---- the pulsing ball of the live light: invented song and sound, no light is touched
+img = QImage(400, 400, QImage.Format_RGB32); p = QPainter(img); p.setRenderHint(QPainter.Antialiasing)
+g = QLinearGradient(0, 0, 400, 400); g.setColorAt(0, QColor("#12355b")); g.setColorAt(1, QColor("#e07a5f"))
+p.fillRect(img.rect(), g); p.setPen(Qt.NoPen); p.setBrush(QColor("#f4d58d")); p.drawEllipse(QRectF(230, 70, 90, 90))
+p.setBrush(QColor("#0b1d33")); p.drawEllipse(QRectF(-120, 250, 420, 320)); p.setBrush(QColor("#081526")); p.drawEllipse(QRectF(150, 290, 420, 300)); p.end()
+buf = QBuffer(); buf.open(QBuffer.WriteOnly); img.save(buf, "PNG"); COVER = bytes(buf.data())
+
+
+class Player:
+    def read(self):
+        return [{"app": "spotify", "playing": True, "title": "Esti fények", "artist": "Minta Zenekar", "time": (84.0, 215.0)}]
+
+    def cover(self, app):
+        return COVER
+
+    def press(self, *a):
+        pass
+
+    def close(self):
+        pass
+
+
+class Sound:
+    def read(self):
+        k = max(0.0, 1 - (time.monotonic() % 0.5) / 0.2)
+        return 0.1 + 0.6 * k, 0.1 * k, 0.05 * k, 0.1 + 0.7 * k
+
+    def close(self):
+        pass
+
+
+A._WinMedia = A._LinuxMedia = Player; A.LiveSound = Sound; w.live._devices = lambda: None
+A.LiveOrb.showFullScreen = lambda s: (s.setAttribute(Qt.WA_DontShowOnScreen), s.show())
+w.live.cfg.update(colors="one", one=2); w.live.start("music"); w.live.show_orb(); o = w.live.orb; o.resize(1180, 780)
+t0 = time.time()
+while time.time() - t0 < 12 and (o.art is None or time.time() - t0 < 5):
+    wait(50)
+o.grab().save(os.path.join(OUT, "12-ball.png")); print("ok ball", o.art is not None); o.close(); w.live.start("off"); wait(300)
+w._really_quit = True; w.close()
 
 # ---- keep the README grids (between the markers) in step with the images
 ALT = {"macros": ("Makrók: gyors ötletek", "Macros: quick ideas"), "combos": ("Szinkron: kész kombók", "Sync: ready-made combos"),
@@ -72,10 +112,12 @@ ALT = {"macros": ("Makrók: gyors ötletek", "Macros: quick ideas"), "combos": (
        "monitor": ("Monitor: felbontás, Hz, fényerő, HDR", "Monitor: resolution, Hz, brightness, HDR"),
        "system": ("Rendszer: hőmérséklet, terhelés, fogyasztás", "System: temperatures, load, power"),
        "speedtest": ("Speedtest: internetsebesség és hálózati adatok", "Speedtest: internet speed and network details"),
+       "ball": ("Élő fény: zenére lüktető gömb", "Live light: ball pulsing to the music"),
        "rgb": ("RGB eszközök", "RGB devices"),
        "controller": ("Kontroller: gombok, karok, rezgés, egér mód", "Controller: buttons, sticks, vibration, mouse mode"),
+       "mouse": ("Egér: világítás, DPI, érzékenység", "Mouse: lighting, DPI, sensitivity"),
        "headset": ("Fejhallgató: hang, mikrofon, equalizer", "Headset: sound, microphone, equalizer")}
-SHOW = ["monitor", "system", "controller", "combos", "macros", "keyboard", "speedtest", "headset"]
+SHOW = ["monitor", "system", "controller", "combos", "ball", "macros", "keyboard", "speedtest", "headset", "mouse"]
 files = {f.split("-", 1)[1][:-4]: f for f in os.listdir(OUT) if f.endswith(".png")}
 rd = os.path.join(ROOT, "README.md"); txt = open(rd, encoding="utf-8", newline="").read()
 a, b = "<!-- screenshots:start -->", "<!-- screenshots:end -->"

@@ -1,7 +1,7 @@
 # Maintainer: Khetaforlife <353056575+Khetaforlife@users.noreply.github.com>
 # Kheta Tool - peripheral controller (lighting, sound, macros, system monitor). Hungarian interface.
 pkgname=kheta-tool
-pkgver=2.10.6
+pkgver=2.25.3
 pkgrel=1
 pkgdesc="Peripheral controller: lighting, sound, macros, system monitor and power meter (Hungarian + English UI) / periféria-vezérlő"
 arch=('any')
@@ -12,6 +12,7 @@ optdepends=('sdl3: game controllers'
             'game-devices-udev: permissions for game controllers'
             'python-evdev: macros, button remapping and the on-screen display hotkey'
             'python-bleak: Bluetooth LED strips'
+            'playerctl: song title and player buttons of the live light'
             'pipewire-pulse: system equalizer (PipeWire filter-chain)'
             'wireplumber: system equalizer (PipeWire)'
             'openrgb: lighting of 500+ more devices, motherboard and RAM RGB'
