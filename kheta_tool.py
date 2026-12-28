@@ -341,6 +341,7 @@ EN_TEXT = {
     'Egérrel húzva': 'Dragged with the mouse',
     'Testreszabás és Bezárás gomb megjelenítése': 'Show the Customise and Close buttons',
     'Nem jött létre a hálózati kapcsolat: ellenőrizd az eszközt és az internetet.': 'No network connection: check the device and the internet.',
+    'A visszaállítás nem sikerült.': 'Going back did not work.',
     'Lüktető gömb teljes képernyőn': 'Pulsing ball on the whole screen',
     'Kheta Tool – lüktető gömb': 'Kheta Tool – pulsing ball',
     'Egy szín, együtt váltva': 'One colour, changing together',
@@ -1682,7 +1683,7 @@ EN_TEXT = {
     'Virágzás': 'Bloom',
     'Visszaállítja az oldal beállításait az eredetire': "Resets this page's settings to the defaults",
     'Visszaállítod a fájl eredeti tartalmát (a Kheta Tool első módosítása előtti állapotot)?': "Restore the file's original content (the state before Kheta Tool's first change)?",
-    'Visszaállítom': 'Restoring',
+    'Visszaállítom': 'Revert',
     'Visszaállítva az előző állapot.': 'The previous state was restored.',
     'Visszaállítás': 'Restore',
     'Változó frissítési frekvencia': 'Variable refresh rate',
@@ -7211,6 +7212,7 @@ class MainWindow(QMainWindow):
                                                     "Kilépés: jobb klikk az ikonon.")
             return
         self.live.shutdown(); self.pads.shutdown(); macros_engine.stop(); stop()
+        self.monitor.settle()
         if getattr(self, "sysp", None) is not None:
             self.sysp.shutdown()
         QApplication.quit()
@@ -8152,6 +8154,22 @@ if IS_WIN:
         return list(paths)[:np_.value]
 
 
+    def _display_one_on():
+        """With one monitor in use: "internal" / "external" when another one is connected but off, else "single"."""
+        user32, np_, nm, topo = ctypes.windll.user32, W.UINT(), W.UINT(), W.UINT()
+        if user32.GetDisplayConfigBufferSizes(1, ctypes.byref(np_), ctypes.byref(nm)) != 0:       # 1: every possible path
+            return "single"
+        paths, modes = (display_PATH * np_.value)(), (display_MODE_T * max(1, nm.value))()
+        if user32.QueryDisplayConfig(1, ctypes.byref(np_), paths, ctypes.byref(nm), modes, None) != 0:
+            return "single"
+        if len({(bytes(p.tAdapter), p.tId) for p in paths[:np_.value] if p.tAvail}) < 2:
+            return "single"
+        if user32.GetDisplayConfigBufferSizes(4, ctypes.byref(np_), ctypes.byref(nm)) == 0:       # 4: the arrangement Windows has stored
+            paths, modes = (display_PATH * np_.value)(), (display_MODE_T * max(1, nm.value))()
+            user32.QueryDisplayConfig(4, ctypes.byref(np_), paths, ctypes.byref(nm), modes, ctypes.byref(topo))
+        return "external" if topo.value == display_TOPO["external"] else "internal"
+
+
     def _display_info(struct, typ, adapter, ident):
         struct.h.type, struct.h.size, struct.h.adapter, struct.h.id = typ, ctypes.sizeof(struct), adapter, ident
         return ctypes.windll.user32.DisplayConfigGetDeviceInfo(ctypes.byref(struct)) == 0
@@ -8303,7 +8321,7 @@ if IS_WIN:
                 if m:
                     ms.append((m.dmPositionX, m.dmPositionY))
         if len(ms) <= 1:
-            return "single"
+            return _display_one_on()
         return "clone" if len(set(ms)) == 1 else "extend"
 
 
@@ -8726,7 +8744,8 @@ else:
             return False, ""
 
 
-    def display_monitors():
+    def display_monitors(off=False):
+        """The monitors in use; off=True: the connected ones that are switched off as well."""
         ok, txt = _display_x("--query")
         out, cur = [], None
         for line in txt.splitlines():
@@ -8752,13 +8771,29 @@ else:
                         cur["cur"] = {"w": w, "h": h, "hz": hz, "bits": 32, "orient": cur["rot"]}
         for d in out:
             d["modes"] = sorted(set(d["modes"]), reverse=True)
-        return [d for d in out if d["active"]]
+        return [d for d in out if d["active"] or off]
+
+
+    def display_restore(ms):
+        """Puts back the arrangement that display_monitors() has read earlier: which are on, mode, place, turn, main one."""
+        args = []
+        for m in ms:
+            c = m["cur"]
+            args += ["--output", m["dev"], *(["--mode", f"{c['w']}x{c['h']}", "--rate", str(c["hz"])] if c else ["--auto"]),
+                     "--pos", f"{m['x']}x{m['y']}", "--rotate", _display_ROT[m["rot"]], *(["--primary"] if m["primary"] else [])]
+        on = {m["dev"] for m in ms}
+        for m in display_monitors():
+            if m["dev"] not in on:
+                args += ["--output", m["dev"], "--off"]
+        return bool(args) and _display_x(*args)[0]
 
 
     def display_topology():
-        ms = display_monitors()
+        ms = display_monitors(off=True)
         if len(ms) <= 1:
             return "single"
+        if not all(m["active"] for m in ms[:2]):
+            return "internal" if ms[0]["active"] else "external"
         return "clone" if len({(m["x"], m["y"]) for m in ms}) == 1 else "extend"
 
 
@@ -8784,16 +8819,15 @@ else:
 
 
     def display_set_topology(kind):
-        ms = display_monitors()
+        ms = display_monitors(off=True)
         if len(ms) < 2 or kind not in ("extend", "clone", "internal", "external"):
             return False
         a, b = ms[0]["dev"], ms[1]["dev"]
-        if kind == "clone":
-            return _display_x("--output", b, "--same-as", a)[0]
-        if kind == "extend":
-            return _display_x("--output", b, "--right-of", a)[0]
+        auto = {m["dev"]: [] if m["active"] else ["--auto"] for m in ms}       # one that is on keeps its resolution
+        if kind in ("clone", "extend"):
+            return _display_x("--output", a, *auto[a], "--output", b, *auto[b], "--same-as" if kind == "clone" else "--right-of", a)[0]
         keep, drop = (a, b) if kind == "internal" else (b, a)
-        return _display_x("--output", drop, "--off", "--output", keep, "--auto")[0]
+        return _display_x("--output", drop, "--off", "--output", keep, *auto[keep])[0]
 
 
     def display_set_color_filter(dev, kelvin=6500, gamma=1.0, dim=1.0):
@@ -18046,7 +18080,7 @@ class MonitorPage(Page):
         self.bridge = _pages6_Bridge(); self.bridge.ret.connect(self._ret)
         self.mons, self.sel, self.ctrl, self.topo, self.sysopts = [], 0, {}, "single", {}
         self.profiles, self.cur_profile = [], {}
-        self._busy, self._undo, self._left = False, None, 0
+        self._busy, self._undo, self._left = False, [], 0        # _undo: what has to be taken back, the latest one last
         self._dirty, self._noted, self._again = False, [], True
         self._steps, self._filter_lock, self._filter_n = threading.Lock(), threading.Lock(), 0
         self._timers = []
@@ -18284,12 +18318,20 @@ class MonitorPage(Page):
 
         def done(_r):
             self.say("A monitor beállításai visszaálltak az eredetire.")
-            diff = [(d, o["mode"]) for d, o in orig["mons"].items() if d in cur and
+            diff = [(d, o["mode"], dict(cur[d]["cur"])) for d, o in orig["mons"].items() if d in cur and
                     [cur[d]["cur"].get("w"), cur[d]["cur"].get("h"), cur[d]["cur"].get("hz"), cur[d]["cur"].get("orient", 0)] != o["mode"]]
             if diff:
-                d, md = diff[0]; c0 = dict(cur[d]["cur"])
-                self._risky("A felbontás és a frissítés visszaállt az eredetire.", lambda: display_set_mode(d, md[0], md[1], md[2], md[3]),
-                            lambda: display_set_mode(d, c0.get("w"), c0.get("h"), c0.get("hz"), c0.get("orient", 0)))
+                def back():
+                    got = [display_set_mode(d, c.get("w"), c.get("h"), c.get("hz"), c.get("orient", 0)) for d, _md, c in diff]
+                    return next((r for r in got if not r[0]), got[0])
+
+                def do():
+                    got = [display_set_mode(d, *md) for d, md, _c in diff]
+                    bad = next((r for r in got if not r[0]), None)
+                    if bad:
+                        back()                   # all of them or none
+                    return bad or got[0]
+                self._risky("A felbontás és a frissítés visszaállt az eredetire.", do, back)
             else:
                 self.refresh()
         self.run(work, done)
@@ -18297,13 +18339,22 @@ class MonitorPage(Page):
     # ------------------------------------------------------------------ risky changes with 15 s undo
     def _risky(self, text, do, undo):
         def done(r):
-            ok, msg = (r if isinstance(r, tuple) else (bool(r), ""))
-            if isinstance(r, Exception) or not ok:
-                self.say(msg or "A módosítás nem sikerült.", True); self.refresh(); return
-            self._undo, self._left, self._txt = undo, 15, text
+            ok, msg = self._went(r)
+            if not ok:
+                self.say(msg or "A módosítás nem sikerült.", True)
+                if self._undo:                   # an earlier change is still waiting for an answer
+                    self.tick.start()
+                self.refresh(); return
+            self._undo.append(undo); self._left, self._txt = 15, text       # not confirmed yet: the earlier ones go back with it
             self._show_bar(); self.tick.start()
             self.refresh()
+        self.tick.stop()
         self.run(do, done)
+
+    @staticmethod
+    def _went(r):
+        """(did it work, message) of a display call"""
+        return (False, "") if isinstance(r, Exception) else r if isinstance(r, tuple) else (bool(r), "")
 
     def _show_bar(self):
         self.bar_lbl.setText(f"{self._txt} Megtartod? Visszaáll {self._left} mp múlva."); self.bar.show()
@@ -18316,13 +18367,29 @@ class MonitorPage(Page):
             self._show_bar()
 
     def _keep(self):
-        self.tick.stop(); self.bar.hide(); self._undo = None; self.say("A beállítás megmaradt.")
+        self.tick.stop(); self.bar.hide(); self._undo = []; self.say("A beállítás megmaradt.")
 
     def _revert(self):
         self.tick.stop(); self.bar.hide()
-        u, self._undo = self._undo, None
-        if u:
-            self.run(u, lambda _r: (self.say("Visszaállítva az előző állapot."), self.refresh()))
+
+        def done(r):
+            ok = self._went(r)[0]
+            self.say("Visszaállítva az előző állapot." if ok else "A visszaállítás nem sikerült.", not ok); self.refresh()
+        if self._undo:
+            self.run(self._take_back(), done)
+
+    def _take_back(self):
+        u, self._undo = self._undo[::-1], []
+        return lambda: all([self._went(f())[0] for f in u])
+
+    def settle(self):
+        """The program closes before the question was answered: the change goes back, as after 15 seconds."""
+        if self._undo:
+            self.tick.stop()
+            try:
+                self._take_back()()
+            except Exception:  # noqa: BLE001 - closing must go on
+                traceback.print_exc()
 
     # ------------------------------------------------------------------ building the page
     def cur(self):
@@ -18683,6 +18750,11 @@ class MonitorPage(Page):
             L.addWidget(card_)
 
 
+    @staticmethod
+    def _on_again(dev, x, y, main):
+        ok = display_set_enabled(dev, True, x, y)
+        return display_set_primary(dev) and ok if main else ok
+
     def _set_mode(self, dev, m, w=None, h=None, hz=None, orient=None):
         c = dict(m["cur"])
         if w and hz is None:                       # new resolution: keep the refresh rate if offered
@@ -18700,14 +18772,14 @@ class MonitorPage(Page):
         l.addWidget(_hint("Kattints egy monitorra a kiválasztásához. A számok a monitorok sorszámai (az „Azonosítás” gomb mutatja a képernyőn)."
                           if len(self.mons) > 1 else "Egy monitor van csatlakoztatva."))
         L.addWidget(card_)
-        if len(self.mons) > 1 and "topology" in display_FEATURES:
+        if self.topo != "single" and "topology" in display_FEATURES:       # also with one of them off: this is the way back
             card_, l = card("Mit mutassanak a monitorok?")
             ch = Chips([("Kiterjesztés (két külön képernyő)", "extend"), ("Másolás (ugyanaz a kép)", "clone"),
                         ("Csak az 1. monitor", "internal"), ("Csak a 2. monitor", "external")], self.topo)
             l.addWidget(ch)
-            snap = self.topo
-            ch.chosen.connect(lambda v, o=snap: self._risky("A kijelzők módja megváltozott.", lambda: display_set_topology(v),
-                                                            lambda: display_set_topology("extend" if o in ("single", "extend") else o)))
+            snap, was = self.topo, self.mons
+            ch.chosen.connect(lambda v: self._risky("A kijelzők módja megváltozott.", lambda: display_set_topology(v),
+                                                    lambda: display_set_topology(snap) if IS_WIN else display_restore(was)))
             L.addWidget(card_)
         if len(self.mons) > 1:
             if "primary" in display_FEATURES:
@@ -18723,17 +18795,17 @@ class MonitorPage(Page):
                 card_, l = card(f"A(z) {self.sel + 1}. monitor helye")
                 l.addWidget(_hint("A fő monitorhoz képest hol legyen ez a monitor"))
                 ch = Chips([("Jobbra", "right"), ("Balra", "left"), ("Fölötte", "above"), ("Alatta", "below")], None); l.addWidget(ch)
-                old = dict(m)
+                old, was = dict(m), self.mons
                 ch.chosen.connect(lambda side, d=dev, r=ref, o=old: self._risky(
                     "A monitor helye megváltozott.", lambda: display_place(d, side, r),
-                    lambda: display_set_enabled(d, True, o["x"], o["y"]) if "enable" in display_FEATURES else True))
+                    lambda: display_set_enabled(d, True, o["x"], o["y"]) if IS_WIN else display_restore(was)))
                 L.addWidget(card_)
             if "enable" in display_FEATURES:
                 card_, l = card("Ez a monitor")
-                ox, oy = m["x"], m["y"]
+                ox, oy, main = m["x"], m["y"], m["primary"]
                 l.addWidget(_switch("Bekapcsolva", "Kikapcsolva a Windows nem használja, de a kábel marad. Legalább egy monitornak be kell maradnia.", True,
                                     lambda on, d=dev, x=ox, y=oy: on or self._risky("A monitor ki lett kapcsolva.", lambda: display_set_enabled(d, False),
-                                                                                    lambda: display_set_enabled(d, True, x, y))))
+                                                                                    lambda: self._on_again(d, x, y, main))))
                 L.addWidget(card_)
         self._eq_card(L)
         card_, l = card("A monitor adatai")
@@ -19558,7 +19630,7 @@ class LiveSink:
             try:
                 self.send(rgb, level); self.last, self.error, rest = now, "", self.gap
             except Exception as e:  # noqa: BLE001 - unplugged, switched off, out of reach: tried again later and later
-                self.last, self.error, rest = None, str(e) or type(e).__name__, min(60, max(2, rest * 2))
+                self.last, self.error, rest = None, error_text(e), min(60, max(2, rest * 2))
             self._rest(rest)
         if self.end == "back":
             try:
@@ -19956,7 +20028,8 @@ class LiveMedia(QObject):
         src = self.source()
         if src != "auto":
             found = [x for x in found if media_kind(x["app"]) == src]
-        return next((x for x in found if x["playing"]), found[0] if found else dict(self.NONE))
+        last = self.now["app"]                  # the one that was shown stays: a paused song must not turn into another player
+        return min(found, key=lambda x: (not x["playing"], x["app"] != last), default=dict(self.NONE))
 
     def _run(self, end):
         reader, tries, self.art_of = None, 0, None
@@ -20705,7 +20778,7 @@ class LiveLights(QObject):
                     want = LIVE_ORDER[pos % len(LIVE_ORDER)]
                 if want != self.color:
                     self.color, asked = want, now
-                if kb is None or kb.error or now - asked > 6:        # the others wait for the keyboard, but not for ever
+                if self.shown is None or kb is None or kb.error or now - asked > 6:     # at the start at once, later the others wait for the keyboard, but not for ever
                     self.shown = self.color
                 if self.shown is not None:
                     c = hex_rgb(PALETTE[self.shown])
