@@ -2,6 +2,7 @@
 // (MPL-2.0, the unmodified library) and answers GET /data.json on 127.0.0.1 with the tree Kheta Tool understands.
 //  - measures only when it is asked (at most once a second), rarely in between so that the maximums stay right
 //  - GET /fps.json: frames per second of the running programs, counted only while somebody asks (see Fps below)
+//  - the drives are asked on threads of their own: one that does not answer cannot hold up the rest
 //  - closes itself when Kheta Tool is no longer running
 // Built by build.ps1 with the C# compiler that is part of Windows (C# 5 syntax only).
 using System;
@@ -20,7 +21,7 @@ using LibreHardwareMonitor.Hardware;
 
 [assembly: AssemblyTitle("Kheta Tool sensors")]
 [assembly: AssemblyProduct("Kheta Tool")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 // Frames per second: Windows itself reports every finished frame (event tracing). Nothing is put into the games. Direct3D
 // tells it through DXGI / D3D9, the rest (OpenGL, Vulkan) through the graphics kernel. Only the process id and the time of an
@@ -163,6 +164,57 @@ static class Fps
     }
 }
 
+// The drives. A failing or busy one can keep a question waiting for minutes, so each has its own thread, and the answer holds
+// what is known so far. A drive silent for longer than OldMs is left out: an old temperature would mislead.
+static class Drives
+{
+    const int OldMs = 30000;
+    class One { public IHardware Hw; public string Text; public long At; public readonly AutoResetEvent Ask = new AutoResetEvent(false); }
+    static readonly List<One> all = new List<One>();
+    static readonly Stopwatch Clock = Stopwatch.StartNew();
+
+    public static void Start()
+    {
+        new Thread(() =>
+        {
+            try
+            {
+                var c = new Computer { IsStorageEnabled = true };
+                c.Open();                                    // asks every drive, may take long
+                foreach (IHardware hw in c.Hardware)
+                {
+                    var d = new One { Hw = hw };
+                    lock (all) all.Add(d);
+                    new Thread(() => Loop(d)) { IsBackground = true }.Start();
+                }
+            }
+            catch (Exception) { }
+        }) { IsBackground = true }.Start();
+    }
+
+    static void Loop(One d)
+    {
+        while (true)
+        {
+            string text = null;
+            try { d.Hw.Update(); var b = new StringBuilder(4096); KhetaSensors.Write(b, d.Hw); text = b.ToString(); }
+            catch (Exception) { }
+            lock (all) { if (text != null) { d.Text = text; d.At = Clock.ElapsedMilliseconds; } }
+            d.Ask.WaitOne();
+        }
+    }
+
+    public static void Write(StringBuilder b)                // what the last round found; asks for the next one
+    {
+        lock (all)
+            foreach (One d in all)
+            {
+                if (d.Text != null && Clock.ElapsedMilliseconds - d.At < OldMs) b.Append(d.Text);
+                d.Ask.Set();
+            }
+    }
+}
+
 static class KhetaSensors
 {
     const int Port = 8086;
@@ -257,7 +309,7 @@ static class KhetaSensors
         b.Append("]},");
     }
 
-    static void Write(StringBuilder b, IHardware hw)
+    public static void Write(StringBuilder b, IHardware hw)
     {
         Open(b, hw.Name, Icon(hw.HardwareType));
         foreach (var group in hw.Sensors.GroupBy(s => s.SensorType).OrderBy(g => g.Key))
@@ -297,6 +349,7 @@ static class KhetaSensors
             var b = new StringBuilder(answer == null ? 32768 : answer.Length + 1024);
             Open(b, "Sensor", "computer");
             foreach (IHardware hw in computer.Hardware.OrderBy(h => h.HardwareType)) { Update(hw); Write(b, hw); }
+            Drives.Write(b);
             Close(b); b.Length--;
             return answer = Encoding.UTF8.GetBytes(b.ToString());
         }
@@ -368,9 +421,10 @@ static class KhetaSensors
         try { listener.Start(); } catch (SocketException) { return 2; }      // already running
         computer = new Computer {
             IsCpuEnabled = true, IsGpuEnabled = true, IsMotherboardEnabled = true, IsMemoryEnabled = true,
-            IsStorageEnabled = true, IsControllerEnabled = true, IsPsuEnabled = true, IsBatteryEnabled = true,
+            IsControllerEnabled = true, IsPsuEnabled = true, IsBatteryEnabled = true,
             IsPowerMonitorEnabled = true, IsNetworkEnabled = false };
         computer.Open();
+        Drives.Start();
         Measure(0);
         new Thread(Watch) { IsBackground = true }.Start();
         while (true)

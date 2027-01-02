@@ -34,7 +34,7 @@ _ns_winsys = _Ns({'set_precision': 'winsys_set_precision', '_xset': '_winsys_xse
 # ==============================================================================
 # __init__.py
 # ==============================================================================
-__version__ = "2.25.3"
+__version__ = "2.25.4"
 
 
 # ==============================================================================
@@ -15747,7 +15747,7 @@ sysinfo_NO_WINDOW = 0x08000000 if IS_WIN else 0  # subprocess creationflags (Win
 # --------------------------------------------------------------------------- static information
 _PS = r"""
 $ErrorActionPreference = 'SilentlyContinue'
-function Get-C($c, $ns = 'root/cimv2') { @(Get-CimInstance -Namespace $ns -ClassName $c) }
+function Get-C($c, $ns = 'root/cimv2') { @(Get-CimInstance -Namespace $ns -ClassName $c -OperationTimeoutSec 8) }
 $o = [ordered]@{}
 $o.cpu = Get-C Win32_Processor | ForEach-Object { [ordered]@{ name = $_.Name.Trim(); maker = $_.Manufacturer;
   cores = $_.NumberOfCores; threads = $_.NumberOfLogicalProcessors; base = $_.MaxClockSpeed; socket = $_.SocketDesignation;
@@ -16098,7 +16098,80 @@ def sysinfo_cpu_clock(base_mhz):
     return base_mhz * pct / 100 if pct else None
 
 
+# A drive that does not answer (a failing USB stick, one that is being written) can hold up a question for minutes. psutil
+# asks the drives while it holds Python's lock, which froze the whole program. So on Windows every drive is asked on a thread
+# of its own through ctypes (the lock is free meanwhile); until it answers, the last known values count.
+_aside_jobs = {}
+
+
+def _aside(asks, wait=0.5):
+    """{key: function} -> {key: newest known result}. A question still unanswered is not asked again and not waited for."""
+    import threading
+    new = []
+    for key, fn in asks.items():
+        j = _aside_jobs.setdefault(key, {"value": None, "done": threading.Event(), "busy": False})
+        if not j["busy"]:
+            j["busy"] = True; j["done"].clear()
+
+            def work(j=j, fn=fn):
+                try:
+                    j["value"] = fn()
+                except OSError:
+                    j["value"] = None
+                finally:
+                    j["busy"] = False; j["done"].set()
+            threading.Thread(target=work, name=f"drive {key}", daemon=True).start(); new.append(j)
+    end = time.monotonic() + wait
+    for j in new:
+        j["done"].wait(max(0, end - time.monotonic()))
+    return {k: _aside_jobs[k]["value"] for k in asks}
+
+
+def _win_volume(root):
+    k = ctypes.WinDLL("kernel32")
+    k.SetThreadErrorMode(1, None)                      # no "insert a disk" window
+    if k.GetDriveTypeW(root) not in (2, 3):            # removable and built-in ones
+        return None
+    fs = ctypes.create_unicode_buffer(64)
+    free, total = ctypes.c_uint64(), ctypes.c_uint64()
+    if not k.GetVolumeInformationW(root, None, 0, None, None, None, fs, 64) or \
+            not k.GetDiskFreeSpaceExW(root, None, ctypes.byref(total), ctypes.byref(free)) or not total.value:
+        return None
+    used = total.value - free.value
+    return {"mount": root, "fs": fs.value, "total": total.value, "used": used, "free": free.value,
+            "percent": round(used / total.value * 100, 1)}
+
+
+def _win_disk_bytes(n):
+    """(bytes read, bytes written) of a disk since the start."""
+    k = ctypes.WinDLL("kernel32"); k.CreateFileW.restype = ctypes.c_void_p
+    h = k.CreateFileW(f"\\\\.\\PhysicalDrive{n}", 0, 3, None, 3, 0, None)
+    if h in (None, ctypes.c_void_p(-1).value):
+        return None
+    try:
+        buf, got = (ctypes.c_int64 * 16)(), ctypes.c_uint32()
+        ok = k.DeviceIoControl(ctypes.c_void_p(h), 0x70020, None, 0, buf, ctypes.sizeof(buf), ctypes.byref(got), None)
+        return (buf[0], buf[1]) if ok else None
+    finally:
+        k.CloseHandle(ctypes.c_void_p(h))
+
+
+def disk_bytes():
+    """(bytes read, bytes written) of all disks together."""
+    if not IS_WIN:
+        d = psutil.disk_io_counters()
+        return (d.read_bytes, d.write_bytes) if d else (0, 0)
+    k, name = ctypes.WinDLL("kernel32"), ctypes.create_unicode_buffer(300)
+    there = [n for n in range(32) if k.QueryDosDeviceW(f"PhysicalDrive{n}", name, 300)]       # only a name list, no disk is touched
+    got = [v for v in _aside({("disk", n): lambda n=n: _win_disk_bytes(n) for n in there}).values() if v]
+    return sum(v[0] for v in got), sum(v[1] for v in got)
+
+
 def _volumes():
+    if IS_WIN:
+        bits = ctypes.WinDLL("kernel32").GetLogicalDrives()
+        roots = [f"{chr(65 + i)}:\\" for i in range(2, 26) if bits >> i & 1]
+        return [v for v in _aside({("volume", r): lambda r=r: _win_volume(r) for r in roots}).values() if v]
     vols = []
     for p in psutil.disk_partitions(all=False):
         if "cdrom" in p.opts or not p.fstype:
@@ -16135,7 +16208,7 @@ def live():
     cores = _cpu_load.cores()
     freq = psutil.cpu_freq()
     vm, (sw_used, sw_total) = psutil.virtual_memory(), _swap()
-    dio = psutil.disk_io_counters()
+    dr, dw = disk_bytes()
     nio = psutil.net_io_counters()
     now = time.time()
     if now - _slow_facts["t"] > 10 or now < _slow_facts["t"]:      # free space and addresses hardly change: every 10 s
@@ -16149,7 +16222,7 @@ def live():
         "ram_used": vm.total - vm.available, "ram_total": vm.total, "ram_percent": vm.percent,
         "swap_used": sw_used, "swap_total": sw_total,
         "vols": vols,
-        "disk_read": _rate("dr", dio.read_bytes) if dio else 0, "disk_write": _rate("dw", dio.write_bytes) if dio else 0,
+        "disk_read": _rate("dr", dr), "disk_write": _rate("dw", dw),
         "net_down": _rate("nr", nio.bytes_recv), "net_up": _rate("ns", nio.bytes_sent), "nets": nets,
         "procs": len(psutil.pids()), "uptime": time.time() - psutil.boot_time(),
         "battery": {"percent": bat.percent, "plugged": bat.power_plugged} if bat else None,
@@ -16276,12 +16349,19 @@ def _real_reading(name, typ, unit, value):
     return True
 
 
+_lhm_rest = [0.0]           # the reader runs but does not answer: not asked again until then, each try costs 2 s
+
+
 def sysinfo_sensors():
     """[{hw, kind, type, name, value, min, max, unit}] from the sensor reader, or None if it is not running."""
+    if time.monotonic() < _lhm_rest[0]:
+        return None
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{LHM_PORT}/data.json", timeout=2) as r:
             root = json.loads(r.read().decode("utf-8", errors="replace"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as x:
+        if isinstance(x, TimeoutError) or isinstance(getattr(x, "reason", None), TimeoutError):
+            _lhm_rest[0] = time.monotonic() + 30
         return None
     out = []
 
@@ -16510,6 +16590,7 @@ class SystemPage(Page):
         self.energy_wh, self.energy_s, self.peak_w, self._last_t, self.wall_w = 0.0, 0.0, 0.0, None, None
         self._prev_w = None
         self.pool = QThreadPool(self); self.pool.setMaxThreadCount(1)
+        self.slow_pool = QThreadPool(self); self.slow_pool.setMaxThreadCount(1)      # what may take long must not hold up the measuring
         self._busy = False
 
         # gauges
@@ -16612,6 +16693,11 @@ class SystemPage(Page):
         j.signals.failed.connect(lambda m: (self.win.status(f"Rendszer: {m}", error=True), self._free()))
         self.pool.start(j)
 
+    def _slow_job(self, fn, done):
+        j = Job(fn); j.signals.done.connect(done)
+        j.signals.failed.connect(lambda m: self.win.status(f"Rendszer: {m}", error=True))
+        self.slow_pool.start(j)
+
     def _free(self):
         self._busy = False
 
@@ -16642,7 +16728,7 @@ class SystemPage(Page):
             self.timer.start()
 
     def load_static(self):
-        self._job(sysinfo_static_info, self._got_static)
+        self._slow_job(sysinfo_static_info, self._got_static)
 
     def _got_static(self, d):
         self.static = d
@@ -17035,7 +17121,7 @@ class SystemPage(Page):
                 self.win.status("Részletes szenzorok bekapcsolva.")
             else:
                 self.win.status("A részletes szenzorok nem indultak el (a Windows-jóváhagyás elmaradt?).", error=True)
-        self._job(job or lhm_start, done)
+        self._slow_job(job or lhm_start, done)
 
     # -- cards
     def _card(self, title, r, c, span=1):
@@ -19240,9 +19326,8 @@ class WebCard(QFrame):
 
         def work():
             try:
-                io = psutil.net_io_counters(); dio = psutil.disk_io_counters(); now = time.monotonic()
-                old, self._last = getattr(self, "_last", None), (now, io.bytes_recv, io.bytes_sent,
-                                                                 dio.read_bytes if dio else 0, dio.write_bytes if dio else 0)
+                io = psutil.net_io_counters(); dio = disk_bytes(); now = time.monotonic()
+                old, self._last = getattr(self, "_last", None), (now, io.bytes_recv, io.bytes_sent, *dio)
                 dt = (now - old[0]) if old else 0
                 r = [max(0, (x - y) / dt) if dt > 0.3 else 0 for x, y in zip(self._last[1:], old[1:])] if old else [0, 0, 0, 0]
                 vm = psutil.virtual_memory()

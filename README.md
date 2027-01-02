@@ -87,6 +87,8 @@ hozzáadhatod**.
   összesen is mutatja a gép fogyasztását wattban, a konnektorból felvett teljesítményt (tápegység-hatásfokkal), a
   csúcsot, valamint a mérés óta elhasznált energiát kWh-ban és forintban (az áram ára beállítható). A processzort és a
   videókártyát a gép szenzorai mérik, a többi alkatrésznél a szokásos fogyasztás szerepel – ez „becsült” jelölést kap.
+- **Hibás vagy foglalt meghajtó nem állítja meg (2.25.4):** ha egy pendrive vagy lemez nem válaszol, a program ablaka, a képernyő-kijelző és a
+  CPU hőmérséklete tovább működik. A meghajtókat külön szálak kérdezik, a beépített szenzormérőben is.
 - **Megbízhatóbb monitor-visszaállítás (2.25.3):** a „Visszaállítom” több egymás utáni módosítást is együtt von vissza, akkor is, ha
   visszaszámlálás közben zárod be a programot, és szól, ha nem sikerült. A „Csak az 1. monitor” módból a programban is van visszaút. A hálózati és
   Bluetooth-hibák szövege érthető, és a Szinkron oldal kevesebb processzoridőt használ.
@@ -384,6 +386,8 @@ New in 2.1:
   in total, the power taken from the wall (with the power supply's efficiency), the peak, and the energy used since
   measuring started in kWh and in forints (electricity price can be set). CPU and video card are measured by the PC's
   own sensors; the other parts show their typical draw, marked "becsült" (estimated).
+- **A failing or busy drive no longer stops it (2.25.4):** when a USB stick or disk does not answer, the window, the on-screen display and the
+  CPU temperature go on working. Every drive is asked on a thread of its own, in the built-in sensor reader too.
 - **More reliable monitor revert (2.25.3):** "Revert" takes back several changes made one after the other, also when you close the program
   during the countdown, and it tells you when it did not work. There is a way back from "Only monitor 1" inside the program too. Network and
   Bluetooth errors are readable, and the Sync page uses less processor time.
