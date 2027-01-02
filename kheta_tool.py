@@ -16291,6 +16291,16 @@ def lhm_write_config():
         f.write(LHM_CONFIG.format(port=LHM_PORT))
 
 
+def lhm_hangs():
+    """Something listens there but does not answer: starting it again would only wait in vain."""
+    try:
+        with urllib.request.urlopen(f"http://127.0.0.1:{LHM_PORT}/data.json", timeout=3) as r:
+            r.read(16)
+    except (OSError, ValueError) as x:
+        return isinstance(x, TimeoutError) or isinstance(getattr(x, "reason", None), TimeoutError)
+    return False
+
+
 def lhm_running():
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{LHM_PORT}/data.json", timeout=1.5) as r:
@@ -16304,6 +16314,8 @@ def lhm_start(wait=40.0):
     """Starts the sensor reader as administrator (UAC prompt only without the setup's task)."""
     if lhm_running():
         return True
+    if lhm_hangs():
+        return False
     if not tasks_run(SENSORS):  # no task (setup without admin step): the normal Windows prompt
         exe = os.path.join(LHM_HOME, "LibreHardwareMonitor.exe")
         if os.path.exists(exe) and not lhm_own():
